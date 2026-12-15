@@ -375,7 +375,9 @@ def build_mcp_config(rules: dict) -> tuple[str, str] | None:
 
     Merge semantics: a server name that `.mcp.json` declares is owned by this
     generator, and a server that exists only in `.pi/mcp.json` is preserved, so
-    an operator's `pi mcp add -l` additions survive `marco init/upgrade`.
+    an operator's `pi mcp add -l` additions survive `marco init/upgrade`. The
+    one exception is `retired_mcp_servers` in the rules: an entry that still
+    equals what an older kit shipped (CodeGraph before v0.10.0) is removed.
     `auth` is refused rather than copied: Pi accepts it only in the user-level
     `mcp.json` and would drop the server from a project file.
     """
@@ -425,6 +427,12 @@ def build_mcp_config(rules: dict) -> tuple[str, str] | None:
             ) from exc
         if isinstance(existing.get("mcpServers"), dict):
             merged.update(existing["mcpServers"])
+    # Drop an entry the framework itself once shipped and has since retired,
+    # but only when it is byte-for-byte the shipped value: an operator's own
+    # server under the same name is a local addition and survives.
+    for name, shipped in rules.get("retired_mcp_servers", {}).items():
+        if name not in servers and merged.get(name) == shipped:
+            del merged[name]
     merged.update(servers)
 
     payload = {"mcpServers": {name: merged[name] for name in sorted(merged)}}

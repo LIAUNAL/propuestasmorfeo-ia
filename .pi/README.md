@@ -79,7 +79,10 @@ generator has no project-specific knowledge):
   kit's copy otherwise. A server name that `.mcp.json` declares belongs to the
   generated file; a server that exists only in `.pi/mcp.json` (for example one
   added with `pi mcp add -l`) is preserved, so `marco upgrade` never deletes
-  local additions. An entry carrying `auth` is refused with an error instead of
+  local additions. The one exception is an entry an older kit shipped and the
+  framework has since retired (`retired_mcp_servers` in `gen-pi.rules.json`,
+  today the pre-v0.10.0 `codegraph` server): it is removed while it still
+  equals the shipped value, and kept if you customized it. An entry carrying `auth` is refused with an error instead of
   copied, because Pi accepts `auth` only in the user-level `~/.pi/agent/mcp.json`
   and would drop that server from a project file.
 - **Interactive-session note** injected at the top of `/propuesta`: the

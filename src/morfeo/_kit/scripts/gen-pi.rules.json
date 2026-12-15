@@ -273,6 +273,10 @@
     "Pi's default tool set for an agent with no `tools:` frontmatter key is assumed (not verified here) to include MCP access, which bibliografo-propuesta needs for openalex/semanticscholar/crossref. If a ported agent reports no MCP tools, add an explicit `tools` value for it in tools_map instead of narrowing the others.",
     "`.pi/mcp.json` is generated from the target project's `.mcp.json` (the kit copy is the fallback), because Pi reads project MCP servers only from `.pi/mcp.json` and never from `.mcp.json`. A name declared in `.mcp.json` is owned by the generator; a server that exists only in the local `.pi/mcp.json` is preserved, so `pi mcp add -l` additions survive `marco init/upgrade`; an `auth` entry is refused because Pi reads it only from the user-level mcp.json. The `.mcp.json` filename mentioned in agent prose is still left untouched."
   ],
+  "retired_mcp_servers": {
+    "codegraph": {"type": "stdio", "command": "codegraph", "args": ["serve", "--mcp"]}
+  },
+  "_retired_mcp_servers_note": "Entries older kits wrote into .pi/mcp.json and the framework no longer ships. gen-pi.py removes one only while it still equals the value listed here, so a server the operator customized under the same name is kept. codegraph was replaced by codebase-memory in v0.10.0 (issue #14).",
   "agent_models_source": {
     "_note": "Models and thinking levels are NOT mapped from the Claude tier here. They come from scripts/agent-models.json, keyed by AGENT, so the port can never inherit `claude-bridge/*` by accident. That file is the single source of truth for both the .pi/agents/*.md frontmatter and .pi/subagents.json, and /propuesta-init reconciles it against the operator's active gentle profile at session start.",
     "path": "scripts/agent-models.json"
