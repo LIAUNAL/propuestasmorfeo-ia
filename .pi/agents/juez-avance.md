@@ -1,7 +1,7 @@
 ---
 name: juez-avance
 description: Juez de avance. Puntúa de 0 a 100 la propuesta de la corrida activa hasta una etapa del tablero (arbol, novedad o final, la propuesta completa) y deja el resumen de la idea, los puntos fuertes, los puntos débiles con su acción sugerida y las alertas, validados y registrados por scripts/juez_avance.py. Es asesor; no cambia el veredicto del revisor.
-model: nan/glm5.3-flash
+model: openai/gpt-6-sol
 thinking: medium
 ---
 

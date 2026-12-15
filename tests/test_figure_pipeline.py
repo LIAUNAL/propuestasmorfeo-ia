@@ -589,6 +589,13 @@ class TestAgentModelReconciliation(unittest.TestCase):
     CHECKER = REPO_ROOT / "scripts" / "check-agent-models.py"
 
     @staticmethod
+    def _agent_model(agent: str) -> str:
+        source = json.loads(
+            (REPO_ROOT / "scripts" / "agent-models.json").read_text(encoding="utf-8")
+        )
+        return source["tiers"][source["agents"][agent]]["model"]
+
+    @staticmethod
     def _tier_models() -> list[str]:
         source = json.loads(
             (REPO_ROOT / "scripts" / "agent-models.json").read_text(encoding="utf-8")
@@ -642,8 +649,8 @@ class TestAgentModelReconciliation(unittest.TestCase):
         profiles.write_text(json.dumps({
             "kind": "gentle-pi.agent_model_profiles", "version": 1, "active": "test",
             "profiles": {"test": {
-                "orchestrator": {"model": "nan/deepseek-v4-flash", "thinking": "high"},
-                "sdd-spec": {"model": "nan/glm5.3-flash", "thinking": "high"},
+                f"agent-{n}": {"model": model, "thinking": "high"}
+                for n, model in enumerate(self._tier_models())
             }},
         }, indent=2) + "\n", encoding="utf-8")
         return project, profiles
@@ -663,7 +670,7 @@ class TestAgentModelReconciliation(unittest.TestCase):
     def test_a_tier_model_pi_cannot_reach_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             project, profiles = self._fixture(tmp)
-            res = self._run(project, profiles, pi_models=["nan/deepseek-v4-flash"])
+            res = self._run(project, profiles, pi_models=self._tier_models()[:1])
             self.assertNotEqual(res.returncode, 0)
             report = json.loads(res.stdout)
             self.assertTrue(
@@ -688,7 +695,8 @@ class TestAgentModelReconciliation(unittest.TestCase):
             target = project / ".pi" / "agents" / "revisor.md"
             target.write_text(
                 target.read_text(encoding="utf-8").replace(
-                    "model: nan/glm5.3-flash", "model: claude-bridge/claude-sonnet-5"
+                    f"model: {self._agent_model('revisor')}",
+                    "model: claude-bridge/claude-sonnet-5",
                 ),
                 encoding="utf-8",
             )

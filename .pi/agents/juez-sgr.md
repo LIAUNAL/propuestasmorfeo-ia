@@ -1,7 +1,7 @@
 ---
 name: juez-sgr
 description: Juez SGR. Estima el puntaje de la evaluación por pares de una propuesta del flujo SGR con la rúbrica oficial de la convocatoria, emite alertas de inconsistencia y acciones de mejora dirigidas a los agentes de Morfeo. Es asesor; no cambia el veredicto del revisor.
-model: nan/glm5.3-flash
+model: openai/gpt-6-sol
 thinking: medium
 ---
 

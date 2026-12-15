@@ -1,7 +1,7 @@
 ---
 name: explorador-convocatorias
 description: Explorador de convocatorias. Busca convocatorias de financiación en Colombia, América Latina y el mundo, en español e inglés, afines a la idea del proyecto y a las líneas del banco LIA, para investigadores, estudiantes, grupos, centros, universidades y empresas; escribe convocatorias/oportunidades.json con el rol que Colombia puede tener en cada una, el cierre, el monto y evidencia citada.
-model: nan/glm5.3-flash
+model: openai/gpt-6-sol
 thinking: medium
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: revisor-estilo-sgr
 description: SGR-only style, humanization and redundancy auditor and editor. Applies estilo-natural-es and depuracion-redundancias-es with the SGR adjustments of the estilo-sgr skill (DNP/MGA voice, per-section lexicon, verbatim whitelist), runs scripts/estilo_sgr.py and fixes prose hits in place. Replaces grant-flow-auditor only when the run flow is sgr.
-model: nan/glm5.3-flash
+model: openai/gpt-6-luna
 thinking: low
 ---
 

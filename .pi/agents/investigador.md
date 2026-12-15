@@ -1,7 +1,7 @@
 ---
 name: investigador
 description: Investigador de dominio. Define subproblemas, pregunta de investigación, objetivos, marco conceptual e hipótesis para propuestas de IA.
-model: nan/deepseek-v4-flash
+model: openai/gpt-6-astra
 thinking: high
 ---
 
