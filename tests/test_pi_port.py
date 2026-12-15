@@ -166,6 +166,41 @@ class TestPiProjectMcpConfig(unittest.TestCase):
             )
             self.assertEqual(set(self.source_servers) - set(servers), set())
 
+    def _regenerate_over(self, stale_servers: dict) -> dict:
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "proj"
+            (project / ".pi").mkdir(parents=True)
+            shutil.copy2(MCP_SOURCE, project / ".mcp.json")
+            (project / ".pi" / "mcp.json").write_text(
+                json.dumps({"mcpServers": stale_servers}, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            res = _run_generator(project)
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            return _load_json(project / ".pi" / "mcp.json")["mcpServers"]
+
+    def test_the_retired_codegraph_entry_is_dropped_on_upgrade(self):
+        """Projects created before v0.10.0 carry the `codegraph` entry the
+        framework itself shipped; the merge must not keep it alive next to
+        `codebase-memory`."""
+        servers = self._regenerate_over({
+            "codegraph": {"type": "stdio", "command": "codegraph",
+                          "args": ["serve", "--mcp"]},
+        })
+        self.assertNotIn(
+            "codegraph", servers,
+            "la entrada codegraph que el marco ya retiró sobrevivió al upgrade",
+        )
+        self.assertEqual(set(servers), set(self.source_servers))
+
+    def test_a_customized_codegraph_entry_is_kept(self):
+        """Only the exact entry the framework shipped is retired: an operator's
+        own server under the same name is a local addition and survives."""
+        own = {"type": "stdio", "command": "codegraph",
+               "args": ["serve", "--mcp", "--path", "/src/app"]}
+        servers = self._regenerate_over({"codegraph": own})
+        self.assertEqual(servers.get("codegraph"), own)
+
     def test_a_server_with_a_global_only_key_is_refused(self):
         """Pi rejects `auth` outside the user-level file, so the port must not
         copy such an entry into a project file."""
