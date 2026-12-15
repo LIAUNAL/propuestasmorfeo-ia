@@ -17,12 +17,12 @@
         "banco-lia-mcp"
       ]
     },
-    "codegraph": {
+    "codebase-memory": {
       "type": "stdio",
-      "command": "codegraph",
+      "command": "npx",
       "args": [
-        "serve",
-        "--mcp"
+        "-y",
+        "codebase-memory-mcp@0.13.0"
       ]
     },
     "consensus": {

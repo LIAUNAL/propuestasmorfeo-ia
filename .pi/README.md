@@ -94,7 +94,7 @@ the Pi port.
 ## Requirements
 
 `.mcp.json` declares the MCP servers the pipeline uses, including
-`codegraph` (**codebase-memory**, `codegraph serve --mcp`), which the
+`codebase-memory` (`npx -y codebase-memory-mcp@<version>`), which the
 dispatcher calls for the run's two graph indexes, and the bibliographic servers
 the `bibliografo-propuesta` and `investigador` agents query. Pi reads project
 servers only from `.pi/mcp.json`, which `gen-pi.py` generates from that same

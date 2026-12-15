@@ -12,7 +12,7 @@ All dependencies needed to run the multi-agent framework, build the knowledge gr
 | **npm / npx** | 10+ | MCP server fetching | bundled with Node |
 | **TeX Live** | 2024+ | LaTeX compilation (pdflatex + bibtex) | `brew install --cask mactex` |
 | **git** | 2.40+ | Version control | `brew install git` |
-| **codegraph** | 1.2+ | **codebase-memory** knowledge-graph MCP server (required: `.mcp.json`'s `codegraph` server invokes this binary as `codegraph serve --mcp`) | `npm i -g @colbymchenry/codegraph` |
+| **codebase-memory-mcp** | 0.13.0 (pinned) | **codebase-memory** knowledge-graph MCP server (required: `.mcp.json`'s `codebase-memory` server runs it as `npx -y codebase-memory-mcp@0.13.0`; it indexes Markdown as documents with one node per heading) | fetched by `npx` on first start, no global install needed |
 | **engram** (opcional) | 1.18+ | Persistent memory MCP server / acelerador opcional de caché en disco (el pipeline opera 100% de forma autónoma en disco sin depender de Engram) | `brew install gentleman-programming/tap/engram` |
 | **gentle-ai** (recommended) | 1.43+ | SDD workflow orchestration, skill registry, model-assignment dispatch for `/sdd-*` commands | `brew install gentleman-programming/tap/gentle-ai` |
 | **OpenCode** (optional) | — | Secondary runtime for `.opencode/agents/` + `.opencode/commands/propuesta.md` (generated from `.claude/` via `scripts/gen-opencode.py`, stdlib-only, no new Python deps); interactive session required — gates don't work under `opencode run` headless | see [opencode.ai](https://opencode.ai) |
@@ -47,15 +47,15 @@ Skip them only if you never feed PDFs or Office documents to a run:
 fallbacks are macOS-only.
 
 **Scope note:** nothing *else* in the pipeline needs Python packages. The
-knowledge-graph layer is `codebase-memory` (the `codegraph` MCP server, a Node
-binary — see section 1), not a Python library, and every framework script is
+knowledge-graph layer is `codebase-memory` (the `codebase-memory` MCP server,
+a native binary fetched by `npx`, see section 1), not a Python library, and every framework script is
 stdlib-only: `plantilla/scripts/compile_tikz.py`,
 `plantilla/scripts/prep_docx.py`, `scripts/marco_cli.py`, and the three
 runtime generators import nothing from this file.
 
 ## 3. Node.js / MCP servers
 
-All MCP servers run via `npx -y` (fetched on demand, no global install needed). The registered MCP servers in `.mcp.json` include literature search servers (`consensus`, `arxiv`, `crossref`, `openalex`, `pubmed`, `semanticscholar`), `codegraph` for knowledge graphs, and optionally `engram` (which is non-blocking and optional; all agents fall back cleanly to local files if Engram is absent):
+All MCP servers run via `npx -y` (fetched on demand, no global install needed). The registered MCP servers in `.mcp.json` include literature search servers (`consensus`, `arxiv`, `crossref`, `openalex`, `pubmed`, `semanticscholar`), `codebase-memory` for knowledge graphs, and optionally `engram` (which is non-blocking and optional; all agents fall back cleanly to local files if Engram is absent):
 
 | Server | npm package | Purpose |
 |--------|-------------|---------|
@@ -65,6 +65,7 @@ All MCP servers run via `npx -y` (fetched on demand, no global install needed). 
 | **pubmed** | `@cyanheads/pubmed-mcp-server` | PubMed/PMC search, full-text, MeSH |
 | **semantic scholar** | `@xbghc/semanticscholar-mcp` | Paper search, citations, recommendations |
 | **context7** | `@upstash/context7-mcp` | Library documentation lookup |
+| **codebase-memory** | `codebase-memory-mcp@0.13.0` | Knowledge graph of the papers and vault Markdown corpora |
 
 ## 4. LaTeX packages (TeX Live)
 
@@ -102,8 +103,11 @@ pdflatex main.tex
 
 ## 5. Knowledge graph (codebase-memory)
 
-The pipeline's graph layer is the `codegraph` MCP server declared in
-`.mcp.json`. The dispatcher calls it with MCP tools (`index_repository`,
+The pipeline's graph layer is the `codebase-memory` MCP server declared in
+`.mcp.json` (`npx -y codebase-memory-mcp@0.13.0`). CodeGraph
+(`codegraph serve --mcp`) is not a substitute: it indexes source code only,
+reports Markdown corpora as "No supported source files found", and exposes
+none of the tools below. The dispatcher calls it with MCP tools (`index_repository`,
 `get_architecture`, `search_graph`, `query_graph`, `check_index_coverage`,
 `delete_project`) — never a CLI binary through Bash, and never with an API
 key.
@@ -116,7 +120,7 @@ Two indexes per run, both scoped to the run's own corpus directory:
 | `<run-id>-vault` | `<RUN_ROOT>/artefactos/vault` | `grafos/vault-graph-report.md` |
 
 Two verified constraints drive that shape:
-- `codegraph` honors `.gitignore`, and all run content is gitignored, so a
+- `codebase-memory` honors `.gitignore`, and all run content is gitignored, so a
   root-level index reports the corpus as `not_indexed` /
   `reason: "gitignore"`. Indexing the corpus directory **as its own root**
   bypasses the parent `.gitignore`.
@@ -172,5 +176,6 @@ deterministically with `Grep`.
 │   #    artefactos/insumos.md, artefactos/estado_propuesta.md,
 │   #    artefactos/guia_ajustada_TDR.md, artefactos/pipeline/,
 │   #    artefactos/scoping/, grafos/*.md)
-└── .codegraph/               # codebase-memory index database (gitignored)
+└── .codegraph/               # optional CodeGraph index for developing the framework (gitignored);
+                              # codebase-memory keeps its run indexes in ~/.cache/codebase-memory-mcp/
 ```

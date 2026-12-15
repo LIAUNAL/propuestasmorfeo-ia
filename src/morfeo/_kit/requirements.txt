@@ -5,8 +5,8 @@
 # Scope note: the framework's own Python scripts are stdlib-only
 # (plantilla/scripts/compile_tikz.py, plantilla/scripts/prep_docx.py,
 # scripts/gen-opencode.py, scripts/gen-pi.py). The knowledge-graph layer is
-# NOT Python anymore: it is codebase-memory, the `codegraph` MCP server
-# (npm: @colbymchenry/codegraph), see REQUIREMENTS.md section 1.
+# NOT Python anymore: it is codebase-memory, the `codebase-memory` MCP server
+# (npm: codebase-memory-mcp, run through npx), see REQUIREMENTS.md section 1.
 #
 # Everything below is OPTIONAL and only useful for local, manual conversion of
 # user inputs dropped into a run's insumos/ (PDF/DOCX). scripts/pdf_to_md.py
