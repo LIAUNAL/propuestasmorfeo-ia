@@ -61,7 +61,7 @@ All MCP servers run via `npx -y` (fetched on demand, no global install needed). 
 |--------|-------------|---------|
 | **arxiv** | `@cyanheads/arxiv-mcp-server` | arXiv paper search & full-text |
 | **crossref** | `@botanicastudios/crossref-mcp` | DOI metadata, references, funders |
-| **openalex** | `@cyanheads/openalex-mcp-server` | Scholarly catalog, citation graphs |
+| **openalex** | `@cyanheads/openalex-mcp-server` | Scholarly catalog, citation graphs. Starts without a key; export `OPENALEX_API_KEY` in your own shell (never in `.mcp.json`, which is public) to join the polite pool |
 | **pubmed** | `@cyanheads/pubmed-mcp-server` | PubMed/PMC search, full-text, MeSH |
 | **semantic scholar** | `@xbghc/semanticscholar-mcp` | Paper search, citations, recommendations |
 | **context7** | `@upstash/context7-mcp` | Library documentation lookup |

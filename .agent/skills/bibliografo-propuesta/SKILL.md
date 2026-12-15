@@ -402,7 +402,7 @@ across sources for accuracy and to enrich metadata (DOIs, abstracts, citations).
 
 | Source | MCP server | Key tools (verified against the installed package) |
 |--------|-----------|-----------|
-| OpenAlex (270M+ works, filters by year/quartile, 1-hop citation graph) | `openalex` | `openalex_resolve_name`, `openalex_search_entities`, `openalex_analyze_trends`, `openalex_get_citation_graph` (one hop from a seed work: `cites`/`cited_by`/`related_to`, stackable with filters like `publication_year`/`is_oa` — a Connected-Papers-style relation, not a multi-hop map), `openalex_describe_fields`. Requires `OPENALEX_API_KEY` (an email, not a real key) set in `.mcp.json`. |
+| OpenAlex (270M+ works, filters by year/quartile, 1-hop citation graph) | `openalex` | `openalex_resolve_name`, `openalex_search_entities`, `openalex_analyze_trends`, `openalex_get_citation_graph` (one hop from a seed work: `cites`/`cited_by`/`related_to`, stackable with filters like `publication_year`/`is_oa` — a Connected-Papers-style relation, not a multi-hop map), `openalex_describe_fields`. Works without a key; an optional `OPENALEX_API_KEY` exported in the operator's shell joins OpenAlex's polite pool. |
 | Crossref (DOI metadata lookup) | `crossref` | `searchByTitle`, `searchByAuthor`, `getWorkByDOI` (`@botanicastudios/crossref-mcp`). No combined-keyword search and **no outgoing-references tool** — use `getWorkByDOI` only to enrich/verify a DOI already found via OpenAlex/Semantic Scholar. |
 | Semantic Scholar (citation counts, recommendations) | `semanticscholar` | `search_papers`, `get_paper`, `get_paper_citations`, `get_paper_references`, `get_recommendations`, `batch_get_papers` (resuelve/verifica hasta 500 IDs por llamada) (plus `search_authors`, `get_author`, `get_author_papers`). |
 | PubMed / Europe PMC (biomedical + preprints, full text) | `pubmed` | `pubmed_search_articles`, `pubmed_fetch_articles`, `pubmed_fetch_fulltext`, `pubmed_format_citations` (`@cyanheads/pubmed-mcp-server`). **No separate `pubmed_europepmc_search` tool** — Europe PMC/PMC/Unpaywall full text is covered by `pubmed_fetch_fulltext`, not a dedicated search tool. |
@@ -424,10 +424,11 @@ across sources for accuracy and to enrich metadata (DOIs, abstracts, citations).
   inferring quartile by cross-checking OpenAlex/Semantic Scholar manually.
 - **Full text / verification:** use `webfetch` on a paper's DOI URL or publisher
   page to confirm abstracts/details when MCP metadata is incomplete.
-- These servers are free; rate limits are anonymous-level except OpenAlex,
-  which requires `OPENALEX_API_KEY` (an email address for its polite pool,
-  set in `.mcp.json`) just to start. If a server errors with rate-limit
-  (429), back off and retry, and tell the Orchestrator.
+- These servers are free and start without credentials; rate limits are
+  anonymous-level unless the operator exports `OPENALEX_API_KEY` in their own
+  shell for OpenAlex's polite pool (never in `.mcp.json`, which is public).
+  If a server errors with rate-limit (429), back off and retry, and tell the
+  Orchestrator.
 - Never fabricate references. Every BibTeX entry must trace to a real record
   returned by these tools or to user-provided insumos.
 

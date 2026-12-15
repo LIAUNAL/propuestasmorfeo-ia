@@ -17,10 +17,7 @@
     "openalex": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@cyanheads/openalex-mcp-server"],
-      "env": {
-        "OPENALEX_API_KEY": "carlos.perez624@yahoo.com"
-      }
+      "args": ["-y", "@cyanheads/openalex-mcp-server"]
     },
     "semanticscholar": {
       "type": "stdio",

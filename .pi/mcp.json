@@ -59,10 +59,7 @@
       "args": [
         "-y",
         "@cyanheads/openalex-mcp-server"
-      ],
-      "env": {
-        "OPENALEX_API_KEY": "carlos.perez624@yahoo.com"
-      }
+      ]
     },
     "pubmed": {
       "type": "stdio",
