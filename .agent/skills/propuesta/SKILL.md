@@ -95,16 +95,19 @@ flujo `base` nada cambia: sigue `grant-flow-auditor`. El inventario
 (`src/morfeo/core/pipeline_units.py`, `AGENT_REPLACEMENTS_FLUJO`) aplica el
 mismo reemplazo, así que el tablero muestra el agente que de verdad corre.
 
-## Cómo usar `codebase-memory` (MCP `codegraph`)
+## Cómo usar `codebase-memory` (MCP `codebase-memory`)
 
 Este pipeline mantiene vistas de grafo sobre sus propios artefactos (el
 corpus de papers de scoping y el mirror Obsidian del vault) con
-**codebase-memory** — el servidor MCP `codegraph` declarado en `.mcp.json`
-(`codegraph serve --mcp`). No hay binario que invocar por Bash ni API key
-que pedir: son llamadas a herramientas MCP. Si en algún punto de esta
-corrida sientes la tentación de pedirle al usuario una API key para indexar,
-es una señal de que estás inventando un flujo que no existe: detente y usa
-las herramientas MCP de abajo.
+**codebase-memory**, el servidor MCP `codebase-memory` declarado en
+`.mcp.json` (`npx -y codebase-memory-mcp@<versión>`). Indexa cada archivo
+Markdown como un nodo `document` y cada encabezado como un nodo de sección.
+No hay binario que invocar por Bash ni API key que pedir: son llamadas a
+herramientas MCP. No lo confundas con CodeGraph (`codegraph serve --mcp`),
+que indexa código fuente, no Markdown, y no expone `index_repository`.
+Si en algún punto de esta corrida sientes la tentación de pedirle al usuario
+una API key para indexar, es una señal de que estás inventando un flujo que
+no existe: detente y usa las herramientas MCP de abajo.
 
 Herramientas que usa el DISPATCHER (nunca un subagente: `revisor` solo tiene
 Read/Grep/Glob, sin acceso MCP):

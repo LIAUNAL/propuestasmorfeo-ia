@@ -371,7 +371,7 @@ def build_mcp_config(rules: dict) -> tuple[str, str] | None:
     Pi reads project MCP servers from `<cwd>/.pi/mcp.json` and never from
     `.mcp.json`, which is Claude Code's convention: without this file the
     pipeline's retrieval servers (openalex, semanticscholar, crossref, pubmed,
-    arxiv, consensus) and codegraph are invisible inside Pi.
+    arxiv, consensus) and codebase-memory are invisible inside Pi.
 
     Merge semantics: a server name that `.mcp.json` declares is owned by this
     generator, and a server that exists only in `.pi/mcp.json` is preserved, so

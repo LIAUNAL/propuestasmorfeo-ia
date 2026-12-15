@@ -16,7 +16,7 @@ python3 scripts/gen-pi.py --root DIR # write DIR/.pi (used by `marco init`)
 | `.pi/prompts/*.md` (15 files) | `.claude/commands/*.md` | Prompt templates exposed as `/propuesta`, `/propuesta-init`, `/propuesta-insumos`, `/propuesta-analizar`, `/propuesta-continuar`, `/propuesta-exportar`, `/propuesta-limpiar`, `/propuesta-juez`, `/propuesta-juez-avance`, `/propuesta-novedad`, `/propuesta-traducir`, `/propuesta-convocatorias`, `/compilar-pdf`, `/compilar-docx`, plus the frontmatter-less `_propuesta-steps.md` step table they reference |
 | `.pi/skills/**/SKILL.md` (6 files) | `.claude/skills/**/SKILL.md` | Project skills, advertised by name+description and loadable with `/skill:estilo-natural-es`, `/skill:depuracion-redundancias-es`, `/skill:estilo-natural-en`, `/skill:depuracion-redundancias-en`, `/skill:constelacion-sota` or `/skill:estilo-sgr` |
 | `.pi/subagents.json` | `scripts/agent-models.json` | Project-scope subagent profile store: the model and thinking level each of the 17 agents actually runs on |
-| `.pi/mcp.json` | `.mcp.json` (merged with any server only this file declares) | Project MCP servers. Pi reads them **only** from here, so this file is what makes `codegraph`, `openalex`, `semanticscholar`, `crossref`, `pubmed`, `arxiv` and `consensus` reachable inside Pi |
+| `.pi/mcp.json` | `.mcp.json` (merged with any server only this file declares) | Project MCP servers. Pi reads them **only** from here, so this file is what makes `codebase-memory`, `openalex`, `semanticscholar`, `crossref`, `pubmed`, `arxiv` and `consensus` reachable inside Pi |
 
 All of these paths are Pi's documented project-level resource directories (Pi's
 own `docs/configuration.md`, "Project `.pi` directory"), so no setup step and no
@@ -94,7 +94,7 @@ the Pi port.
 ## Requirements
 
 `.mcp.json` declares the MCP servers the pipeline uses, including
-`codegraph` (**codebase-memory**, `codegraph serve --mcp`), which the
+`codebase-memory` (`npx -y codebase-memory-mcp@<version>`), which the
 dispatcher calls for the run's two graph indexes, and the bibliographic servers
 the `bibliografo-propuesta` and `investigador` agents query. Pi reads project
 servers only from `.pi/mcp.json`, which `gen-pi.py` generates from that same

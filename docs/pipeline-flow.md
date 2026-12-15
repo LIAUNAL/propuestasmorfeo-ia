@@ -16,7 +16,7 @@ alineado a las 18 secciones canónicas (las 16 de `guiaProyectosIA_Agente.md` m�
   byte de cifras, fechas y citas), no de cumplimiento, y no reemplaza al
   `revisor`.
 - **Casillas azules**: las tres vistas de conocimiento — dos índices de
-  `codebase-memory` (papers y vault, servidor MCP `codegraph`) más el registro
+  `codebase-memory` (papers y vault, servidor MCP `codebase-memory`) más el registro
   del pipeline (archivos de evento, sin indexar) — que corren en paralelo al
   flujo principal, no como un paso secuencial más.
 - Fuente editable: [`pipeline-flow.mmd`](./pipeline-flow.mmd).

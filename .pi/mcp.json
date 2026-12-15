@@ -17,12 +17,12 @@
         "banco-lia-mcp"
       ]
     },
-    "codegraph": {
+    "codebase-memory": {
       "type": "stdio",
-      "command": "codegraph",
+      "command": "npx",
       "args": [
-        "serve",
-        "--mcp"
+        "-y",
+        "codebase-memory-mcp@0.13.0"
       ]
     },
     "consensus": {
@@ -59,10 +59,7 @@
       "args": [
         "-y",
         "@cyanheads/openalex-mcp-server"
-      ],
-      "env": {
-        "OPENALEX_API_KEY": "carlos.perez624@yahoo.com"
-      }
+      ]
     },
     "pubmed": {
       "type": "stdio",

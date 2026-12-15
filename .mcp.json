@@ -1,9 +1,9 @@
 {
   "mcpServers": {
-    "codegraph": {
+    "codebase-memory": {
       "type": "stdio",
-      "command": "codegraph",
-      "args": ["serve", "--mcp"]
+      "command": "npx",
+      "args": ["-y", "codebase-memory-mcp@0.13.0"]
     },
     "engram": {
       "type": "stdio",
@@ -17,10 +17,7 @@
     "openalex": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@cyanheads/openalex-mcp-server"],
-      "env": {
-        "OPENALEX_API_KEY": "carlos.perez624@yahoo.com"
-      }
+      "args": ["-y", "@cyanheads/openalex-mcp-server"]
     },
     "semanticscholar": {
       "type": "stdio",

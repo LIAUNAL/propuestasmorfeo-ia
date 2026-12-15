@@ -204,13 +204,14 @@ reemplaza a `grant-flow-auditor` antes de cada `revisor`.
    conflicto entre `artefactos/vault/` y `redaccion/`, `redaccion/` (LaTeX)
    manda.
 10. **Grafo de conocimiento (`codebase-memory`):** la capa de grafo es el
-   servidor MCP `codegraph` declarado en `.mcp.json` (`codegraph serve
-   --mcp`), no una CLI ni una API key. El dispatcher mantiene dos índices por
+   servidor MCP `codebase-memory` declarado en `.mcp.json` (`npx -y
+   codebase-memory-mcp@<versión>`), no una CLI ni una API key. El
+   dispatcher mantiene dos índices por
    corrida — `<run-id>-papers` sobre `artefactos/scoping/papers` y
    `<run-id>-vault` sobre `artefactos/vault` — y escribe los reportes
    derivados en `grafos/papers-graph-report.md` y
    `grafos/vault-graph-report.md`. Dos restricciones verificadas
-   fijan esa forma: `codegraph` respeta `.gitignore` (y todo el contenido de
+   fijan esa forma: `codebase-memory` respeta `.gitignore` (y todo el contenido de
    una corrida está gitignoreado), así que cada corpus se indexa **como raíz
    propia** con `repo_path` absoluto; y las negaciones `!ruta` de `.cbmignore`
    no revierten `.gitignore`, aunque `.cbmignore` sí sirve para excluir ruido

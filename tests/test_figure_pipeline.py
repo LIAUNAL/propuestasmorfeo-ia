@@ -588,11 +588,43 @@ class TestAgentModelReconciliation(unittest.TestCase):
 
     CHECKER = REPO_ROOT / "scripts" / "check-agent-models.py"
 
-    def _run(self, project: Path, profiles: Path):
+    @staticmethod
+    def _tier_models() -> list[str]:
+        source = json.loads(
+            (REPO_ROOT / "scripts" / "agent-models.json").read_text(encoding="utf-8")
+        )
+        return sorted({tier["model"] for tier in source["tiers"].values()})
+
+    def _path_with_pi(self, models: list[str] | None) -> str:
+        """A PATH whose only `pi` is a stub listing `models`, or no `pi` at all.
+
+        The checker asks `pi --list-models` which models are reachable. Using the
+        operator's real `pi` made these tests depend on the providers configured
+        on the machine that runs them, so each test now states that list.
+        """
+        bin_dir = Path(tempfile.mkdtemp(prefix="fake-pi-"))
+        self.addCleanup(shutil.rmtree, bin_dir, True)
+        if models is not None:
+            rows = "\n".join(
+                "{}  {}  128K  32K".format(*model.split("/", 1)) for model in models
+            )
+            stub = bin_dir / "pi"
+            stub.write_text(
+                "#!/bin/sh\n"
+                f"printf 'provider  model  context  max-out\\n{rows}\\n'\n",
+                encoding="utf-8",
+            )
+            stub.chmod(0o755)
+        return str(bin_dir)
+
+    def _run(self, project: Path, profiles: Path, pi_models: list[str] | None = ...):
+        if pi_models is ...:
+            pi_models = self._tier_models()
+        env = {**os.environ, "PATH": self._path_with_pi(pi_models)}
         return subprocess.run(
             [sys.executable, str(self.CHECKER), "--project", str(project),
              "--profiles", str(profiles), "--json"],
-            capture_output=True, text=True,
+            capture_output=True, text=True, env=env,
         )
 
     def _fixture(self, tmp: str) -> tuple[Path, Path]:
@@ -617,17 +649,38 @@ class TestAgentModelReconciliation(unittest.TestCase):
         return project, profiles
 
     def test_the_real_repository_reconciles(self):
-        res = subprocess.run(
-            [sys.executable, str(self.CHECKER), "--project", str(REPO_ROOT),
-             "--json"],
-            capture_output=True, text=True,
-        )
+        """The committed tables agree with each other, whatever the machine has.
+
+        Reachability and the active profile belong to the operator's machine;
+        `/propuesta-init` checks them there. This test pins the repository.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            res = self._run(REPO_ROOT, Path(tmp) / "no-profiles.json")
         report = json.loads(res.stdout)
         self.assertEqual(res.returncode, 0, report["problems"])
         self.assertEqual(report["verdict"], "PASS")
-        if report["active_profile_providers"]:
-            self.assertEqual(report["framework_providers"],
-                             report["active_profile_providers"])
+
+    def test_a_tier_model_pi_cannot_reach_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project, profiles = self._fixture(tmp)
+            res = self._run(project, profiles, pi_models=["nan/deepseek-v4-flash"])
+            self.assertNotEqual(res.returncode, 0)
+            report = json.loads(res.stdout)
+            self.assertTrue(
+                any("pi --list-models" in problem for problem in report["problems"]),
+                report["problems"],
+            )
+
+    def test_without_pi_reachability_is_a_note_not_a_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project, profiles = self._fixture(tmp)
+            res = self._run(project, profiles, pi_models=None)
+            report = json.loads(res.stdout)
+            self.assertEqual(report["verdict"], "PASS", report["problems"])
+            self.assertTrue(
+                any("alcanzabilidad NO se verificó" in note for note in report["notes"]),
+                report["notes"],
+            )
 
     def test_a_frontmatter_that_disagrees_with_the_source_of_truth_fails(self):
         with tempfile.TemporaryDirectory() as tmp:

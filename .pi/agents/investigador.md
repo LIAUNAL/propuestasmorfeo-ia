@@ -756,8 +756,8 @@ plus `webfetch`:
 
 - `openalex` — `openalex_resolve_name`, `openalex_search_entities`,
   `openalex_analyze_trends`, `openalex_get_citation_graph` (one hop from a
-  seed work: `cites`/`cited_by`/`related_to` — breadth, recency; requires
-  `OPENALEX_API_KEY`, an email, in `.mcp.json`). For deeper multi-hop
+  seed work: `cites`/`cited_by`/`related_to` — breadth, recency; an optional
+  `OPENALEX_API_KEY` in the operator's shell raises the rate limit). For deeper multi-hop
   reference-list traversal, use `semanticscholar`'s
   `get_paper_citations`/`get_paper_references` instead.
 - `semanticscholar` — `search_papers`, `get_paper`, `get_paper_citations`,

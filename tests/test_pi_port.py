@@ -7,7 +7,7 @@ Three defect classes lived in `.pi/` because nothing asserted them.
 (its own `extensions/mcp/config.js`), never from `.mcp.json`, which is Claude
 Code's convention. The port shipped `.mcp.json` only, so inside Pi the pipeline
 lost six servers (consensus, openalex, semanticscholar, crossref, pubmed,
-arxiv); codegraph, engram and context7 happened to work only because this
+arxiv); the graph server, engram and context7 happened to work only because this
 machine's user-level `~/.pi/agent/mcp.json` declares them too. A fresh clone or
 another workstation would have lost the bibliographic retrieval tools silently.
 
