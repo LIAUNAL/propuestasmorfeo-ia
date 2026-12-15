@@ -205,9 +205,8 @@ reemplaza a `grant-flow-auditor` antes de cada `revisor`.
    manda.
 10. **Grafo de conocimiento (`codebase-memory`):** la capa de grafo es el
    servidor MCP `codebase-memory` declarado en `.mcp.json` (`npx -y
-   codebase-memory-mcp@<versión>`), no una CLI ni una API key. Indexa cada
-   Markdown como documento con un nodo por encabezado; CodeGraph no sirve
-   para esto porque no indexa Markdown. El dispatcher mantiene dos índices por
+   codebase-memory-mcp@<versión>`), no una CLI ni una API key. El
+   dispatcher mantiene dos índices por
    corrida — `<run-id>-papers` sobre `artefactos/scoping/papers` y
    `<run-id>-vault` sobre `artefactos/vault` — y escribe los reportes
    derivados en `grafos/papers-graph-report.md` y
