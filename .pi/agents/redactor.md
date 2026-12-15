@@ -1,7 +1,7 @@
 ---
 name: redactor
 description: Redactor técnico. Redacta las secciones narrativas de la propuesta en el idioma de la corrida (español o inglés) siguiendo las instrucciones párrafo a párrafo de la guía.
-model: nan/deepseek-v4-flash
+model: openai/gpt-6-astra
 thinking: high
 ---
 

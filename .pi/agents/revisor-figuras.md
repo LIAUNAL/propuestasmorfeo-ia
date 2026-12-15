@@ -1,7 +1,7 @@
 ---
 name: revisor-figuras
 description: Revisor de figuras. Emite el juicio visual que un script no puede dar (escala, legibilidad, centrado y armonía) sobre las figuras ya validadas mecánicamente.
-model: nan/glm5.3-flash
+model: openai/gpt-6-luna
 thinking: low
 tools: read, grep, find
 ---

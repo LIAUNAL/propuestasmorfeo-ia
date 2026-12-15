@@ -2,83 +2,84 @@
   "_generated_by": "scripts/gen-pi.py",
   "_source_of_truth": "scripts/agent-models.json",
   "_reconciled_against": {
-    "gentle_profile": "andres_nan",
+    "gentle_profile": "openai_balanced_pi",
     "profiles_store": "~/.pi/gentle-ai/profiles.json",
     "verified_with": "pi --list-models",
-    "date": "2026-09-30",
+    "date": "2026-12-14",
+    "_provider_note": "The profile names its models `openai-codex/gpt-6-*`, but Pi is authenticated with `openai` only and `pi --list-models` lists the same models as `openai/gpt-6-*`, so the tiers use the ids Pi can reach. Tier roles follow the profile: astra for the orchestrator and judges, sol for workers and verification, luna for light tasks. The earlier `nan/*` provider is no longer the standard.",
     "_note": "/propuesta-init re-runs this reconciliation at session start: it reads the ACTIVE gentle profile, checks every model id below against `pi --list-models`, shows the table to the operator and rewrites this block (and the tiers, if the operator changes them) only after confirmation."
   },
-  "default_model": "nan/deepseek-v4-flash",
+  "default_model": "openai/gpt-6-astra",
   "default_effort": "high",
   "default_mode": "task",
   "stall_timeout_ms": 600000,
   "model_profiles": {
     "bibliografo-propuesta": {
-      "model": "nan/glm5.3-flash",
+      "model": "openai/gpt-6-sol",
       "effort": "medium"
     },
     "disenador-tikz": {
-      "model": "nan/glm5.3-flash",
+      "model": "openai/gpt-6-luna",
       "effort": "low"
     },
     "explorador-convocatorias": {
-      "model": "nan/glm5.3-flash",
+      "model": "openai/gpt-6-sol",
       "effort": "medium"
     },
     "grant-flow-auditor": {
-      "model": "nan/glm5.3-flash",
+      "model": "openai/gpt-6-luna",
       "effort": "low"
     },
     "insumos-observador": {
-      "model": "nan/glm5.3-flash",
+      "model": "openai/gpt-6-sol",
       "effort": "medium"
     },
     "investigador": {
-      "model": "nan/deepseek-v4-flash",
+      "model": "openai/gpt-6-astra",
       "effort": "high"
     },
     "juez-avance": {
-      "model": "nan/glm5.3-flash",
+      "model": "openai/gpt-6-sol",
       "effort": "medium"
     },
     "juez-sgr": {
-      "model": "nan/glm5.3-flash",
+      "model": "openai/gpt-6-sol",
       "effort": "medium"
     },
     "presupuestador": {
-      "model": "nan/deepseek-v4-flash",
+      "model": "openai/gpt-6-astra",
       "effort": "high"
     },
     "redactor": {
-      "model": "nan/deepseek-v4-flash",
+      "model": "openai/gpt-6-astra",
       "effort": "high"
     },
     "revisor": {
-      "model": "nan/glm5.3-flash",
+      "model": "openai/gpt-6-sol",
       "effort": "medium"
     },
     "revisor-estilo-sgr": {
-      "model": "nan/glm5.3-flash",
+      "model": "openai/gpt-6-luna",
       "effort": "low"
     },
     "revisor-figuras": {
-      "model": "nan/glm5.3-flash",
+      "model": "openai/gpt-6-luna",
       "effort": "low"
     },
     "revisor-redundancia": {
-      "model": "nan/glm5.3-flash",
+      "model": "openai/gpt-6-sol",
       "effort": "medium"
     },
     "revisor-traduccion": {
-      "model": "nan/glm5.3-flash",
+      "model": "openai/gpt-6-sol",
       "effort": "medium"
     },
     "tikz-optimizer": {
-      "model": "nan/glm5.3-flash",
+      "model": "openai/gpt-6-luna",
       "effort": "low"
     },
     "traductor": {
-      "model": "nan/deepseek-v4-flash",
+      "model": "openai/gpt-6-astra",
       "effort": "high"
     }
   }

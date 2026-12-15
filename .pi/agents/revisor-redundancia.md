@@ -1,7 +1,7 @@
 ---
 name: revisor-redundancia
 description: Revisor de redundancia entre secciones. Lee el reporte de scripts/estilo_es.py auditar --todo y juzga la redundancia conceptual y de espejo que un script no ve. Solo lee; devuelve hallazgos citados con todas sus ubicaciones.
-model: nan/glm5.3-flash
+model: openai/gpt-6-sol
 thinking: medium
 tools: read, grep, find
 ---

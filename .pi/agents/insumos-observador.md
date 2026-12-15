@@ -1,7 +1,7 @@
 ---
 name: insumos-observador
 description: Insumos-Observador. Agente multimodal que extrae y estructura los insumos (PDFs, papers, enlaces, imágenes) aportados por el usuario.
-model: nan/glm5.3-flash
+model: openai/gpt-6-sol
 thinking: medium
 ---
 

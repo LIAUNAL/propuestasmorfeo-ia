@@ -1,7 +1,7 @@
 ---
 name: grant-flow-auditor
 description: Audits, edits, and refactors writing quality, sentence cadence, active voice, narrative transitions, and reviewer friction for grant proposal sections, subsections, or modified sections.
-model: nan/glm5.3-flash
+model: openai/gpt-6-luna
 thinking: low
 ---
 

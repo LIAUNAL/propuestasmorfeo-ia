@@ -1,7 +1,7 @@
 ---
 name: disenador-tikz
 description: Diseñador-TikZ. Escribe la especificación JSON del árbol de problemas, el mapa de estado del arte y el diagrama metodológico; la geometría la genera un script determinista.
-model: nan/glm5.3-flash
+model: openai/gpt-6-luna
 thinking: low
 ---
 

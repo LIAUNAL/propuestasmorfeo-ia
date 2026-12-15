@@ -1,7 +1,7 @@
 ---
 name: tikz-optimizer
 description: Tikz-Optimizer. Corrige la especificación JSON de un diagrama cuando la auditoría determinista falla; nunca edita LaTeX a mano.
-model: nan/glm5.3-flash
+model: openai/gpt-6-luna
 thinking: low
 ---
 
