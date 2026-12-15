@@ -8,9 +8,11 @@
 # Obsidian local app state (workspace, plugin config)
 .obsidian/
 
-# Knowledge-graph scratch. The graph layer is codebase-memory (the codegraph
-# MCP server), whose index lives in .codegraph/ (ignored above). Per-run graph
-# reports live inside the run folder and are covered by the rules below.
+# Knowledge-graph scratch. The graph layer is the codebase-memory MCP server
+# (codebase-memory-mcp), which keeps its indexes in ~/.cache/codebase-memory-mcp/.
+# .codegraph/ (ignored above) is the optional CodeGraph index for developing the
+# framework. Per-run graph reports live inside the run folder and are covered by
+# the rules below.
 # graphify-out/ is legacy leftover from the retired graphify tooling.
 graphify-out/
 
