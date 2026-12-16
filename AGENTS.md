@@ -21,7 +21,7 @@ cada fase al subagente correspondiente definido en `.claude/agents/`.
 | `/propuesta-juez` | Juez SGR: puntaje estimado, alertas y acciones (asesor) |
 | `/propuesta-juez-avance` | Juez de avance por etapa (`arbol`, `novedad`, `final`, `borrador`) |
 | `/propuesta-novedad` | Pilares de novedad e hipótesis para el tablero (asesor) |
-| `/propuesta-reconstruir` | Rearma un borrador: tipo, árbol y secciones citadas (asesor) |
+| `/propuesta-reconstruir` | Rearma un borrador: juez, plan de mejora y carta a jurados |
 | `/propuesta-convocatorias` | Convocatorias afines (CO, LatAm, intl.; es/en) al tablero |
 | `/propuesta-traducir` | Versión traducida del manuscrito (`en` o `es`; derivada, asesor) |
 | `/compilar-pdf` | Compila la corrida activa a PDF (`redaccion/build.sh`) |

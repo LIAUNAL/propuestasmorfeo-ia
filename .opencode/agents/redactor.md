@@ -428,3 +428,8 @@ Write each section as a LaTeX file under `redaccion/sections/`. There is no
 - `redaccion/sections/18_apropiacion_social.tex`
 
 Return a short summary of what you produced to the Orchestrator.
+
+## Modo carta (MODE=carta, /propuesta-reconstruir carta)
+
+All flows, outside the pipeline. Section reference: `referencias/redactor-carta.md`, section «Modo carta (MODE=carta, /propuesta-reconstruir carta)»: read that section
+before working on this unit and follow it as part of these instructions.
