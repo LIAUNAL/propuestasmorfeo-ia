@@ -63,6 +63,7 @@
     "guiaProyectosIA_Agente_Regalias.md",
     "referencias/investigador-novedad.md",
     "referencias/investigador-reconstruccion.md",
+    "referencias/insumos-observador-evaluaciones.md",
     "referencias/investigador-sgr.md",
     "guiaTesis_Agente.md",
     "plantilla/build.sh",
@@ -149,6 +150,7 @@
     "scripts/citas_textuales.py",
     "scripts/plan_mejora.py",
     "scripts/reconstruccion.py",
+    "scripts/evaluaciones.py",
     "scripts/tipos_propuesta.json"
   ],
   "preserve_paths": [
@@ -163,7 +165,8 @@
     "draft",
     "background",
     "doc-secciones",
-    "ideas"
+    "ideas",
+    "evaluaciones"
   ],
   "vault_subdirs": [
     "insumos",

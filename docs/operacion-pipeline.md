@@ -424,3 +424,16 @@ el plan de mejora con un ítem por sección ausente o parcial, por área no clar
 y por debilidad del juez, cada uno con su procedencia, su unidad y su agente;
 sembrar dos veces no duplica nada. En la compuerta GPlan el operador revisa el
 plan, lo ajusta con `plan_mejora.py` y lo aprueba con `aprobar`.
+
+Si hay evaluaciones de jurados externos, entran antes de la compuerta. Cada
+concepto va en `insumos/evaluaciones/ronda-N/<jurado>/`, y el nombre de la
+carpeta identifica al jurado. `scripts/evaluaciones.py extraer` lee cada
+jurado con el mismo lector del borrador; `insumos-observador`
+(`MODE=evaluaciones`) parte cada concepto en observaciones numeradas
+(`<jurado>-1`, `<jurado>-2`, …) de tipo fondo, forma, pregunta o elogio, y
+`registrar` solo las acepta si cada una cita textualmente a su propio jurado y
+nombra secciones del tipo. Sin un borrador reconstruido, las secciones son las
+del flujo del proyecto. `evaluaciones.py plan` suma un ítem por observación con
+la procedencia `jurado:<id>`, de modo que la carta de respuesta pueda contestar
+cada punto. Si los conceptos cambian después de registrar, las observaciones
+quedan desactualizadas y hay que rehacerlas.

@@ -55,7 +55,7 @@ primero `feat/reconstruccion-nucleo`. Runner: `python3 -m unittest discover -s t
 | T1 | S8 | inline (una unidad; sin razón de writer) | hecho: RED 20 fallas y 3 errores, GREEN; PR #28 | c7cef55 |
 | T2 | S1, S2 | inline | hecho: RED 19 fallas y 1 error, GREEN | 21df5c2, PR #29 |
 | T3 | S3, S4 (juez y compuerta GPlan) | inline | hecho: RED 7 fallas y 1 error, GREEN | 206f632, PR #30 |
-| T4 | S4 (jurados externos) | inline | pendiente | |
+| T4 | S4 (jurados externos) | inline | hecho: RED 13 fallas, GREEN | 9c94583, PR #31 |
 | T5 | S5, S6 | inline | pendiente | |
 | T6 | S7 | inline | pendiente | |
 
@@ -133,3 +133,23 @@ primero `feat/reconstruccion-nucleo`. Runner: `python3 -m unittest discover -s t
   mensaje de etapa desconocida, que ahora nombra `borrador`. Risk: none (suma
   una etapa; las existentes no cambian, comprobado por el diferencial).
   Siguiente: T4, evaluaciones de jurados externos.
+- L8 (2026-12-16): «dale, mergea el PR y sigue con la T4». PR #30 mergeado.
+- L9 (2026-12-16), T4: `scripts/evaluaciones.py` (`extraer`, `paquete`,
+  `verificar`, `registrar`, `plan`, `estado`). Los conceptos van en
+  `insumos/evaluaciones/ronda-N/<jurado>/`; el nombre de la carpeta es el id del
+  jurado. Cada observación (`<jurado>-N`, tipo fondo, forma, pregunta o elogio)
+  cita textualmente a su propio jurado, nombra secciones del tipo (el acordado
+  o, sin reconstrucción, el del flujo) y lleva acción salvo el elogio; `plan`
+  suma un ítem `jurado:<id>` por observación. Decisiones: sin agente ni
+  comando nuevos (`AGENTS.md` está a 2 caracteres del tope): lo hace
+  `insumos-observador` con `MODE=evaluaciones`
+  (`referencias/insumos-observador-evaluaciones.md`), que además salta
+  `evaluaciones/` en la ingesta de la Fase 0, y es el paso 6 de
+  `/propuesta-reconstruir`. `/propuesta-insumos` y `drop_zones` suman la zona
+  `evaluaciones/`. `reconstruccion.py` expone `read_document` y `current_type`
+  para reusarlos; el diferencial de `extraer` contra el commit base salió igual
+  tras conservar el mensaje de formato no soportado. Pruebas:
+  `tests/test_evaluaciones.py` (13). Risk: none (script nuevo; la
+  refactorización de `reconstruccion.py` queda cubierta por sus pruebas y el
+  diferencial). Siguiente: T5, aplicar el plan con revisiones y depuración, y
+  la carta de respuesta.

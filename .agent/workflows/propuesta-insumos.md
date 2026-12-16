@@ -1,6 +1,6 @@
 # Workflow: propuesta-insumos
 
-> Crea zonas de depósito bajo insumos/ (TDR, borrador, background, doc-secciones, ideas) sin iniciar una corrida del pipeline.
+> Crea zonas de depósito bajo insumos/ (TDR, borrador, background, doc-secciones, ideas, evaluaciones) sin iniciar una corrida del pipeline.
 
 
 # /propuesta-insumos — Zonas de depósito de insumos
@@ -50,7 +50,8 @@ mkdir -p "<objetivo>/tdr" \
          "<objetivo>/draft" \
          "<objetivo>/background" \
          "<objetivo>/doc-secciones" \
-         "<objetivo>/ideas"
+         "<objetivo>/ideas" \
+         "<objetivo>/evaluaciones"
 # opcional: touch .gitkeep en cada subcarpeta vacía
 ```
 
@@ -99,6 +100,7 @@ Escribí (o sobrescribí) `<objetivo>/README.md` en español, corto, con:
 | `background/` | Papers, datos, notas de apoyo |
 | `doc-secciones/` | Lista de secciones obligatorias si el TDR no las enumera |
 | `ideas/` | Notas de idea/concepto (`idea.md` u otros `.md`) para **adaptar al grant** |
+| `evaluaciones/` | Conceptos de jurados externos, en `ronda-N/<jurado>/`; los lee `/propuesta-reconstruir` |
 
 **Idea + TDR:** las notas en `ideas/` son la semilla científica/de producto;
 el TDR manda en estructura, criterios, presupuesto y duración. No reemplazan
@@ -127,7 +129,7 @@ Cerrá siempre el reporte de respuesta con la sección estandarizada:
 ```markdown
 ## 🎯 NEXT STEPS
 - **Fase Completada**: /propuesta-init (Zonas de depósito preparadas)
-- **Archivos/Carpetas**: `insumos/{tdr,draft,background,doc-secciones,ideas}/`
+- **Archivos/Carpetas**: `insumos/{tdr,draft,background,doc-secciones,ideas,evaluaciones}/`
 - **Acción requerida**: Colocar insumos y/o editar `insumos/ideas/idea.md`
 - **Próximo comando**: `/propuesta-analizar`
 ```

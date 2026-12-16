@@ -9,9 +9,10 @@ propuesta según los flujos de Morfeo y lo acuerda con el operador; luego el
 `investigador` reconstruye el árbol de problemas, los objetivos, las hipótesis y
 el mapa del borrador a las secciones del tipo, y `scripts/reconstruccion.py` solo
 acepta lo que cita el borrador textualmente o queda nombrado como no claro.
-Después `juez-avance` puntúa el borrador (etapa `borrador`) y el plan de mejora
-junta sus debilidades con las secciones que faltan; el operador lo aprueba en
-la compuerta GPlan. Nunca escribe `redaccion/` ni cambia el flujo del proyecto.
+Después `juez-avance` puntúa el borrador (etapa `borrador`), las evaluaciones
+de jurados externos se parten en observaciones citadas si existen, y el plan
+de mejora junta todo con las secciones que faltan; el operador lo aprueba en la
+compuerta GPlan. Nunca escribe `redaccion/` ni cambia el flujo del proyecto.
 
 # /propuesta-reconstruir: reconstruir la propuesta desde un borrador
 
@@ -83,9 +84,29 @@ del tipo que toca. Leé `artefactos/juez/avance_borrador.json` y mostrá el
 puntaje, el veredicto, las fortalezas, las debilidades con su acción y las
 alertas.
 
-## 6. Plan de mejora y compuerta GPlan
+## 6. Evaluaciones de jurados externos (si existen)
 
-1. Corré `python3 scripts/reconstruccion.py plan <RUN_ROOT>`. Suma al plan
+Si `<RUN_ROOT>/insumos/evaluaciones/` no tiene conceptos, decilo en una línea y
+seguí al paso 7. Los conceptos van en `insumos/evaluaciones/ronda-N/<jurado>/`,
+una carpeta por jurado (`/propuesta-insumos` crea la zona).
+
+1. Corré `python3 scripts/evaluaciones.py extraer <RUN_ROOT>` (la ronda más
+   reciente). `JURADO_SIN_CARPETA` o `JURADO_INVALIDO`: mostrá el mensaje,
+   pedí al operador que ordene las carpetas y detenete.
+2. Corré `python3 scripts/evaluaciones.py paquete <RUN_ROOT>` y despachá con
+   `Task` al agente `insumos-observador` con `MODE=evaluaciones`, `RUN_ROOT`
+   absoluto, `LANG` y la ronda (sección «Modo evaluaciones» del agente). El
+   agente escribe las observaciones de cada jurado, cada una con cita textual
+   de su concepto, y corre `python3 scripts/evaluaciones.py registrar
+   <RUN_ROOT>` hasta que sale con 0.
+3. Mostrá, por jurado, el tono, la síntesis y las observaciones por tipo
+   (fondo, forma, pregunta, elogio).
+
+## 7. Plan de mejora y compuerta GPlan
+
+1. Corré `python3 scripts/reconstruccion.py plan <RUN_ROOT>` y, si hubo
+   evaluaciones, `python3 scripts/evaluaciones.py plan <RUN_ROOT>`; este suma un
+   ítem por observación con la procedencia `jurado:<id>`. El primero suma al plan
    (`artefactos/mejora/plan.json`) un ítem por sección ausente o parcial, por
    área no clara y por debilidad del juez, cada uno con su procedencia
    (`borrador:<sección o área>` o `juez:borrador`), la unidad del pipeline, el
