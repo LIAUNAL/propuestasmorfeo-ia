@@ -1,0 +1,463 @@
+{
+  "schema": "morfeo.tipos-propuesta/v1",
+  "descripcion": "Tipos de propuesta de Morfeo, uno por flujo. Las señales se comparan en minúsculas y sin tildes, como inicio de palabra; cada sección lleva la unidad del pipeline que la escribe y su agente.",
+  "tipos": [
+    {
+      "id": "base",
+      "nombre": "Investigación aplicada en IA",
+      "flujo": "base",
+      "init": "morfeo init",
+      "senales": [
+        "inteligencia artificial",
+        "artificial intelligence",
+        "aprendizaje automatico",
+        "machine learning",
+        "trl",
+        "transferencia tecnologica",
+        "technology transfer",
+        "prototipo",
+        "prototype",
+        "producto tecnologico",
+        "spin-off",
+        "patente",
+        "empresa aliada",
+        "industria",
+        "convocatoria",
+        "cofinanciacion",
+        "entorno relevante",
+        "validacion en entorno",
+        "propuesta de investigacion"
+      ],
+      "secciones": [
+        {
+          "seccion": "00_frontmatter",
+          "unidad": "fase6_5",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "02_justificacion",
+          "unidad": "fase3",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "03_descripcion_problema",
+          "unidad": "fase1",
+          "agente": "investigador"
+        },
+        {
+          "seccion": "04_estado_arte",
+          "unidad": "fase2",
+          "agente": "bibliografo-propuesta"
+        },
+        {
+          "seccion": "05_hipotesis",
+          "unidad": "fase2",
+          "agente": "investigador"
+        },
+        {
+          "seccion": "06_objetivo_general",
+          "unidad": "fase4",
+          "agente": "investigador"
+        },
+        {
+          "seccion": "07_objetivos_especificos",
+          "unidad": "fase4",
+          "agente": "investigador"
+        },
+        {
+          "seccion": "08_marco_conceptual",
+          "unidad": "fase5",
+          "agente": "investigador"
+        },
+        {
+          "seccion": "09_equipo_trabajo",
+          "unidad": "fase5",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "10_metodologia",
+          "unidad": "fase5_5",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "11_resultados_esperados",
+          "unidad": "fase6",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "12_consideraciones_eticas",
+          "unidad": "fase6",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "13_presupuesto",
+          "unidad": "fase6_4",
+          "agente": "presupuestador"
+        },
+        {
+          "seccion": "14_cronograma_actividades",
+          "unidad": "fase6_45",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "15_productos_esperados",
+          "unidad": "fase6_45",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "16_bibliografia",
+          "unidad": "fase6_45",
+          "agente": "bibliografo-propuesta"
+        },
+        {
+          "seccion": "17_articulacion_comunidades",
+          "unidad": "fase6_46",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "18_apropiacion_social",
+          "unidad": "fase6_46",
+          "agente": "redactor"
+        }
+      ]
+    },
+    {
+      "id": "sgr",
+      "nombre": "Proyecto de regalías (SGR)",
+      "flujo": "sgr",
+      "init": "morfeo init --sgr",
+      "senales": [
+        "sistema general de regalias",
+        "regalias",
+        "sgr",
+        "mga",
+        "dnp",
+        "ocad",
+        "proyecto de inversion",
+        "arbol de problemas",
+        "arbol de objetivos",
+        "cadena de valor",
+        "marco logico",
+        "entidad territorial",
+        "demandas territoriales",
+        "anexos mga",
+        "alternativa de solucion",
+        "plan de desarrollo",
+        "fuentes de financiacion"
+      ],
+      "secciones": [
+        {
+          "seccion": "00_frontmatter",
+          "unidad": "fase6_5",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "02_justificacion",
+          "unidad": "fase3",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "03_descripcion_problema",
+          "unidad": "fase1",
+          "agente": "investigador"
+        },
+        {
+          "seccion": "04_estado_arte",
+          "unidad": "fase2",
+          "agente": "bibliografo-propuesta"
+        },
+        {
+          "seccion": "05_hipotesis",
+          "unidad": "fase2",
+          "agente": "investigador"
+        },
+        {
+          "seccion": "06_objetivo_general",
+          "unidad": "fase4",
+          "agente": "investigador"
+        },
+        {
+          "seccion": "07_objetivos_especificos",
+          "unidad": "fase4",
+          "agente": "investigador"
+        },
+        {
+          "seccion": "08_marco_conceptual",
+          "unidad": "fase5",
+          "agente": "investigador"
+        },
+        {
+          "seccion": "09_equipo_trabajo",
+          "unidad": "fase5",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "10_metodologia",
+          "unidad": "fase5_5",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "11_resultados_esperados",
+          "unidad": "fase6",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "12_consideraciones_eticas",
+          "unidad": "fase6",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "13_presupuesto",
+          "unidad": "fase6_4",
+          "agente": "presupuestador"
+        },
+        {
+          "seccion": "14_cronograma_actividades",
+          "unidad": "fase6_45",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "15_productos_esperados",
+          "unidad": "fase6_45",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "16_bibliografia",
+          "unidad": "fase6_45",
+          "agente": "bibliografo-propuesta"
+        },
+        {
+          "seccion": "17_articulacion_comunidades",
+          "unidad": "fase6_46",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "18_apropiacion_social",
+          "unidad": "fase6_46",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "19_alineacion_planes",
+          "unidad": "fase6_47",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "20_participantes",
+          "unidad": "fase6_3",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "21_poblacion",
+          "unidad": "fase6_3",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "22_alternativas",
+          "unidad": "fase6_3",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "23_cadena_valor",
+          "unidad": "fase6_47",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "24_riesgos",
+          "unidad": "fase6_3",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "25_marco_logico",
+          "unidad": "fase6_47",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "26_identificacion",
+          "unidad": "fase6_47",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "27_demandas_territoriales",
+          "unidad": "fase6_47",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "28_matriz_responsabilidades",
+          "unidad": "fase6_47",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "29_idoneidad_trayectoria",
+          "unidad": "fase6_47",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "30_fuentes_financiacion",
+          "unidad": "fase6_47",
+          "agente": "presupuestador"
+        },
+        {
+          "seccion": "31_trl",
+          "unidad": "fase5_5_sgr",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "32_sostenibilidad",
+          "unidad": "fase5_5_sgr",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "33_uso_posterior",
+          "unidad": "fase5_5_sgr",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "34_transferencia",
+          "unidad": "fase5_5_sgr",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "35_medidas_diferenciales",
+          "unidad": "fase5_5_sgr",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "36_talento_humano",
+          "unidad": "fase5_sgr",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "37_indicadores",
+          "unidad": "fase5_sgr",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "38_licencias_permisos",
+          "unidad": "fase6_9_sgr",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "39_anexos",
+          "unidad": "fase6_9_sgr",
+          "agente": "redactor"
+        }
+      ]
+    },
+    {
+      "id": "tesis",
+      "nombre": "Tesis de posgrado",
+      "flujo": "tesis",
+      "init": "morfeo init --flujo tesis",
+      "senales": [
+        "tesis",
+        "thesis",
+        "tesis doctoral",
+        "doctoral thesis",
+        "doctorado",
+        "doctor of philosophy",
+        "phd",
+        "maestria",
+        "master's thesis",
+        "dissertation",
+        "capitulo",
+        "chapter",
+        "candidato",
+        "candidate",
+        "jurado",
+        "examiner",
+        "director de tesis",
+        "supervisor",
+        "programa de posgrado",
+        "graduate program"
+      ],
+      "secciones": [
+        {
+          "seccion": "48_resumen",
+          "unidad": "fase_t9",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "50_abstract",
+          "unidad": "fase_t9",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "51_motivation",
+          "unidad": "fase_t4",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "52_problem_statement",
+          "unidad": "fase_t1",
+          "agente": "investigador"
+        },
+        {
+          "seccion": "53_state_of_the_art",
+          "unidad": "fase_t2",
+          "agente": "bibliografo-propuesta"
+        },
+        {
+          "seccion": "54_hypotheses",
+          "unidad": "fase_t3",
+          "agente": "investigador"
+        },
+        {
+          "seccion": "55_objectives",
+          "unidad": "fase_t3",
+          "agente": "investigador"
+        },
+        {
+          "seccion": "56_contributions",
+          "unidad": "fase_t3",
+          "agente": "investigador"
+        },
+        {
+          "seccion": "57_data",
+          "unidad": "fase_t5",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "58_foundations",
+          "unidad": "fase_t5",
+          "agente": "redactor"
+        },
+        {
+          "seccion": "59_computing",
+          "unidad": "fase_t5",
+          "agente": "redactor"
+        }
+      ],
+      "modalidades": {
+        "propuesta": [
+          {
+            "seccion": "60_methodology",
+            "unidad": "fase_t6_propuesta",
+            "agente": "redactor"
+          },
+          {
+            "seccion": "61_expected_results",
+            "unidad": "fase_t7_propuesta",
+            "agente": "redactor"
+          },
+          {
+            "seccion": "62_schedule",
+            "unidad": "fase_t7_propuesta",
+            "agente": "redactor"
+          }
+        ],
+        "final": [
+          {
+            "seccion": "63_academic_products",
+            "unidad": "fase_t8_final",
+            "agente": "redactor"
+          },
+          {
+            "seccion": "64_conclusions",
+            "unidad": "fase_t8_final",
+            "agente": "redactor"
+          }
+        ]
+      }
+    }
+  ]
+}

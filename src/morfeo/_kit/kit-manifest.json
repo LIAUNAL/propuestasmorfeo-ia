@@ -40,6 +40,7 @@
     ".claude/commands/propuesta-limpiar.md",
     ".claude/commands/propuesta-traducir.md",
     ".claude/commands/propuesta-novedad.md",
+    ".claude/commands/propuesta-reconstruir.md",
     ".claude/commands/propuesta.md",
     ".claude/skills/constelacion-sota/SKILL.md",
     ".claude/skills/depuracion-redundancias-es/SKILL.md",
@@ -61,6 +62,7 @@
     "guiaProyectosIA_Agente.md",
     "guiaProyectosIA_Agente_Regalias.md",
     "referencias/investigador-novedad.md",
+    "referencias/investigador-reconstruccion.md",
     "referencias/investigador-sgr.md",
     "guiaTesis_Agente.md",
     "plantilla/build.sh",
@@ -145,7 +147,9 @@
     "tests/test_pi_port.py",
     "tests/test_proposal_command_flow.py",
     "scripts/citas_textuales.py",
-    "scripts/plan_mejora.py"
+    "scripts/plan_mejora.py",
+    "scripts/reconstruccion.py",
+    "scripts/tipos_propuesta.json"
   ],
   "preserve_paths": [
     "proposals/**",

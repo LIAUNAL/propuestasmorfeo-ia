@@ -13,18 +13,19 @@ cada fase al subagente correspondiente definido en `.claude/agents/`.
 |---------|-----|
 | `/propuesta-init` | Crea y activa la carpeta de la corrida (`proposals/<run-id>/`) |
 | `/propuesta-insumos` | Zonas de depósito dentro de `insumos/` (incl. `ideas/`) |
-| `/propuesta-analizar` | Intake (Fase 0 + G0.5); idea desde args o `ideas/`; para antes de scoping |
+| `/propuesta-analizar` | Intake (Fase 0 + G0.5) desde args o `ideas/`; para antes del scoping |
 | `/propuesta-continuar` | Una unidad del pipeline (`next_step`); imprime el siguiente comando |
-| `/propuesta` | Pipeline completo en una sesión (gates) |
-| `/propuesta-exportar` | Empaqueta y exporta la corrida activa con artefactos a .tar.gz o .zip |
+| `/propuesta` | Pipeline completo en una sesión |
+| `/propuesta-exportar` | Exporta la corrida activa con artefactos a .tar.gz o .zip |
 | `/propuesta-limpiar` | Cierra la corrida activa |
 | `/propuesta-juez` | Juez SGR: puntaje estimado, alertas y acciones (asesor) |
 | `/propuesta-juez-avance` | Juez de avance por etapa (`arbol`, `novedad` o `final`, asesor) |
 | `/propuesta-novedad` | Pilares de novedad e hipótesis para el tablero (asesor) |
+| `/propuesta-reconstruir` | Rearma un borrador: tipo, árbol y secciones citadas (asesor) |
 | `/propuesta-convocatorias` | Convocatorias afines (CO, LatAm, intl.; es/en) al tablero |
 | `/propuesta-traducir` | Versión traducida del manuscrito (`en` o `es`; derivada, asesor) |
-| `/compilar-pdf` | Compila la corrida activa a PDF (`build.sh` en `redaccion/`) |
-| `/compilar-docx` | Exporta la corrida activa a Word (`build.sh --docx` en `redaccion/`) |
+| `/compilar-pdf` | Compila la corrida activa a PDF (`redaccion/build.sh`) |
+| `/compilar-docx` | Exporta la corrida activa a Word (`redaccion/build.sh --docx`) |
 
 Cuerpo del pipeline: `.claude/commands/propuesta.md`. Tabla de unidades y
 control de ejecución: `.claude/commands/_propuesta-steps.md`. El archivo
