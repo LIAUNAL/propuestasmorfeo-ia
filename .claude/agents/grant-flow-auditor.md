@@ -114,6 +114,7 @@ When invoked, execute the following six sequential audit passes on the input tex
 * **Definite Language Enforcement:** Replace tentative phrasing (*we hope to*, *we plan to attempt*) with decisive commitment (*we will*, *our architecture achieves*).
 
 ### Pass 4: Reviewer Friction Checklist
+* **Contribution without concessions:** in objectives, expected results, contributions and the summary or abstract, a `concesion_contribucion` finding (*pero*, *aunque*, *si bien*, *sin embargo*; *but*, *although*, *however*) gets rewritten so the sentence states what the project achieves. If the concession carried a real limit and the section you were given is Methodology (§10, or the thesis Limitations), keep it there once; otherwise report it so the author moves it, never delete it. Do not weaken a claim the support allows, and never add a caveat.
 * **Locality of Context:** Ensure acronyms and domain concepts are defined on first use within that specific section or subsection.
 * **Referential Clarity:** Flag ambiguous pronouns ("this", "these", "it") that lack explicit noun targets.
 

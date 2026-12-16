@@ -121,6 +121,7 @@ La redacción de la propuesta debe reflejar los estándares de los comités cien
    - Conectores preferidos para transiciones argumentativas fluidas: *no obstante*, *por ende*, *en tal sentido*, *de ahí que*, *con todo*, *ahora bien*, *en concreto*, *a su vez*, *en contraposición*, *así las cosas*, *en efecto*, *por consiguiente*.
    - Evitar la saturación monótona de *asimismo* y *adicionalmente* en arranques consecutivos.
    - Un conector se elige después de nombrar la relación lógica entre las dos oraciones (causa, contraste, consecuencia, precisión, ejemplo). Cambiar un conector por otro sin esa relación no corrige nada; a menudo basta con quitarlo, o con que el sujeto de la oración retome lo anterior.
+   - Los conectores de contraste (*no obstante*, *con todo*, *sin embargo*) sirven para describir el problema y el estado del arte. En los objetivos, los resultados esperados y el resumen no se usan para rebajar el aporte: allí la propuesta afirma lo que logra, y su límite va una sola vez a la Metodología (regla «Contribución sin concesiones» de la guía).
 3. **Tratamiento y voz gramatical:**
    - Narrativa en tercera persona sobria (*el proyecto plantea*, *el grupo de investigación implementará*) combinada equilibradamente con la pasiva refleja institucional (*se seleccionó una muestra*, *se realizarán pruebas de validación*).
    - Queda totalmente excluido el tuteo y el voseo en la redacción técnica.

@@ -356,3 +356,36 @@ class ConsistencyTests(Base):
         result = cli(SCRIPT, "consistency", self.tmp / "nope")
         self.assertEqual(result.returncode, 2)
         self.assertIn("does not exist", result.stderr)
+
+
+class ConcessionTests(Base):
+    """A contribution is stated without a concession; its limit belongs to one place."""
+
+    def found(self, report: dict) -> list[tuple[str, str]]:
+        return [(f["seccion"], f["fragmento"]) for f in report["hallazgos"]
+                if f["categoria"] == "concesion_contribucion"]
+
+    def audit_run(self, run: Path) -> dict:
+        result = cli(SCRIPT, "audit", run, "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads(result.stdout)
+
+    def test_a_concession_inside_a_contribution_is_flagged(self) -> None:
+        run = self.make_run({
+            "52_problem_statement": "However, current methods miss the fault until the transformer fails.",
+            "56_contributions": "\\begin{itemize}\n\\item A kernel that adapts to each subject, although it "
+                                "needs a calibration session.\n\\item A public dataset, but only of adults.\n"
+                                "\\end{itemize}",
+            "06_objetivo_general": "Develop an early warning model for transformer faults, even though the grid "
+                                   "is old.",
+            "50_abstract": "The model detects faults two weeks earlier. Despite the noise, the alarm holds.",
+        })
+        self.assertEqual(self.found(self.audit_run(run)), [("06_objetivo_general", "though"),
+                                                          ("50_abstract", "Despite"),
+                                                          ("56_contributions", "although"),
+                                                          ("56_contributions", "but")])
+
+    def test_fixed_phrases_are_not_concessions(self) -> None:
+        run = self.make_run({"56_contributions": "The method not only detects faults but also locates them. "
+                                                 "It is not yet deployed, and the model all but removes drift."})
+        self.assertEqual(self.found(self.audit_run(run)), [])

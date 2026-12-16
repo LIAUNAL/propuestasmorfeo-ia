@@ -263,6 +263,24 @@ proposal's reference floors.
    the dashboard tab «Requisitos y anexos», not in the prose. Skip this item
    in the base flow or at any other gate.
 
+11. **Contribution strength (every gate that audits §6, §7, §11, the summary
+   or, in a thesis, the abstract, objectives, contributions or expected
+   results):** a concession inside those sections (*pero*, *aunque*, *si bien*,
+   *sin embargo*, *no obstante*, *a pesar de*; *but*, *although*, *though*,
+   *however*, *yet*, *despite*) breaks the permanent rule «Contribución sin
+   concesiones» of the guide: FAIL, with the correction that states the
+   contribution plainly and moves the limit to the place the guide gives it
+   (Methodology §10, or Limitations in a final thesis). Check that the limit
+   still exists there: moving it never deletes it. A scope phrase is not a
+   concession; `concesion_contribucion` findings of the style report point to
+   each case. Separately, report **over-hedging** as advisory `[CAUTELA]`
+   lines: a contribution, objective, result or summary stated more weakly than
+   its support allows, a caveat repeated across sections, or a proposal a
+   reviewer would finish without knowing what it achieves. Quote the sentence
+   and write the stronger one the support allows. Never answer a finding by
+   asking for one more caveat. `[CAUTELA]` lines never flip VEREDICTO by
+   themselves.
+
 ## Output format
 
 Respond with a structured verdict:
@@ -281,6 +299,9 @@ HALLAZGOS:
 - [JUEZ-SGR] <alert id>: <confirmed | resolved> <detail> <!-- OPTIONAL;
   only in the Fase 7 final audit of an SGR run with
   artefactos/juez/evaluacion.json (item 9). -->
+
+- [CAUTELA] <file>: «<hedged sentence>» → «<stronger sentence>» <!-- OPTIONAL,
+  advisory (item 11). -->
 
 CORRECCIONES (si FAIL):
 1. <archivo>: <qué cambiar exactamente>

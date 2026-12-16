@@ -202,6 +202,17 @@ CONNECTOR_CATEGORIES = frozenset({"conector_repeticion", "conector_densidad", "c
 OPENING_CATEGORIES = frozenset({"apertura_repetida", "apertura_dominante", "demostrativo"})
 CLAUSE_CATEGORIES = frozenset({"causal_densidad", "cola_relativa", "clausula_repetida", "gerundio_cierre"})
 REDUNDANCY_CATEGORIES = frozenset({"frase_repetida", "casi_duplicado"})
+# Sections that state what the project contributes: a concession there weakens the
+# contribution and belongs to the one place that states limits. The finding is
+# advisory and outside every scoring family, so it never moves the index.
+CONTRIBUTION_SECTIONS = frozenset({
+    "00_frontmatter", "06_objetivo_general", "07_objetivos_especificos", "11_resultados_esperados",
+    "48_resumen", "50_abstract", "55_objectives", "56_contributions", "61_expected_results",
+})
+CONCESSION_RE = re.compile(r"\b(?:sin embargo|no obstante|si bien|a pesar de|pese a|a[uú]n cuando|aunque|pero)\b",
+                           re.I)
+# Fixed phrases with a concessive word that concede nothing (none in Spanish).
+CONCESSION_EXEMPT_RE = re.compile(r"(?!)")
 
 # Folded, longest first where one contains another.
 CONNECTORS = (
@@ -276,6 +287,7 @@ ORIENTACION = {
     "frase_repetida": "Decide en qué lugar va la frase y retómala después con una mención breve; los términos técnicos se conservan.",
     "casi_duplicado": "Dos oraciones dicen casi lo mismo: unifica la mejor formulación y conserva todos los datos.",
     "sobreuso": "La palabra pesa mucho más que el resto del léxico del documento; revisa si cada uso aporta o admite una forma más precisa.",
+    "concesion_contribucion": "Una contribución (objetivo, resultado esperado, resumen) se enuncia sin concesión: di qué logra y lleva su límite, una sola vez, a la Metodología (§10), junto al método que acota y con su alternativa. Una frase de alcance («en las dos sedes») no es concesión.",
 }
 
 
@@ -791,6 +803,17 @@ def catalog_findings(sentences: list[Sentence], collapser: Collapser) -> list[di
     return findings
 
 
+def concession_findings(sentences: list[Sentence], collapser: Collapser) -> list[dict]:
+    """Concessive words inside a contribution section (CONTRIBUTION_SECTIONS)."""
+    findings = []
+    for s in sentences:
+        exempt = [m.span() for m in CONCESSION_EXEMPT_RE.finditer(s.collapsed)]
+        for match in CONCESSION_RE.finditer(s.collapsed):
+            if not any(a <= match.start() < b for a, b in exempt):
+                findings.append(_finding("concesion_contribucion", s, collapser.restore(match.group(0))))
+    return findings
+
+
 def _opening_connector(sentence: Sentence) -> str | None:
     match = CONNECTOR_RE.match(fold(sentence.collapsed.lstrip("¿¡«\"(").lower()))
     return match.group(1) if match else None
@@ -1062,8 +1085,10 @@ def audit(sections: list[Section], terms: list[Term], flujo: str, source: str,
     groups = {name: [s for s in selected if s.section == name] for name in names}
 
     findings: list[dict] = []
-    for group in groups.values():
+    for name, group in groups.items():
         findings += catalog_findings(group, collapser) + flow_findings(group, collapser)
+        if name in CONTRIBUTION_SECTIONS:
+            findings += concession_findings(group, collapser)
     if whole:
         # The search spans the document; a finding stays when it touches the chosen sections.
         for finding in redundancy_findings(every, collapser, log):

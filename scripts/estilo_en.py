@@ -244,12 +244,16 @@ ORIENTACION = {
     "frase_repetida": "Decide where the phrase belongs and refer back to it briefly afterwards; technical terms stay.",
     "casi_duplicado": "Two sentences say almost the same: keep the better wording and every figure.",
     "sobreuso": "The word weighs far more than the rest of the document's vocabulary; check whether each use adds something or admits a more precise form.",
+    "concesion_contribucion": "A contribution (objective, contribution item, expected result, abstract) is stated without a concession: say what it achieves and state its limit once, in the methodology or the limitations section, beside what it bounds. A scope phrase (on two campuses) is not a concession.",
 }
 
 MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december"
 DATE_RE = re.compile(rf"\b(?:\d{{1,2}}\s+)?(?:{MONTHS})(?:\s+\d{{1,2}}(?:st|nd|rd|th)?,?)?(?:\s+\d{{4}})?\b"
                      r"|\b\d{1,2}/\d{1,2}/\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b", re.I)
 MONEY_RE = re.compile(r"\\\$\s*\d+(?:[.,]\d+)*(?:\s*(?:million|billion|thousand|millones|mil millones|mil))?", re.I)
+CONCESSION_RE = re.compile(r"\b(?:although|though|however|despite|but|yet)\b", re.I)
+# «not only ... but also», «all but», «not yet» and «as yet» concede nothing.
+CONCESSION_EXEMPT_RE = re.compile(r"\bnot only\b[^.;]*?\bbut also\b|\ball but\b|\bnot yet\b|\bas yet\b", re.I)
 TRL_RE = re.compile(r"\bTRL[\s~]*\d(?:\s*(?:,|to|or|and|-|–)\s*\d)*")
 
 
@@ -316,7 +320,7 @@ def _bind() -> None:
                  "STYLE_CATEGORIES", "CONNECTORS", "SYNTHESIS_CONNECTORS", "_ALL_CONNECTORS", "CONNECTOR_RE",
                  "DEMONSTRATIVE_RE", "VERBS_AFTER_DEMONSTRATIVE", "CAUSAL_RE", "TAIL_RE", "GERUND_TAIL_RE",
                  "NOT_GERUNDS", "TRIAD_RE", "DASH_RE", "ABBREVIATIONS", "CITE_LABEL", "CONNECTOR_DENSITY_SPAN",
-                 "PLACEHOLDER_PREFIXES", "ORIENTACION", "MONTHS", "DATE_RE", "MONEY_RE", "TRL_RE", "_is_summary",
+                 "PLACEHOLDER_PREFIXES", "ORIENTACION", "CONCESSION_RE", "CONCESSION_EXEMPT_RE", "MONTHS", "DATE_RE", "MONEY_RE", "TRL_RE", "_is_summary",
                  "render_markdown", "render_verification"):
         setattr(engine, name, globals()[name])
     engine.MGA_TERMS = PROTECTED_TERMS
