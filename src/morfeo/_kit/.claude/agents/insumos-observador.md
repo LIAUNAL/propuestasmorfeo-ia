@@ -42,6 +42,16 @@ in the run's language. What this prompt marks as verbatim (headings, JSON keys,
 labels, BibTeX keys, file names, gate tokens such as PASS/FAIL) never changes
 with the language.
 
+## Thesis flow (`FLUJO=tesis`)
+
+When the dispatcher passes `FLUJO=tesis`, the guide is `guiaTesis_Agente.md`
+(injected as `### Tesis §N` blocks), the language is always English and the
+sections, floors and dependencies of that guide replace the ones in this prompt.
+The inputs are the student's: an approved proposal, own papers, datasets and the
+rules of the graduate programme (`insumos/tdr/`). Report the programme's format
+rules and, for each dataset, its licence and ethics status when the source states
+them; mark them as missing when it does not.
+
 ## Output language
 
 Your digest is in the run's writing language (Spanish by default, to match proposal

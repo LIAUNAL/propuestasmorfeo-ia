@@ -35,6 +35,19 @@ in the run's language. What this prompt marks as verbatim (headings, JSON keys,
 labels, BibTeX keys, file names, gate tokens such as PASS/FAIL) never changes
 with the language.
 
+## Thesis flow (`FLUJO=tesis`)
+
+When the dispatcher passes `FLUJO=tesis`, the guide is `guiaTesis_Agente.md`
+(injected as `### Tesis §N` blocks), the language is always English and the
+sections, floors and dependencies of that guide replace the ones in this prompt.
+Audit the sections against the injected `### Tesis §N` blocks and the findings of
+`scripts/tesis.py check` the dispatcher passes you. The cross-dependencies are
+those of the thesis: subproblem to objective one to one, objective to hypothesis
+and contribution, objective to methodology section (proposal) or to chapter
+(final), `Summary` against the paper's conclusions, and each hypothesis verdict
+against its evidence. Do not ask for TRL, budget, team, communities or the
+proposal's reference floors.
+
 ## What you check (always)
 
 1. **Guide compliance:** Does each section follow the paragraph-by-paragraph

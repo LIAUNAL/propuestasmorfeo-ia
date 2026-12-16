@@ -45,7 +45,8 @@
       "propuesta-traducir.md",
       "compilar-pdf.md",
       "compilar-docx.md",
-      "_propuesta-steps.md"
+      "_propuesta-steps.md",
+      "_tesis-steps.md"
     ]
   },
   "frontmatter": {
@@ -184,7 +185,8 @@
         "propuesta-novedad.md",
         "propuesta-convocatorias.md",
         "propuesta-traducir.md",
-        "_propuesta-steps.md"
+        "_propuesta-steps.md",
+        "_tesis-steps.md"
       ],
       "find": "`Task`",
       "replace": "`task`",
@@ -205,16 +207,29 @@
         "propuesta.md",
         "propuesta-analizar.md",
         "propuesta-continuar.md",
-        "_propuesta-steps.md"
+        "_propuesta-steps.md",
+        "_tesis-steps.md"
       ],
       "find": "`.claude/commands/_propuesta-steps.md`",
       "replace": "`.opencode/commands/_propuesta-steps.md`",
       "literal": true
     },
     {
+      "id": "tesis-steps-path",
+      "applies_to": [
+        "propuesta.md",
+        "propuesta-analizar.md",
+        "propuesta-continuar.md"
+      ],
+      "find": "`.claude/commands/_tesis-steps.md`",
+      "replace": "`.opencode/commands/_tesis-steps.md`",
+      "literal": true
+    },
+    {
       "id": "propuesta-steps-claude-refs",
       "applies_to": [
-        "_propuesta-steps.md"
+        "_propuesta-steps.md",
+        "_tesis-steps.md"
       ],
       "find": ".claude/commands/",
       "replace": ".opencode/commands/",
@@ -223,7 +238,8 @@
     {
       "id": "propuesta-steps-claude-agents",
       "applies_to": [
-        "_propuesta-steps.md"
+        "_propuesta-steps.md",
+        "_tesis-steps.md"
       ],
       "find": ".claude/agents/",
       "replace": ".opencode/agents/",

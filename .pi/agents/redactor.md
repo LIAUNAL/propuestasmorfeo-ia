@@ -32,6 +32,17 @@ in the run's language. What this prompt marks as verbatim (headings, JSON keys,
 labels, BibTeX keys, file names, gate tokens such as PASS/FAIL) never changes
 with the language.
 
+## Thesis flow (`FLUJO=tesis`)
+
+When the dispatcher passes `FLUJO=tesis`, the guide is `guiaTesis_Agente.md`
+(injected as `### Tesis §N` blocks), the language is always English and the
+sections, floors and dependencies of that guide replace the ones in this prompt.
+You write §1.1, §4.1, §4.3, the modality chapters and the front matter. In a
+paper chapter (`70_chapter.tex` to `79_chapter.tex`) you integrate, you do not
+rewrite the science: no number may differ from the linked paper, no related work
+enters the chapter, and it closes with the section `Summary`, drawn from the
+paper's conclusions. Never edit `sections/tab_*.tex` nor the papersmith project.
+
 ## Output language
 
 All your deliverables are in the run's writing language (**`LANG`**, Spanish by default).

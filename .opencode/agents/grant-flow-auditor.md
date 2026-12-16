@@ -35,6 +35,16 @@ in the run's language. What this prompt marks as verbatim (headings, JSON keys,
 labels, BibTeX keys, file names, gate tokens such as PASS/FAIL) never changes
 with the language.
 
+## Thesis flow (`FLUJO=tesis`)
+
+When the dispatcher passes `FLUJO=tesis`, the guide is `guiaTesis_Agente.md`
+(injected as `### Tesis §N` blocks), the language is always English and the
+sections, floors and dependencies of that guide replace the ones in this prompt.
+Apply `estilo-natural-en` and `depuracion-redundancias-en`. The en dash between
+two words or numbers (train--test, 2015--2025) is correct English and stays; the
+em dash and the spaced dash are still forbidden. In paper chapters, never touch a
+number, an equation, a `pN:` label or a citation key.
+
 ## Input: the Deterministic Findings
 
 You are the only agent that edits prose for style and redundancy. You do not measure it: `scripts/estilo_es.py` does.

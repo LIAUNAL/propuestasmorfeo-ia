@@ -1,0 +1,258 @@
+# Guía de la tesis de posgrado (flujo `tesis`)
+
+Esta guía rige las corridas de un proyecto creado con `morfeo init --flujo tesis`.
+Reemplaza a `guiaProyectosIA_Agente.md`, que es para propuestas de financiación:
+una tesis no lleva presupuesto, equipo, comunidades ni nivel TRL. La estructura
+sale de tesis doctorales de IA aplicada y el estado del arte sigue el esquema de
+related work de papersmith, ampliado para una tesis.
+
+**Cómo la usa el dispatcher.** La lee completa una vez por corrida. En cada
+despacho inyecta, bajo `## FRAGMENTO DE GUÍA`, las «Directrices generales de la
+tesis» y el bloque `### Tesis §N` de cada sección que el agente escribe o audita.
+Las recetas de cada fase están en `.claude/commands/_tesis-steps.md`.
+
+**Precedencia.** El reglamento del programa de posgrado (si el estudiante lo dejó
+en `insumos/tdr/`) manda sobre esta guía en formato, extensión y partes exigidas.
+
+---
+
+**Directrices generales de la tesis:**
+
+1. **Inglés siempre.** El manuscrito se escribe en inglés, en las dos
+   modalidades. Rigen `estilo-natural-en`, `depuracion-redundancias-en` y
+   `scripts/estilo_en.py`. También van en inglés los textos de
+   `artefactos/tesis/estructura.json`, porque llegan a las tablas.
+2. **Dos modalidades.** `propuesta` es el proyecto de tesis que se presenta al
+   comité; `final` es la tesis terminada. Los capítulos 1 a 4 son los mismos. Se
+   cambia con `python3 scripts/tesis.py modalidad <RUN_ROOT> propuesta|final`.
+3. **Una sola fuente para lo que debe coincidir.** Subproblemas, objetivos,
+   hipótesis, aportes, conjuntos de datos, actividades, papers y productos viven
+   en `artefactos/tesis/estructura.json`. Las tablas `sections/tab_*.tex` se
+   generan con `scripts/tesis.py render` y nadie las edita.
+4. **Mapeo uno a uno.** Tres subproblemas, tres objetivos específicos. Cada
+   hipótesis y cada aporte se liga a uno o más objetivos. En la modalidad final,
+   cada objetivo se desarrolla en al menos un capítulo.
+5. **Evidencia.** Toda afirmación sobre el campo lleva su cita y toda cifra
+   propia sale de un capítulo de resultados. Ningún agente inventa una cifra, una
+   referencia, un conjunto de datos, un permiso ni un producto: lo que falta se
+   pregunta al estudiante.
+6. **Citas.** Autor-año con `\citep{}` y `\citet{}` (natbib y apalike). La misma
+   obra puede citarse en varios capítulos. Sin `\cite{}`.
+7. **Sin repetición entre capítulos.** Un concepto se define una vez. La
+   motivación no repite el planteamiento del problema, los fundamentos no repiten
+   el estado del arte y los capítulos remiten a ambos con `\cref{}`.
+8. **Tablas y figuras.** Se presentan en el texto antes de aparecer y el texto
+   dice qué se aprende de ellas. El caption enuncia el contenido; si es largo,
+   lleva título corto: `\caption[Short title]{...}`.
+9. **Archivos de sección.** Cada archivo empieza con su `\section{}` (los
+   capítulos 1 a 4 y los de la modalidad los abre `main.tex` con `\chapter{}`).
+   Los capítulos de papers son la excepción: `70_chapter.tex` a `79_chapter.tex`
+   traen su propio `\chapter{}`.
+
+---
+
+## Capítulos comunes
+
+### Tesis §1.1 Motivation (`51_motivation.tex`)
+
+Se escribe después del problema y del estado del arte, con el corpus ya
+consolidado. Entre 900 y 1500 palabras, en cinco pasos:
+
+1. El problema en el mundo, con cifras y su fuente.
+2. Cómo se atiende hoy y dónde falla ese modo de atenderlo.
+3. Qué cambió con la IA en ese campo y qué queda sin resolver.
+4. El caso local: país, región o institución donde la tesis tiene efecto, con
+   datos propios del lugar.
+5. La brecha que la tesis atiende y por qué un posgrado es el espacio para
+   hacerlo, sin enunciar todavía los objetivos.
+
+Cierra en `\section{Motivation}\label{sec:motivation}`. No adelanta resultados.
+
+### Tesis §1.2 Problem Statement (`52_problem_statement.tex`)
+
+Entre 900 y 1800 palabras. Abre con un párrafo que delimita el problema general y
+sigue con tres subproblemas mutuamente excluyentes, cada uno en una
+`\subsection{}` con la etiqueta `\label{sec:problem-P1}` (P2, P3). Cada
+subproblema responde, en este orden:
+
+- el fenómeno: qué ocurre en los datos, en el modelo o en el uso;
+- la falla: por qué los métodos actuales no lo resuelven;
+- la evidencia: al menos tres trabajos que lo muestran;
+- la consecuencia: qué decisión o resultado se pierde mientras siga así.
+
+Un subproblema no se redacta como la ausencia de la solución («falta un modelo
+de…»): describe una falla que existe. La figura del árbol de problemas resume los
+tres. La sección cierra con la pregunta de investigación en
+`\subsection{Research Question}\label{sec:research-question}`: una sola, que cubre
+los tres subproblemas y nombra lo que se medirá.
+
+### Tesis §1.3 State of the Art (`53_state_of_the_art.tex`)
+
+Cerca de 6000 palabras (mínimo 5000) y **al menos 40 referencias distintas**. Es
+el esquema de related work de papersmith, por familias de métodos, con más
+desarrollo:
+
+- Abre en `\section{State of the Art}\label{sec:state-of-the-art}` con un párrafo
+  que dice qué se buscó, en qué años y cómo se organizan las familias.
+- Un bloque por subproblema: `\subsection{...}\label{sec:soa-P1}` (P2, P3). Los
+  tres pesan parecido; ninguno supera el doble de otro.
+- Dentro del bloque, una `\subsubsection{}` por familia de métodos de las que
+  declara `subproblemas[].familias`. Una familia es un mecanismo común («late
+  fusion», «evidential learning»), no un autor ni un año.
+- Cada familia lleva dos o más párrafos de 130 a 300 palabras. El primero explica
+  la idea que comparten los métodos y cómo funcionan; los siguientes comparan los
+  trabajos representativos (entre cinco y diez) por lo que cambian, dónde se
+  probaron y qué resultado dieron. El último párrafo cierra con la limitación que
+  deja abierta la familia frente al subproblema.
+- **Al menos una tabla por subproblema** que resume los métodos de ese bloque:
+  familia, trabajo, idea central, datos, métrica y limitación. Entre siete y doce
+  filas, agrupadas por familia. Las columnas son los ejes en que la tesis hará su
+  aporte, para que la brecha se vea en la tabla.
+- Cada tabla se **describe en el texto**: qué comparan sus columnas, qué patrón se
+  lee entre familias y qué casilla queda vacía. Una tabla sin ese párrafo no
+  cumple.
+- Cierra con `\subsection{Open Issues}\label{sec:open-issues}`: un párrafo por
+  subproblema con el frente abierto que la tesis toma.
+
+Sin ecuaciones: la formulación va en los fundamentos (§4.2) o en el capítulo. En
+la modalidad final se aprovecha el related work de cada paper vinculado
+(`artefactos/tesis/papers/pN_related_work.tex`), que no se repite en su capítulo.
+
+### Tesis §2.1 Hypotheses (`54_hypotheses.tex`)
+
+`\section{Hypotheses}\label{sec:hypotheses}`. Entre una y tres hipótesis. Cada
+una afirma una relación que puede resultar falsa y dice cómo se comprueba: dato,
+métrica y contra qué se compara. En la modalidad final, las conclusiones dan el
+veredicto de cada una.
+
+### Tesis §2.2 Objectives (`55_objectives.tex`)
+
+`\section{Objectives}\label{sec:objectives}`. Un objetivo general que responde la
+pregunta de investigación y tres específicos, uno por subproblema. Verbo en
+infinitivo («To develop…»), un solo resultado por objetivo, sin medios ni metas
+numéricas. El texto se copia literalmente de `estructura.json`; el verificador
+compara los dos.
+
+### Tesis §3 Outline and Contributions (`56_contributions.tex`)
+
+Capítulo de 500 a 1000 palabras. Un párrafo por aporte: qué se entrega, qué hace
+posible que antes no lo era y en qué capítulo está. Incluye la tabla generada con
+`\input{sections/tab_traceability}`, presentada en el texto. Cierra con el mapa de
+la tesis, un renglón por capítulo. En la modalidad propuesta los aportes se
+escriben como esperados («This thesis is expected to…»).
+
+### Tesis §4.1 Data (`57_data.tex`)
+
+`\section{Data}\label{sec:data}`. Una `\subsection{}` por conjunto de datos:
+origen, quién lo levantó, variables, tamaño, partición, desbalance, limitaciones.
+**La licencia y la ética van aquí**, en la ficha de cada conjunto: permiso de uso,
+consentimiento, aval del comité y anonimización cuando hay personas. Incluye
+`\input{sections/tab_datasets}`. No hay sección de protocolo experimental: cada
+capítulo describe el suyo.
+
+### Tesis §4.2 Theoretical Foundations (`58_foundations.tex`)
+
+`\section{Theoretical Foundations}\label{sec:foundations}`. Solo los conceptos que
+usan al menos dos capítulos, o uno solo si sin él no se entiende. Cada concepto
+trae su definición, su formulación con la notación de la tesis y para qué se usa
+después. Las ecuaciones usan los símbolos de la lista de símbolos, sin cambiar de
+letra entre capítulos. No compara métodos: eso es §1.3.
+
+### Tesis §4.3 Computing and Reproducibility (`59_computing.tex`)
+
+`\section{Computing and Reproducibility}\label{sec:computing}`. Equipo de cómputo,
+versiones de los paquetes, semillas, repositorio de código y de datos con su
+licencia, y qué se necesita para repetir un resultado. En la modalidad propuesta
+describe los recursos disponibles. Incluye el uso de herramientas de IA en la
+redacción, si el programa exige declararlo.
+
+---
+
+## Modalidad propuesta
+
+### Tesis §5P Methodology (`60_methodology.tex`)
+
+La metodología que se espera llevar a cabo, **una sección por objetivo
+específico**, con la etiqueta `\label{sec:method-OE1}` (OE2, OE3). Entre 600 y
+1000 palabras por objetivo:
+
+- el enfoque y por qué ataca la causa descrita en el subproblema;
+- los datos de §4.1 que usa y los que faltan por levantar;
+- las actividades, las mismas de `estructura.json`, en orden;
+- la validación: métrica, línea base, partición y prueba estadística;
+- el riesgo principal y la alternativa si ocurre.
+
+Abre con un párrafo que muestra cómo se encadenan los tres objetivos, apoyado en
+la figura metodológica. Se escribe en futuro o en voz de plan: nada se da por
+hecho.
+
+### Tesis §6P Expected Results (`61_expected_results.tex`)
+
+Un párrafo por objetivo: el resultado que se espera, el entregable y cómo se
+verifica. Incluye `\input{sections/tab_expected_results}`. Menciona los productos
+académicos previstos (artículos, software, datos) sin prometer aceptación.
+
+### Tesis §7P Schedule (`62_schedule.tex`)
+
+Un párrafo que explica la secuencia, las dependencias y los hitos del programa
+(candidatura, pasantía, sustentación), y `\input{sections/tab_schedule}`. El
+cronograma se genera desde `actividades[]`; para mover una barra se cambian
+`inicio` y `fin` en la estructura.
+
+---
+
+## Modalidad final
+
+### Tesis §5F Chapters (`70_chapter.tex` a `79_chapter.tex`)
+
+Un capítulo por paper vinculado. El usuario conecta cada objetivo con un proyecto
+papersmith; un paper puede cubrir **uno o dos objetivos** y, si cubre dos, da un
+solo capítulo. `scripts/tesis.py importar` arma la base y los agentes la integran:
+
+- **Apertura.** Qué objetivo desarrolla el capítulo, en qué paper se basa y cómo
+  se conecta con el capítulo anterior.
+- **Introduction.** Sale de la introducción del paper, sin repetir la motivación
+  de la tesis. La mención de aportes se conserva.
+- **Cuerpo.** Métodos, montaje experimental, resultados y discusión del paper, con
+  la notación de la tesis. Lo que ya está en §4.1 o §4.2 se reemplaza por una
+  remisión.
+- **Summary.** Última sección, siempre. Recoge las conclusiones del paper: qué se
+  propuso, un hallazgo por aporte con su cifra, qué significa para el objetivo de
+  la tesis y qué queda para el capítulo siguiente.
+
+Reglas duras: ninguna cifra que no esté en el paper; no se recalcula ni se
+redondea; el capítulo no trae estado del arte (va en §1.3); no se escribe en el
+proyecto papersmith. Si el paper tiene un error, se corrige allá y se vuelve a
+importar.
+
+### Tesis §6F Academic Products (`63_academic_products.tex`)
+
+Los productos académicos obtenidos: artículos, ponencias, software, conjuntos de
+datos, registros y estancias. Un párrafo corto que los liga a los objetivos e
+`\input{sections/tab_products}`. Cada uno con su estado real: published, accepted,
+under review, in preparation o released.
+
+### Tesis §7F Conclusions and Future Work (`64_conclusions.tex`)
+
+- `\section{Conclusions}\label{sec:conclusions}`: una respuesta directa a la
+  pregunta de investigación, un párrafo por objetivo con su evidencia (remite al
+  capítulo) y el veredicto de cada hipótesis, el mismo de `estructura.json`.
+- `\section{Limitations}\label{sec:limitations}`: las que cambian el alcance de
+  las conclusiones.
+- `\section{Future Work}\label{sec:future-work}`: de tres a cinco líneas, cada una
+  con la limitación de la que sale y el primer experimento.
+
+No trae resultados nuevos ni copia los Summary: los integra.
+
+---
+
+## Preliminares
+
+### Tesis §0 Abstract, keywords and symbols
+
+- `50_abstract.tex`: entre 250 y 400 palabras: problema, brecha, qué se propone,
+  resultados con cifras (en la final) o resultados esperados (en la propuesta) e
+  implicación. Cierra con `\textbf{Keywords:}` y de cinco a siete términos. Sin
+  citas. Se escribe al final, con el cuerpo cerrado. Sin `\section{}`.
+- `65_symbols.tex`: siglas y símbolos en orden alfabético, cada uno una sola vez.
+- Portada: `redaccion/datos_proyecto.tex`, con los datos que da el estudiante.
