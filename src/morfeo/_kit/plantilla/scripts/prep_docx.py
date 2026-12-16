@@ -214,6 +214,72 @@ def strip_resizebox_diagrams(text: str) -> str:
     return _RESIZEBOX_DIAG_RE.sub(lambda m: m.group(1), text)
 
 
+def _group(text: str, start: int) -> tuple[str, int]:
+    """Content of the ``{...}`` group that opens at ``start`` and the index after it."""
+    depth = 0
+    for i in range(start, len(text)):
+        if text[i] in "{}" and text[i - 1] != "\\":
+            depth += 1 if text[i] == "{" else -1
+            if depth == 0:
+                return text[start + 1:i], i + 1
+    raise SystemExit("prep_docx: unbalanced braces in main.tex")
+
+
+def _input_if(project: pathlib.Path, name: str) -> str:
+    return f"\\input{{sections/{name}}}" if (project / "sections" / f"{name}.tex").exists() else ""
+
+
+def _diagram_if(project: pathlib.Path, name: str) -> str:
+    body = _input_if(project, name)
+    if not body:
+        return ""
+    return f"\\begin{{figure}}\n\\centering\n{body}\n{_input_if(project, name + '_caption')}\n\\end{{figure}}"
+
+
+_THESIS_IF_RE = re.compile(r'\\iftesisfinal\b(.*?)\\else\b(.*?)\\fi\b', re.DOTALL)
+
+
+def expand_assembly(text: str, project: pathlib.Path) -> str:
+    """Resolve the conditional assembly of main.tex's body against the files on disk.
+
+    Pandoc never evaluates `\\IfFileExists`: it drops both branches without a
+    warning, and with them every `\\SeccionSiExiste` and `\\DiagramaSiExiste`.
+    The thesis skeleton also chooses its chapters with `\\iftesisfinal`, whose
+    value is in modalidad.tex.
+    """
+    head, mark, body = text.partition(r"\begin{document}")
+    if not mark:
+        return text
+    modality = project / "modalidad.tex"
+    if modality.exists():
+        final = re.search(r'^\s*\\tesisfinaltrue', modality.read_text(encoding="utf-8"), re.MULTILINE)
+        body = _THESIS_IF_RE.sub(lambda m: m.group(1 if final else 2), body)
+    while (at := body.find(r"\IfFileExists{")) >= 0:
+        name, end = _group(body, at + len(r"\IfFileExists"))
+        yes, end = _group(body, body.index("{", end))
+        no, end = _group(body, body.index("{", end))
+        body = body[:at] + (yes if (project / name).exists() else no) + body[end:]
+    body = re.sub(r'\\SeccionSiExiste\{([^{}]+)\}', lambda m: _input_if(project, m.group(1)), body)
+    body = re.sub(r'\\DiagramaSiExiste\{([^{}]+)\}', lambda m: _diagram_if(project, m.group(1)), body)
+    return head + mark + body
+
+
+def stage_figures(project: pathlib.Path, stage: pathlib.Path) -> None:
+    """Copy figuras/ (the figures of a thesis' papers) and give Word a PNG of each PDF."""
+    source = project / "figuras"
+    if not source.is_dir():
+        return
+    shutil.copytree(source, stage / "figuras", dirs_exist_ok=True)
+    for pdf in sorted((stage / "figuras").rglob("*.pdf")):
+        result = subprocess.run(["pdftoppm", "-png", "-r", "200", "-f", "1", "-singlefile", str(pdf),
+                                 str(pdf.with_suffix(""))], capture_output=True, text=True)
+        if result.returncode:
+            warn(f"could not rasterize {pdf.relative_to(stage)}: {result.stderr.strip()[:200]}")
+
+
+_FIGURE_PDF_RE = re.compile(r'(\\includegraphics(?:\[[^\]]*\])?\{figuras/[^{}]+)\.pdf\}')
+
+
 def build_stage(stage: pathlib.Path) -> pathlib.Path:
     stage.mkdir(parents=True, exist_ok=True)
     (stage / "sections").mkdir(parents=True, exist_ok=True)
@@ -226,11 +292,14 @@ def build_stage(stage: pathlib.Path) -> pathlib.Path:
     if not main_tex.exists():
         raise SystemExit(f"prep_docx: {main_tex} does not exist — compile the PDF first")
 
-    shutil.copy2(main_tex, stage / "main.tex")
+    # The files main.tex reads by name: datos_proyecto.tex, modalidad.tex...
+    for extra in PROP.glob("*.tex"):
+        shutil.copy2(extra, stage / extra.name)
     (stage / "main.tex").write_text(
-        strip_resizebox_diagrams((stage / "main.tex").read_text(encoding="utf-8")),
+        strip_resizebox_diagrams(expand_assembly(main_tex.read_text(encoding="utf-8"), PROP)),
         encoding="utf-8",
     )
+    stage_figures(PROP, stage)
     if refs_bib.exists():
         shutil.copy2(refs_bib, stage / "refs.bib")
     if logos_dir.exists():
@@ -258,7 +327,8 @@ def build_stage(stage: pathlib.Path) -> pathlib.Path:
 
     lang = document_language((stage / "main.tex").read_text(encoding="utf-8"))
     for staged_tex in [stage / "main.tex", *sorted((stage / "sections").glob("*.tex"))]:
-        staged_tex.write_text(resolve_cref(staged_tex.read_text(encoding="utf-8"), lang), encoding="utf-8")
+        text = _FIGURE_PDF_RE.sub(r"\1.png}", staged_tex.read_text(encoding="utf-8"))
+        staged_tex.write_text(resolve_cref(text, lang), encoding="utf-8")
 
     return stage / "main.tex"
 
