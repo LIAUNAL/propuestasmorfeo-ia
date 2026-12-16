@@ -10,13 +10,14 @@ from . import __version__
 from .core.audit import audit_project
 from .core.compile import compile_proposal
 from .core.config import config_project
+from .core.flujos import FLUJOS, MODALIDADES
 from .core.export import export_project
 from .core.import_project import import_project
 from .core.init import init_project
 from .core.status import status_project
 from .core.ui import start_ui
 from .core.upgrade import upgrade_project
-from .errors import MorfeoError
+from .errors import MorfeoError, UserError
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -41,8 +42,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_init.add_argument("--preset", default="claude", choices=["claude", "gpt", "opencode-go"], help="Preset de modelos")
     p_init.add_argument(
-        "--lang", default="es", choices=["es", "en"],
-        help="Idioma de redacción de artefactos, fases y manuscrito (default: es; el flujo SGR solo admite es). "
+        "--lang", default=None, choices=["es", "en"],
+        help="Idioma de redacción de artefactos, fases y manuscrito (default: es; el flujo SGR solo admite es "
+        "y el flujo tesis solo en). "
         "Se cambia después con `morfeo config lang`",
     )
     p_init.add_argument("--title", default=None, help="Título inicial de la propuesta")
@@ -50,7 +52,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_init.add_argument(
         "--sgr",
         action="store_true",
-        help="El proyecto sigue el flujo del Sistema General de Regalías (MGA)",
+        help="El proyecto sigue el flujo del Sistema General de Regalías (MGA); igual que --flujo sgr",
+    )
+    p_init.add_argument(
+        "--flujo", default=None, choices=list(FLUJOS),
+        help="Flujo del proyecto: base (investigación aplicada), sgr o tesis (tesis de posgrado, en inglés)",
+    )
+    p_init.add_argument(
+        "--modalidad", default=None, choices=list(MODALIDADES),
+        help="Solo con --flujo tesis: propuesta (default; metodología, resultados esperados y cronograma) o "
+        "final (un capítulo por cada paper de papersmith, productos y conclusiones)",
     )
 
     # --- config ---
@@ -60,7 +71,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="Sin VALOR imprime el ajuste actual; con VALOR lo escribe en .morfeo/config.json (y en "
         ".marco/config.json si existe). lang es el idioma de redacción (es o en) de artefactos, fases y "
         "manuscrito: las corridas nuevas lo toman al crearse y las existentes conservan el suyo. El flujo SGR "
-        "solo admite es (metodología MGA del DNP).",
+        "solo admite es (metodología MGA del DNP) y el flujo tesis solo en.",
     )
     p_config.add_argument("key", choices=["lang"], help="Ajuste: lang (idioma de redacción)")
     p_config.add_argument("value", nargs="?", default=None, metavar="VALOR", help="Nuevo valor: es o en")
@@ -149,6 +160,8 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         if args.command == "init":
+            if args.sgr and args.flujo not in (None, "sgr"):
+                raise UserError("--sgr y --flujo se contradicen: usa solo uno.")
             tools_set = {t.strip() for t in args.tools.split(",") if t.strip()}
             return init_project(
                 target_dir=args.dir,
@@ -157,7 +170,8 @@ def main(argv: list[str] | None = None) -> int:
                 preset_name=args.preset,
                 title=args.title,
                 force=args.force,
-                flujo="sgr" if args.sgr else "base",
+                flujo="sgr" if args.sgr else args.flujo or "base",
+                modalidad=args.modalidad,
             )
         elif args.command == "config":
             return config_project(target_dir=args.dir, key=args.key, value=args.value)

@@ -8,7 +8,7 @@ reference run did). Standard library only: every runtime (Claude Code, Pi,
 OpenCode, Antigravity) runs it the same way.
 
 Usage:
-  python3 scripts/check_run.py [RUN_ROOT] [--final] [--json] [--flujo {base,sgr}] [--lang {es,en}]
+  python3 scripts/check_run.py [RUN_ROOT] [--final] [--json] [--flujo {base,sgr,tesis}] [--lang {es,en}]
 
 RUN_ROOT defaults to the run named in proposals/.current-run. Without --final,
 only files that already exist are checked (a mid-pipeline gate); --final also
@@ -176,8 +176,10 @@ SGR_SECTIONS = (
     "36_talento_humano", "37_indicadores",
     "38_licencias_permisos", "39_anexos",
 )
-FLUJOS = ("base", "sgr")
+# Copy of morfeo.core.flujos.FLUJOS (pinned by tests/test_flujo_tesis_init.py).
+FLUJOS = ("base", "sgr", "tesis")
 LANGS = ("es", "en")
+FORCED_LANG = {"sgr": "es", "tesis": "en"}
 PROBLEM_SPEC = Path("redaccion") / "specs" / "arbol_problemas.spec.json"
 OBJECTIVES_FILE = Path("artefactos") / "arboles" / "arbol_objetivos.json"
 REVIEW_FILE = Path("artefactos") / "arboles" / "revision.json"
@@ -1707,8 +1709,8 @@ def check_sgr_sections(report: Report, sec_dir: Path, flujo: str, final: bool, b
 def run_checks(run_root: Path, final: bool, flujo: str | None = None, lang: str | None = None) -> Report:
     report = Report(run_root)
     report.flujo = flujo if flujo in FLUJOS else detect_flujo(run_root)
-    # The SGR flow is Spanish only (DNP/MGA).
-    report.lang = "es" if report.flujo == "sgr" else lang if lang in LANGS else detect_lang(run_root)
+    # The SGR flow is Spanish only (DNP/MGA); the thesis flow, English only.
+    report.lang = FORCED_LANG.get(report.flujo) or (lang if lang in LANGS else detect_lang(run_root))
     red = run_root / "redaccion"
     sec_dir = red / "sections"
     if not sec_dir.is_dir():
@@ -1788,6 +1790,9 @@ def main() -> int:
     if flujo == "sgr" and args.lang == "en":
         # The SGR flow is Spanish only (DNP/MGA): say so instead of ignoring the flag.
         print("check_run: el flujo SGR se redacta solo en español; --lang en no aplica.", file=sys.stderr)
+        return 2
+    if flujo == "tesis" and args.lang == "es":
+        print("check_run: el flujo tesis se redacta solo en inglés; --lang es no aplica.", file=sys.stderr)
         return 2
     report = run_checks(run_root, args.final, args.flujo, args.lang)
     if args.json:

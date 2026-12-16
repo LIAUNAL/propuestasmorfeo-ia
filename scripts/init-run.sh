@@ -162,7 +162,7 @@ try:
     v = json.load(open(sys.argv[1], encoding="utf-8")).get("flujo")
 except Exception:
     v = None
-print(v if v in ("base", "sgr") else "")' "$cfg" 2>/dev/null || true)"
+print(v if v in ("base", "sgr", "tesis") else "")' "$cfg" 2>/dev/null || true)"
     if [ -n "$value" ]; then
       printf '%s' "$value"
       return 0
@@ -184,6 +184,7 @@ read_lang() {
 }
 lang="$(read_lang)"
 [ "$flujo" = "sgr" ] && lang="es"
+[ "$flujo" = "tesis" ] && lang="en"
 idioma_row=""
 if [ "$lang" = "en" ] && [ ! -e "$RUN_ROOT/_run.md" ]; then
   idioma_row=$'\n| idioma | en |'

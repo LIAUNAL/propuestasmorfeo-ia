@@ -30,7 +30,10 @@ def config_project(target_dir: Path, key: str, value: str | None = None, quiet: 
         return 0
     if value not in VALID_LANGS:
         raise UserError(f"Idioma desconocido: {value} (válidos: {', '.join(VALID_LANGS)})")
-    if read_config(target_dir).get("flujo") == "sgr" and value != "es":
+    flujo = read_config(target_dir).get("flujo")
+    if flujo == "tesis" and value != "en":
+        raise UserError("El flujo tesis se redacta solo en inglés. El idioma del proyecto sigue siendo en.")
+    if flujo == "sgr" and value != "es":
         raise UserError(
             "El flujo SGR se redacta solo en español: la metodología MGA del DNP y las plantillas de "
             "Minciencias están en español. El idioma del proyecto sigue siendo es."
