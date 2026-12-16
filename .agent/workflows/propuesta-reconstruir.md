@@ -1,6 +1,6 @@
 # Workflow: propuesta-reconstruir
 
-> "Reconstruye la propuesta desde un borrador base de insumos/draft: estima el tipo (IA aplicada, regalías o tesis), lo acuerda con el operador y arma árbol, objetivos, hipótesis y mapa de secciones, todo con cita del borrador."
+> "Reconstruye la propuesta desde un borrador de insumos/draft: acuerda el tipo (IA aplicada, regalías o tesis), arma árbol, objetivos e hipótesis con cita del borrador, lo juzga y propone el plan de mejora (compuerta GPlan)."
 
 
 **Scope.** Primer tramo de la reconstrucción desde un borrador base, al estilo
@@ -9,7 +9,9 @@ propuesta según los flujos de Morfeo y lo acuerda con el operador; luego el
 `investigador` reconstruye el árbol de problemas, los objetivos, las hipótesis y
 el mapa del borrador a las secciones del tipo, y `scripts/reconstruccion.py` solo
 acepta lo que cita el borrador textualmente o queda nombrado como no claro.
-Nunca escribe `redaccion/` ni cambia el flujo del proyecto.
+Después `juez-avance` puntúa el borrador (etapa `borrador`) y el plan de mejora
+junta sus debilidades con las secciones que faltan; el operador lo aprueba en
+la compuerta GPlan. Nunca escribe `redaccion/` ni cambia el flujo del proyecto.
 
 # /propuesta-reconstruir: reconstruir la propuesta desde un borrador
 
@@ -70,9 +72,36 @@ agente) y mostrá:
   nota de cada parcial;
 - las áreas no claras, con su razón.
 
-Cerrá con lo que falta para que el borrador cumpla la estructura del tipo: las
-secciones ausentes o parciales y las áreas no claras son el punto de partida
-del plan de mejora (`scripts/plan_mejora.py`).
+## 5. Juzgar el borrador
+
+Despachá con `Task` al agente `juez-avance` con `RUN_ROOT` absoluto, la etapa
+`borrador` y `LANG`. El agente lee el borrador, el tipo y la reconstrucción,
+escribe `artefactos/juez/avance_borrador_borrador.json` y corre
+`python3 scripts/juez_avance.py registrar <RUN_ROOT> --etapa borrador` hasta que
+sale con 0: cada fortaleza cita el borrador y cada debilidad nombra la sección
+del tipo que toca. Leé `artefactos/juez/avance_borrador.json` y mostrá el
+puntaje, el veredicto, las fortalezas, las debilidades con su acción y las
+alertas.
+
+## 6. Plan de mejora y compuerta GPlan
+
+1. Corré `python3 scripts/reconstruccion.py plan <RUN_ROOT>`. Suma al plan
+   (`artefactos/mejora/plan.json`) un ítem por sección ausente o parcial, por
+   área no clara y por debilidad del juez, cada uno con su procedencia
+   (`borrador:<sección o área>` o `juez:borrador`), la unidad del pipeline, el
+   agente y la sección. Correrlo otra vez no duplica ítems.
+2. Mostrá el plan con `python3 scripts/plan_mejora.py estado <RUN_ROOT>`,
+   agrupado por unidad del pipeline y con la prioridad de cada ítem.
+3. **GPlan.** Preguntá al operador si aprueba el plan, quiere cambiar ítems o
+   prefiere detenerse; no apruebes por él. Los cambios se hacen con
+   `plan_mejora.py editar <RUN_ROOT> <id> …`, un ítem nuevo con
+   `plan_mejora.py agregar` (`--fuente operador`) y uno que no aplica con
+   `plan_mejora.py resolver <RUN_ROOT> <id> --estado descartado --respuesta
+   "<por qué>"`. Volvé a mostrar el plan después de cada cambio.
+4. Con la aprobación, corré `python3 scripts/plan_mejora.py aprobar <RUN_ROOT>`:
+   guarda la copia del manuscrito con la que se medirán los cambios. Aplicar el
+   plan, con revisiones y depuración, y la carta de respuesta llegan en otra
+   tarea.
 
 ## Qué nunca hace este comando
 
@@ -80,6 +109,6 @@ del plan de mejora (`scripts/plan_mejora.py`).
   `artefactos/reconstruccion/`.
 - No cambia el flujo del proyecto, no toca `next_step` ni el `## Control de
   ejecución` de `artefactos/estado_propuesta.md` y no aprueba compuertas.
-- No acuerda el tipo por el operador.
+- No acuerda el tipo ni aprueba el plan por el operador.
 - El agente nunca escribe `reconstruccion.json` a mano: solo el script lo
   registra, después de verificar cada cita contra el borrador.

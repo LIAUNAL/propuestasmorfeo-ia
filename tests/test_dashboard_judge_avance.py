@@ -168,7 +168,7 @@ class TestJudgeAvanceHttpApi(unittest.TestCase):
             self.assertEqual((code, data["etapa"]), (200, "arbol"))
             code, data = self._request(base + "/api/judge-avance?etapa=metodologia")
             self.assertEqual(code, 400)
-            self.assertIn("arbol, novedad o final", data["error"])
+            self.assertIn("arbol, novedad, final o borrador", data["error"])
             self.assertFalse(data["ok"])
 
     def test_run_returns_the_slash_command_for_the_stage(self):

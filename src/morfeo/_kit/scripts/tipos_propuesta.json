@@ -1,6 +1,6 @@
 {
   "schema": "morfeo.tipos-propuesta/v1",
-  "descripcion": "Tipos de propuesta de Morfeo, uno por flujo. Las señales se comparan en minúsculas y sin tildes, como inicio de palabra; cada sección lleva la unidad del pipeline que la escribe y su agente.",
+  "descripcion": "Tipos de propuesta de Morfeo, uno por flujo. Las señales se comparan en minúsculas y sin tildes, como inicio de palabra; cada sección lleva la unidad del pipeline que la escribe y su agente. Cada área de la reconstrucción apunta a la sección que la recoge.",
   "tipos": [
     {
       "id": "base",
@@ -119,7 +119,15 @@
           "unidad": "fase6_46",
           "agente": "redactor"
         }
-      ]
+      ],
+      "areas": {
+        "problema_central": "03_descripcion_problema",
+        "causas": "03_descripcion_problema",
+        "efectos": "03_descripcion_problema",
+        "objetivo_general": "06_objetivo_general",
+        "objetivos_especificos": "07_objetivos_especificos",
+        "hipotesis": "05_hipotesis"
+      }
     },
     {
       "id": "sgr",
@@ -341,7 +349,15 @@
           "unidad": "fase6_9_sgr",
           "agente": "redactor"
         }
-      ]
+      ],
+      "areas": {
+        "problema_central": "03_descripcion_problema",
+        "causas": "03_descripcion_problema",
+        "efectos": "03_descripcion_problema",
+        "objetivo_general": "06_objetivo_general",
+        "objetivos_especificos": "07_objetivos_especificos",
+        "hipotesis": "05_hipotesis"
+      }
     },
     {
       "id": "tesis",
@@ -457,6 +473,14 @@
             "agente": "redactor"
           }
         ]
+      },
+      "areas": {
+        "problema_central": "52_problem_statement",
+        "causas": "52_problem_statement",
+        "efectos": "52_problem_statement",
+        "objetivo_general": "55_objectives",
+        "objetivos_especificos": "55_objectives",
+        "hipotesis": "54_hypotheses"
       }
     }
   ]

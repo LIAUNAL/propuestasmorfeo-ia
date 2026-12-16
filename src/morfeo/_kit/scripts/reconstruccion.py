@@ -11,7 +11,10 @@ reconstruction (problem tree, objectives, hypotheses and a map of the draft to
 the sections of the type) from `paquete.json`, and this script accepts it only
 when every element quotes the draft verbatim or its area is named as unclear,
 and every section of the type is classified as present, partial or absent.
-Nothing is invented on the way. Standard library only; a PDF goes through
+Nothing is invented on the way. Once juez-avance has judged the draft (stage
+`borrador`), `plan` seeds the improvement plan of `scripts/plan_mejora.py`:
+one item per absent or partial section, per unclear area and per weakness of
+the judge, each with its source, its unit, its agent and its section. Standard library only; a PDF goes through
 `pdftotext` (poppler) and a DOCX is read from its XML.
 
 Usage:
@@ -21,6 +24,7 @@ Usage:
   python3 scripts/reconstruccion.py paquete   [RUN_ROOT]
   python3 scripts/reconstruccion.py verificar [RUN_ROOT] [--archivo PATH]
   python3 scripts/reconstruccion.py registrar [RUN_ROOT]
+  python3 scripts/reconstruccion.py plan      [RUN_ROOT]
   python3 scripts/reconstruccion.py estado    [RUN_ROOT]
 
 Files, under RUN_ROOT/artefactos/reconstruccion/:
@@ -99,11 +103,15 @@ def _fold(text: str) -> str:
     return "".join(c for c in decomposed if not unicodedata.combining(c)).casefold()
 
 
-def _quotes_module():
-    spec = importlib.util.spec_from_file_location("citas_textuales", HERE / "citas_textuales.py")
+def _load_script(name: str):
+    spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def _quotes_module():
+    return _load_script("citas_textuales")
 
 
 def _write_json(path: Path, data: dict) -> None:
@@ -493,6 +501,74 @@ def record(run: Path) -> dict:
             "secciones": {s: sum(1 for e in data["secciones"] if e["estado"] == s) for s in SECTION_STATES}}
 
 
+# --- Improvement plan --------------------------------------------------------------------
+
+JUDGE_RECORD = Path("artefactos") / "juez" / "avance_borrador.json"
+PRIORITY = {"ausente": "alta", "parcial": "media"}
+
+
+def _section_item(source: str, text: str, section: dict, priority: str) -> dict:
+    return {"fuente": source, "texto": text, "unidad": section["unidad"], "agente": section["agente"],
+            "secciones": [section["seccion"]], "prioridad": priority}
+
+
+def plan_items(run: Path) -> list[dict]:
+    """Plan items from the current reconstruction and the draft judge, in a stable order."""
+    meta, _ = _draft(run)
+    tipo = _agreed_type(run, meta)
+    data = _read_json(run / OUT_DIR / "reconstruccion.json", "RECONSTRUCCION_AUSENTE",
+                      "la reconstrucción registrada (corre /propuesta-reconstruir)")
+    if data.get("borrador_sha256") != meta["sha256"]:
+        raise Refused("RECONSTRUCCION_DESACTUALIZADA", "la reconstrucción es de otra versión del borrador.")
+    judge = _read_json(run / JUDGE_RECORD, "JUEZ_AUSENTE",
+                       "el juez del borrador (corre juez_avance.py registrar --etapa borrador)")
+    sections = {s["seccion"]: s for s in expected_sections(run, tipo)}
+    items = []
+    for entry in data["secciones"]:
+        estado = entry["estado"]
+        if estado == "ausente":
+            text = f"Escribir la sección {entry['seccion']}: el borrador no la tiene."
+        elif estado == "parcial":
+            text = f"Completar la sección {entry['seccion']}: el borrador la cubre en parte."
+            if entry.get("nota"):
+                text += f" {entry['nota']}"
+        else:
+            continue
+        items.append(_section_item(f"borrador:{entry['seccion']}", text, sections[entry["seccion"]], PRIORITY[estado]))
+    for entry in data.get("no_claro", []):
+        section = sections.get(tipo["areas"].get(entry["area"], entry["area"]))
+        if section is None:
+            continue
+        items.append(_section_item(f"borrador:{entry['area']}", f"Aclarar {entry['area']}: {entry['razon']}",
+                                   section, "alta"))
+    for weakness in judge.get("debilidades", []):
+        section = sections.get(weakness.get("seccion"))
+        if section is not None:
+            items.append(_section_item("juez:borrador", weakness["accion"], section, "media"))
+    return items
+
+
+def seed_plan(run: Path) -> dict:
+    items = plan_items(run)
+    if not items:
+        return {"ok": True, "agregados": 0, "duplicados": 0, "por_fuente": {}}
+    batch = run / OUT_DIR / "plan_semilla.json"
+    batch.write_text(json.dumps(items, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    plan = _load_script("plan_mejora")
+    try:
+        result = plan.import_items(run, batch)
+    except plan.Refused as refusal:
+        raise Refused(refusal.code, refusal.message, refusal.exit_code) from None
+    finally:
+        batch.unlink(missing_ok=True)
+    counts: dict[str, int] = {}
+    for item in items:
+        prefix = item["fuente"].split(":", 1)[0]
+        counts[prefix] = counts.get(prefix, 0) + 1
+    return {"ok": True, "agregados": len(result["agregados"]), "duplicados": len(result["duplicados"]),
+            "por_fuente": counts, "plan": (Path("artefactos") / "mejora" / "plan.json").as_posix()}
+
+
 def status(run: Path) -> dict:
     out = run / OUT_DIR
     result: dict = {"ok": True, "borrador": None, "tipo": None, "reconstruccion": None}
@@ -524,7 +600,7 @@ def _active_run() -> Path:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     verbs = parser.add_subparsers(dest="verb", required=True)
-    for name in ("extraer", "tipo", "acordar", "paquete", "verificar", "registrar", "estado"):
+    for name in ("extraer", "tipo", "acordar", "paquete", "verificar", "registrar", "plan", "estado"):
         sub = verbs.add_parser(name)
         sub.add_argument("run_root", nargs="?", metavar="RUN_ROOT")
         if name in ("extraer", "verificar"):
@@ -548,6 +624,8 @@ def main(argv: list[str] | None = None) -> int:
             result = verify(run, args.archivo)
         elif args.verb == "registrar":
             result = record(run)
+        elif args.verb == "plan":
+            result = seed_plan(run)
         else:
             result = status(run)
     except Refused as refusal:

@@ -19,7 +19,7 @@ cada fase al subagente correspondiente definido en `.claude/agents/`.
 | `/propuesta-exportar` | Exporta la corrida activa con artefactos a .tar.gz o .zip |
 | `/propuesta-limpiar` | Cierra la corrida activa |
 | `/propuesta-juez` | Juez SGR: puntaje estimado, alertas y acciones (asesor) |
-| `/propuesta-juez-avance` | Juez de avance por etapa (`arbol`, `novedad` o `final`, asesor) |
+| `/propuesta-juez-avance` | Juez de avance por etapa (`arbol`, `novedad`, `final`, `borrador`) |
 | `/propuesta-novedad` | Pilares de novedad e hipótesis para el tablero (asesor) |
 | `/propuesta-reconstruir` | Rearma un borrador: tipo, árbol y secciones citadas (asesor) |
 | `/propuesta-convocatorias` | Convocatorias afines (CO, LatAm, intl.; es/en) al tablero |

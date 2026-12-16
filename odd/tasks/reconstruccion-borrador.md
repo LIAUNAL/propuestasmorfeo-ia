@@ -54,7 +54,7 @@ primero `feat/reconstruccion-nucleo`. Runner: `python3 -m unittest discover -s t
 |----|-------|------|--------|--------|
 | T1 | S8 | inline (una unidad; sin razón de writer) | hecho: RED 20 fallas y 3 errores, GREEN; PR #28 | c7cef55 |
 | T2 | S1, S2 | inline | hecho: RED 19 fallas y 1 error, GREEN | 21df5c2, PR #29 |
-| T3 | S3, S4 (juez y compuerta GPlan) | inline | pendiente | |
+| T3 | S3, S4 (juez y compuerta GPlan) | inline | hecho: RED 7 fallas y 1 error, GREEN | |
 | T4 | S4 (jurados externos) | inline | pendiente | |
 | T5 | S5, S6 | inline | pendiente | |
 | T6 | S7 | inline | pendiente | |
@@ -114,3 +114,22 @@ primero `feat/reconstruccion-nucleo`. Runner: `python3 -m unittest discover -s t
   `tests/test_reconstruccion.py` (18), RED sobre el commit base. Risk: none
   (script y comando nuevos; `investigador.md` solo suma un puntero). Siguiente:
   T3, juez sobre el borrador y compuerta GPlan.
+- L6 (2026-12-16): «dale, mergea el PR y sigue con la T3». PR #29 mergeado.
+- L7 (2026-12-16), T3: etapa `borrador` en `juez-avance`. Las etapas son un
+  contrato compartido (script, tablero, comando y agente, con su prueba), así
+  que se agregó en los cuatro; el tablero todavía no la muestra (T6). En esa
+  etapa `scripts/juez_avance.py` exige que cada fortaleza cite el borrador y
+  que cada debilidad lleve `seccion` del tipo acordado y la cite, salvo que la
+  reconstrucción la marque ausente; necesita la reconstrucción vigente. Decisión:
+  el borrador lo juzga `juez-avance` en los tres tipos, porque `juez-sgr` lee
+  `redaccion/` y el borrador todavía no está ahí; en el tipo `sgr` el agente
+  lee la rúbrica si ya existe. `reconstruccion.py plan` siembra el plan con
+  `plan_mejora.import_items` (un ítem por sección ausente o parcial, área no
+  clara y debilidad del juez; el catálogo suma `areas` → sección). La compuerta
+  GPlan vive en `/propuesta-reconstruir` (pasos 5 y 6). Pruebas: 9 nuevas en
+  `tests/test_reconstruccion.py` y el contrato de etapas actualizado en
+  `test_juez_avance` y `test_dashboard_judge_avance`. Chequeo diferencial del
+  script contra el commit base: igual en `arbol` y `novedad`; solo cambia el
+  mensaje de etapa desconocida, que ahora nombra `borrador`. Risk: none (suma
+  una etapa; las existentes no cambian, comprobado por el diferencial).
+  Siguiente: T4, evaluaciones de jurados externos.
