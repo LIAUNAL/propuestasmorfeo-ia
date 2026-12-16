@@ -52,7 +52,7 @@ primero `feat/reconstruccion-nucleo`. Runner: `python3 -m unittest discover -s t
 
 | ID | Specs | Ruta | Estado | Commit |
 |----|-------|------|--------|--------|
-| T1 | S8 | inline (una unidad; sin razón de writer) | hecho: RED 20 fallas y 3 errores, GREEN | ver L4 |
+| T1 | S8 | inline (una unidad; sin razón de writer) | hecho: RED 20 fallas y 3 errores, GREEN; PR #28 | c7cef55 |
 | T2 | S1, S2 | inline | pendiente | |
 | T3 | S3, S4 (juez y compuerta GPlan) | inline | pendiente | |
 | T4 | S4 (jurados externos) | inline | pendiente | |
