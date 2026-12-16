@@ -2326,6 +2326,15 @@ entrada obsoleta debe borrarse para que el render vuelva a medir.
   repetición con todas sus ubicaciones, sin elegir cuál copia queda. El autor
   de cada sección decide y `grant-flow-auditor` no se vuelve a despachar por
   esto. Las copias literales que la guía SGR exige ya salen en `exentos`.
+- **Consistencia del documento en inglés (`LANG=en`).** En la Fase 7, junto
+  con el reporte de redundancia, corré
+  `python3 scripts/estilo_en.py consistency <RUN_ROOT>`. Señala las siglas
+  usadas antes de definirse, definidas dos veces o nunca, la ortografía
+  británica mezclada con la estadounidense (`--variant us|uk` si la
+  convocatoria fija una) y los términos escritos de dos formas (*dataset* y
+  *data set*). Deja `artefactos/estilo/consistencia.md`; si trae hallazgos,
+  despachá `grant-flow-auditor` con ese reporte sobre las secciones que nombra
+  y cerrá con `estilo_en.py verify`. El reporte orienta y no reprueba.
 - **Convocatoria SGR (solo flujo SGR).** Las reglas de cada convocatoria son
   datos de la corrida. En la Fase 0, con el TDR leído, escribí
   `artefactos/convocatoria.json` (pisos, número de objetivos, tipología y TRL,

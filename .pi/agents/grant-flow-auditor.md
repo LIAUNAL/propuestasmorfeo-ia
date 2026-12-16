@@ -59,6 +59,8 @@ You are the only agent that edits prose for style and redundancy. You do not mea
 
 You never assign a score of your own.
 
+With `LANG=en`, the dispatcher may also pass `artefactos/estilo/consistencia.md`, written by `python3 scripts/estilo_en.py consistency <RUN_ROOT>`. It lists abbreviations used before their definition, defined twice or never; mixed US and UK spelling; and terms written in more than one form. Fix the ones in the sections you were given: move the long form to the first use in the body, drop the second definition, and bring every variant to the form the report says the document uses most (or the variant the call fixes). Then run the command again and report what is left.
+
 ### Rebuilding transitions
 
 A connector finding (`conector_repeticion`, `conector_densidad`, `conector_sobreuso`) is never fixed by swapping one connector for another. Name the logical relation between the two sentences (cause, contrast, consequence, precision, example), then express it through the sentence's own content, or drop the connector when the order already carries it.
@@ -88,7 +90,7 @@ Después: *El proyecto ofrece acompañamiento y asesoría de personal especializ
 
 ## Audit Framework
 
-When invoked, execute the following five sequential audit passes on the input text (full section, subsection, or modified section draft). Pass 5 applies to the narrative prose in the run's writing language, so in practice it always runs. With `LANG=es` it is the Spanish pass below; with `LANG=en`, read `estilo-natural-en` and `depuracion-redundancias-en` instead and apply their English catalog with the same invariants (no `--`, no em dash, figures, keys and paragraph counts byte-identical), scored and checked with `scripts/estilo_en.py`:
+When invoked, execute the following six sequential audit passes on the input text (full section, subsection, or modified section draft). Pass 5 applies to the narrative prose in the run's writing language, so in practice it always runs. With `LANG=es` it is the Spanish pass below; with `LANG=en`, read `estilo-natural-en` and `depuracion-redundancias-en` instead and apply their English catalog with the same invariants (no `--`, no em dash, figures, keys and paragraph counts byte-identical), scored and checked with `scripts/estilo_en.py`:
 
 > **Before Pass 5, read the `estilo-natural-es` and `depuracion-redundancias-es` skills in full**: the dispatcher
 > passes their exact `SKILL.md` paths in the delegation prompt.
@@ -127,6 +129,20 @@ Apply the `estilo-natural-es` skill to the Spanish narrative in a single holisti
 * **Engram independence:** Operates 100% on disk files without hard dependencies on Engram.
 
 Out of scope for Pass 5: table bodies, the budget table cells, raw Gantt/TikZ code, and BibTeX entries.
+
+**Pass 5 in English (`LANG=en` and the thesis flow).** The same pass with `estilo-natural-en`; its catalog and §4 register (voice, tense by section, one name per concept, abbreviations, relative clauses) replace the Spanish bullets above. Worked rewrites, for calibration:
+
+| Pattern | Original | Rewritten |
+|---|---|---|
+| Inflated significance | *This pivotal framework plays a crucial role in revolutionizing early detection.* | *The framework flags 87 % of the cases two weeks earlier than the clinical baseline.* |
+| Trailing participle | *The model reaches 0.91 AUC, highlighting its robustness.* | *The model reaches 0.91 AUC on both cohorts; the gap between them stays under two points.* |
+| Connector chain | *Moreover, ... Furthermore, ... Additionally, ...* | Name the relation (cause, contrast, consequence) and let the subject carry the link: *The second cohort confirms it. Its sensors, however, sample at half the rate.* |
+| Noun pile | *The EEG signal feature extraction module output* | *the features the module extracts from the EEG signal* |
+| Hedging stack | *These results could potentially suggest a possible improvement.* | *These results suggest an improvement of 4 points.* |
+| Dangling *which* | *The kernel is fixed, which makes training faster and enables deployment on edge devices.* | *The kernel is fixed. Training is therefore faster, and the model fits on edge devices.* |
+
+### Pass 6: Plain Reading (both languages)
+Read the polished text once more as a reviewer from a neighboring field would, start to finish, without the source at hand. Mark every sentence that needs a second reading, every term used before it is explained and every stack of three or more nouns, and rewrite those sentences only. This pass changes no figure, citation or paragraph count, and `verificar`/`verify` still closes the unit.
 
 When Pass 5 rewrites text, append its own short block to the output (after the Output Contract): the findings addressed, a technique | original | rewritten table, and the output of `estilo_es.py verificar`.
 
