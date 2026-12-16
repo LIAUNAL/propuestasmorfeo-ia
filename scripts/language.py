@@ -9,7 +9,8 @@
 
 The project setting is `"lang"` in `.morfeo/config.json` (legacy
 `.marco/config.json`), found from DIR upwards; `es` when missing or unknown,
-and always `es` in the SGR flow (DNP/MGA, Spanish only). A run records its
+always `es` in the SGR flow (DNP/MGA, Spanish only) and always `en` in the
+thesis flow. A run records its
 language at creation: `scripts/init-run.sh` writes the row `| idioma | en |`
 into an English run's `_run.md` and no row into a Spanish one, so a run with a
 `_run.md` and no row is Spanish and a later project change never mixes two
@@ -31,6 +32,8 @@ from pathlib import Path
 
 VALID_LANGS = ("es", "en")
 DEFAULT_LANG = "es"
+# Copy of morfeo.core.flujos.FORCED_LANG (pinned by tests/test_flujo_tesis_init.py).
+FORCED_LANG = {"sgr": "es", "tesis": "en"}
 CONFIG_MARKERS = (".morfeo", ".marco")
 RUN_LANG_RE = re.compile(r"^\|\s*idioma\s*\|\s*`?([a-z]{2})`?\s*\|", re.MULTILINE)
 
@@ -55,8 +58,8 @@ def find_config(start: Path) -> dict:
 
 
 def lang_of(config: dict) -> str:
-    if config.get("flujo") == "sgr":
-        return DEFAULT_LANG
+    if config.get("flujo") in FORCED_LANG:
+        return FORCED_LANG[config["flujo"]]
     value = config.get("lang")
     return value if value in VALID_LANGS else DEFAULT_LANG
 
@@ -69,8 +72,8 @@ def run_lang(run_root: Path) -> str:
     """The language recorded in the run's `_run.md` (see the module docstring)."""
     run_root = Path(run_root)
     config = find_config(run_root)
-    if config.get("flujo") == "sgr":
-        return DEFAULT_LANG
+    if config.get("flujo") in FORCED_LANG:
+        return FORCED_LANG[config["flujo"]]
     manifest = run_root / "_run.md"
     if not manifest.is_file():
         return lang_of(config)

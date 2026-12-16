@@ -10,6 +10,7 @@ from typing import Any
 
 from ..errors import UserError
 from .language import read_project_lang, read_run_lang
+from .flujos import FLUJOS
 from .pipeline_units import canonical_gates, normalise_gate, units_for_flujo
 from .unit_progress import heartbeat_is_stale, unit_progress
 
@@ -62,7 +63,6 @@ SECTION_TITLES = {
     "39_anexos": "§39 Anexos (requisitos sectoriales)",
 }
 
-VALID_FLUJOS = ("base", "sgr")
 
 
 def read_flujo(target_dir: Path) -> str:
@@ -78,7 +78,7 @@ def read_flujo(target_dir: Path) -> str:
             value = json.loads(cfile.read_text(encoding="utf-8")).get("flujo")
         except Exception:
             continue
-        if value in VALID_FLUJOS:
+        if value in FLUJOS:
             return value
     return "base"
 

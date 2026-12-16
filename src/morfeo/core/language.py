@@ -3,7 +3,7 @@
 The project setting lives in `.morfeo/config.json` (legacy `.marco/config.json`)
 as `"lang": "es" | "en"`; a missing file, key or unknown value means `es`. The
 SGR flow is Spanish only (DNP/MGA methodology), so an `sgr` project is always
-`es`, whatever its config says.
+`es`, whatever its config says, and the `tesis` flow is always `en`.
 
 A run records its language when `scripts/init-run.sh` creates it: an English
 run gets the row `| idioma | en |` in its `_run.md`, a Spanish run gets no row
@@ -20,6 +20,8 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+
+from .flujos import FORCED_LANG
 
 VALID_LANGS = ("es", "en")
 DEFAULT_LANG = "es"
@@ -48,8 +50,8 @@ def read_config(target_dir: Path) -> dict:
 
 def lang_of(config: dict) -> str:
     """Writing language a config dict declares: `es` for SGR, unknown or missing values."""
-    if config.get("flujo") == "sgr":
-        return DEFAULT_LANG
+    if config.get("flujo") in FORCED_LANG:
+        return FORCED_LANG[config["flujo"]]
     value = config.get("lang")
     return value if value in VALID_LANGS else DEFAULT_LANG
 
@@ -67,8 +69,9 @@ def read_run_lang(run_root: Path, project_dir: Path | None = None) -> str:
     run_root = Path(run_root)
     manifest = run_root / "_run.md"
     project = Path(project_dir) if project_dir is not None else run_root.parent.parent
-    if read_config(project).get("flujo") == "sgr":
-        return DEFAULT_LANG
+    forced = FORCED_LANG.get(read_config(project).get("flujo"))
+    if forced:
+        return forced
     if not manifest.is_file():
         return read_project_lang(project)
     match = RUN_LANG_RE.search(manifest.read_text(encoding="utf-8", errors="replace"))

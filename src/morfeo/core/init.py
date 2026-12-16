@@ -11,7 +11,8 @@ from pathlib import Path
 
 from ..errors import UserError
 from ..kit import get_kit_root, load_kit_manifest
-from .language import VALID_LANGS
+from .flujos import FLUJO_LABELS, FORCED_LANG, FORCED_LANG_REASON, MODALIDADES
+from .language import DEFAULT_LANG, VALID_LANGS
 from .manifest import (
     MODEL_PRESETS,
     VALID_PRESETS,
@@ -24,32 +25,32 @@ from .manifest import (
 )
 
 
-# Flujo del proyecto: `base` es el pipeline de siempre; `sgr` agrega lo que pide
-# el Sistema General de Regalías (metodología MGA). Se guarda en config.json.
-FLUJO_LABELS = {
-    "base": "base",
-    "sgr": "SGR (Sistema General de Regalías, MGA)",
-}
-
-
 def init_project(
     target_dir: Path,
     tools: set[str],
-    lang: str = "es",
+    lang: str | None = None,
     preset_name: str = "claude",
     title: str | None = None,
     force: bool = False,
     quiet: bool = False,
     flujo: str = "base",
+    modalidad: str | None = None,
 ) -> int:
+    """Create the workspace. `lang` None means the flow's fixed language, or `es`;
+    `modalidad` (default `propuesta`) exists only in the `tesis` flow."""
     if flujo not in FLUJO_LABELS:
         raise UserError(f"Flujo desconocido: {flujo} (válidos: {', '.join(FLUJO_LABELS)})")
+    lang = lang or FORCED_LANG.get(flujo, DEFAULT_LANG)
     if lang not in VALID_LANGS:
         raise UserError(f"Idioma desconocido: {lang} (válidos: {', '.join(VALID_LANGS)})")
-    if flujo == "sgr" and lang != "es":
-        raise UserError(
-            "El flujo SGR se redacta solo en español (metodología MGA del DNP): usa --lang es o quita --sgr."
-        )
+    if lang != FORCED_LANG.get(flujo, lang):
+        raise UserError(FORCED_LANG_REASON[flujo])
+    if modalidad is not None and flujo != "tesis":
+        raise UserError("--modalidad solo aplica con --flujo tesis.")
+    if flujo == "tesis":
+        modalidad = modalidad or MODALIDADES[0]
+        if modalidad not in MODALIDADES:
+            raise UserError(f"Modalidad desconocida: {modalidad} (válidas: {', '.join(MODALIDADES)})")
     target_dir = target_dir.resolve()
     if not force and ((target_dir / ".morfeo").is_dir() or (target_dir / ".marco").is_dir()):
         raise UserError(
@@ -106,6 +107,8 @@ def init_project(
             "title": title,
             "flujo": flujo,
         }
+        if modalidad:
+            config_record["modalidad"] = modalidad
         with (marker_dir / "config.json").open("w", encoding="utf-8") as f:
             json.dump(config_record, f, indent=2)
 
@@ -156,6 +159,8 @@ def init_project(
         print("\n[OK] Espacio de trabajo Morfeo creado exitosamente.")
         print(f"     Directorio: {target_dir}")
         print(f"     Flujo: {FLUJO_LABELS[flujo]}")
+        if modalidad:
+            print(f"     Modalidad: {modalidad}")
         print(f"     Idioma de redacción: {lang}")
         print("     Para comenzar:")
         print(f"       cd {target_dir}")
