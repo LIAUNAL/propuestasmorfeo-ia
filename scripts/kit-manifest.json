@@ -143,7 +143,9 @@
     "tests/pipeline_text.py",
     "tests/test_e2e_framework.py",
     "tests/test_pi_port.py",
-    "tests/test_proposal_command_flow.py"
+    "tests/test_proposal_command_flow.py",
+    "scripts/citas_textuales.py",
+    "scripts/plan_mejora.py"
   ],
   "preserve_paths": [
     "proposals/**",
