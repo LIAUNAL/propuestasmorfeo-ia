@@ -140,6 +140,16 @@ def catalogue() -> dict:
     return _read_json(CATALOGUE, "CATALOGO_AUSENTE", "el catálogo de tipos")
 
 
+def current_type(run: Path) -> dict:
+    """The type agreed for the current draft or, without one, the type of the project flow."""
+    try:
+        meta, _ = _draft(run)
+        return _agreed_type(run, meta)
+    except Refused:
+        flow = project_flow(run)
+        return next(t for t in catalogue()["tipos"] if t["flujo"] == flow)
+
+
 def project_flow(run: Path) -> str:
     """Flow of the project that holds the run: the first .morfeo/ or .marco/ config.json upwards."""
     for folder in (run.resolve(), *run.resolve().parents):
@@ -206,6 +216,23 @@ def _pdf_text(path: Path) -> str:
     return result.stdout
 
 
+def read_document(path: Path, kind: str = "el borrador") -> tuple[str, str, list[str]]:
+    """Plain text, format and headings of a PDF, DOCX, TEX, MD or TXT file."""
+    formato = FORMATS.get(path.suffix.lower())
+    if formato is None:
+        raise Refused("FORMATO_NO_SOPORTADO", f"{path.name}: {kind} va en PDF, DOCX, TEX, MD o TXT.")
+    headings: list[str] | None = None
+    if formato == "pdf":
+        text = _pdf_text(path)
+    elif formato == "docx":
+        text, headings = _docx_text(path)
+    else:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    if not text.strip():
+        raise Refused("EXTRACCION_VACIA", f"{path.name} no tiene texto extraíble (¿es un PDF escaneado?).")
+    return text, formato, headings if headings is not None else _headings(text, formato)
+
+
 def _headings(text: str, formato: str) -> list[str]:
     found = []
     if formato == "tex":
@@ -231,25 +258,14 @@ def extract(run: Path, chosen: Path | None) -> dict:
         chosen = candidates[0]
     if not chosen.is_file():
         raise Refused("BORRADOR_AUSENTE", f"no existe {chosen}.", 2)
-    formato = FORMATS.get(chosen.suffix.lower())
-    if formato is None:
-        raise Refused("FORMATO_NO_SOPORTADO", f"{chosen.name}: el borrador va en PDF, DOCX, TEX, MD o TXT.")
-    headings: list[str] | None = None
-    if formato == "pdf":
-        text = _pdf_text(chosen)
-    elif formato == "docx":
-        text, headings = _docx_text(chosen)
-    else:
-        text = chosen.read_text(encoding="utf-8", errors="replace")
-    if not text.strip():
-        raise Refused("EXTRACCION_VACIA", f"{chosen.name} no tiene texto extraíble (¿es un PDF escaneado?).")
+    text, formato, headings = read_document(chosen)
     try:
         shown = chosen.resolve().relative_to(run.resolve()).as_posix()
     except ValueError:
         shown = str(chosen.resolve())
     meta = {"schema": "morfeo.borrador/v1", "archivo": shown, "formato": formato, "sha256": _sha256_text(text),
             "sha256_archivo": hashlib.sha256(chosen.read_bytes()).hexdigest(), "palabras": len(text.split()),
-            "encabezados": headings if headings is not None else _headings(text, formato), "fecha": _now()}
+            "encabezados": headings, "fecha": _now()}
     out = run / OUT_DIR
     out.mkdir(parents=True, exist_ok=True)
     (out / "borrador.txt").write_text(text, encoding="utf-8")

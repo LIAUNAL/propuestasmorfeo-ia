@@ -460,7 +460,7 @@ dependencias externas.
 | `version` | string | Versión del kit (actual: `0.2.0`). Se incrementa independientemente del framework de propuestas. |
 | `kit_paths` | string[] | Lista plana de archivos que constituyen el kit (incluye scripts del CLI `scripts/marco_cli.py` y estilo CSL APA `scripts/apa.csl`). Cada entrada es una ruta relativa desde la raíz de la fuente del kit. |
 | `preserve_paths` | string[] | 10 patrones glob que `marco upgrade` NUNCA debe tocar. |
-| `drop_zones` | string[] | 5 subdirectorios que se crean bajo `insumos/`: `tdr`, `draft`, `background`, `doc-secciones`, `ideas`. |
+| `drop_zones` | string[] | 6 subdirectorios que se crean bajo `insumos/`: `tdr`, `draft`, `background`, `doc-secciones`, `ideas`, `evaluaciones`. |
 | `vault_subdirs` | string[] | 2 subdirectorios que se crean bajo `artefactos/vault/`: `insumos`, `secciones`. |
 
 ### Regla de instalación

@@ -202,7 +202,9 @@ Before classification, enumerate **all** candidate source files under
 **Skip:** hidden paths (any path segment starting with `.`), `__pycache__/`,
 `node_modules/`, `.git/`, `README.md` / `COMO-USAR.md` written by
 `/propuesta-init` at the drop-zone root (do **not** skip `ideas/idea.md`),
-and empty `.gitkeep` placeholders.
+and empty `.gitkeep` placeholders. Skip `evaluaciones/` too: those are jury
+reports of a finished proposal, read by `scripts/evaluaciones.py` in
+`MODE=evaluaciones`, not inputs to classify.
 
 **Flat root still valid:** files placed directly in `insumos/` (no
 subfolders) MUST be classified with the same content heuristics as before.
@@ -563,3 +565,8 @@ classification/ambiguity result (which files, if any, need user confirmation).
 - If the user provides no insumos, say so and ask the Orchestrator to request
   them.
 - Preserve bibliographic metadata (authors, year, venue) for the Bibliografo-Propuesta.
+
+## Modo evaluaciones (MODE=evaluaciones, /propuesta-reconstruir)
+
+All flows, outside the pipeline. Section reference: `referencias/insumos-observador-evaluaciones.md`, section «Modo evaluaciones (MODE=evaluaciones, /propuesta-reconstruir)»: read that section
+before working on this unit and follow it as part of these instructions.
