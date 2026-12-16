@@ -9,7 +9,9 @@ nouns for a run created in English.
 from __future__ import annotations
 
 import importlib.util
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -46,6 +48,59 @@ class CrefNounTest(unittest.TestCase):
         self.assertEqual(self.m.document_language(r"\usepackage[spanish,es-noindentfirst]{babel}"), "es")
         self.assertEqual(self.m.document_language(r"% \usepackage[english]{babel}" "\n"), "es")
         self.assertEqual(self.m.document_language(""), "es")
+
+
+class AssemblyTest(unittest.TestCase):
+    """Pandoc never evaluates \\IfFileExists, so the staged main.tex names its files plainly."""
+
+    def setUp(self) -> None:
+        self.m = _load()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.project = Path(tmp.name) / "redaccion"
+        (self.project / "sections").mkdir(parents=True)
+        self.stage = Path(tmp.name) / "stage"
+        self.m.PROP = self.project
+        self.m.rasterize_diagrams = lambda sections: None
+
+    def write(self, name: str, text: str) -> None:
+        path = self.project / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def staged_body(self) -> str:
+        return self.m.build_stage(self.stage).read_text(encoding="utf-8").split(r"\begin{document}")[1]
+
+    def test_base_sections_and_diagrams_are_named_plainly(self) -> None:
+        shutil.copy2(REPO / "plantilla" / "main.tex", self.project / "main.tex")
+        self.write("datos_proyecto.tex", r"\newcommand{\TituloProyecto}{T}")
+        self.write("sections/02_justificacion.tex", "Texto")
+        self.write("sections/diag_arbol_objetivos.tex", "x")
+        self.write("sections/diag_arbol_objetivos_caption.tex", r"\caption{C}")
+        body = self.staged_body()
+        self.assertIn(r"\input{sections/02_justificacion}", body)
+        self.assertIn(r"\input{sections/diag_arbol_objetivos_caption}", body)
+        self.assertNotIn("SiExiste", body)
+        self.assertNotIn("03_descripcion_problema", body)
+        self.assertTrue((self.stage / "datos_proyecto.tex").is_file())
+
+    def test_thesis_modality_optional_chapters_and_paper_figures(self) -> None:
+        shutil.copy2(REPO / "plantilla-tesis" / "main.tex", self.project / "main.tex")
+        self.write("datos_proyecto.tex", "")
+        self.write("modalidad.tex", "% note\n\\tesisfinaltrue\n")
+        self.write("sections/50_abstract.tex", "A")
+        self.write("sections/70_chapter.tex", r"\chapter{One}\includegraphics{figuras/p1/main.png}")
+        self.write("figuras/p1/main.png", "png")
+        body = self.staged_body()
+        self.assertIn(r"\chapter{Abstract}\input{sections/50_abstract}", body)
+        self.assertIn(r"\input{sections/70_chapter}", body)
+        self.assertIn("Thesis submitted", body)
+        self.assertNotIn(r"\chapter{Methodology}", body)
+        self.assertNotIn("Symbols and Abbreviations", body)
+        self.assertNotIn("IfFileExists", body)
+        self.assertTrue((self.stage / "figuras" / "p1" / "main.png").is_file())
+        self.write("modalidad.tex", "\\tesisfinalfalse\n")
+        self.assertIn(r"\chapter{Methodology}", self.staged_body())
 
 
 if __name__ == "__main__":
