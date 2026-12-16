@@ -53,6 +53,7 @@ All scientific argumentation and narrative drafting (§3, §5, §6, §7, §8) MU
 - **Strict punctuation rules:** **NEVER** use double hyphens (`--`) or spaced em-dashes (` — `) in narrative prose. Use commas, semicolons, colons, or parentheses for parenthetical clauses.
 - **APA author-year citations only:** Use `\citet{}` and `\citep{}` exclusively (never numeric IEEE `[1]`).
 - **Factual & LaTeX integrity:** All figures, dates, percentages, budget amounts, cohorts (`EST-MZ-xxx`, `EST-PE-xxx`), TRL levels (6/7), equations, and LaTeX commands must be preserved with 100% exactitude.
+- **Contribution without concessions:** the objectives, expected results, contributions and the summary or abstract state what the project achieves, at the strength the evidence allows, with no concession that weakens it (*pero*, *aunque*, *si bien*, *sin embargo*; *but*, *although*, *however*). A real limit of the approach is stated once, beside the method it bounds, in Methodology (§10; in a thesis, the risk of its objective or the Limitations section). A scope phrase (*en las dos sedes*) is not a concession, and the gaps of the literature stay in §2 to §4. Follow the permanent rule of the guide.
 Your draft will be audited and polished by `grant-flow-auditor` before each `revisor` gate.
 
 ## Your assigned sections

@@ -12,6 +12,7 @@ when a fact changed.
     estilo_en.py audit <RUN_ROOT> [--section N] [--all] [--json]
     estilo_en.py audit --docx <path> | --txt <path> [--section N] [--all] [--json]
     estilo_en.py verify <before> <after> [--json]
+    estilo_en.py consistency <RUN_ROOT> | --txt <path> [--variant us|uk] [--json]
 
 The Spanish names work too (`auditar`, `verificar`, `--seccion`, `--todo`), so
 an agent swaps only the script name between languages. The report has the
@@ -243,12 +244,16 @@ ORIENTACION = {
     "frase_repetida": "Decide where the phrase belongs and refer back to it briefly afterwards; technical terms stay.",
     "casi_duplicado": "Two sentences say almost the same: keep the better wording and every figure.",
     "sobreuso": "The word weighs far more than the rest of the document's vocabulary; check whether each use adds something or admits a more precise form.",
+    "concesion_contribucion": "A contribution (objective, contribution item, expected result, abstract) is stated without a concession: say what it achieves and state its limit once, in the methodology or the limitations section, beside what it bounds. A scope phrase (on two campuses) is not a concession.",
 }
 
 MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december"
 DATE_RE = re.compile(rf"\b(?:\d{{1,2}}\s+)?(?:{MONTHS})(?:\s+\d{{1,2}}(?:st|nd|rd|th)?,?)?(?:\s+\d{{4}})?\b"
                      r"|\b\d{1,2}/\d{1,2}/\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b", re.I)
 MONEY_RE = re.compile(r"\\\$\s*\d+(?:[.,]\d+)*(?:\s*(?:million|billion|thousand|millones|mil millones|mil))?", re.I)
+CONCESSION_RE = re.compile(r"\b(?:although|though|however|despite|but|yet)\b", re.I)
+# «not only ... but also», «all but», «not yet» and «as yet» concede nothing.
+CONCESSION_EXEMPT_RE = re.compile(r"\bnot only\b[^.;]*?\bbut also\b|\ball but\b|\bnot yet\b|\bas yet\b", re.I)
 TRL_RE = re.compile(r"\bTRL[\s~]*\d(?:\s*(?:,|to|or|and|-|–)\s*\d)*")
 
 
@@ -315,7 +320,7 @@ def _bind() -> None:
                  "STYLE_CATEGORIES", "CONNECTORS", "SYNTHESIS_CONNECTORS", "_ALL_CONNECTORS", "CONNECTOR_RE",
                  "DEMONSTRATIVE_RE", "VERBS_AFTER_DEMONSTRATIVE", "CAUSAL_RE", "TAIL_RE", "GERUND_TAIL_RE",
                  "NOT_GERUNDS", "TRIAD_RE", "DASH_RE", "ABBREVIATIONS", "CITE_LABEL", "CONNECTOR_DENSITY_SPAN",
-                 "PLACEHOLDER_PREFIXES", "ORIENTACION", "MONTHS", "DATE_RE", "MONEY_RE", "TRL_RE", "_is_summary",
+                 "PLACEHOLDER_PREFIXES", "ORIENTACION", "CONCESSION_RE", "CONCESSION_EXEMPT_RE", "MONTHS", "DATE_RE", "MONEY_RE", "TRL_RE", "_is_summary",
                  "render_markdown", "render_verification"):
         setattr(engine, name, globals()[name])
     engine.MGA_TERMS = PROTECTED_TERMS
@@ -389,6 +394,284 @@ def command_verify(args: argparse.Namespace) -> int:
     return 0 if result["fiel"] else 1
 
 
+# --- Consistency across the document --------------------------------------------
+#
+# `consistency` reads the whole run and reports what the per-sentence audit
+# cannot see: an abbreviation used before it is spelled out, spelled out twice
+# or never; British and American spellings mixed; one term written solid and
+# open or hyphenated (dataset, data set). The report is advisory, like the
+# style index: it guides the revision and never fails it.
+
+CONSISTENCY_FILE = "consistencia"
+
+# Sections that stand alone: an abbreviation may be spelled out again in them,
+# and they do not count for the body's first use.
+STANDALONE_SECTIONS = ("abstract", "resumen", "summary", "symbols", "acknowledgements", "dedication")
+SYMBOLS_SECTION = "65_symbols"
+# Thesis reading order: chapters 70 to 79 come before products and conclusions.
+_THESIS_ORDER = {"63": 80.1, "64": 80.2, "90": 90.0}
+
+# Capitals and digits, at least two capitals, an optional plural «s»: EEG, CNNs, LSTM2.
+# Mixed-case names (EEGNet, PyTorch, McNemar) are names, not abbreviations.
+ACRONYM_RE = re.compile(r"\b[A-Z][A-Z0-9]*[A-Z][A-Z0-9]*s?\b")
+_ABBR = r"[A-Z][A-Z0-9]*[A-Z][A-Z0-9]*s?"
+DEFINITION_RE = re.compile(rf"\(\s*({_ABBR})\s*[),;]|\([^()]{{0,40}}?\s({_ABBR})\s*\)")
+ROMAN_RE = re.compile(r"^[IVXLC]+$")
+ACRONYM_EXEMPT = frozenset("""
+    PhD MSc BSc MEng USD COP EUR ISBN ISSN DOI URL PDF LaTeX BibTeX GCPDS LabIA UNAL MinCiencias SNCTeI
+    TeX OK USA UK EU CPU GPU TPU RAM CUDA NVIDIA IEEE ACM SPIE NOT AND OR
+""".split())
+
+# American and British spellings: (American, British) stems with their endings.
+_SPELLING_PAIRS = (
+    ("color", "colour"), ("behavior", "behaviour"), ("favor", "favour"), ("labor", "labour"),
+    ("honor", "honour"), ("neighbor", "neighbour"), ("harbor", "harbour"), ("rumor", "rumour"),
+    ("center", "centre"), ("fiber", "fibre"), ("liter", "litre"),
+    ("modeling", "modelling"), ("modeled", "modelled"), ("labeling", "labelling"), ("labeled", "labelled"),
+    ("signaling", "signalling"), ("traveling", "travelling"), ("canceled", "cancelled"),
+    ("fueled", "fuelled"), ("leveled", "levelled"),
+    ("defense", "defence"), ("offense", "offence"), ("gray", "grey"), ("aging", "ageing"),
+    ("artifact", "artefact"), ("catalog", "catalogue"), ("analog", "analogue"), ("enrollment", "enrolment"),
+    ("fulfill", "fulfil"), ("skeptical", "sceptical"), ("judgment", "judgement"),
+    ("acknowledgment", "acknowledgement"), ("program", "programme"),
+)
+_SUFFIX = r"(?:s|es|ed|ing|al|ally|ist|ists|ure|ures)?"
+# -ize/-ise and -yze/-yse verbs, closed list so «precise», «noise» or «size» never match.
+_IZE_STEMS = (
+    "organ", "optim", "minim", "maxim", "normal", "character", "general", "recogn", "util", "visual", "summar",
+    "priorit", "standard", "initial", "parameter", "regular", "token", "special", "real", "emphas", "critic",
+    "categor", "author", "custom", "harmon", "synchron", "random", "vector", "discret", "quant", "stabil",
+    "central", "local", "global", "digit", "personal", "conceptual", "contextual", "operational", "formal",
+    "modern", "mobil", "capital", "industrial", "commercial", "maxim", "memor", "symbol", "hospital",
+)
+
+
+def _spelling_patterns() -> list[tuple[re.Pattern, re.Pattern, str]]:
+    out = []
+    for us, uk in _SPELLING_PAIRS:
+        out.append((re.compile(rf"\b{us}{_SUFFIX}\b", re.I), re.compile(rf"\b{uk}{_SUFFIX}\b", re.I), f"{us}/{uk}"))
+    tail = r"(?:e|es|ed|ing|er|ers|ation|ations|able)"
+    for stem in dict.fromkeys(_IZE_STEMS):
+        out.append((re.compile(rf"\b{stem}iz{tail}\b", re.I), re.compile(rf"\b{stem}is{tail}\b", re.I),
+                    f"{stem}ize/{stem}ise"))
+    out.append((re.compile(rf"\b(?:anal|paral|catal|hydrol)yz{tail}\b", re.I),
+                re.compile(rf"\b(?:anal|paral|catal|hydrol)ys(?:e|es|ed|ing|er|ers)\b", re.I), "analyze/analyse"))
+    return out
+
+
+SPELLING_PATTERNS = _spelling_patterns()
+# Verb and particle pairs whose open form is a verb and solid form a noun (set up, setup).
+_PARTICLES = frozenset("up off in out on over down back away about".split())
+CONSISTENCY_GUIDANCE = {
+    "acronimo_sin_definir": "Spell the abbreviation out at its first use in the body, «long form (ABBR)», "
+                            "or list it in the symbols section.",
+    "acronimo_antes_de_definir": "The abbreviation appears before it is spelled out: move the long form to its "
+                                 "first use in the body.",
+    "acronimo_redefinido": "The abbreviation is spelled out again in the body: keep the first definition and use "
+                           "the short form afterwards (the abstract and the summary may repeat it).",
+    "ortografia_mixta": "British and American spellings are mixed: keep the variant the document uses most, or "
+                        "the one the call or the program asks for.",
+    "termino_variante": "One term is written in more than one way: choose one form and use it everywhere.",
+}
+
+
+def _order_key(name: str, flujo: str) -> float:
+    prefix = name[:2]
+    if flujo == "tesis" and prefix.isdigit():
+        return _THESIS_ORDER.get(prefix, float(prefix))
+    return 0.0
+
+
+def _consistency_sections(run_root: Path) -> tuple[list, str, set[str]]:
+    flujo = engine.check_run.detect_flujo(run_root)
+    sections = [s for s in engine.run_sections(run_root) if s.name not in SPANISH_SECTIONS]
+    if flujo == "tesis":
+        sections.sort(key=lambda s: _order_key(s.name, flujo))
+    symbols: set[str] = set()
+    symbols_file = run_root / "redaccion" / "sections" / f"{SYMBOLS_SECTION}.tex"
+    if symbols_file.is_file():
+        for line in symbols_file.read_text(encoding="utf-8", errors="replace").splitlines():
+            head = re.split(r"&|\\item\[|\]", line.strip().lstrip("\\item["))[0]
+            symbols.update(ACRONYM_RE.findall(head))
+    return sections, flujo, symbols
+
+
+def _standalone(name: str) -> bool:
+    folded = engine.fold(name.lower())
+    return any(word in folded for word in STANDALONE_SECTIONS) or folded.startswith("00_frontmatter")
+
+
+def _base_acronym(token: str) -> str:
+    return token[:-1] if token.endswith("s") and token[:-1].isupper() and len(token) > 2 else token
+
+
+def _acronym_findings(sections, symbols: set[str]) -> list[dict]:
+    # Each place is (section order, section, paragraph, standalone, offset in the paragraph).
+    uses: dict[str, list[tuple[int, str, int, bool, int]]] = {}
+    definitions: dict[str, list[tuple[int, str, int, bool, int]]] = {}
+    for order, section in enumerate(sections):
+        if section.name == SYMBOLS_SECTION:
+            continue
+        alone = _standalone(section.name)
+        for p, paragraph in enumerate(section.paragraphs, 1):
+            text = paragraph.text
+            defined_here = set()
+            # «long form (ABBR)» or «long form (Hybrid ABBR)»: the last abbreviation in the parentheses.
+            # A later word in the parentheses defines only when it closes them, so
+            # «(120 children: 61 with ADHD, 59 controls)» is no definition.
+            for match in DEFINITION_RE.finditer(text):
+                group = 1 if match.group(1) else 2
+                acronym = _base_acronym(match.group(group))
+                definitions.setdefault(acronym, []).append((order, section.name, p, alone, match.start(group)))
+                defined_here.add(match.start(group))
+            for match in ACRONYM_RE.finditer(text):
+                token = match.group(0)
+                acronym = _base_acronym(token)
+                if match.start() in defined_here or acronym in ACRONYM_EXEMPT or ROMAN_RE.match(acronym):
+                    continue
+                uses.setdefault(acronym, []).append((order, section.name, p, alone, match.start()))
+    findings = []
+    for acronym, places in sorted(uses.items()):
+        defined = definitions.get(acronym, [])
+        body_defs = [d for d in defined if not d[3]]
+        body_uses = [u for u in places if not u[3]]
+        if not defined:
+            if acronym not in symbols:
+                first = places[0]
+                findings.append(_finding("acronimo_sin_definir", first, acronym, len(places)))
+            continue
+        def at(place: tuple) -> tuple:
+            return place[0], place[2], place[4]
+
+        if body_uses and body_defs and at(body_uses[0]) < at(body_defs[0]):
+            findings.append(_finding("acronimo_antes_de_definir", body_uses[0], acronym, len(places)))
+        elif body_uses and not body_defs and acronym not in symbols:
+            findings.append(_finding("acronimo_antes_de_definir", body_uses[0], acronym, len(places)))
+        for again in body_defs[1:]:
+            findings.append(_finding("acronimo_redefinido", again, acronym, len(body_defs)))
+    return findings
+
+
+def _finding(category: str, place: tuple, fragment: str, count: int) -> dict:
+    return {"categoria": category, "seccion": place[1], "parrafo": place[2], "fragmento": fragment,
+            "ocurrencias": count, "orientacion": CONSISTENCY_GUIDANCE[category]}
+
+
+def _spelling_findings(sections, variant: str | None) -> list[dict]:
+    findings = []
+    for us_re, uk_re, label in SPELLING_PATTERNS:
+        hits = {"us": [], "uk": []}
+        for section in sections:
+            for p, paragraph in enumerate(section.paragraphs, 1):
+                for key, pattern in (("us", us_re), ("uk", uk_re)):
+                    hits[key] += [(section.name, p, m.group(0)) for m in pattern.finditer(paragraph.text)]
+        if not hits["us"] and not hits["uk"]:
+            continue
+        keep = variant or ("uk" if len(hits["uk"]) > len(hits["us"]) else "us")
+        wrong = hits["uk" if keep == "us" else "us"]
+        if not wrong or (variant is None and not hits[keep]):
+            continue
+        name, p, word = wrong[0]
+        guidance = CONSISTENCY_GUIDANCE["ortografia_mixta"] + f" Here: {'American' if keep == 'us' else 'British'} ({label})."
+        findings.append({"categoria": "ortografia_mixta", "seccion": name, "parrafo": p, "fragmento": word,
+                         "ocurrencias": len(wrong), "orientacion": guidance,
+                         "ubicaciones": [{"seccion": n, "parrafo": q} for n, q, _ in wrong[:10]]})
+    return findings
+
+
+def _term_findings(sections) -> list[dict]:
+    solid: dict[str, list] = {}
+    split: dict[str, dict[str, list]] = {}
+    for section in sections:
+        for p, paragraph in enumerate(section.paragraphs, 1):
+            text = paragraph.text
+            words = re.findall(r"[A-Za-z]+(?:-[A-Za-z]+)?", text)
+            for word in words:
+                low = word.lower()
+                if "-" in low:
+                    first, second = low.split("-", 1)
+                    if first in STOP or second in STOP or second in _PARTICLES:
+                        continue
+                    split.setdefault(first + second, {}).setdefault(low, []).append((section.name, p))
+                elif len(low) >= 6:
+                    solid.setdefault(low, []).append((section.name, p))
+            lowered = [w.lower() for w in words]
+            for first, second in zip(lowered, lowered[1:]):
+                if "-" in first or "-" in second or first in STOP or second in STOP or second in _PARTICLES:
+                    continue
+                if len(first) < 2 or len(second) < 2:
+                    continue
+                split.setdefault(first + second, {}).setdefault(f"{first} {second}", []).append((section.name, p))
+    findings = []
+    for joined, forms in sorted(split.items()):
+        if joined not in solid:
+            continue
+        variants = {joined: solid[joined], **forms}
+        total = sorted(variants.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+        keep = total[0][0]
+        for form, places in total[1:]:
+            name, p = places[0]
+            counts = ", ".join(f"«{f}» {len(v)}" for f, v in total)
+            findings.append({"categoria": "termino_variante", "seccion": name, "parrafo": p, "fragmento": form,
+                             "ocurrencias": len(places),
+                             "orientacion": CONSISTENCY_GUIDANCE["termino_variante"] + f" Forms: {counts}; "
+                                            f"the most used is «{keep}».",
+                             "ubicaciones": [{"seccion": n, "parrafo": q} for n, q in places[:10]]})
+    return findings
+
+
+def consistency(sections, symbols: set[str] | None = None, variant: str | None = None,
+                source: str = "", flujo: str = "base") -> dict:
+    findings = (_acronym_findings(sections, symbols or set()) + _spelling_findings(sections, variant)
+                + _term_findings(sections))
+    counts: dict[str, int] = {}
+    for f in findings:
+        counts[f["categoria"]] = counts.get(f["categoria"], 0) + 1
+    return {"version": 1, "fuente": source, "flujo": flujo, "idioma": LANGUAGE,
+            "aviso": "Consistency of the whole document. It guides the revision and never fails it.",
+            "variante": variant or "majority", "conteo": counts, "hallazgos": findings}
+
+
+def render_consistency(report: dict) -> str:
+    lines = [f"# Consistency report: {report['fuente']}", "", f"> {report['aviso']}", ""]
+    if not report["hallazgos"]:
+        return "\n".join(lines + ["No inconsistencies found.", ""])
+    by_category: dict[str, list[dict]] = {}
+    for finding in report["hallazgos"]:
+        by_category.setdefault(finding["categoria"], []).append(finding)
+    for category, findings in by_category.items():
+        lines += [f"## {category} ({len(findings)})", "", CONSISTENCY_GUIDANCE[category], ""]
+        for f in findings[:25]:
+            lines.append(f"- {f['seccion']} par. {f['parrafo']}: «{f['fragmento']}» ({f['ocurrencias']})")
+        if len(findings) > 25:
+            lines.append(f"- {len(findings) - 25} more in `{CONSISTENCY_FILE}.json`.")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def command_consistency(args: argparse.Namespace) -> int:
+    if args.txt:
+        path = Path(args.txt)
+        if not path.is_file():
+            return _fail(f"The file {path} does not exist.")
+        report = consistency(engine.read_text_file(path), variant=args.variant, source=path.name)
+    else:
+        if not args.run_root:
+            return _fail("Give RUN_ROOT or --txt.")
+        run_root = Path(args.run_root)
+        if not run_root.is_dir():
+            return _fail(f"The run {run_root} does not exist.")
+        sections, flujo, symbols = _consistency_sections(run_root)
+        report = consistency(sections, symbols, args.variant, run_root.resolve().name, flujo)
+        folder = run_root / engine.REPORT_DIR
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"{CONSISTENCY_FILE}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+                                                         encoding="utf-8")
+        (folder / f"{CONSISTENCY_FILE}.md").write_text(render_consistency(report), encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False, indent=2) if args.json else render_consistency(report))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Readability and redundancy of English prose.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -408,6 +691,14 @@ def main(argv: list[str] | None = None) -> int:
     verify.add_argument("after")
     verify.add_argument("--json", action="store_true", help="Print the result as JSON.")
     verify.set_defaults(handler=command_verify)
+    check = commands.add_parser("consistency", aliases=["consistencia"],
+                                help="Abbreviations, spelling variant and term forms across the whole document.")
+    check.add_argument("run_root", nargs="?", metavar="RUN_ROOT")
+    check.add_argument("--txt", metavar="PATH", help="Check a plain text file instead of a run.")
+    check.add_argument("--variant", "--variante", dest="variant", choices=("us", "uk"),
+                       help="Spelling to keep (default: the one the document uses most).")
+    check.add_argument("--json", action="store_true", help="Print the report as JSON.")
+    check.set_defaults(handler=command_consistency)
     args = parser.parse_args(argv)
     return args.handler(args)
 

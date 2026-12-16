@@ -68,6 +68,7 @@ On the pruned text, apply the guidelines of `estilo-natural-en` at once:
 2. Check that every amount, deadline, percentage and metric matches the original exactly.
 3. Make sure the section keeps an adequate length and reads as agile and persuasive for the reviewer.
 4. Run `python3 scripts/estilo_en.py verify <before> <after>`: it exits with an error when a figure, a date, an amount, a citation key, a label, a cohort, a TRL level or the paragraph count changed.
+5. A condensed passage keeps the names the rest of the document uses: never introduce a synonym, a new abbreviation or a second spelling while merging sentences. `python3 scripts/estilo_en.py consistency <RUN_ROOT>` checks it across sections.
 
 ## Outside this skill
 

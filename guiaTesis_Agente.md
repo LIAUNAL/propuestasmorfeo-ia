@@ -51,6 +51,16 @@ en `insumos/tdr/`) manda sobre esta guía en formato, extensión y partes exigid
    capítulos 1 a 4 y los de la modalidad los abre `main.tex` con `\chapter{}`).
    Los capítulos de papers son la excepción: `70_chapter.tex` a `79_chapter.tex`
    traen su propio `\chapter{}`.
+10. **Aportes sin concesiones.** El abstract, los objetivos (§2.2), los aportes
+    (§3) y los resultados esperados (§6P) dicen lo que la tesis logra o logrará,
+    sin una concesión que lo rebaje (*but*, *although*, *though*, *however*,
+    *yet*, *despite*). El límite de un aporte se dice una sola vez: en la
+    propuesta, como el riesgo principal de su objetivo en la metodología (§5P);
+    en la tesis final, en `\section{Limitations}` de las conclusiones. El
+    abstract puede darle una oración a un límite, junto al resultado que acota.
+    Una frase de alcance (*on two cohorts*) no es concesión, y un aporte nunca se
+    enuncia más débil de lo que su evidencia permite. `scripts/estilo_en.py`
+    marca estas concesiones como `concesion_contribucion`, sin cambiar el índice.
 
 ---
 

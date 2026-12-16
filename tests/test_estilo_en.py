@@ -280,3 +280,112 @@ class RegistrationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ConsistencyTests(Base):
+    """`consistency` reads the whole document: abbreviations, spelling variant and term forms."""
+
+    def check(self, text: str, *extra) -> dict:
+        path = self.tmp / "doc.txt"
+        path.write_text(text, encoding="utf-8")
+        result = cli(SCRIPT, "consistency", "--txt", path, "--json", *extra)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads(result.stdout)
+
+    def found(self, report: dict, category: str) -> list[str]:
+        return [f["fragmento"] for f in report["hallazgos"] if f["categoria"] == category]
+
+    def test_abbreviations_used_early_spelled_twice_or_never(self) -> None:
+        report = self.check("# One\n\nThe CNN reads each image. A convolutional neural network (CNN) learns. "
+                            "The LSTM waits.\n\n# Two\n\nThe convolutional neural network (CNN) runs again.\n")
+        self.assertEqual(self.found(report, "acronimo_antes_de_definir"), ["CNN"])
+        self.assertEqual(self.found(report, "acronimo_redefinido"), ["CNN"])
+        self.assertEqual(self.found(report, "acronimo_sin_definir"), ["LSTM"])
+
+    def test_names_numerals_and_list_parentheses_are_not_abbreviations(self) -> None:
+        report = self.check("# One\n\nAttention deficit (ADHD) matters. EEGNet and PyTorch run in Phase II at "
+                            "GCPDS on a GPU. The cohort (120 children: 61 with ADHD, 59 controls) was small.\n")
+        self.assertEqual([f for f in report["hallazgos"] if f["categoria"].startswith("acronimo")], [])
+
+    def test_a_multiword_parenthesis_defines_its_last_abbreviation(self) -> None:
+        report = self.check("# One\n\nA hybrid data re-uploading network (Hybrid DRU) is proposed. The DRU works.\n")
+        self.assertEqual(report["hallazgos"], [])
+
+    def test_mixed_spelling_keeps_the_majority_and_the_flag_forces_a_variant(self) -> None:
+        text = "# One\n\nWe optimize the model, optimize the rate and optimise the loss. The colour is fixed.\n"
+        report = self.check(text)
+        self.assertEqual(self.found(report, "ortografia_mixta"), ["optimise"])
+        forced = self.check(text, "--variant", "uk")
+        self.assertEqual(sorted(self.found(forced, "ortografia_mixta")), ["optimize"])
+
+    def test_words_that_only_look_like_ize_verbs_are_left_alone(self) -> None:
+        report = self.check("# One\n\nThe noise and the precise size rise. We organize the data and the prize.\n")
+        self.assertEqual(self.found(report, "ortografia_mixta"), [])
+
+    def test_a_term_written_solid_and_open_or_hyphenated(self) -> None:
+        report = self.check("# One\n\nThe dataset is large. The dataset is clean. The data set has ten classes. "
+                            "The data-set is public. We set up the cluster before the setup review.\n")
+        self.assertEqual(sorted(self.found(report, "termino_variante")), ["data set", "data-set"])
+        self.assertIn("the most used is «dataset»", report["hallazgos"][-1]["orientacion"])
+
+    def test_a_thesis_run_reads_in_book_order_and_trusts_the_symbols_list(self) -> None:
+        project = self.tmp / "project"
+        (project / ".morfeo").mkdir(parents=True)
+        (project / ".morfeo" / "config.json").write_text('{"flujo": "tesis", "lang": "en"}', encoding="utf-8")
+        sections = project / "proposals" / "run" / "redaccion" / "sections"
+        sections.mkdir(parents=True)
+        (sections / "48_resumen.tex").write_text("Una red neuronal convolucional (CNN) aprende. La CNN lee.\n")
+        (sections / "50_abstract.tex").write_text("A convolutional neural network (CNN) learns.\n")
+        (sections / "51_motivation.tex").write_text("\\section{Motivation}\nA convolutional neural network (CNN) "
+                                                    "reads the EEG of each child.\n")
+        (sections / "64_conclusions.tex").write_text("\\section{Conclusions}\nThe RBF kernel helped the CNN.\n")
+        (sections / "65_symbols.tex").write_text("\\begin{tabular}{ll}\nEEG & Electroencephalography\\\\\n"
+                                                 "\\end{tabular}\n")
+        (sections / "70_chapter.tex").write_text("\\chapter{Kernels}\nA radial basis function (RBF) kernel.\n")
+        run = project / "proposals" / "run"
+        result = cli(SCRIPT, "consistency", run, "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["flujo"], "tesis")
+        self.assertEqual(report["hallazgos"], [])
+        saved = json.loads((run / "artefactos" / "estilo" / "consistencia.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved, report)
+        self.assertIn("# Consistency report", (run / "artefactos" / "estilo" / "consistencia.md").read_text())
+
+    def test_a_missing_run_is_an_input_error(self) -> None:
+        result = cli(SCRIPT, "consistency", self.tmp / "nope")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("does not exist", result.stderr)
+
+
+class ConcessionTests(Base):
+    """A contribution is stated without a concession; its limit belongs to one place."""
+
+    def found(self, report: dict) -> list[tuple[str, str]]:
+        return [(f["seccion"], f["fragmento"]) for f in report["hallazgos"]
+                if f["categoria"] == "concesion_contribucion"]
+
+    def audit_run(self, run: Path) -> dict:
+        result = cli(SCRIPT, "audit", run, "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads(result.stdout)
+
+    def test_a_concession_inside_a_contribution_is_flagged(self) -> None:
+        run = self.make_run({
+            "52_problem_statement": "However, current methods miss the fault until the transformer fails.",
+            "56_contributions": "\\begin{itemize}\n\\item A kernel that adapts to each subject, although it "
+                                "needs a calibration session.\n\\item A public dataset, but only of adults.\n"
+                                "\\end{itemize}",
+            "06_objetivo_general": "Develop an early warning model for transformer faults, even though the grid "
+                                   "is old.",
+            "50_abstract": "The model detects faults two weeks earlier. Despite the noise, the alarm holds.",
+        })
+        self.assertEqual(self.found(self.audit_run(run)), [("06_objetivo_general", "though"),
+                                                          ("50_abstract", "Despite"),
+                                                          ("56_contributions", "although"),
+                                                          ("56_contributions", "but")])
+
+    def test_fixed_phrases_are_not_concessions(self) -> None:
+        run = self.make_run({"56_contributions": "The method not only detects faults but also locates them. "
+                                                 "It is not yet deployed, and the model all but removes drift."})
+        self.assertEqual(self.found(self.audit_run(run)), [])

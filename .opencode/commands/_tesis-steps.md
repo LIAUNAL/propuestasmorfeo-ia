@@ -187,10 +187,16 @@ regenera el capítulo y guarda el editado como `pN_previo_M.tex`.
 
 1. `python3 scripts/estilo_en.py audit <RUN_ROOT> --all` y `revisor-redundancia`
    sobre el reporte.
-2. `python3 scripts/check_run.py <RUN_ROOT> --final` sin errores.
-3. `./build.sh` en `redaccion/` y revisión del PDF: referencias sin resolver,
+2. `python3 scripts/estilo_en.py consistency <RUN_ROOT>`: siglas fuera de
+   lugar, ortografía mezclada y términos escritos de dos formas, leídos en el
+   orden del libro y con la lista de `65_symbols.tex`. Si deja hallazgos en
+   `artefactos/estilo/consistencia.md`, `grant-flow-auditor` los corrige
+   capítulo por capítulo, sin tocar los capítulos de papers salvo para unificar
+   un término, y `estilo_en.py verify` confirma que no se movió ningún dato.
+3. `python3 scripts/check_run.py <RUN_ROOT> --final` sin errores.
+4. `./build.sh` en `redaccion/` y revisión del PDF: referencias sin resolver,
    tablas desbordadas, figuras ilegibles.
-4. `revisor` con la guía completa y aprobación del usuario: `next_step: done`.
+5. `revisor` con la guía completa y aprobación del usuario: `next_step: done`.
 
 ## Comandos que no aplican en este flujo
 

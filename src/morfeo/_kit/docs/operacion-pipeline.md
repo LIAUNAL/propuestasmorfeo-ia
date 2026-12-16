@@ -321,6 +321,11 @@ En una corrida en inglés, `scripts/estilo_en.py` cumple el mismo papel con el
 mismo motor, los mismos umbrales y el mismo esquema de reporte
 (`artefactos/estilo/reporte.json`, más la clave `idioma`), y acepta los nombres
 de comando del español (`auditar`, `verificar`, `--seccion`, `--todo`).
+Suma además `consistency`, que lee el documento completo y señala lo que una
+oración suelta no deja ver: siglas usadas antes de definirse, definidas dos
+veces o nunca; ortografía británica y estadounidense mezcladas, y un término
+escrito de dos formas. Su reporte (`artefactos/estilo/consistencia.json` y
+`.md`) también orienta sin reprobar.
 
 ## Idioma de redacción
 

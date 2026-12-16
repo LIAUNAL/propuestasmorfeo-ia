@@ -111,7 +111,12 @@ The register is the one international funders and review panels expect (research
 
 1. **Institutional vocabulary:** *research and development (R&D) project*, *technology transfer*, *social appropriation of knowledge*, *research groups recognized by MinCiencias*, *in-kind and cash co-funding*, *training of researchers*, *territorial articulation*, *research seedbed (semillero)*, *young researchers*. Institution names stay in their official form (Universidad Nacional de Colombia, Sede Manizales; Universidad Tecnológica de Pereira); an English gloss may follow once in parentheses.
 2. **Connectors:** prefer the relation to the formula. *However*, *therefore*, *in turn*, *by contrast*, *as a result*, *specifically*, *that is* are fine once; never three consecutive openers.
-3. **Voice:** third person about the project (*the project develops*, *the team will validate*), with the first person plural only where the call asks for it. A passive is fine when the object matters more than the actor (*a sample of 120 students was selected*).
+3. **Voice:** third person about the project (*the project develops*, *the team will validate*), with the first person plural only where the call asks for it. A passive is fine when the object matters more than the actor (*a sample of 120 students was selected*). In a thesis, *we* is the normal academic voice for the author's own work; keep one choice through the whole document.
+4. **Tense by section:** a proposal describes its plan in the future (*the project will train*) and the state of the art in the present for what holds (*transformers dominate*) and the past for what a study did (*Li et al. trained*). A thesis reports its methods and results in the past (*we trained*, *the model reached*), keeps the present for what the figures and tables show (*Table 3 lists*) and for conclusions that hold (*the kernel generalizes*), and uses the future only in future work.
+5. **One name per concept:** once a component, dataset, metric or method has a name, it keeps that exact name in every section, figure and table. Switching between *pipeline*, *framework* and *architecture* for one thing makes the reader think there are three. The same holds for spelling: one form of each term (*dataset*, never also *data set*) and one variety, US or UK, for the whole document. `scripts/estilo_en.py consistency` lists what drifted.
+6. **Abbreviations:** spell each one out at its first use in the body, *long form (ABBR)*, and use the short form after that. The abstract and the summary stand alone and may define it again; the body does not. A thesis lists them in its symbols section and still spells each out at first use.
+7. **Contributions without concessions:** objectives, contributions, expected results and the abstract state what the work achieves at the strength its evidence allows. *However*, *although* and *but* describe the problem and the literature; they never weaken a contribution. A real limit is stated once, beside what it bounds (methodology or Limitations), and a scope phrase (*on two cohorts*) is not a concession.
+8. **Relative and causal clauses:** use *because* only where the reader cannot infer the cause, never in three sentences in a row. Prefer *that* for restrictive clauses and keep *, which* for added information that a reader could drop; a sentence that ends in *, which* followed by a new claim is two sentences. *Where* introduces a place or a case, not a relation (write *in which* or split the sentence); the one exception is the line after an equation that defines its symbols (*where $x_t$ is the input at time $t$*).
 
 ---
 
@@ -127,6 +132,8 @@ This is the framework's single length rule, the same as in `estilo-natural-es`, 
 ---
 
 ## 6. Audit and polish procedure
+
+Before the steps below, read each paragraph once as a reviewer outside the field would. A sentence that needs a second reading, a stack of three or more nouns (*EEG signal feature extraction pipeline output*) or a term used before it is explained gets rewritten first: unpack the noun stack into a verb phrase (*the features the pipeline extracts from the EEG signal*) and move the definition before the first use.
 
 Before revising a section in `redaccion/sections/`, run `python3 scripts/estilo_en.py audit <RUN_ROOT> --section N` and copy the original file to a temporary folder:
 

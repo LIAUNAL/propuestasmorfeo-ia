@@ -695,3 +695,41 @@ class SkillRuleTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ConcessionTests(Base):
+    """Una contribución se enuncia sin concesión; su límite va a la metodología (§10)."""
+
+    def found(self, report: dict) -> list[tuple[str, str]]:
+        return [(f["seccion"], f["fragmento"]) for f in report["hallazgos"]
+                if f["categoria"] == "concesion_contribucion"]
+
+    def test_a_concession_inside_an_objective_or_a_result_is_flagged(self) -> None:
+        run = self.make_run({
+            "02_justificacion": "Sin embargo, los métodos actuales no detectan la falla a tiempo en las plantas.",
+            "06_objetivo_general": "Desarrollar un modelo de detección temprana de fallas en transformadores, "
+                                   "aunque su validación se limite a dos subestaciones.",
+            "07_objetivos_especificos": "\\begin{enumerate}\n\\item Caracterizar las señales de vibración de "
+                                        "los equipos, si bien la muestra es pequeña.\n\\end{enumerate}",
+            "11_resultados_esperados": "El prototipo reduce las paradas no programadas, pero solo en la sede "
+                                       "Manizales. Pese a la baja resolución, el tablero alerta al operador.",
+        })
+        report = self.audit_run(run)
+        self.assertEqual(self.found(report), [("06_objetivo_general", "aunque"),
+                                              ("07_objetivos_especificos", "si bien"),
+                                              ("11_resultados_esperados", "pero"),
+                                              ("11_resultados_esperados", "Pese a")])
+        guidance = next(f["orientacion"] for f in report["hallazgos"] if f["categoria"] == "concesion_contribucion")
+        self.assertIn("Metodología (§10)", guidance)
+
+    def test_a_concession_does_not_lower_the_style_index(self) -> None:
+        with_concession = self.make_run({"06_objetivo_general": "Desarrollar un modelo de detección temprana de "
+                                         "fallas, aunque la red eléctrica sea antigua."})
+        first = self.audit_run(with_concession)
+        self.assertEqual(len(self.found(first)), 1)
+        (with_concession / "redaccion" / "sections" / "06_objetivo_general.tex").write_text(
+            "Desarrollar un modelo de detección temprana de fallas, cuando la red eléctrica sea antigua.",
+            encoding="utf-8")
+        second = self.audit_run(with_concession)
+        self.assertEqual(self.found(second), [])
+        self.assertEqual(first["indice"], second["indice"])
