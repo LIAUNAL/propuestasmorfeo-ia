@@ -53,7 +53,7 @@ S9. Portabilidad: guía, comandos, plantilla y scripts llegan al kit y a OpenCod
 | T5 Conexión con papersmith | S6, S8 | inline | hecho | c97ff47 |
 | T6 Guía, pasos y comandos | S3 a S8 | inline | hecho | 542acea |
 | T7 Pestaña Tesis del tablero | S1, S6 | inline | hecho | e41a0bd |
-| T8 Ports, kit, documentación y suite completa | S9 | inline | hecho | commit de documentación |
+| T8 Ports, kit, documentación y suite completa | S9 | inline | hecho | 4e08b1d |
 
 ## Log
 
