@@ -26,10 +26,10 @@ Objetivo: menos contexto por sesión y por despacho sin perder reglas. Rama
 
 | ID | Specs | Ruta | Estado | Commit |
 |----|-------|------|--------|--------|
-| T1 | S1 | inline | hecho: 17 descripciones a ≤250, texto viejo en **Scope** | |
-| T2 | S2 | inline (sin razón de writer: una unidad, archivos compartidos con T4) | pendiente | |
-| T3 | S3 | inline | pendiente | |
-| T4 | S1-S4 | inline: ports, kit, docs, suite | pendiente | |
+| T1 | S1 | inline | hecho: 17 descripciones a ≤250, texto viejo en **Scope** | d406313 |
+| T2 | S2 | inline (sin razón de writer: una unidad, archivos compartidos con T4) | hecho: RED 3 fallas, GREEN | |
+| T3 | S3 | inline | hecho: RED 1 error, GREEN | |
+| T4 | S1-S4 | inline: ports, kit, docs, suite | hecho: 2123 pruebas OK, ports y kit `--check` | |
 
 ## Log
 
@@ -62,3 +62,20 @@ Objetivo: menos contexto por sesión y por despacho sin perder reglas. Rama
     `check_run.py` antes de cada `revisor` y `revisor.md:126-131` espera su
     salida; `/propuesta-continuar` siempre lee esa sección. Solo falta la línea
     explícita en la receta del paso a paso.
+- L4: T2. Las siete secciones SGR y el modo novedad de `investigador.md` pasan
+  textuales a `referencias/investigador-sgr.md` y
+  `referencias/investigador-novedad.md`; el agente baja de 52 249 a 37 098
+  bytes y conserva cada encabezado con «SGR flow only.» y su puntero. Chequeo
+  de contención: 0 líneas movidas faltan en las referencias. Las pruebas de
+  contenido SGR leen ahora la referencia; el kit lista los dos archivos.
+  `tests/test_prompt_budget.py` fija presupuesto, descripciones, punteros y la
+  salida de los procedimientos.
+- L5: T3. `propuesta-continuar.md` gana «Antes del `revisor`»: `check_run.py`
+  (o `tesis.py check`) antes de cada compuerta, con la regla de «Reglas de
+  gate».
+- L6: T4. La suite marcó `AGENTS.md` sobre su tope de 24 000 caracteres
+  (`tests/test_token_budget.py`); el párrafo del presupuesto pasó a
+  `docs/operacion-pipeline.md` y `AGENTS.md` solo suma `referencias/` a la
+  regla 7. Suite completa: 2123 pruebas OK (14 omitidas); ports y kit
+  `--check` limpios. Risk: item 3 descartado, porque el cambio no quita ni
+  renombra flags ni formatos; las descripciones son texto de listado.

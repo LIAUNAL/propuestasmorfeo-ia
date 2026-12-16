@@ -87,6 +87,12 @@ Mapeo id → bloque en `propuesta.md`:
 | `fase6_9_sgr` | Fase 6.9 SGR [GRequisitos] (solo flujo SGR) |
 | `fase7` | Fase 7 |
 
+**Antes del `revisor`.** Corré `python3 scripts/check_run.py <RUN_ROOT>`
+(con `--final` en `fase7`; en el flujo tesis, `python3 scripts/tesis.py check
+<RUN_ROOT>`) y aplicá la verificación determinista de `## Reglas de gate`: si
+reporta errores, la unidad vuelve a su autor con esa salida, sin gastar un
+`revisor`; si sale limpia, la salida va en el prompt del `revisor`.
+
 **Latido (obligatorio).** Al abrir la unidad escribí
 `artefactos/pipeline/_en_curso.json` (`fase`, `agentes`, `skill`,
 `artefacto_esperado`, `inicio` en ISO-8601), reescribilo antes de cada `subagent_run`
