@@ -13,7 +13,7 @@ python3 scripts/gen-pi.py --root DIR # write DIR/.pi (used by `marco init`)
 | Path | Generated from | Pi role |
 |---|---|---|
 | `.pi/agents/*.md` (17 files) | `.claude/agents/*.md` + `scripts/agent-models.json` | Project subagents, dispatched with `subagent_run` |
-| `.pi/prompts/*.md` (16 files) | `.claude/commands/*.md` | Prompt templates exposed as `/propuesta`, `/propuesta-init`, `/propuesta-insumos`, `/propuesta-analizar`, `/propuesta-continuar`, `/propuesta-exportar`, `/propuesta-limpiar`, `/propuesta-juez`, `/propuesta-juez-avance`, `/propuesta-novedad`, `/propuesta-traducir`, `/propuesta-convocatorias`, `/compilar-pdf`, `/compilar-docx`, plus the frontmatter-less `_propuesta-steps.md` and `_tesis-steps.md` step tables they reference |
+| `.pi/prompts/*.md` (21 files) | `.claude/commands/*.md` | Prompt templates exposed as `/propuesta`, `/propuesta-init`, `/propuesta-insumos`, `/propuesta-analizar`, `/propuesta-continuar`, `/propuesta-exportar`, `/propuesta-limpiar`, `/propuesta-juez`, `/propuesta-juez-avance`, `/propuesta-novedad`, `/propuesta-traducir`, `/propuesta-convocatorias`, `/compilar-pdf`, `/compilar-docx`, plus the frontmatter-less `_propuesta-steps.md` and `_tesis-steps.md` step tables they reference and the pipeline fragments of `/propuesta` (`_propuesta-fases-0`, `_propuesta-fases-1`, `_propuesta-fases-2-5`, `_propuesta-fases-6-7`, `_propuesta-figuras`) |
 | `.pi/skills/**/SKILL.md` (6 files) | `.claude/skills/**/SKILL.md` | Project skills, advertised by name+description and loadable with `/skill:estilo-natural-es`, `/skill:depuracion-redundancias-es`, `/skill:estilo-natural-en`, `/skill:depuracion-redundancias-en`, `/skill:constelacion-sota` or `/skill:estilo-sgr` |
 | `.pi/subagents.json` | `scripts/agent-models.json` | Project-scope subagent profile store: the model and thinking level each of the 17 agents actually runs on |
 | `.pi/mcp.json` | `.mcp.json` (merged with any server only this file declares) | Project MCP servers. Pi reads them **only** from here, so this file is what makes `codebase-memory`, `openalex`, `semanticscholar`, `crossref`, `pubmed`, `arxiv` and `consensus` reachable inside Pi |
@@ -27,7 +27,8 @@ regenerating if a session is already open.
 `coordinador-propuesta.md` is intentionally **not** ported: it is the canonical
 pipeline reference document, never a dispatchable subagent (a subagent cannot
 invoke other subagents). Generated prose that needs the whole pipeline points at
-`.pi/prompts/propuesta.md`, which carries the body inline.
+`.pi/prompts/propuesta.md`, whose `## Pipeline` index names the fragment that
+carries each phase.
 
 OpenCode needs no skill port: it discovers project `.claude/skills/**/SKILL.md`
 automatically, so the canonical skill is generated only into `.pi/skills/` and

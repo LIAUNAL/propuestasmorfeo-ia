@@ -79,3 +79,16 @@ Objetivo: menos contexto por sesión y por despacho sin perder reglas. Rama
   regla 7. Suite completa: 2123 pruebas OK (14 omitidas); ports y kit
   `--check` limpios. Risk: item 3 descartado, porque el cambio no quita ni
   renombra flags ni formatos; las descripciones son texto de listado.
+- L7 (2026-12-16): «dale, parte propuesta.md en otra rama». Rama
+  `refactor/partir-propuesta`. `propuesta.md` (160 265 B) queda en 42 393 B
+  con las secciones comunes y un índice `## Pipeline`; los bloques **Fase …**
+  pasan sin cambios a `_propuesta-fases-0.md` (12 675 B), `-1` (38 179 B),
+  `-2-5` (26 682 B) y `-6-7` (36 447 B), y el bucle de figuras a
+  `_propuesta-figuras.md` (6 868 B), todos en `.claude/commands/` para que los
+  tres generadores los porten con sus sustituciones (`Task`, rutas). Chequeo
+  de contenido: 0 líneas del original perdidas o fuera de orden.
+  `/propuesta-continuar` nombra el fragmento de cada unidad;
+  `tests/pipeline_text.py` rearma el texto para las pruebas que fijan el orden
+  de los bloques. `test_prompt_budget.py` ya no exime a `propuesta.md` (RED
+  sobre la base: 3 fallas). Suite completa: 2126 pruebas OK (1 omitida); ports
+  y kit `--check` limpios.

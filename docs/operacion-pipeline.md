@@ -133,8 +133,8 @@ consumió 10 tool-uses.
 
 El procedimiento completo y el contador de intentos (4 por diagrama, por
 corrida) están definidos **una sola vez** en la sección "Bucle de figuras
-(canónico)" de `.claude/commands/propuesta.md`; las Fases 1, 2 y 5.5 la
-referencian. No reimplementes el bucle por fase.
+(canónico)", en `.claude/commands/_propuesta-figuras.md`; las Fases 1, 2 y
+5.5 la referencian. No reimplementes el bucle por fase.
 
 Medido en la corrida `2026-09-tept-depresion-ia-portable`: el bucle anterior
 costaba **~28,8 min por figura** (tres despachos de agente y tres fallos de
@@ -359,5 +359,9 @@ despacho, y una skill o un comando se leen enteros; por eso ninguno pasa de
 y deja el resto en un párrafo **Scope** del cuerpo. Lo que solo usa una fase o
 un flujo vive en `referencias/` y el agente conserva el encabezado con una línea
 `Section reference:` (las secciones SGR y el modo novedad de `investigador`).
-`tests/test_prompt_budget.py` lo verifica. `propuesta.md` queda exento: el modo
-paso a paso lo lee por rangos de líneas.
+`propuesta.md` conserva las secciones comunes y un índice `## Pipeline`; los
+bloques **Fase …** viven en cuatro fragmentos portados
+(`.claude/commands/_propuesta-fases-0.md`, `-1`, `-2-5` y `-6-7`) y el bucle de
+figuras en `_propuesta-figuras.md`. `/propuesta-continuar` lee solo el bloque
+de su unidad en el fragmento que nombra su tabla. `tests/test_prompt_budget.py`
+lo verifica todo.

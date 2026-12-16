@@ -24,6 +24,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "tests"))
 
+from pipeline_text import read_pipeline  # noqa: E402
 from test_trees import make_run  # noqa: E402
 
 from morfeo.core.sgr_rules import parse_sgr_blocks  # noqa: E402
@@ -58,7 +59,7 @@ class GuideAndFlow(unittest.TestCase):
         self.assertIn("mga_resumido.md", block)
 
     def test_dispatcher_injects_the_sgr_block_for_section_3(self) -> None:
-        text = (REPO / ".claude" / "commands" / "propuesta.md").read_text(encoding="utf-8")
+        text = read_pipeline(REPO)
         start = text.index("Task → investigador → §3 descripción del problema")
         self.assertIn("### SGR §3", text[start:start + 900])
 
