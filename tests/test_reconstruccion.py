@@ -194,7 +194,7 @@ class SgrProjectTests(RunTestCase):
         self.assertIsNone(data["advertencia"])
 
 
-class ReconstructionTests(RunTestCase):
+class ReconstructionBase(RunTestCase):
     def setUp(self) -> None:
         super().setUp()
         self.draft("borrador.md", SGR_DRAFT)
@@ -228,6 +228,14 @@ class ReconstructionTests(RunTestCase):
 
     def write(self, data: dict) -> None:
         (self.out / "reconstruccion_borrador.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+    def record(self) -> None:
+        self.write(self.valid())
+        code, data = run(self.run_root, "registrar")
+        self.assertEqual(code, 0, data)
+
+
+class ReconstructionTests(ReconstructionBase):
 
     def problems(self, data: dict) -> list[str]:
         self.write(data)
@@ -293,6 +301,138 @@ class ReconstructionTests(RunTestCase):
         self.assertFalse((self.out / "reconstruccion.json").exists())
 
 
+JUDGE = REPO / "scripts" / "juez_avance.py"
+
+
+def judge_draft() -> dict:
+    return {
+        "schema": "morfeo.juez-avance/v1", "etapa": "borrador", "puntaje": 41,
+        "veredicto": "Problema claro y anclado al territorio; faltan presupuesto y magnitud.",
+        "resumen_idea": "Alertas tempranas de avenidas torrenciales en Caldas a partir de la red de monitoreo existente.",
+        "fortalezas": [{"texto": "El problema está situado en un territorio concreto.",
+                        "evidencia": "no anticipa las avenidas torrenciales"}],
+        "debilidades": [
+            {"texto": "El borrador no tiene presupuesto.", "evidencia": "No hay rubros ni montos en el documento.",
+             "accion": "Escribir el presupuesto por rubros ligado a la metodología.", "seccion": "13_presupuesto"},
+            {"texto": "El problema no tiene magnitud con fuente.",
+             "evidencia": "La red de monitoreo del departamento de Caldas no anticipa",
+             "accion": "Agregar la frecuencia de avenidas con su fuente y año.", "seccion": "03_descripcion_problema"},
+        ],
+        "alertas": [{"nivel": "media", "texto": "El objetivo general no nombra la población.", "donde": "objetivo general"}],
+    }
+
+
+class DraftJudgeTests(ReconstructionBase):
+    """juez_avance.py --etapa borrador judges the base draft against its recorded reconstruction."""
+
+    def judge(self, data: dict, etapa: str = "borrador") -> subprocess.CompletedProcess:
+        path = self.run_root / "artefactos" / "juez" / f"avance_{etapa}_borrador.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        return subprocess.run([sys.executable, str(JUDGE), "registrar", str(self.run_root), "--etapa", etapa],
+                              capture_output=True, text=True)
+
+    def test_a_quoted_judgment_is_recorded_round_after_round(self) -> None:
+        self.record()
+        for ronda in (1, 2):
+            proc = self.judge(judge_draft())
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+        saved = json.loads((self.run_root / "artefactos" / "juez" / "avance_borrador.json").read_text(encoding="utf-8"))
+        self.assertEqual((saved["etapa"], saved["ronda"], len(saved["historial"])), ("borrador", 2, 1))
+        self.assertEqual(saved["debilidades"][0]["seccion"], "13_presupuesto")
+
+    def test_the_draft_judge_needs_a_current_reconstruction(self) -> None:
+        proc = self.judge(judge_draft())
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("reconstruccion.json", proc.stderr)
+        self.record()
+        (self.run_root / "insumos" / "draft" / "borrador.md").write_text(SGR_DRAFT + "\nOtra versión.\n", encoding="utf-8")
+        run(self.run_root, "extraer")
+        proc = self.judge(judge_draft())
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("reconstruccion.py", proc.stderr)
+
+    def test_a_strength_must_quote_the_draft(self) -> None:
+        self.record()
+        data = judge_draft()
+        data["fortalezas"][0]["evidencia"] = "los sensores fueron robados en 2021"
+        proc = self.judge(data)
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("fortalezas[1].evidencia", proc.stderr)
+
+    def test_a_weakness_names_a_section_of_the_type_and_quotes_it_unless_it_is_absent(self) -> None:
+        self.record()
+        data = judge_draft()
+        del data["debilidades"][0]["seccion"]
+        data["debilidades"][1]["seccion"] = "99_inventada"
+        proc = self.judge(data)
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("debilidades[1].seccion: falta", proc.stderr)
+        self.assertIn("debilidades[2].seccion", proc.stderr)
+        data = judge_draft()
+        data["debilidades"][1]["evidencia"] = "Falta la magnitud del problema."
+        proc = self.judge(data)
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("debilidades[2].evidencia", proc.stderr)
+
+    def test_other_stages_still_refuse_a_section_on_a_weakness(self) -> None:
+        data = judge_draft()
+        data["etapa"] = "arbol"
+        proc = self.judge(data, etapa="arbol")
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("campo desconocido «seccion»", proc.stderr)
+
+
+class PlanTests(ReconstructionBase):
+    """reconstruccion.py plan seeds the improvement plan from the reconstruction and the draft judge."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.record()
+
+    def judged(self) -> None:
+        proc = DraftJudgeTests.judge(self, judge_draft())
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+
+    def plan(self) -> dict:
+        return json.loads((self.run_root / "artefactos" / "mejora" / "plan.json").read_text(encoding="utf-8"))
+
+    def test_the_plan_needs_the_draft_judge(self) -> None:
+        code, data = run(self.run_root, "plan")
+        self.assertEqual((code, data["code"]), (2, "JUEZ_AUSENTE"))
+
+    def test_gaps_and_weaknesses_become_items_with_their_source_unit_and_agent(self) -> None:
+        self.judged()
+        code, data = run(self.run_root, "plan")
+        self.assertEqual(code, 0, data)
+        self.assertEqual(data["por_fuente"], {"borrador": 21, "juez": 2})
+        items = {i["fuente"]: i for i in self.plan()["items"]}
+        absent = items["borrador:13_presupuesto"]
+        self.assertEqual((absent["unidad"], absent["agente"], absent["secciones"], absent["prioridad"]),
+                         ("fase6_4", "presupuestador", ["13_presupuesto"], "alta"))
+        partial = items["borrador:03_descripcion_problema"]
+        self.assertEqual(partial["prioridad"], "media")
+        area = items["borrador:hipotesis"]
+        self.assertEqual((area["secciones"], area["unidad"], area["agente"]),
+                         (["05_hipotesis"], "fase2", "investigador"))
+        self.assertIn("ninguna hipótesis", area["texto"])
+        judged = [i for i in self.plan()["items"] if i["fuente"] == "juez:borrador"]
+        self.assertEqual(judged[0]["texto"], "Escribir el presupuesto por rubros ligado a la metodología.")
+        self.assertEqual((judged[0]["secciones"], judged[0]["agente"]), (["13_presupuesto"], "presupuestador"))
+
+    def test_seeding_twice_adds_nothing_and_an_approved_plan_is_left_alone(self) -> None:
+        self.judged()
+        run(self.run_root, "plan")
+        before = len(self.plan()["items"])
+        code, data = run(self.run_root, "plan")
+        self.assertEqual((code, data["agregados"], data["duplicados"]), (0, 0, before))
+        self.assertEqual(len(self.plan()["items"]), before)
+        subprocess.run([sys.executable, str(REPO / "scripts" / "plan_mejora.py"), "aprobar", str(self.run_root)],
+                       capture_output=True, text=True, check=True)
+        code, data = run(self.run_root, "plan")
+        self.assertEqual((code, data["code"]), (1, "PLAN_APROBADO"))
+
+
 class CatalogueTests(unittest.TestCase):
     def test_the_catalogue_names_the_three_flows_with_known_units_and_agents(self) -> None:
         catalogue = json.loads(CATALOGUE.read_text(encoding="utf-8"))
@@ -306,6 +446,16 @@ class CatalogueTests(unittest.TestCase):
                     self.assertIn(f"| `{section['unidad']}` |", steps)
                     self.assertIn(section["agente"], ("redactor", "investigador", "presupuestador",
                                                       "bibliografo-propuesta"))
+
+    def test_every_area_of_the_reconstruction_points_to_a_section_of_its_type(self) -> None:
+        catalogue = json.loads(CATALOGUE.read_text(encoding="utf-8"))
+        areas = ("problema_central", "causas", "efectos", "objetivo_general", "objetivos_especificos", "hipotesis")
+        for tipo in catalogue["tipos"]:
+            names = {s["seccion"] for s in tipo["secciones"]}
+            self.assertEqual(tuple(tipo["areas"]), areas)
+            for area, section in tipo["areas"].items():
+                with self.subTest(tipo=tipo["id"], area=area):
+                    self.assertIn(section, names)
 
 
 if __name__ == "__main__":

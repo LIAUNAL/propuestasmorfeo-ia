@@ -189,7 +189,7 @@ class TestRegistrar(unittest.TestCase):
             write_draft(run, DRAFT)
             proc = run_cli("registrar", str(run), "--etapa", "metodologia")
             self.assertEqual(proc.returncode, 2)
-            self.assertIn("arbol, novedad o final", proc.stderr)
+            self.assertIn("arbol, novedad, final o borrador", proc.stderr)
             self.assertEqual(run_cli("registrar", str(Path(tmp) / "no-existe"), "--etapa", "arbol").returncode, 2)
 
     def test_a_corrupt_previous_record_is_not_overwritten(self):
@@ -281,17 +281,18 @@ class TestValidar(unittest.TestCase):
 class TestStageContract(unittest.TestCase):
     """The script, the dashboard loader, the command and the agent share the stages."""
 
-    def test_the_three_stages_are_the_same_everywhere(self):
+    def test_the_four_stages_are_the_same_everywhere(self):
         sys.path.insert(0, str(REPO / "src"))
         from morfeo.core.judge_avance import ETAPAS as CORE_ETAPAS
 
-        self.assertEqual(load_module().ETAPAS, ("arbol", "novedad", "final"))
-        self.assertEqual(CORE_ETAPAS, ("arbol", "novedad", "final"))
+        self.assertEqual(load_module().ETAPAS, ("arbol", "novedad", "final", "borrador"))
+        self.assertEqual(CORE_ETAPAS, ("arbol", "novedad", "final", "borrador"))
         command = (REPO / ".claude" / "commands" / "propuesta-juez-avance.md").read_text(encoding="utf-8")
-        self.assertIn('argument-hint: "arbol | novedad | final"', command)
-        self.assertIn("«Etapa desconocida: usa arbol, novedad o final.»", command)
+        self.assertIn('argument-hint: "arbol | novedad | final | borrador"', command)
+        self.assertIn("«Etapa desconocida: usa arbol, novedad, final o borrador.»", command)
         agent = (REPO / ".claude" / "agents" / "juez-avance.md").read_text(encoding="utf-8")
         self.assertIn("- **`final`**", agent)
+        self.assertIn("- **`borrador`**", agent)
         for source in ("redaccion/sections/", "refs.bib", "AGENTS.md", "guiaProyectosIA_Agente.md"):
             self.assertIn(source, agent)
 

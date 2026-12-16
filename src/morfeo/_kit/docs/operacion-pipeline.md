@@ -416,5 +416,11 @@ estilo del tipo `restructured-draft` de papersmith. El borrador va en
    pipeline y el agente que la escriben. Una reconstrucción hecha sobre otra
    versión del borrador sale como `RECONSTRUCCION_DESACTUALIZADA`.
 
-Las secciones ausentes o parciales y las áreas no claras alimentan después el
-plan de mejora.
+Con la reconstrucción registrada, `juez-avance` juzga el borrador en la etapa
+`borrador`: `scripts/juez_avance.py` exige que cada fortaleza cite el borrador
+textualmente y que cada debilidad nombre una sección del tipo (`seccion`) y la
+cite, salvo que esa sección esté ausente. Luego `reconstruccion.py plan` siembra
+el plan de mejora con un ítem por sección ausente o parcial, por área no clara
+y por debilidad del juez, cada uno con su procedencia, su unidad y su agente;
+sembrar dos veces no duplica nada. En la compuerta GPlan el operador revisa el
+plan, lo ajusta con `plan_mejora.py` y lo aprueba con `aprobar`.

@@ -157,7 +157,7 @@
   "Corrida '{run}' no encontrada o sin _run.md": "Run '{run}' not found or without _run.md",
   "Etapa desconocida: usa {stages}.": "Unknown stage: use {stages}.",
   "Etapa desconocida {stage}: usa {stages}.": "Unknown stage {stage}: use {stages}.",
-  "arbol, novedad o final": "arbol, novedad or final",
+  "arbol, novedad, final o borrador": "arbol, novedad, final or borrador",
   "El alcance debe ser «proyecto» o «banco».": "The scope must be «proyecto» or «banco».",
   "La auditoría de estilo tardó demasiado": "The style audit took too long",
   "Falló la auditoría de estilo": "The style audit failed",

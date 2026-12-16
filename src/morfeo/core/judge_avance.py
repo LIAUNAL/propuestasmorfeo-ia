@@ -5,7 +5,8 @@
 `juez-avance`. Este módulo solo lo lee para los paneles que montan el juez
 («Árbol de problemas y objetivos» con la etapa `arbol`; «Novedad e hipótesis»
 con `novedad`; el desplegable «Juez final» de la previsualización PDF, en el
-flujo base, con `final`) y arma el comando que el tablero escribe en la
+flujo base, con `final`; la reconstrucción de un borrador base, con
+`borrador`) y arma el comando que el tablero escribe en la
 terminal. Nunca
 lanza una excepción hacia la capa HTTP por un archivo ausente o dañado: eso se
 informa en `errores`. Una etapa desconocida sí es un error del llamador
@@ -18,8 +19,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-ETAPAS = ("arbol", "novedad", "final")
-# «arbol, novedad o final»: la lista de etapas para los mensajes de error.
+ETAPAS = ("arbol", "novedad", "final", "borrador")
+# «arbol, novedad, final o borrador»: la lista de etapas para los mensajes de error.
 ETAPAS_TEXTO = f"{', '.join(ETAPAS[:-1])} o {ETAPAS[-1]}"
 AVANCE_SCHEMA = "morfeo.juez-avance/v1"
 JUDGE_AVANCE_COMMAND = "/propuesta-juez-avance"
