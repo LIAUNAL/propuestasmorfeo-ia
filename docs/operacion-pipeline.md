@@ -365,3 +365,25 @@ bloques **Fase …** viven en cuatro fragmentos portados
 figuras en `_propuesta-figuras.md`. `/propuesta-continuar` lee solo el bloque
 de su unidad en el fragmento que nombra su tabla. `tests/test_prompt_budget.py`
 lo verifica todo.
+
+## Plan de mejora y citas textuales
+
+Base de la reconstrucción desde un borrador y de la respuesta a jurados
+(`odd/tasks/reconstruccion-borrador.md`). Ningún agente escribe estos archivos
+a mano; pasan por dos scripts deterministas.
+
+`scripts/plan_mejora.py` guarda el plan en `artefactos/mejora/plan.json`. Cada
+ítem conserva su procedencia (`juez:<etapa>`, `jurado:<observación>`,
+`borrador:<sección>` u `operador`), la unidad del pipeline que lo aplica, el
+agente y las secciones que toca. Al aprobar el plan (`aprobar`), el script copia
+`redaccion/` con el sha256 de cada archivo en `iteraciones/NN/`, y desde ahí
+`cambios` lista lo que se modificó. Cerrar un ítem (`resolver`, como `aplicado`,
+`aplazado` o `descartado`) exige una respuesta escrita, que luego será el cuerpo
+de la carta a los jurados. Nada se borra: un ítem descartado queda con su
+respuesta y todo cambio va a su `historial`. `nueva-ronda` archiva el plan
+aprobado y traslada los ítems abiertos o aplazados.
+
+`scripts/citas_textuales.py verificar` comprueba que cada cita aparezca en su
+fuente. Antes de comparar, normaliza los guiones de fin de línea de un PDF, las
+comillas tipográficas y los comandos de LaTeX, y rechaza las citas de menos de
+tres palabras.

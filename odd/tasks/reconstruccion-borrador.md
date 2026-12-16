@@ -1,0 +1,102 @@
+# Reconstrucción desde borrador, plan de mejora y carta de respuesta a jurados
+
+Objetivo: reconstruir una propuesta desde un documento base al estilo del tipo
+`restructured-draft` de papersmith, estimar su tipo y su puntaje, proponer y
+aplicar un plan de mejora, y cerrar con una carta de respuesta a jurados.
+Entrega: cadena de PRs a `main` (stacked-to-main), uno por tarea; rama del
+primero `feat/reconstruccion-nucleo`. Runner: `python3 -m unittest discover -s tests -t .`.
+
+## Specs
+
+- S1. «iterar tipo reconstructred draft»: el borrador se reconstruye en árbol de
+  problemas y objetivos, hipótesis y mapa borrador → secciones; cada elemento
+  lleva una cita textual del borrador o queda marcado como no claro, nunca
+  inventado. Modelo: tipo `restructured-draft` y `draft_judgment.py` de
+  papersmith.
+- S2. «estimar tipo de propuesta segun morfeo (investigacion ia aplicada,
+  regalias o tesis posgrado)»: los tipos son los flujos `base`, `sgr` y `tesis`;
+  el operador acuerda el tipo y Morfeo nunca cambia el flujo del proyecto por su
+  cuenta.
+- S3. «lanzae juez de estimacion y revisioon, estimar puntaje»: un juez puntúa
+  el borrador (etapa nueva de `juez-avance`; `juez-sgr` en el flujo SGR) con
+  fortalezas, debilidades y acciones.
+- S4. «proponer plab de mejora considerando flujo morfeo, recomendaciones del
+  juez, y analizando revsiones de jruados externos si existen»: un plan único
+  junta las acciones del juez, las observaciones de jurados externos y las
+  secciones faltantes; cada ítem guarda su procedencia y se asigna a una unidad
+  del pipeline y a un agente.
+- S5. «proponer e implementar plan de mejorar de la propuedta, lanzar revsiones
+  y depuracion»: el plan aprobado se ejecuta con las unidades del pipeline, el
+  auditor, la depuración de redundancias y el `revisor`; luego se vuelve a
+  juzgar.
+- S6. «construir csrta de respuesta a jurados siguiendo estructura carta a
+  evaluadores de jenny y usando reglas de estilo y escritura morfeo»: la carta
+  sigue la estructura de la carta a los jurados de la tesis de Jenny (título y
+  comité, agradecimiento con los cambios resaltados en azul, aclaración general
+  de los cambios transversales, por jurado «Dear …» con «Point N.» y
+  «Response.» que dice qué cambió, dónde y cita el texto nuevo, y referencias al
+  final). Solo se toma la estructura: ningún texto ni nombre de esa carta entra
+  al repo, que es público.
+- S7. «explira como podemos implementar un panel y flujo similar para aplicar
+  correcciones y generar carta de respuestas ante evaluaciones de jurados»: el
+  tablero muestra el tipo, el puntaje, el árbol reconstruido, el plan, las
+  observaciones por jurado y la carta.
+- S8 (supuesto aceptado con «dale»). Núcleo común: plan con procedencia
+  (`juez:<etapa>`, `jurado:<observación>`, `borrador:<sección>`, `operador`),
+  estados por ítem (`abierto`, `aplicado`, `aplazado`, `descartado`; todo
+  estado cerrado exige una respuesta, que es el cuerpo de la carta), aprobar el
+  plan guarda una copia de `redaccion/` con el sha256 de cada archivo, y un
+  validador determinista de citas textuales que comparten S1, S4 y S6.
+
+## Tasks
+
+| ID | Specs | Ruta | Estado | Commit |
+|----|-------|------|--------|--------|
+| T1 | S8 | inline (una unidad; sin razón de writer) | hecho: RED 20 fallas y 3 errores, GREEN | ver L4 |
+| T2 | S1, S2 | inline | pendiente | |
+| T3 | S3, S4 (juez y compuerta GPlan) | inline | pendiente | |
+| T4 | S4 (jurados externos) | inline | pendiente | |
+| T5 | S5, S6 | inline | pendiente | |
+| T6 | S7 | inline | pendiente | |
+
+## Log
+
+- L1 (2026-12-16), pedido original: «mira el tipo de paper reconstructed draft. a
+  ese me refiero. luego, busca en mi correo la csrta de respuestas a jurado de
+  la tesis de doctorado de jenny y explora como incluir una estructura similar
+  para responder a jurados evaluadores si existen comentarios. el objetivo es
+  iterar tipo reconstructred draft, estimar tipo de propuesta segun morfeo
+  (investigacion ia aplicada, regalias o tesis posgrado), lanzae juez de
+  estimacion y revisioon, estimar puntaje y proponer plab de mejora considerando
+  flujo morfeo, recomendaciones del juez, y analizando revsiones de jruados
+  externos si existen. luego proponer e implementar plan de mejorar de la
+  propuedta, lanzar revsiones y depuracion y luego construir csrta de respuesta
+  a jurados siguiendo estructura carta a evaluadores de jenny y usando reglas de
+  estilo y escritura morfeo». Antes, en el mismo hilo: «explora el panel de
+  revision a jurados que tenemos en papersmith. explira como podemos
+  implementar un panel y flujo similar para aplicar correcciones y generar carta
+  de respuestas ante evaluaciones de jurados. luego explora en paper smith el
+  flujo y tipo regenerate from daft, para reconstruir propuestas sobre documento
+  base identificando el tipo de propuesta, lanzando jueces revisores y
+  proponiendo plan y flujo de mejorar segun el tipo de propuesta identiricado
+  por morfeo».
+- L2 (2026-12-16): «dale, arranca con el documento y el primer PR».
+- L3, evidencia de la exploración:
+  - Papersmith 0.91.1 no tiene carta de respuesta, latexdiff ni aplicación por
+    comentario; el ciclo llega a aprobar un plan (`revision_cycle.py:11`). El
+    tipo `restructured-draft` (`paper_types.json`, línea `restructure`) exige
+    cita o `unclear` en cada elemento (`draft_judgment.py:172-227`).
+  - El correo no se pudo consultar (sin conector de Gmail en la sesión). La
+    carta estaba en disco, en el proyecto `viewsJennyPaper`
+    (`restructure/source/response_letter_examiners.pdf`, 45 páginas).
+  - Morfeo no tiene noción de evaluación de jurados ni versionado del
+    manuscrito; el juez SGR ya aplica acciones por id (`core/judge.py:97`) y
+    `traducir.py` es el modelo de salida derivada con compuerta de fidelidad.
+- L4 (2026-12-16), T1: `scripts/citas_textuales.py` (normaliza PDF y LaTeX,
+  `verificar` con CITA_AUSENTE y CITA_CORTA) y `scripts/plan_mejora.py`
+  (`agregar`, `importar`, `editar`, `resolver`, `aprobar`, `nueva-ronda`,
+  `estado`, `cambios`; las unidades válidas salen de las tablas de pasos).
+  Pruebas: `tests/test_citas_textuales.py` (7) y `tests/test_plan_mejora.py`
+  (14), RED antes de los scripts. Suite completa: 2147 pruebas OK (1 omitida);
+  kit y ports `--check` limpios. Risk: none (scripts nuevos; no cambia código
+  compartido). Siguiente: T2, reconstrucción del borrador y tipo de propuesta.
