@@ -100,6 +100,14 @@ Tras la metodología (Fase 5.5), la unidad SGR `fase5_5_sgr` «TRL y componentes
 
 Antes de la auditoría final (Fase 7), la unidad SGR `fase6_9_sgr` «Requisitos y anexos» (compuerta `GRequisitos`) guarda en `artefactos/sgr/requisitos.json` el estado de cada requisito habilitante de la convocatoria (copiados del TdR en la rúbrica), los documentos del aval institucional, las cifras declaradas en el SIGP, el Anexo 1, el Anexo 3 y la MGA Web y las licencias y permisos; `scripts/requisitos_sgr.py` verifica la coherencia de esas cifras con el presupuesto y la alianza y genera §38 (licencias y permisos) y §39 (anexos), y el operador marca los requisitos y los aprueba en la pestaña «Requisitos y anexos».
 
+Para una tesis de posgrado (maestría o doctorado) usa `--flujo tesis` y elige la modalidad:
+
+```bash
+morfeo init ~/tesis/mi-tesis --title "Mi tesis" --flujo tesis --modalidad propuesta
+```
+
+El manuscrito de la tesis va siempre en inglés y las dos modalidades comparten los capítulos 1 a 4: preliminares (motivación, problema con tres subproblemas y estado del arte), hipótesis y objetivos, aportes, y materiales y métodos. La modalidad `propuesta` sigue con la metodología de cada objetivo, los resultados esperados y el cronograma. La modalidad `final` pide conectar un proyecto papersmith por objetivo (un paper puede cubrir dos), arma un capítulo desde cada paper, lo cierra con un Summary y termina con los productos académicos y las conclusiones. La estructura vive en `artefactos/tesis/estructura.json`, `scripts/tesis.py` la verifica y genera sus tablas, y la pestaña «Tesis» del tablero la muestra en solo lectura. Detalle en [`docs/operacion-pipeline.md`](docs/operacion-pipeline.md), sección «Flujo tesis».
+
 Dentro del directorio inicializado puedes ejecutar los comandos del asistente en Claude Code (`/propuesta-init`, `/propuesta-analizar`, `/propuesta-continuar`) o el pipeline de tu runtime preferido.
 
 ---
@@ -108,8 +116,8 @@ Dentro del directorio inicializado puedes ejecutar los comandos del asistente en
 
 | Comando | Descripción |
 |---|---|
-| `morfeo init [dir] [--title] [--preset] [--tools] [--lang es\|en] [--sgr] [--force]` | `--lang` fija el idioma de redacción (por defecto `es`). Sin `dir`, usa el directorio actual (debe estar vacío salvo con `--force`; si ya es un proyecto Morfeo, sugiere `morfeo upgrade`). Inicializa un workspace autocontenido con los 113 activos base del marco. |
-| `morfeo config lang [es\|en] [--dir dir]` | Lee o cambia el idioma de redacción del proyecto (artefactos, fases y manuscrito). Las corridas nuevas lo toman al crearse y las existentes conservan el suyo; el flujo SGR solo admite `es`. Ver `docs/marco-cli.md` §2.7. |
+| `morfeo init [dir] [--title] [--preset] [--tools] [--lang es\|en] [--sgr] [--flujo base\|sgr\|tesis] [--modalidad propuesta\|final] [--force]` | `--lang` fija el idioma de redacción (por defecto `es`). Sin `dir`, usa el directorio actual (debe estar vacío salvo con `--force`; si ya es un proyecto Morfeo, sugiere `morfeo upgrade`). Inicializa un workspace autocontenido con los 113 activos base del marco. |
+| `morfeo config lang [es\|en] [--dir dir]` | Lee o cambia el idioma de redacción del proyecto (artefactos, fases y manuscrito). Las corridas nuevas lo toman al crearse y las existentes conservan el suyo; el flujo SGR solo admite `es` y el flujo tesis solo `en`. Ver `docs/marco-cli.md` §2.7. |
 | `morfeo status [dir] [--json]` | Inspecciona la corrida activa, fases completadas, compuertas aprobadas y estado del PDF; imprime la unidad actual, lo que le falta y el siguiente comando. |
 | `morfeo ui [dir] [--port 8080] [--no-open] [--no-refresh] [--no-terminal] [--allowed-host HOST]` | Despliega el Command Center web interactivo en `127.0.0.1` (puerto 8080 por defecto, o el siguiente libre), imprime la dirección del tablero y el enlace «Activa el CLI» y abre ese enlace en el navegador (en WSL y en Linux sin pantalla, ver `docs/marco-cli.md` §2.6). `--no-refresh` omite la actualización al iniciar, `--no-terminal` desactiva el CLI embebido y `--allowed-host` acepta otro encabezado `Host`. |
 | `morfeo compile [dir] [--docx] [--run <id>]` | Compila el proyecto LaTeX a PDF (`build.sh`) o exporta a Word (`--docx`). |

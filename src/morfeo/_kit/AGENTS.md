@@ -60,16 +60,6 @@ inyecta como bloques `### SGR §N` en los fragmentos de guía, y las Fases 6.3 y
 en **ambos** flujos (guía, §3); en el SGR, además, §6 y §7 copian literalmente
 el árbol de objetivos.
 
-En el SGR las figuras de los dos árboles salen del panel de árboles del
-tablero, nunca de un texto redactado aparte: el de problemas es la spec que el
-panel aprueba y el de objetivos lo genera `scripts/arbol_objetivos.py` desde
-`artefactos/arboles/arbol_objetivos.json`. `scripts/check_run.py` marca como
-error una figura compilada desde una spec anterior. La metodología declara la
-etapa MGA y los OE de cada fase, y el cronograma agrupa por etapa y marca la
-ruta crítica. Cuando el TDR fija sus capítulos (el Anexo 2, por ejemplo),
-`scripts/ensamblar_main.py` arma el cuerpo de `main.tex` en ese orden desde
-`artefactos/estructura_tdr.json`, con los títulos textuales del TDR.
-
 En el SGR, después de G1a, la compuerta GCausas (unidad `fase1a_sgr`) convierte
 los tres subproblemas en las causas directas del árbol, redactadas en lenguaje
 MGA. El operador elige el modo plantilla de IA aplicada (levantamiento de
@@ -90,11 +80,22 @@ tercera persona, sin primera persona; cada bloque `### SGR` trae su parte
 verifica `scripts/estilo_sgr.py`) y `revisor-estilo-sgr` (skill `estilo-sgr`)
 reemplaza a `grant-flow-auditor` antes de cada `revisor`.
 
+### Flujo tesis (`morfeo init --flujo tesis --modalidad propuesta|final`)
+
+Tesis de posgrado, **siempre en inglés**. Guía: `guiaTesis_Agente.md`; fases y
+recetas: `.claude/commands/_tesis-steps.md`; plantilla: `plantilla-tesis/`; datos:
+`artefactos/tesis/estructura.json`, que `scripts/tesis.py` verifica. En la
+modalidad `final`, cada objetivo toma un paper de papersmith, proyecto que Morfeo
+solo lee. No rigen aquí las 18 secciones ni el TRL (reglas 3 a 5, salvo el mapeo
+1:1 entre subproblemas y objetivos), ni los pisos de la regla 6: manda la guía de
+la tesis. Detalle en `docs/operacion-pipeline.md`.
+
 ## Reglas globales
 
 1. **Idioma:** Los *system prompts* de los agentes están en inglés; la
    **salida del documento (propuesta) se redacta en el idioma de la corrida**,
-   `LANG`: `es` por defecto o `en` (`morfeo config lang`; el SGR, solo `es`). El
+   `LANG`: `es` por defecto o `en` (`morfeo config lang`; el SGR, solo `es`; la tesis,
+   solo `en`). El
    dispatcher pasa `LANG` a cada agente; en inglés rigen las skills `-en` y
    `scripts/estilo_en.py`.
 2. **Insumos:** La propuesta se construye desde un prompt/idea del usuario más

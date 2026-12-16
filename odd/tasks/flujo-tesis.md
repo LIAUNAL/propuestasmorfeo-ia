@@ -46,14 +46,14 @@ S9. Portabilidad: guía, comandos, plantilla y scripts llegan al kit y a OpenCod
 
 | ID | Specs | Ruta | Estado | Commit |
 |---|---|---|---|---|
-| T1 Registro de flujos, `init --flujo tesis --modalidad`, idioma fijo | S1, S2 | inline | pendiente | |
-| T2 Unidades y compuertas del flujo | S1, S3, S5, S6, S7 | inline | pendiente | |
-| T3 Plantilla de libro e `init-run.sh` | S2, S3 | inline | pendiente | |
-| T4 `scripts/tesis.py`: datos, verificador y render | S3, S4, S5, S7 | inline | pendiente | |
-| T5 Conexión con papersmith | S6, S8 | inline | pendiente | |
-| T6 Guía, pasos y comandos | S3 a S8 | inline | pendiente | |
-| T7 Pestaña Tesis del tablero | S1, S6 | inline | pendiente | |
-| T8 Ports, kit, documentación y suite completa | S9 | inline | pendiente | |
+| T1 Registro de flujos, `init --flujo tesis --modalidad`, idioma fijo | S1, S2 | inline | hecho | ef037a8 |
+| T2 Unidades y compuertas del flujo | S1, S3, S5, S6, S7 | inline | hecho | e41a0bd |
+| T3 Plantilla de libro e `init-run.sh` | S2, S3 | inline | hecho | c97ff47 |
+| T4 `scripts/tesis.py`: datos, verificador y render | S3, S4, S5, S7 | inline | hecho | c97ff47 |
+| T5 Conexión con papersmith | S6, S8 | inline | hecho | c97ff47 |
+| T6 Guía, pasos y comandos | S3 a S8 | inline | hecho | 542acea |
+| T7 Pestaña Tesis del tablero | S1, S6 | inline | hecho | e41a0bd |
+| T8 Ports, kit, documentación y suite completa | S9 | inline | hecho | 4e08b1d |
 
 ## Log
 
@@ -80,3 +80,26 @@ S9. Portabilidad: guía, comandos, plantilla y scripts llegan al kit y a OpenCod
 - L4 (2026-12-15): «y arrnca implementacion»
 - L5: línea base en `main` (6a6eb78): 2038 pruebas Python OK (15 omitidas). `npm test` no corría por
   falta de `jsdom` en `node_modules`.
+- L6 (2026-12-15): ensayo local con cuatro proyectos papersmith reales, leídos sin modificarlos y fuera
+  del repositorio: PDF de 112 páginas, exportación `.tar.gz` y tablero revisado en el navegador.
+- L7 (2026-12-15): el ensayo mostró que el Word salía sin secciones en todos los flujos, porque pandoc
+  descarta `\IfFileExists`. Venía de antes de esta rama. Corregido en `prep_docx.py` (6104182) y
+  comprobado en una corrida base y en una de tesis.
+- L8 (2026-12-15): `AGENTS.md` tiene un tope de 24 000 caracteres; el párrafo de figuras del SGR pasó a
+  `docs/operacion-pipeline.md` para dar lugar al bloque de la tesis.
+- L9 (2026-12-15): suite completa: 2104 pruebas Python OK (14 omitidas) y 466 de JS OK. Ports y kit con
+  `--check` limpio. RDD apagado en este clon: sin revisión nativa.
+- Riesgo: ítem 3 (contratos compartidos), por `check_run.py`, `init-run.sh`, `pipeline_units.py` y
+  `prep_docx.py`, que también usan los flujos `base` y `sgr`.
+- Pendiente de decidir por el usuario: push y PR; reglas de la UNAL sobre formato, resumen en español y
+  declaración de uso de IA. Sin probar: una corrida completa con agentes y la traducción de una tesis.
+- L10 (2026-12-15): verificación independiente sobre 5d327c3, sin bloqueantes; 69 pruebas focalizadas OK.
+  S1, S2, S4, S6 y S8 pasan con casos límite; S3 y S5, solo en el esqueleto. S7 y S9 no las revisó: S7 se
+  vio en el Word del ensayo (L6) y S9 en los `--check` (L9). Comparación de `base` y `sgr` contra 6a6eb78:
+  iguales en `init`, `init-run.sh`, `config lang` y `check_run.py` (este, con una corrida vacía);
+  `status --json` suma la clave `modalidad`, nula fuera de la tesis.
+- L11 (2026-12-15): «sube la rama y abre los PRs encadenados». Cadena `stacked-to-main` sin reescribir la
+  historia, un PR por commit: #18 (ef037a8), #19 (c97ff47), #20 (6104182), #21 (e41a0bd), #22 (542acea) y
+  #23 (4e08b1d a este registro, rama `feat/flujo-tesis`). El fix de Word no pudo ir primero porque su prueba
+  usa `plantilla-tesis/`, y `tesis.py` importa `tesis_papers`, así que #19 no se parte. #19, #21 y #22
+  superan las 400 líneas y piden `size:exception` en su cuerpo; el repositorio no tiene etiqueta de tamaño.
