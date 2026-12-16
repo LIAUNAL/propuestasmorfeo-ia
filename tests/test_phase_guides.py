@@ -12,9 +12,10 @@ import unittest
 from pathlib import Path
 
 from morfeo.core.pipeline_units import PIPELINE_UNITS
+from morfeo.core.tesis_units import UNITS as TESIS_UNITS
 
 INDEX = Path(__file__).resolve().parent.parent / "src" / "morfeo" / "dashboard" / "static" / "index.html"
-PANELS = {"pipeline", "trees", "cadena", "alianza", "componentes", "productos", "requisitos", "anexo2", "mga", "sections", "atlas", "preview", "artifacts", "telemetria", "flow"}
+PANELS = {"pipeline", "tesis", "trees", "cadena", "alianza", "componentes", "productos", "requisitos", "anexo2", "mga", "sections", "atlas", "preview", "artifacts", "telemetria", "flow"}
 
 
 class PhaseGuidesTest(unittest.TestCase):
@@ -24,7 +25,7 @@ class PhaseGuidesTest(unittest.TestCase):
         self.block = html[start:html.index("\n    };", start)]
 
     def test_every_unit_has_a_guide_with_a_placeholder(self) -> None:
-        for unit in PIPELINE_UNITS:
+        for unit in [*PIPELINE_UNITS, *TESIS_UNITS]:
             entry = re.search(rf"^\s+{unit['id']}: \{{(.*?)\}},?$", self.block, re.M | re.S)
             self.assertIsNotNone(entry, f"{unit['id']} has no guide")
             self.assertIn("placeholder:", entry.group(1), unit["id"])

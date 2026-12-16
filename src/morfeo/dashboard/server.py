@@ -31,6 +31,7 @@ from ..core.status import get_project_status, read_flujo, record_server_start
 from ..core.judge import EVALUACION_FILE, JUDGE_COMMAND, build_action_prompt, load_judge
 from ..core.judge_avance import ETAPAS as JUDGE_AVANCE_ETAPAS, ETAPAS_TEXTO as JUDGE_AVANCE_ETAPAS_TEXTO, build_run_command as build_judge_avance_command, load_judge_avance
 from ..core.novedad import build_run_command as build_novedad_command, load_novedad
+from ..core.tesis import load_tesis
 from ..core.trees import _workspace_path, approve_tree, load_trees, record_feedback
 from ..core.style_sgr import load_style
 from ..core import translation as manuscript_translation
@@ -272,6 +273,8 @@ class MorfeoDashboardHandler(SimpleHTTPRequestHandler):
             self.serve_judge_avance()
         elif path == "/api/novedad":
             self.serve_novedad()
+        elif path == "/api/tesis":
+            self.serve_tesis()
         elif path == "/api/value-chain":
             self.serve_value_chain()
         elif path == "/api/alliance":
@@ -876,6 +879,15 @@ class MorfeoDashboardHandler(SimpleHTTPRequestHandler):
             self._send_json(404, {"ok": False, "error": "No hay una corrida activa seleccionada"})
             return
         self._send_json(200, {"ok": True, "run": run_dir.name, **load_novedad(run_dir)})
+
+    # Flujo tesis, solo lectura: los papers se conectan en la terminal con
+    # scripts/tesis.py, donde el usuario confirma la correspondencia de secciones.
+    def serve_tesis(self) -> None:
+        run_dir = self._active_run_dir()
+        if run_dir is None:
+            self._send_json(404, {"ok": False, "error": "No hay una corrida activa seleccionada"})
+            return
+        self._send_json(200, {"ok": True, "run": run_dir.name, **load_tesis(run_dir)})
 
     def handle_novedad_run(self) -> None:
         payload = self._read_json_body()

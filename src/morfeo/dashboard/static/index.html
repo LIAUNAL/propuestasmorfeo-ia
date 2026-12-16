@@ -32,6 +32,8 @@
   <script src="/static/i18n/en/pdf-locate.js"></script>
   <script src="/static/i18n/es/section-folds.js"></script>
   <script src="/static/i18n/en/section-folds.js"></script>
+  <script src="/static/i18n/es/tesis-panel.js"></script>
+  <script src="/static/i18n/en/tesis-panel.js"></script>
   <script src="/static/i18n.js"></script>
   <style>
     :root {
@@ -3350,6 +3352,9 @@
       </section>
     </div>
 
+    <!-- TAB: TESIS (tesis-panel.js; only in the thesis flow, read only) -->
+    <div id="pane-tesis" class="tab-pane"></div>
+
     <!-- TAB: NOVEDAD E HIPÓTESIS (novedad-panel.js; command /propuesta-novedad, script scripts/novedad.py) -->
     <div id="pane-novedad" class="tab-pane">
       <div class="panel">
@@ -4257,6 +4262,7 @@
   <script src="/static/section-folds.js"></script>
   <script src="/static/judge-avance.js"></script>
   <script src="/static/novedad-panel.js"></script>
+  <script src="/static/tesis-panel.js"></script>
   <script src="/static/traduccion-panel.js"></script>
   <script src="/static/convocatorias-map.js"></script>
   <script src="/static/convocatorias-progress.js"></script>
@@ -4318,7 +4324,8 @@
       if (!id) return '';
       if (id === 'g0_5') return 'G0.5';
       if (id.startsWith('fase')) {
-        const num = id.replace('fase', '').replace('_', '.');
+        const tesis = /^fase_t(\d+)(?:_(\w+))?$/.exec(id);
+        const num = tesis ? `T${tesis[1]}${tesis[2] ? ` ${tesis[2]}` : ''}` : id.replace('fase', '').replace('_', '.');
         return t('formatPhaseNumber.phase', { num: num });
       }
       return id.toUpperCase();
@@ -4603,6 +4610,19 @@
       fase6_5: { label: tl('phaseGuides.instructionsAbstract'), placeholder: tl('phaseGuides.emphasisAbstractExecutiveSummaryKeywords'), panel: { tab: 'sections', label: tl('phaseGuides.seeFrontMatterSections') } },
       fase6_9_sgr: { label: tl('phaseGuides.instructionsRequirementsAnnexes'), placeholder: tl('phaseGuides.requirementsYouAlreadyHaveThat'), panel: { tab: 'requisitos', label: tl('phaseGuides.seeRequirementsAnnexes') } },
       fase7: { label: tl('phaseGuides.instructionsFinalAudit'), placeholder: tl('phaseGuides.finalAdjustmentsFormSubstanceThat'), panel: { tab: 'preview', label: tl('phaseGuides.reviewPdfPreview') } },
+      // Thesis flow (src/morfeo/core/tesis_units.py).
+      fase_t1: { label: tl('phaseGuides.tesis.label'), placeholder: tl('phaseGuides.tesis.faseT1'), panel: { tab: 'tesis', label: tl('phaseGuides.tesis.panelTesis') } },
+      fase_t2: { label: tl('phaseGuides.tesis.label'), placeholder: tl('phaseGuides.tesis.faseT2'), panel: { tab: 'sections', label: tl('phaseGuides.tesis.panelSections') } },
+      fase_t3: { label: tl('phaseGuides.tesis.label'), placeholder: tl('phaseGuides.tesis.faseT3'), panel: { tab: 'tesis', label: tl('phaseGuides.tesis.panelTesis') } },
+      fase_t4: { label: tl('phaseGuides.tesis.label'), placeholder: tl('phaseGuides.tesis.faseT4'), panel: { tab: 'sections', label: tl('phaseGuides.tesis.panelSections') } },
+      fase_t5: { label: tl('phaseGuides.tesis.label'), placeholder: tl('phaseGuides.tesis.faseT5'), panel: { tab: 'tesis', label: tl('phaseGuides.tesis.panelTesis') } },
+      fase_t6_propuesta: { label: tl('phaseGuides.tesis.label'), placeholder: tl('phaseGuides.tesis.faseT6Propuesta'), panel: { tab: 'tesis', label: tl('phaseGuides.tesis.panelTesis') } },
+      fase_t7_propuesta: { label: tl('phaseGuides.tesis.label'), placeholder: tl('phaseGuides.tesis.faseT7Propuesta'), panel: { tab: 'tesis', label: tl('phaseGuides.tesis.panelTesis') } },
+      fase_t6_final: { label: tl('phaseGuides.tesis.label'), placeholder: tl('phaseGuides.tesis.faseT6Final'), panel: { tab: 'tesis', label: tl('phaseGuides.tesis.panelTesis') } },
+      fase_t7_final: { label: tl('phaseGuides.tesis.label'), placeholder: tl('phaseGuides.tesis.faseT7Final'), panel: { tab: 'sections', label: tl('phaseGuides.tesis.panelSections') } },
+      fase_t8_final: { label: tl('phaseGuides.tesis.label'), placeholder: tl('phaseGuides.tesis.faseT8Final'), panel: { tab: 'tesis', label: tl('phaseGuides.tesis.panelTesis') } },
+      fase_t9: { label: tl('phaseGuides.tesis.label'), placeholder: tl('phaseGuides.tesis.faseT9'), panel: { tab: 'sections', label: tl('phaseGuides.tesis.panelSections') } },
+      fase_t10: { label: tl('phaseGuides.tesis.label'), placeholder: tl('phaseGuides.tesis.faseT10'), panel: { tab: 'preview', label: tl('phaseGuides.reviewPdfPreview') } },
     };
     i18n.live(PHASE_GUIDES);
 
@@ -5328,6 +5348,55 @@
 
     function stopNovedadPanel() {
       if (NOVEDAD_PANEL) NOVEDAD_PANEL.stop();
+    }
+
+    // «Tesis» (tesis-panel.js): only in the thesis flow, next to the pipeline tab.
+    // The tabs of the funding proposal (MGA trees, novelty, calls) are hidden there.
+    const PROPOSAL_TABS = ['trees', 'novedad', 'convocatorias'];
+    let TESIS_PANEL = null;
+
+    function isTesisFlujo() {
+      return !!(currentStatus && currentStatus.flujo === 'tesis');
+    }
+
+    function syncTesisTab() {
+      const nav = document.querySelector('.tabs-nav');
+      if (!nav) return;
+      const tesis = isTesisFlujo();
+      const by = (tab) => Array.from(nav.querySelectorAll('.tab-nav__btn'))
+        .find(b => (b.getAttribute('onclick') || '').includes(`'${tab}'`));
+      PROPOSAL_TABS.forEach(tab => { const b = by(tab); if (b) b.hidden = tesis; });
+      let btn = document.getElementById('tesisTabBtn');
+      if (!tesis) {
+        if (btn) btn.remove();
+        return;
+      }
+      if (btn) return;
+      btn = document.createElement('button');
+      btn.id = 'tesisTabBtn';
+      btn.className = `tab-nav__btn${activeTab === 'tesis' ? ' active' : ''}`;
+      btn.setAttribute('onclick', "navigateTab('tesis')");
+      btn.setAttribute('data-i18n', 'page.thesis');
+      btn.textContent = t('page.thesis');
+      const anchor = by('pipeline');
+      if (anchor) anchor.after(btn);
+      else nav.appendChild(btn);
+    }
+
+    function startTesisPanel() {
+      const root = document.getElementById('pane-tesis');
+      if (!TESIS_PANEL && root) {
+        if (!window.TesisPanel) {
+          root.innerHTML = `<p class="judge-intro">${t('loadTesis.couldNotLoadThesisPanel')}</p>`;
+          return;
+        }
+        TESIS_PANEL = window.TesisPanel.mount(root, { interval: 5000 });
+      }
+      if (TESIS_PANEL) TESIS_PANEL.start();
+    }
+
+    function stopTesisPanel() {
+      if (TESIS_PANEL) TESIS_PANEL.stop();
     }
 
     function setTreeView(view) {
@@ -9436,6 +9505,9 @@
       if (tabId === 'novedad') startNovedadPanel();
       else stopNovedadPanel();
 
+      if (tabId === 'tesis') startTesisPanel();
+      else stopTesisPanel();
+
       if (tabId === 'preview') startJudgePolling();
       else {
         stopJudgePolling();
@@ -9926,9 +9998,12 @@
       const el = document.getElementById('flujoBadge');
       if (!el) return;
       const sgr = status && status.flujo === 'sgr';
-      el.textContent = sgr ? t('renderFlujoBadge.sgrFlow') : t('renderFlujoBadge.baseFlow');
+      const tesis = status && status.flujo === 'tesis';
+      el.textContent = sgr ? t('renderFlujoBadge.sgrFlow')
+        : tesis ? t('renderFlujoBadge.thesisFlow') : t('renderFlujoBadge.baseFlow');
       el.className = `badge ${sgr ? 'badge--ok' : 'badge--info'}`;
-      el.title = sgr ? t('renderFlujoBadge.projectWithGeneralRoyaltiesSystem') : t('renderFlujoBadge.projectWithBaseFlow');
+      el.title = sgr ? t('renderFlujoBadge.projectWithGeneralRoyaltiesSystem')
+        : tesis ? t('renderFlujoBadge.projectWithThesisFlow') : t('renderFlujoBadge.projectWithBaseFlow');
       applyFlujoChrome(sgr);
     }
 
@@ -10023,6 +10098,7 @@
         const data = await res.json();
         currentStatus = data;
         renderFlujoBadge(data);
+        syncTesisTab();
         syncValueChainTab();
         syncAllianceTab();
         syncBudgetTab();
@@ -13644,7 +13720,7 @@
     // Hash routing on load
     window.addEventListener('load', () => {
       const hash = window.location.hash.replace('#', '');
-      if (hash && ['pipeline', 'flow', 'trees', 'novedad', 'mga', 'sections', 'judge', 'cadena', 'alianza', 'presupuesto', 'componentes', 'productos', 'requisitos', 'anexo2', 'convocatorias', 'estilo', 'gates', 'telemetria', 'atlas', 'preview', 'artifacts'].includes(hash)) {
+      if (hash && ['pipeline', 'flow', 'tesis', 'trees', 'novedad', 'mga', 'sections', 'judge', 'cadena', 'alianza', 'presupuesto', 'componentes', 'productos', 'requisitos', 'anexo2', 'convocatorias', 'estilo', 'gates', 'telemetria', 'atlas', 'preview', 'artifacts'].includes(hash)) {
         navigateTab(hash);
       }
       const flowPane = document.getElementById('pane-flow');

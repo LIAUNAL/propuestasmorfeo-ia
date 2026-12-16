@@ -1,0 +1,176 @@
+/**
+ * tesis-panel.js: the «Tesis» tab of the thesis flow, read only.
+ *
+ * It reads GET /api/tesis (artefactos/tesis/estructura.json and what
+ * scripts/tesis.py derives from it) and draws, in one root:
+ *   - the modality, the research question and the general objective;
+ *   - the state of the art against its targets (words, references, tables);
+ *   - one row per specific objective: subproblem, hypotheses, contributions and
+ *     either its planned activities (proposal) or its chapters (final);
+ *   - the linked papersmith papers (final modality);
+ *   - the findings of the check.
+ * Linking a paper happens in the terminal: the panel never writes. Every value
+ * is escaped; what the student wrote is shown as written.
+ *
+ * Public surface (window.TesisPanel):
+ *   mount(root, { interval, fetch }) -> { refresh(), start(), stop(), data }
+ *   render(data) -> HTML (pure)
+ */
+(function () {
+  'use strict';
+
+  const tr = (key, vars) => (window.i18n ? window.i18n.t(`panel.tesisPanel.${key}`, vars) : key);
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[c]);
+  const list = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
+  const ids = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+  const linked = (items, oid) => list(items).filter((x) => ids(x.objetivos).includes(oid));
+
+  const STYLE_ID = 'tesis-panel-styles';
+  const CSS = `
+    .ts-meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; }
+    .ts-meter { background: var(--surface-2); border-radius: var(--radius); padding: 0.75rem; }
+    .ts-meter b { font-size: 1.25rem; }
+    .ts-meter progress { width: 100%; height: 6px; accent-color: var(--accent); }
+    .ts-meter.is-ok progress { accent-color: var(--ok); }
+    .ts-scroll { overflow-x: auto; }
+    .ts-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .ts-table th, .ts-table td { text-align: left; vertical-align: top; padding: 0.5rem; border-bottom: 1px solid var(--border); }
+    .ts-table ul { margin: 0; padding-left: 1rem; }
+    .ts-muted { color: var(--text-muted); font-size: 0.82rem; }
+    .ts-finding { padding: 0.4rem 0; border-bottom: 1px solid var(--border-subtle); font-size: 0.85rem; overflow-wrap: anywhere; }`;
+
+  function items(values) {
+    const filled = values.filter(Boolean);
+    return filled.length ? `<ul>${filled.map((v) => `<li>${v}</li>`).join('')}</ul>` : `<span class="ts-muted">${tr('none')}</span>`;
+  }
+
+  function panel(title, body, meta) {
+    return `<section class="panel"><div class="panel__header"><div class="panel__title">${title}</div>${
+      meta ? `<span class="panel__meta">${meta}</span>` : ''}</div>${body}</section>`;
+  }
+
+  function meter(label, value, target) {
+    const n = Number(value) || 0;
+    return `<div class="ts-meter${n >= target ? ' is-ok' : ''}"><span class="ts-muted">${label}</span><br><b>${n}</b> / ${target}
+      <progress max="${target}" value="${Math.min(n, target)}" aria-label="${label}"></progress></div>`;
+  }
+
+  function objectives(e) {
+    const final = e.modalidad === 'final';
+    const problems = list(e.subproblemas);
+    const rows = list(e.objetivos).map((o) => {
+      const p = problems.find((x) => x.id === o.subproblema) || {};
+      const last = final
+        ? linked(e.papers, o.id).map((x) => `${esc(x.titulo || x.id)} <span class="ts-muted">${esc(x.capitulo)}</span>`)
+        : list(e.actividades).filter((a) => a.objetivo === o.id)
+          .map((a) => `${esc(a.texto)} <span class="ts-muted">${tr('months', { from: esc(a.inicio), to: esc(a.fin) })}</span>`);
+      return `<tr data-objective="${esc(o.id)}"><td><b>${esc(o.id)}</b> ${esc(o.texto) || `<span class="ts-muted">${tr('pending')}</span>`}</td>
+        <td>${esc(p.titulo) || `<span class="ts-muted">${tr('pending')}</span>`}<div class="ts-muted">${ids(p.familias).map(esc).join(' · ')}</div></td>
+        <td>${items(linked(e.hipotesis, o.id).map((h) => `<b>${esc(h.id)}</b> ${esc(h.texto)}${h.veredicto ? ` <span class="badge">${esc(h.veredicto)}</span>` : ''}`))}</td>
+        <td>${items(linked(e.aportes, o.id).map((a) => esc(a.texto)))}</td>
+        <td>${items(last)}</td></tr>`;
+    }).join('');
+    return `<div class="ts-scroll"><table class="ts-table"><thead><tr><th>${tr('objective')}</th><th>${tr('problem')}</th>
+      <th>${tr('hypotheses')}</th><th>${tr('contributions')}</th><th>${final ? tr('chapters') : tr('activities')}</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+  }
+
+  function paperState(p) {
+    if (p.importado && p.cambio) return ['badge--warn', tr('paperChanged')];
+    if (p.importado) return ['badge--ok', tr('paperImported', { date: esc(p.importado) })];
+    if (p.confirmado) return ['badge--warn', tr('paperConfirmed')];
+    return ['badge--bad', tr('paperUnconfirmed')];
+  }
+
+  function papers(values) {
+    if (!values.length) return `<p class="ts-muted">${tr('noPapers')}</p>`;
+    return `<div class="ts-scroll"><table class="ts-table"><thead><tr><th>${tr('paper')}</th><th>${tr('objectives')}</th>
+      <th>${tr('project')}</th><th>${tr('state')}</th><th>${tr('figures')}</th></tr></thead><tbody>${values.map((p) => {
+      const [tone, label] = paperState(p);
+      return `<tr data-paper="${esc(p.id)}"><td><b>${esc(p.id)}</b> ${esc(p.titulo)}<div class="ts-muted">${esc(p.capitulo)}</div></td>
+        <td>${ids(p.objetivos).map(esc).join(', ')}</td><td>${esc(p.proyecto)}</td>
+        <td><span class="badge ${tone}">${label}</span></td><td>${Number(p.figuras_pendientes) || 0}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+  }
+
+  function findings(values) {
+    if (!values.length) return `<p class="ts-muted">${tr('noFindings')}</p>`;
+    const order = (f) => (f.severity === 'error' ? 0 : 1);
+    return values.slice().sort((a, b) => order(a) - order(b)).map((f) => `<div class="ts-finding">
+      <span class="badge ${f.severity === 'error' ? 'badge--bad' : 'badge--warn'}">${f.severity === 'error' ? tr('error') : tr('warning')}</span>
+      ${esc(f.message)} <span class="ts-muted">${esc(f.file)}${f.line ? `:${esc(f.line)}` : ''}</span></div>`).join('');
+  }
+
+  function render(data) {
+    const errors = Array.isArray(data && data.errores) ? data.errores : [];
+    if (!data || !data.disponible) {
+      return panel(tr('title'), `<div class="tree-empty"><p>${tr('unavailable')}</p>${
+        errors.map((e) => `<small>${esc(e)}</small>`).join('')}</div>`);
+    }
+    const e = data.estructura || {};
+    const soa = data.estado_arte || {};
+    const found = list(data.hallazgos);
+    const count = (s) => found.filter((f) => f.severity === s).length;
+    const text = (v) => esc(v) || `<span class="ts-muted">${tr('pending')}</span>`;
+    return panel(tr('title'), `<p><b>${tr('question')}</b> ${text(e.pregunta)}</p><p><b>${tr('general')}</b> ${text(e.objetivo_general)}</p>`,
+      e.modalidad === 'final' ? tr('final') : tr('proposal'))
+      + panel(tr('soa'), `<div class="ts-meters">${meter(tr('words'), soa.palabras, Number(soa.meta_palabras) || 6000)}${
+        meter(tr('references'), soa.referencias, Number(soa.minimo_referencias) || 40)}${
+        meter(tr('tables'), soa.tablas, list(e.subproblemas).length || 3)}</div>`)
+      + panel(tr('traceability'), objectives(e))
+      + (e.modalidad === 'final' ? panel(tr('papers'), papers(list(data.papers))) : '')
+      + panel(tr('findings'), findings(found), tr('counts', { errors: count('error'), warnings: count('warning') }));
+  }
+
+  function mount(root, options) {
+    const opts = options || {};
+    const doFetch = opts.fetch || ((...args) => window.fetch(...args));
+    let timer = null;
+    let signature = null;
+    const controller = { data: null, refresh, start, stop };
+
+    if (!document.getElementById(STYLE_ID)) {
+      const style = document.createElement('style');
+      style.id = STYLE_ID;
+      style.textContent = CSS;
+      document.head.appendChild(style);
+    }
+
+    function draw() {
+      root.innerHTML = render(controller.data);
+    }
+
+    async function refresh() {
+      let data;
+      try {
+        const res = await doFetch('/api/tesis', { cache: 'no-store' });
+        data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      } catch (err) {
+        data = { disponible: false, errores: [err.message || String(err)] };
+      }
+      controller.data = data;
+      const next = JSON.stringify(data);
+      if (next === signature) return;
+      signature = next;
+      draw();
+    }
+
+    function start() {
+      refresh();
+      if (!timer) timer = setInterval(() => { if (!document.hidden) refresh(); }, opts.interval || 5000);
+    }
+
+    function stop() {
+      if (timer) clearInterval(timer);
+      timer = null;
+    }
+
+    document.addEventListener('languagechange', () => { if (controller.data) draw(); });
+    return controller;
+  }
+
+  window.TesisPanel = { mount, render };
+})();
