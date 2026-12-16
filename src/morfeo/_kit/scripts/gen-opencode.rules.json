@@ -46,7 +46,12 @@
       "compilar-pdf.md",
       "compilar-docx.md",
       "_propuesta-steps.md",
-      "_tesis-steps.md"
+      "_tesis-steps.md",
+      "_propuesta-fases-0.md",
+      "_propuesta-fases-1.md",
+      "_propuesta-fases-2-5.md",
+      "_propuesta-fases-6-7.md",
+      "_propuesta-figuras.md"
     ]
   },
   "frontmatter": {
@@ -94,7 +99,12 @@
     {
       "id": "propuesta-interactive-session-note",
       "applies_to": [
-        "propuesta.md"
+        "propuesta.md",
+        "_propuesta-fases-0.md",
+        "_propuesta-fases-1.md",
+        "_propuesta-fases-2-5.md",
+        "_propuesta-fases-6-7.md",
+        "_propuesta-figuras.md"
       ],
       "find": "El usuario quiere redactar una propuesta de investigación en IA siguiendo el",
       "replace": "**Nota de ejecución (solo OpenCode):** los gates de aprobación de este pipeline (\"NO avances sin aprobación\") requieren que la sesión de OpenCode se mantenga activa e interactiva entre fases -- este comando es resumible (el usuario responde en cada gate y el pipeline continúa dentro de la misma sesión), NO soporta una ejecución headless de una sola pasada (por ejemplo, `opencode run` de punta a punta sin sesión persistente), porque ese modo no puede detenerse a esperar la aprobación humana en cada gate.\n\nEl usuario quiere redactar una propuesta de investigación en IA siguiendo el",
@@ -126,7 +136,12 @@
     {
       "id": "propuesta-framing-claude-to-opencode",
       "applies_to": [
-        "propuesta.md"
+        "propuesta.md",
+        "_propuesta-fases-0.md",
+        "_propuesta-fases-1.md",
+        "_propuesta-fases-2-5.md",
+        "_propuesta-fases-6-7.md",
+        "_propuesta-figuras.md"
       ],
       "find": "de Claude Code no pueden invocar a otros subagentes. Usa la herramienta `Task`",
       "replace": "de OpenCode no pueden invocar a otros subagentes. Usa la herramienta `task` (o la mención `@<agente>`)",
@@ -136,7 +151,12 @@
     {
       "id": "propuesta-dispatch-path",
       "applies_to": [
-        "propuesta.md"
+        "propuesta.md",
+        "_propuesta-fases-0.md",
+        "_propuesta-fases-1.md",
+        "_propuesta-fases-2-5.md",
+        "_propuesta-fases-6-7.md",
+        "_propuesta-figuras.md"
       ],
       "find": "para despachar cada fase al subagente correspondiente en `.claude/agents/`.",
       "replace": "para despachar cada fase al subagente correspondiente en `.opencode/agents/` (o mediante la mención `@<agente>`).",
@@ -145,7 +165,12 @@
     {
       "id": "propuesta-coordinador-ref",
       "applies_to": [
-        "propuesta.md"
+        "propuesta.md",
+        "_propuesta-fases-0.md",
+        "_propuesta-fases-1.md",
+        "_propuesta-fases-2-5.md",
+        "_propuesta-fases-6-7.md",
+        "_propuesta-figuras.md"
       ],
       "find": "`.claude/agents/coordinador-propuesta.md`",
       "replace": "`coordinador-propuesta.md` (documento de referencia del pipeline, no incluido en este puerto)",
@@ -155,7 +180,12 @@
     {
       "id": "propuesta-roster-heading",
       "applies_to": [
-        "propuesta.md"
+        "propuesta.md",
+        "_propuesta-fases-0.md",
+        "_propuesta-fases-1.md",
+        "_propuesta-fases-2-5.md",
+        "_propuesta-fases-6-7.md",
+        "_propuesta-figuras.md"
       ],
       "find": "## Roster de subagentes (`.claude/agents/`)",
       "replace": "## Roster de subagentes (`.opencode/agents/`)",
@@ -164,7 +194,12 @@
     {
       "id": "run-root-framework-paths",
       "applies_to": [
-        "propuesta.md"
+        "propuesta.md",
+        "_propuesta-fases-0.md",
+        "_propuesta-fases-1.md",
+        "_propuesta-fases-2-5.md",
+        "_propuesta-fases-6-7.md",
+        "_propuesta-figuras.md"
       ],
       "find": "framework: `.claude/`, `scripts/`, `guiaProyectosIA_Agente.md`, `AGENTS.md`,",
       "replace": "framework: `.opencode/`, `scripts/`, `guiaProyectosIA_Agente.md`, `AGENTS.md`,",
@@ -186,7 +221,12 @@
         "propuesta-convocatorias.md",
         "propuesta-traducir.md",
         "_propuesta-steps.md",
-        "_tesis-steps.md"
+        "_tesis-steps.md",
+        "_propuesta-fases-0.md",
+        "_propuesta-fases-1.md",
+        "_propuesta-fases-2-5.md",
+        "_propuesta-fases-6-7.md",
+        "_propuesta-figuras.md"
       ],
       "find": "`Task`",
       "replace": "`task`",
@@ -208,7 +248,12 @@
         "propuesta-analizar.md",
         "propuesta-continuar.md",
         "_propuesta-steps.md",
-        "_tesis-steps.md"
+        "_tesis-steps.md",
+        "_propuesta-fases-0.md",
+        "_propuesta-fases-1.md",
+        "_propuesta-fases-2-5.md",
+        "_propuesta-fases-6-7.md",
+        "_propuesta-figuras.md"
       ],
       "find": "`.claude/commands/_propuesta-steps.md`",
       "replace": "`.opencode/commands/_propuesta-steps.md`",
@@ -219,7 +264,12 @@
       "applies_to": [
         "propuesta.md",
         "propuesta-analizar.md",
-        "propuesta-continuar.md"
+        "propuesta-continuar.md",
+        "_propuesta-fases-0.md",
+        "_propuesta-fases-1.md",
+        "_propuesta-fases-2-5.md",
+        "_propuesta-fases-6-7.md",
+        "_propuesta-figuras.md"
       ],
       "find": "`.claude/commands/_tesis-steps.md`",
       "replace": "`.opencode/commands/_tesis-steps.md`",
@@ -229,7 +279,12 @@
       "id": "propuesta-steps-claude-refs",
       "applies_to": [
         "_propuesta-steps.md",
-        "_tesis-steps.md"
+        "_tesis-steps.md",
+        "_propuesta-fases-0.md",
+        "_propuesta-fases-1.md",
+        "_propuesta-fases-2-5.md",
+        "_propuesta-fases-6-7.md",
+        "_propuesta-figuras.md"
       ],
       "find": ".claude/commands/",
       "replace": ".opencode/commands/",
@@ -239,7 +294,12 @@
       "id": "propuesta-steps-claude-agents",
       "applies_to": [
         "_propuesta-steps.md",
-        "_tesis-steps.md"
+        "_tesis-steps.md",
+        "_propuesta-fases-0.md",
+        "_propuesta-fases-1.md",
+        "_propuesta-fases-2-5.md",
+        "_propuesta-fases-6-7.md",
+        "_propuesta-figuras.md"
       ],
       "find": ".claude/agents/",
       "replace": ".opencode/agents/",
@@ -250,7 +310,12 @@
       "applies_to": [
         "propuesta.md",
         "propuesta-analizar.md",
-        "propuesta-continuar.md"
+        "propuesta-continuar.md",
+        "_propuesta-fases-0.md",
+        "_propuesta-fases-1.md",
+        "_propuesta-fases-2-5.md",
+        "_propuesta-fases-6-7.md",
+        "_propuesta-figuras.md"
       ],
       "find": "`.claude/commands/propuesta.md`",
       "replace": "`.opencode/commands/propuesta.md`",
@@ -279,7 +344,14 @@
     {
       "id": "propuesta-alias-claude-paths-remaining",
       "applies_to": [
-        "propuesta.md"
+        "propuesta.md",
+        "_propuesta-fases-0.md",
+        "_propuesta-fases-1.md",
+        "_propuesta-fases-2-5.md",
+        "_propuesta-fases-6-7.md",
+        "_propuesta-figuras.md",
+        "propuesta-analizar.md",
+        "propuesta-continuar.md"
       ],
       "find": "`.claude/commands/",
       "replace": "`.opencode/commands/",

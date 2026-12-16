@@ -14,8 +14,12 @@ pi agent runtime itself.
 from __future__ import annotations
 
 import re
+import sys
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pipeline_text import read_pipeline  # noqa: E402
 
 # ── Paths ──────────────────────────────────────────────────────────────
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -428,7 +432,7 @@ class TestJuezCommand(unittest.TestCase):
         self.assertIn("No cambia el VEREDICTO PASS/FAIL del `revisor`", self.text)
 
     def test_the_sgr_final_phase_runs_the_judge_as_an_advisory_step(self):
-        body = (REPO_ROOT / ".claude" / "commands" / "propuesta.md").read_text(encoding="utf-8")
+        body = read_pipeline(REPO_ROOT)
         start = body.index("SOLO flujo SGR (`\"flujo\": \"sgr\"`), después de la pasada de")
         step = body[start:body.index("```", start)]
         self.assertIn("Task → juez-sgr", step)
@@ -440,11 +444,10 @@ class TestJuezCommand(unittest.TestCase):
 class TestSgrValueChainRecipe(unittest.TestCase):
     """SGR-only value chain unit and style reviewer swap (odd/tasks/sgr-cadena-estilo.md, S1, S5, S6)."""
 
-    CANONICAL = REPO_ROOT / ".claude" / "commands" / "propuesta.md"
     STEPS = REPO_ROOT / ".claude" / "commands" / "_propuesta-steps.md"
 
     def setUp(self):
-        self.text = self.CANONICAL.read_text(encoding="utf-8")
+        self.text = read_pipeline(REPO_ROOT)
 
     def _block(self, start: str, end: str) -> str:
         i = self.text.index(start)
@@ -515,7 +518,7 @@ class TestSgrAllianceRecipe(unittest.TestCase):
     COMMANDS = REPO_ROOT / ".claude" / "commands"
 
     def setUp(self):
-        self.text = (self.COMMANDS / "propuesta.md").read_text(encoding="utf-8")
+        self.text = read_pipeline(REPO_ROOT)
 
     def _block(self, start: str, end: str, text: str | None = None) -> str:
         text = self.text if text is None else text
@@ -591,7 +594,7 @@ class TestSgrBudgetScheduleRecipe(unittest.TestCase):
     COMMANDS = REPO_ROOT / ".claude" / "commands"
 
     def setUp(self):
-        self.raw = (self.COMMANDS / "propuesta.md").read_text(encoding="utf-8")
+        self.raw = read_pipeline(REPO_ROOT)
 
     def _block(self, start: str, end: str) -> str:
         i = self.raw.index(start)
@@ -679,7 +682,7 @@ class TestSgrComponentsRecipe(unittest.TestCase):
     COMMANDS = REPO_ROOT / ".claude" / "commands"
 
     def setUp(self):
-        self.raw = (self.COMMANDS / "propuesta.md").read_text(encoding="utf-8")
+        self.raw = read_pipeline(REPO_ROOT)
 
     def _block(self, start: str, end: str, text: str | None = None) -> str:
         text = self.raw if text is None else text
@@ -791,7 +794,7 @@ class TestSgrProductsRecipe(unittest.TestCase):
     COMMANDS = REPO_ROOT / ".claude" / "commands"
 
     def setUp(self):
-        self.raw = (self.COMMANDS / "propuesta.md").read_text(encoding="utf-8")
+        self.raw = read_pipeline(REPO_ROOT)
 
     def _block(self, start: str, end: str, text: str | None = None) -> str:
         text = self.raw if text is None else text
@@ -908,7 +911,7 @@ class TestSgrRequirementsRecipe(unittest.TestCase):
     HEADING = "## Requisitos y anexos SGR (Fase 6.9 SGR, compuerta GRequisitos)\n\nSGR flow only"
 
     def setUp(self):
-        self.raw = (self.COMMANDS / "propuesta.md").read_text(encoding="utf-8")
+        self.raw = read_pipeline(REPO_ROOT)
 
     def _block(self, start: str, end: str, text: str | None = None) -> str:
         text = self.raw if text is None else text

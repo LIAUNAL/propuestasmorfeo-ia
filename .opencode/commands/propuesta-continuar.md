@@ -9,20 +9,23 @@ Ejecutá **exactamente una** fila de la tabla de unidades en
 `artefactos/estado_propuesta.md`. Tras el gate (o fin de unidad sin gate),
 actualizá el control de ejecución e imprimí la tarjeta del siguiente comando.
 
-Recetas completas de cada fase: bloques **Fase …** en
-`.opencode/commands/propuesta.md` (misma autoridad que el modo auto).
+Recetas completas de cada fase: bloques **Fase …** en los fragmentos del
+pipeline, `.opencode/commands/_propuesta-fases-*.md`, que el índice
+`## Pipeline` de `.opencode/commands/propuesta.md` asigna a cada fase (misma
+autoridad que el modo auto). La tabla de la sección 2 dice qué fragmento
+corresponde a cada unidad.
 
-**Leé solo lo que la unidad usa, no el archivo entero** (son unos 26 k
-tokens y cada unidad necesita una fracción). Ubicá los límites corriendo
-`grep -n '^Fase \|^## '` sobre `.opencode/commands/propuesta.md` y leé por
-rangos de líneas:
-- el bloque de la unidad, desde la línea que empieza con `Fase <n>` hasta la
-  siguiente que empieza con `Fase ` (o con `## `);
+**Leé solo lo que la unidad usa, no los archivos enteros** (cada unidad
+necesita una fracción). Ubicá los límites con `grep -n '^Fase \|^## '` y leé
+por rangos de líneas:
+- el bloque de la unidad en su fragmento, desde la línea que empieza con
+  `Fase <n>` hasta la siguiente que empieza con `Fase ` (o el cierre del
+  bloque);
 - siempre, las secciones `## Raíz de corrida`, `## Reglas de gate` y
-  `## Telemetría de uso por fase`;
-- `## Bucle de figuras (canónico)` solo si la unidad dibuja un diagrama
-  (Fases 1b, 2 y 5.5), y `## Cómo usar codebase-memory` solo si la unidad
-  indexa o consulta un grafo.
+  `## Telemetría de uso por fase` de `propuesta.md`;
+- `.opencode/commands/_propuesta-figuras.md` solo si la unidad dibuja un
+  diagrama (Fases 1b, 2 y 5.5), y `## Cómo usar codebase-memory` de
+  `propuesta.md` solo si la unidad indexa o consulta un grafo.
 Si el bloque remite a otra sección por su nombre, leé esa sección y nada más.
 
 **Flujo tesis.** Si `.morfeo/config.json` (o `.marco/config.json`) declara
@@ -58,33 +61,33 @@ Leé `artefactos/estado_propuesta.md`.
 
 ## 2. Ejecutar solo la unidad `next_step`
 
-Mapeo id → bloque en `propuesta.md`:
+Mapeo id → bloque y fragmento (`.opencode/commands/_propuesta-fases-<n>.md`):
 
-| `next_step` | Ejecutar en `propuesta.md` |
-|-------------|-------------------------------|
-| `fase1a` | Fase 1a [G1a] |
-| `fase1a_sgr` | Fase 1a SGR [GCausas] (solo flujo SGR) |
-| `fase1b` | Fase 1b [G1b] |
-| `fase1b_sgr` | Fase 1b SGR [GTerritorio] (solo flujo SGR) |
-| `fase1c` | Fase 1c [G1c] |
-| `fase1` | Fase 1 |
-| `fase2` | Fase 2 |
-| `fase3` | Fase 3 |
-| `fase4` | Fase 4 |
-| `fase4_sgr` | Fase 4 SGR [G4.cv] (solo flujo SGR) |
-| `fase5` | Fase 5 |
-| `fase5_sgr` | Fase 5 SGR [GProductos] (solo flujo SGR) |
-| `fase5_5` | Fase 5.5 |
-| `fase5_5_sgr` | Fase 5.5 SGR [GComponentes] (solo flujo SGR) |
-| `fase6` | Fase 6 |
-| `fase6_3` | Fase 6.3 (solo flujo SGR) |
-| `fase6_4` | Fase 6.4 |
-| `fase6_45` | Fase 6.45 |
-| `fase6_46` | Fase 6.46 |
-| `fase6_47` | Fase 6.47 (solo flujo SGR) |
-| `fase6_5` | Fase 6.5 |
-| `fase6_9_sgr` | Fase 6.9 SGR [GRequisitos] (solo flujo SGR) |
-| `fase7` | Fase 7 |
+| `next_step` | Bloque | Fragmento |
+|-------------|--------|-----------|
+| `fase1a` | Fase 1a [G1a] | `fases-1` |
+| `fase1a_sgr` | Fase 1a SGR [GCausas] (solo flujo SGR) | `fases-1` |
+| `fase1b` | Fase 1b [G1b] | `fases-1` |
+| `fase1b_sgr` | Fase 1b SGR [GTerritorio] (solo flujo SGR) | `fases-1` |
+| `fase1c` | Fase 1c [G1c] | `fases-1` |
+| `fase1` | Fase 1 | `fases-1` |
+| `fase2` | Fase 2 | `fases-2-5` |
+| `fase3` | Fase 3 | `fases-2-5` |
+| `fase4` | Fase 4 | `fases-2-5` |
+| `fase4_sgr` | Fase 4 SGR [G4.cv] (solo flujo SGR) | `fases-2-5` |
+| `fase5` | Fase 5 | `fases-2-5` |
+| `fase5_sgr` | Fase 5 SGR [GProductos] (solo flujo SGR) | `fases-2-5` |
+| `fase5_5` | Fase 5.5 | `fases-2-5` |
+| `fase5_5_sgr` | Fase 5.5 SGR [GComponentes] (solo flujo SGR) | `fases-2-5` |
+| `fase6` | Fase 6 | `fases-6-7` |
+| `fase6_3` | Fase 6.3 (solo flujo SGR) | `fases-6-7` |
+| `fase6_4` | Fase 6.4 | `fases-6-7` |
+| `fase6_45` | Fase 6.45 | `fases-6-7` |
+| `fase6_46` | Fase 6.46 | `fases-6-7` |
+| `fase6_47` | Fase 6.47 (solo flujo SGR) | `fases-6-7` |
+| `fase6_5` | Fase 6.5 | `fases-6-7` |
+| `fase6_9_sgr` | Fase 6.9 SGR [GRequisitos] (solo flujo SGR) | `fases-6-7` |
+| `fase7` | Fase 7 | `fases-6-7` |
 
 **Antes del `revisor`.** Corré `python3 scripts/check_run.py <RUN_ROOT>`
 (con `--final` en `fase7`; en el flujo tesis, `python3 scripts/tesis.py check

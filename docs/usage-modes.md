@@ -487,7 +487,9 @@ Para el detalle completo de flags, entorno, manifest y flujo del CLI, ver
 
 ## 5. Referencias
 
-- Auto (cuerpo del pipeline): `.claude/commands/propuesta.md`
+- Auto (cuerpo del pipeline): `.claude/commands/propuesta.md`, con los bloques
+  **Fase …** en `.claude/commands/_propuesta-fases-*.md` y el bucle de figuras
+  en `_propuesta-figuras.md`
 - Stepped: `propuesta-init.md`, `propuesta-analizar.md`, `propuesta-continuar.md`
 - Tabla de unidades: `.claude/commands/_propuesta-steps.md`
 - Limpieza: `.claude/commands/propuesta-limpiar.md`

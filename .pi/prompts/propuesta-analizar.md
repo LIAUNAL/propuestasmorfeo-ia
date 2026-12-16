@@ -10,6 +10,7 @@ Ejecutá **solo** la preparación de corrida: run-id, guardia de colisión,
 TDR. **NO** inicies Fase 1a (scoping / literatura).
 
 Fuente de detalle de cada sub-paso: los bloques **Fase 0** y **Fase 0.5** de
+`.pi/prompts/_propuesta-fases-0.md`, fragmento del pipeline de
 `.pi/prompts/propuesta.md` (misma lógica que el pipeline completo).
 Tabla de unidades y control de ejecución:
 `.pi/prompts/_propuesta-steps.md`.
@@ -92,7 +93,7 @@ secciones, y escribí "Clasificación y ruta (Fase 0)" en
 
 ### 5. Fase 0.5 (G0.5) si hay TDR
 
-Si hay TDR confirmado, ejecutá el bloque Fase 0.5 de `propuesta.md`
+Si hay TDR confirmado, ejecutá el bloque Fase 0.5 de `_propuesta-fases-0.md`
 (bloqueo por secciones, opt-in, generación de `guia_ajustada_TDR.md`, gate de
 aprobación de la tabla). Si no hay TDR, omití G0.5.
 

@@ -2,8 +2,9 @@
 
 **Not a slash command.** Reference fragment for `/propuesta-continuar`,
 `/propuesta`, and `/propuesta-analizar`. Full Task recipes, codebase-memory
-rules, and gate prose live in `.pi/prompts/propuesta.md` (body
-ported from the historical monolith). This file defines **unit ids**,
+rules, and gate prose live in `.pi/prompts/propuesta.md`, whose
+`## Pipeline` index points each **Fase …** block to its fragment
+(`.pi/prompts/_propuesta-fases-*.md`). This file defines **unit ids**,
 **order**, and **what each unit covers** so stepped and auto modes cannot
 diverge.
 
@@ -141,13 +142,14 @@ stepped mode after the unit finishes, so the operator always re-invokes
 
 ## Recipe authority
 
-For each unit id, execute the matching **Fase …** block in
-`.pi/prompts/propuesta.md` (same content as the historical
-`propuesta.md` pipeline). Do not invent alternate Task graphs.
+For each unit id, execute the matching **Fase …** block in the fragment
+that the `## Pipeline` index of `.pi/prompts/propuesta.md` names for it
+(same content as the historical `propuesta.md` pipeline). Do not invent
+alternate Task graphs.
 
 **Diagram building is deterministic.** The three figure loops (Fases 1, 2 and
-5.5) are defined once in the **"Bucle de figuras (canónico)"** section of
-`propuesta.md` and referenced from each phase; never re-implement them per
+5.5) are defined once in the **"Bucle de figuras (canónico)"** fragment,
+`.pi/prompts/_propuesta-figuras.md`, and referenced from each phase; never re-implement them per
 phase. Their geometry comes from `scripts/render_tikz.py` (spec JSON → `.tex`),
 not from a model drawing LaTeX, and the whole render + compile + autofix +
 audit sequence is one command:
