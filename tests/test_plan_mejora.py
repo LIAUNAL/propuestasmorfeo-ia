@@ -177,6 +177,50 @@ class ResolveTests(PlanTestCase):
         self.assertEqual((data["nuevos"], data["eliminados"]), ([], []))
 
 
+class ApplyTests(PlanTestCase):
+    """lote orders the approved plan by pipeline unit; resolver --cita quotes the new text of the manuscript."""
+
+    def test_batches_follow_the_pipeline_order_with_unassigned_items_last(self) -> None:
+        self.add("juez:borrador", "Escribir el presupuesto por rubros.", "--unidad", "fase6_4",
+                 "--agente", "presupuestador", "--seccion", "13_presupuesto")
+        self.add("jurado:J1-1", "Explicar la sostenibilidad de la red.")
+        self.add("borrador:hipotesis", "Formular la hipótesis del proyecto.", "--unidad", "fase2",
+                 "--agente", "investigador", "--seccion", "05_hipotesis", "--prioridad", "alta")
+        self.add("jurado:J2-1", "Ajustar el presupuesto de sensores.", "--unidad", "fase6_4",
+                 "--agente", "presupuestador", "--seccion", "13_presupuesto")
+        code, data = run(self.run_root, "lote")
+        self.assertEqual((code, data["code"]), (1, "PLAN_NO_APROBADO"))
+        run(self.run_root, "aprobar")
+        run(self.run_root, "resolver", "p4", "--estado", "descartado", "--respuesta", "Ya está en la Tabla 3.")
+        code, data = run(self.run_root, "lote")
+        self.assertEqual(code, 0, data)
+        self.assertEqual([b["unidad"] for b in data["lotes"]], ["fase2", "fase6_4", None])
+        budget = data["lotes"][1]
+        self.assertEqual((budget["agentes"], budget["secciones"], [i["id"] for i in budget["items"]]),
+                         (["presupuestador"], ["13_presupuesto"], ["p1"]))
+        self.assertEqual(data["abiertos"], 3)
+
+    def test_an_applied_item_can_quote_the_new_text_of_its_sections(self) -> None:
+        self.add("jurado:J1-1", "Explicitar el control de fuga de información.", "--seccion", "03_planteamiento")
+        run(self.run_root, "aprobar")
+        section = self.run_root / "redaccion" / "sections" / "03_planteamiento.tex"
+        section.write_text("El protocolo separa los datos de prueba \\citep{x} antes del ajuste.\n", encoding="utf-8")
+        code, data = run(self.run_root, "resolver", "p1", "--estado", "aplicado", "--respuesta", "Se agregó.",
+                         "--cita", "un texto que nunca se escribió en la sección")
+        self.assertEqual((code, data["code"]), (1, "CITA_AUSENTE"))
+        self.assertEqual(json.loads(self.plan_file.read_text(encoding="utf-8"))["items"][0]["estado"], "abierto")
+        code, data = run(self.run_root, "resolver", "p1", "--estado", "aplicado", "--respuesta", "Se agregó.",
+                         "--cita", "El protocolo separa los datos de prueba antes del ajuste.")
+        self.assertEqual(code, 0, data)
+        self.assertEqual(data["item"]["citas"], ["El protocolo separa los datos de prueba antes del ajuste."])
+
+    def test_a_quote_only_goes_with_an_applied_item(self) -> None:
+        self.add("operador", "Revisar el título de la propuesta.")
+        code, data = run(self.run_root, "resolver", "p1", "--estado", "descartado", "--respuesta", "No aplica.",
+                         "--cita", "Texto citado de alguna parte.")
+        self.assertEqual((code, data["code"]), (1, "CITA_SIN_CAMBIO"))
+
+
 class RoundTests(PlanTestCase):
     def test_a_new_round_archives_the_plan_and_carries_the_open_items(self) -> None:
         self.add("operador", "Primer ítem que se aplica.")

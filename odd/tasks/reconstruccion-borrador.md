@@ -56,7 +56,8 @@ primero `feat/reconstruccion-nucleo`. Runner: `python3 -m unittest discover -s t
 | T2 | S1, S2 | inline | hecho: RED 19 fallas y 1 error, GREEN | 21df5c2, PR #29 |
 | T3 | S3, S4 (juez y compuerta GPlan) | inline | hecho: RED 7 fallas y 1 error, GREEN | 206f632, PR #30 |
 | T4 | S4 (jurados externos) | inline | hecho: RED 13 fallas, GREEN | 9c94583, PR #31 |
-| T5 | S5, S6 | inline | pendiente | |
+| T5a | S5 (aplicar, revisar, volver a juzgar) | inline | hecho: RED 3 fallas, GREEN | |
+| T5b | S6 (carta de respuesta y cambios en azul) | inline | pendiente | |
 | T6 | S7 | inline | pendiente | |
 
 ## Log
@@ -153,3 +154,19 @@ primero `feat/reconstruccion-nucleo`. Runner: `python3 -m unittest discover -s t
   refactorización de `reconstruccion.py` queda cubierta por sus pruebas y el
   diferencial). Siguiente: T5, aplicar el plan con revisiones y depuración, y
   la carta de respuesta.
+- L10 (2026-12-16): «dale, mergea el PR y sigue con la T5». PR #31 mergeado.
+  T5 se parte en T5a (S5) y T5b (S6): son dos entregas de unas 400 líneas cada
+  una, y la carta depende de las citas que T5a registra.
+- L11 (2026-12-16), T5a: `plan_mejora.py lote` (ítems abiertos del plan
+  aprobado por unidad, en el orden de las tablas de pasos; sin unidad al final)
+  y `resolver --cita` (texto nuevo verificado textual contra las secciones del
+  ítem; solo con `aplicado`, si no `CITA_SIN_CAMBIO`). `/propuesta-reconstruir
+  aplicar` (paso 8) corre la receta de cada unidad como `/propuesta-continuar`,
+  con los ítems inyectados bajo `## ÍTEMS DEL PLAN DE MEJORA`, sin mover
+  `next_step`; luego auditor de estilo y `revisor` por lote, `resolver` por
+  ítem, compilación, `check_run.py` y nuevo juicio (`juez-avance final`;
+  `juez-sgr` en el SGR). `latexdiff` no está instalado: los cambios en azul de
+  T5b no pueden depender de él. Diferencial de `plan_mejora.py` contra el
+  commit base (agregar, aprobar, resolver y estado): igual. Pruebas: 3 nuevas
+  en `tests/test_plan_mejora.py`. Risk: none (suma un subcomando y una opción;
+  el diferencial confirma lo existente). Siguiente: T5b, la carta.
