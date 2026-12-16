@@ -602,3 +602,8 @@ Write each section as a LaTeX file under `redaccion/sections/`:
 Return to the Orchestrator a short summary of: the research question, the 3
 subproblems, the 3 specific objectives, and the hypothesis, so downstream
 agents stay coherent.
+
+## Modo reconstrucción (MODE=reconstruccion, /propuesta-reconstruir)
+
+All flows, outside the pipeline. Section reference: `referencias/investigador-reconstruccion.md`, section «Modo reconstrucción (MODE=reconstruccion, /propuesta-reconstruir)»: read that section
+before working on this unit and follow it as part of these instructions.

@@ -53,7 +53,7 @@ primero `feat/reconstruccion-nucleo`. Runner: `python3 -m unittest discover -s t
 | ID | Specs | Ruta | Estado | Commit |
 |----|-------|------|--------|--------|
 | T1 | S8 | inline (una unidad; sin razón de writer) | hecho: RED 20 fallas y 3 errores, GREEN; PR #28 | c7cef55 |
-| T2 | S1, S2 | inline | pendiente | |
+| T2 | S1, S2 | inline | hecho: RED 19 fallas y 1 error, GREEN | 21df5c2, PR #29 |
 | T3 | S3, S4 (juez y compuerta GPlan) | inline | pendiente | |
 | T4 | S4 (jurados externos) | inline | pendiente | |
 | T5 | S5, S6 | inline | pendiente | |
@@ -100,3 +100,17 @@ primero `feat/reconstruccion-nucleo`. Runner: `python3 -m unittest discover -s t
   (14), RED antes de los scripts. Suite completa: 2147 pruebas OK (1 omitida);
   kit y ports `--check` limpios. Risk: none (scripts nuevos; no cambia código
   compartido). Siguiente: T2, reconstrucción del borrador y tipo de propuesta.
+- L5 (2026-12-16), T2: `scripts/reconstruccion.py` (`extraer`, `tipo`,
+  `acordar`, `paquete`, `verificar`, `registrar`, `estado`) con el catálogo
+  `scripts/tipos_propuesta.json` (base 18 secciones, sgr 39, tesis 11 más las de
+  su modalidad, cada una con su unidad y su agente). El tipo se puntúa por
+  señales léxicas sin tildes y solo se sugiere con ventaja estricta; acordar un
+  tipo distinto del flujo advierte y propone `morfeo init`, sin cambiar el
+  flujo. La reconstrucción la escribe `investigador` con `MODE=reconstruccion`
+  (`referencias/investigador-reconstruccion.md`) y el script exige cita textual
+  o entrada en `no_claro`. Comando `/propuesta-reconstruir` con ports, kit,
+  fila en `AGENTS.md` (se acortaron otras filas para el presupuesto de 24 000
+  caracteres) y sección en `docs/operacion-pipeline.md`. Pruebas:
+  `tests/test_reconstruccion.py` (18), RED sobre el commit base. Risk: none
+  (script y comando nuevos; `investigador.md` solo suma un puntero). Siguiente:
+  T3, juez sobre el borrador y compuerta GPlan.

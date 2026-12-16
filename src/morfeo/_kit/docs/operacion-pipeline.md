@@ -387,3 +387,34 @@ aprobado y traslada los ítems abiertos o aplazados.
 fuente. Antes de comparar, normaliza los guiones de fin de línea de un PDF, las
 comillas tipográficas y los comandos de LaTeX, y rechaza las citas de menos de
 tres palabras.
+
+## Reconstrucción desde un borrador
+
+`/propuesta-reconstruir` rearma una propuesta que el operador ya escribió, al
+estilo del tipo `restructured-draft` de papersmith. El borrador va en
+`insumos/draft/` (PDF, DOCX, TEX, MD o TXT) y todo lo generado queda en
+`artefactos/reconstruccion/`; el comando nunca escribe `redaccion/`.
+
+`scripts/reconstruccion.py` hace la parte determinista en cuatro pasos:
+
+1. `extraer` lee el borrador una sola vez y guarda el texto con su sha256 y sus
+   encabezados. El PDF pasa por `pdftotext` (poppler); si falta, la salida es
+   `HERRAMIENTA_AUSENTE`.
+2. `tipo` puntúa el texto con las señales de `scripts/tipos_propuesta.json`,
+   una lista por flujo: investigación aplicada en IA (`base`), regalías (`sgr`)
+   y tesis de posgrado (`tesis`). Sugiere un tipo solo cuando va por delante
+   del segundo, y la confianza sube a `alta` con tres señales o más y una
+   ventaja de 1,5 veces.
+3. `acordar --tipo` registra lo que decide el operador. Si el tipo no coincide
+   con el flujo del proyecto, el script lo advierte y propone el `morfeo init`
+   que corresponde; el flujo nunca cambia solo.
+4. `paquete` prepara lo que lee el `investigador` (`MODE=reconstruccion`), y
+   `registrar` acepta su reconstrucción solo si cada elemento del árbol, cada
+   objetivo y cada hipótesis cita el borrador textualmente
+   (`scripts/citas_textuales.py`) o queda en `no_claro` con su razón. Cada
+   sección del tipo queda como presente, parcial o ausente, con la unidad del
+   pipeline y el agente que la escriben. Una reconstrucción hecha sobre otra
+   versión del borrador sale como `RECONSTRUCCION_DESACTUALIZADA`.
+
+Las secciones ausentes o parciales y las áreas no claras alimentan después el
+plan de mejora.
