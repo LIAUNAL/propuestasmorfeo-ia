@@ -1,7 +1,9 @@
 ---
 name: depuracion-redundancias-en
-description: Audit and remove conceptual, lexical and structural redundancy inside one section of a research proposal written in English (runs with LANG=en), applying the estilo-natural-en skill to every passage it condenses. English counterpart of depuracion-redundancias-es.
+description: "Trigger: a section of an English proposal or thesis (LANG=en) repeats ideas, words or structure. Removes the redundancy inside the section and applies estilo-natural-en to what it condenses."
 ---
+
+**Scope.** Audit and remove conceptual, lexical and structural redundancy inside one section of a research proposal written in English (runs with LANG=en), applying the estilo-natural-en skill to every passage it condenses. English counterpart of depuracion-redundancias-es.
 
 # Redundancy Removal and Natural Style in English
 

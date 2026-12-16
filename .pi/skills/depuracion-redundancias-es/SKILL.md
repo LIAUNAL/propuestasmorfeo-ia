@@ -1,7 +1,9 @@
 ---
 name: depuracion-redundancias-es
-description: Audita y depura redundancias conceptuales, léxicas y estructurales dentro de una misma sección de una propuesta en español, articulando y garantizando la aplicación estricta de la skill estilo-natural-es (humanización, cadencia, fluidez y eliminación de fórmulas mecánicas).
+description: "Trigger: una sección en español repite ideas, palabras o estructuras. Depura la redundancia dentro de la sección y aplica estilo-natural-es a lo que condensa."
 ---
+
+**Scope.** Audita y depura redundancias conceptuales, léxicas y estructurales dentro de una misma sección de una propuesta en español, articulando y garantizando la aplicación estricta de la skill estilo-natural-es (humanización, cadencia, fluidez y eliminación de fórmulas mecánicas).
 
 # Depuración de Redundancias y Estilo Natural en Español
 

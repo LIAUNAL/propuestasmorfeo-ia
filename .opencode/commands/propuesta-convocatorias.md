@@ -1,6 +1,8 @@
 ---
-description: Busca convocatorias de financiación afines a la idea del proyecto y al banco LIA (Colombia, América Latina e internacionales, en español e inglés), con cobertura nacional obligatoria (Minciencias, SGR, ministerios, UNAL, retos empresariales) y las deja en la pestaña «Convocatorias» del tablero; con `iniciar <id>` baja el TdR de una convocatoria a la corrida activa.
+description: "Busca convocatorias de financiación afines a la idea y al banco LIA (nacionales, de América Latina e internacionales) y las deja en la pestaña «Convocatorias»; con `iniciar <id>` baja su TdR a la corrida activa."
 ---
+
+**Scope.** Busca convocatorias de financiación afines a la idea del proyecto y al banco LIA (Colombia, América Latina e internacionales, en español e inglés), con cobertura nacional obligatoria (Minciencias, SGR, ministerios, UNAL, retos empresariales) y las deja en la pestaña «Convocatorias» del tablero; con `iniciar <id>` baja el TdR de una convocatoria a la corrida activa.
 
 # /propuesta-convocatorias: convocatorias afines al proyecto
 

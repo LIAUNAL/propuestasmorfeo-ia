@@ -1,7 +1,9 @@
 ---
-description: Juez de avance de la propuesta activa. Puntúa de 0 a 100 la propuesta hasta una etapa (arbol, novedad o final, la propuesta completa) y devuelve el resumen de la idea, los puntos fuertes, los puntos débiles y las alertas; es asesor y no cambia el veredicto del revisor.
+description: "Juez de avance de la corrida activa: puntúa de 0 a 100 hasta una etapa (arbol, novedad o final) con fortalezas, debilidades y alertas. Es asesor y no cambia el veredicto del revisor."
 argument-hint: "arbol | novedad | final"
 ---
+
+**Scope.** Juez de avance de la propuesta activa. Puntúa de 0 a 100 la propuesta hasta una etapa (arbol, novedad o final, la propuesta completa) y devuelve el resumen de la idea, los puntos fuertes, los puntos débiles y las alertas; es asesor y no cambia el veredicto del revisor.
 
 # /propuesta-juez-avance: juez de avance por etapa
 

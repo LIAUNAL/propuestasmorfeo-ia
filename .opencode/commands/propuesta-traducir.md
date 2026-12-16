@@ -1,6 +1,8 @@
 ---
-description: Traduce el manuscrito de la corrida activa al otro idioma (español a inglés o inglés a español) como versión derivada, bloque por bloque, con la compuerta de fidelidad de scripts/traducir.py y las reglas de humanización y redundancia del idioma de destino; compila la versión traducida. Es asesor y nunca edita el manuscrito canónico.
+description: "Traduce el manuscrito de la corrida activa al otro idioma como versión derivada, bloque por bloque, con la compuerta de fidelidad de scripts/traducir.py, y la compila. Nunca edita el manuscrito canónico."
 ---
+
+**Scope.** Traduce el manuscrito de la corrida activa al otro idioma (español a inglés o inglés a español) como versión derivada, bloque por bloque, con la compuerta de fidelidad de scripts/traducir.py y las reglas de humanización y redundancia del idioma de destino; compila la versión traducida. Es asesor y nunca edita el manuscrito canónico.
 
 # /propuesta-traducir: versión traducida del manuscrito
 

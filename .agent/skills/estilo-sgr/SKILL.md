@@ -1,7 +1,9 @@
 ---
 name: estilo-sgr
-description: Voz, patrones por capítulo del Anexo 2, léxico y redundancia de los proyectos de inversión del Sistema General de Regalías (flujo sgr de Morfeo). Ajusta estilo-natural-es y depuracion-redundancias-es a las directrices del DNP (MGA), a las plantillas de Minciencias y a las rúbricas, con el léxico de scripts/sgr/lexico_sgr.json y el verificador scripts/estilo_sgr.py. Solo rige cuando el flujo de la corrida es sgr.
+description: "\"Trigger: prosa de una corrida del flujo SGR. Ajusta estilo-natural-es y depuracion-redundancias-es a la MGA del DNP: tercera persona, léxico por sección (scripts/sgr/lexico_sgr.json) y scripts/estilo_sgr.py.\""
 ---
+
+**Scope.** Voz, patrones por capítulo del Anexo 2, léxico y redundancia de los proyectos de inversión del Sistema General de Regalías (flujo sgr de Morfeo). Ajusta estilo-natural-es y depuracion-redundancias-es a las directrices del DNP (MGA), a las plantillas de Minciencias y a las rúbricas, con el léxico de scripts/sgr/lexico_sgr.json y el verificador scripts/estilo_sgr.py. Solo rige cuando el flujo de la corrida es sgr.
 
 # Estilo SGR: voz, léxico y redundancia del Anexo 2
 
