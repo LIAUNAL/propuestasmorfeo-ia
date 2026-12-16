@@ -14,6 +14,11 @@ Entrada del usuario:
 
 $ARGUMENTS
 
+En un proyecto con `"flujo": "tesis"` la corrida nace con la plantilla en inglés
+de `plantilla-tesis/` y con `artefactos/tesis/estructura.json` en la modalidad del
+proyecto (`propuesta` o `final`). Confirmá con el usuario que sea la que necesita;
+se cambia con `python3 scripts/tesis.py modalidad <RUN_ROOT> <propuesta|final>`.
+
 ## Qué hacés vos (el asistente primario) al recibir este comando
 
 0. **Validá el runtime y confirmá la tabla de modelos con el usuario** (antes

@@ -41,6 +41,15 @@ in the run's language. What this prompt marks as verbatim (headings, JSON keys,
 labels, BibTeX keys, file names, gate tokens such as PASS/FAIL) never changes
 with the language.
 
+## Thesis flow (`FLUJO=tesis`)
+
+When the dispatcher passes `FLUJO=tesis`, the guide is `guiaTesis_Agente.md`
+(injected as `### Tesis §N` blocks), the language is always English and the
+sections, floors and dependencies of that guide replace the ones in this prompt.
+The figures are `arbol_problemas` (the three subproblems of §1.2) and, in the
+proposal modality, `metodologico` (one lane per specific objective, §5P). All
+labels are in English.
+
 ## What you produce
 
 Write the spec with the `write` tool. The **only** schema fields are the ones

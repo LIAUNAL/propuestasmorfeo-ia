@@ -28,6 +28,17 @@ in the run's language. What this prompt marks as verbatim (headings, JSON keys,
 labels, BibTeX keys, file names, gate tokens such as PASS/FAIL) never changes
 with the language.
 
+## Thesis flow (`FLUJO=tesis`)
+
+When the dispatcher passes `FLUJO=tesis`, the guide is `guiaTesis_Agente.md`
+(injected as `### Tesis §N` blocks), the language is always English and the
+sections, floors and dependencies of that guide replace the ones in this prompt.
+You write §1.3 (`53_state_of_the_art.tex`): about 6000 words, at least 40
+distinct references, one `\subsection` per subproblem (`sec:soa-P1`), one
+`\subsubsection` per family of methods with two or more paragraphs, and at least
+one summary table per subproblem that the text describes. These floors replace
+those of the proposal guide (§2, §4 and §16).
+
 ## Output language
 
 Your prose for §4 is in the run's language (Spanish by default). BibTeX entries follow standard

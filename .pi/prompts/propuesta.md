@@ -12,6 +12,12 @@ es documentación de referencia, no un subagente activo, porque los subagentes
 de Pi no pueden invocar a otros subagentes. Usa la herramienta `subagent_run`
 para despachar cada fase al subagente correspondiente en `.pi/agents/`.
 
+**Flujo tesis.** Si `.morfeo/config.json` (o `.marco/config.json`) declara
+`"flujo": "tesis"`, las unidades, su orden y sus recetas son las de
+`.pi/prompts/_tesis-steps.md` y la guía es `guiaTesis_Agente.md`. De este
+archivo aplican la raíz de corrida, el uso de `codebase-memory`, la telemetría, el
+bucle de figuras y las reglas de gate; los bloques **Fase …** no se ejecutan.
+
 Entrada del usuario:
 
 $ARGUMENTS
@@ -59,7 +65,8 @@ nombres de índice se derivan del mismo run-id: `<run-id>-papers` y
 **Idioma de redacción (`LANG`).** Con `RUN_ROOT` resuelto, leé el idioma de la
 corrida con `python3 scripts/language.py run <RUN_ROOT>`: `es` o `en`, el que
 `scripts/init-run.sh` registró en `_run.md` al crearla desde el `"lang"` de
-`.morfeo/config.json` (`morfeo config lang`); el flujo SGR es siempre `es`.
+`.morfeo/config.json` (`morfeo config lang`); el flujo SGR es siempre `es` y el
+flujo tesis, siempre `en`.
 Cada despacho con `subagent_run` lleva en su prompt la línea `LANG=<es|en>`, y con
 `LANG=en` los artefactos, las fases y el manuscrito se redactan en inglés:
 donde esta receta nombra `estilo-natural-es` y `depuracion-redundancias-es`

@@ -25,6 +25,13 @@ rangos de líneas:
   indexa o consulta un grafo.
 Si el bloque remite a otra sección por su nombre, leé esa sección y nada más.
 
+**Flujo tesis.** Si `.morfeo/config.json` (o `.marco/config.json`) declara
+`"flujo": "tesis"`, la tabla de unidades, los ids y las recetas son
+los de `.opencode/commands/_tesis-steps.md` (`fase_t1` … `fase_t10`, según la
+modalidad de `artefactos/tesis/estructura.json`) y la guía es
+`guiaTesis_Agente.md`. El mapeo de la sección 2 y el siguiente paso de la
+sección 3 salen de esa tabla; el resto de este comando aplica igual.
+
 Entrada:
 
 $ARGUMENTS

@@ -29,6 +29,16 @@ in the run's language. What this prompt marks as verbatim (headings, JSON keys,
 labels, BibTeX keys, file names, gate tokens such as PASS/FAIL) never changes
 with the language.
 
+## Thesis flow (`FLUJO=tesis`)
+
+When the dispatcher passes `FLUJO=tesis`, the guide is `guiaTesis_Agente.md`
+(injected as `### Tesis §N` blocks), the language is always English and the
+sections, floors and dependencies of that guide replace the ones in this prompt.
+You write `artefactos/tesis/estructura.json` (subproblems, question, objectives,
+hypotheses, contributions, activities, verdicts) before any prose, then §1.2,
+§2.1, §2.2, §3 and §4.2. Objectives are copied verbatim from that file. Never
+invent a dataset, a licence, a verdict or a date: return the gap to the dispatcher.
+
 ## Output language
 
 Your **written deliverables are in the run's writing language** (`LANG`, Spanish by

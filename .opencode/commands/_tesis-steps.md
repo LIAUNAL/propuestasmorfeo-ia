@@ -1,0 +1,192 @@
+# Tabla de fases y recetas del flujo `tesis`
+
+**No es un comando.** Fragmento de referencia para `/propuesta-analizar`,
+`/propuesta-continuar` y `/propuesta` cuando el proyecto declara
+`"flujo": "tesis"` en `.morfeo/config.json` (o `.marco/config.json`). En ese flujo
+esta tabla **reemplaza** a la de `_propuesta-steps.md` y las recetas de abajo
+reemplazan a los bloques **Fase …** de `propuesta.md`. Siguen rigiendo, de esos
+dos archivos, la raíz de corrida, el control de ejecución, el latido
+`_en_curso.json`, las reglas de gate, la telemetría, el bucle de figuras y el uso
+de `codebase-memory`. El inventario del tablero es
+`src/morfeo/core/tesis_units.py`; una prueba compara los dos.
+
+La guía es `guiaTesis_Agente.md`, no `guiaProyectosIA_Agente.md`. El manuscrito va
+siempre en inglés: cada `task` lleva `LANG=en`, `FLUJO=tesis` y
+`MODALIDAD=<propuesta|final>`.
+
+## Tabla de fases
+
+La modalidad está en `artefactos/tesis/estructura.json` (`modalidad`). Las fases
+marcadas con una modalidad solo corren en ella.
+
+| `next_step` | Unidad | Gate | On PASS → next |
+|-------------|--------|------|----------------|
+| `fase_t1` | Corpus de encuadre, tres subproblemas, árbol de problemas y pregunta (§1.2) | GT1 | `fase_t2` |
+| `fase_t2` | Corpus ampliado y estado del arte por familias de métodos, con una tabla por subproblema (§1.3) | GT2 | `fase_t3` |
+| `fase_t3` | Hipótesis, objetivos y aportes con su tabla de trazabilidad (§2 y §3) | GT3 | `fase_t4` |
+| `fase_t4` | Motivación (§1.1) | GT4 | `fase_t5` |
+| `fase_t5` | Datos, fundamentos y cómputo (§4) | GT5 | `fase_t6_propuesta` (modalidad propuesta) o `fase_t6_final` (modalidad final) |
+| `fase_t6_propuesta` | Solo propuesta: metodología por objetivo (§5P) | GT6 | `fase_t7_propuesta` |
+| `fase_t7_propuesta` | Solo propuesta: resultados esperados y cronograma (§6P y §7P) | GT7 | `fase_t9` |
+| `fase_t6_final` | Solo final: el usuario conecta un proyecto papersmith por objetivo | GT8 | `fase_t7_final` |
+| `fase_t7_final` | Solo final: un capítulo por paper, cerrado con Summary (§5F) | GT9 | `fase_t8_final` |
+| `fase_t8_final` | Solo final: productos académicos, conclusiones y trabajo futuro (§6F y §7F) | GT10 | `fase_t9` |
+| `fase_t9` | Portada, resumen, palabras clave y símbolos (§0) | GT11 | `fase_t10` |
+| `fase_t10` | Auditoría final y compilación | GT12 | `done` |
+
+**Cambio de modalidad.** Cuando la propuesta se aprueba y llega el momento de
+escribir la tesis: `python3 scripts/tesis.py modalidad <RUN_ROOT> final` y
+`next_step: fase_t6_final`. Los capítulos 1 a 4 se conservan; conviene pasar de
+nuevo por GT2 si el estado del arte envejeció.
+
+## Reglas comunes a todas las fases
+
+1. **Fragmento de guía.** Inyectá en cada `task`, bajo `## FRAGMENTO DE GUÍA`, las
+   Directrices generales de la tesis y los bloques `### Tesis §N` de las secciones
+   que el agente escribe o audita. Los autores reciben además
+   `### Convenciones técnicas de LaTeX` de `guiaProyectosIA_Agente.md`.
+2. **Datos antes que prosa.** Lo que debe coincidir entre capítulos se escribe
+   primero en `estructura.json`; después `python3 scripts/tesis.py render
+   <RUN_ROOT>` y solo entonces la sección. Las `tab_*.tex` nunca se editan.
+3. **Orden de auditoría.** Autor, `grant-flow-auditor` (con `estilo-natural-en` y
+   `depuracion-redundancias-en`), verificación determinista, `revisor`. Si el
+   auditor edita después de un PASS, la revisión se repite.
+4. **Verificación determinista.** Antes de cada `revisor`:
+   `python3 scripts/tesis.py check <RUN_ROOT>`. Con hallazgos `error` de la unidad
+   no se despacha el revisor: se corrige primero. Los avisos van en su prompt.
+5. **Lo que no se sabe, se pregunta.** Datos, licencias, permisos, productos y
+   veredictos los da el estudiante.
+
+## Recetas
+
+### Fase 0 (intake, dentro de `/propuesta-analizar`)
+
+`insumos-observador` lee `insumos/` (proyecto aprobado, papers propios, reglamento
+del programa en `tdr/`). Confirmá con el usuario el tema, el programa y la
+modalidad. Si no es la que sembró el proyecto, cambiala con `tesis.py modalidad`.
+No hay Fase 0.5: un reglamento no ajusta la guía, se pasa como insumo a cada
+`task`. Al cerrar: `next_step: fase_t1`.
+
+### Fase T1 [GT1] Problema y pregunta
+
+1. `bibliografo-propuesta` MODE=scope: cinco papers de encuadre en
+   `artefactos/scoping/papers/`.
+2. `investigador`: propone tres subproblemas con sus familias de métodos y la
+   pregunta. Escribe `subproblemas[]` (`titulo`, `familias`) y `pregunta`.
+3. Presentá los tres subproblemas al usuario y esperá su aprobación antes de
+   redactar.
+4. `investigador`: `52_problem_statement.tex`.
+5. `disenador-tikz` y el bucle de figuras con `arbol_problemas`.
+6. `grant-flow-auditor`, `tesis.py check`, `revisor` (GT1).
+
+### Fase T2 [GT2] Estado del arte
+
+1. `bibliografo-propuesta`: amplía el corpus hasta cubrir cada familia declarada
+   con cinco a diez trabajos y escribe `refs.bib`. Índice `<run-id>-papers` y
+   constelación (skill `constelacion-sota`), como en la Fase 1c.
+2. Modalidad final con papers ya vinculados: pasale los
+   `artefactos/tesis/papers/pN_related_work.tex`.
+3. `bibliografo-propuesta`: `53_state_of_the_art.tex`, un bloque por subproblema,
+   con su tabla descrita en el texto. Si el contexto no alcanza, un despacho por
+   bloque y uno final para la apertura y los frentes abiertos.
+4. `grant-flow-auditor`, `tesis.py check` (extensión, 40 referencias, tablas,
+   familias), `revisor` (GT2).
+
+### Fase T3 [GT3] Hipótesis, objetivos y aportes
+
+1. `investigador`: `objetivo_general`, `objetivos[]`, `hipotesis[]` (con
+   `comprobacion`) y `aportes[]` en la estructura. El usuario los aprueba.
+2. `tesis.py render`.
+3. `investigador`: `54_hypotheses.tex`, `55_objectives.tex` (texto literal de la
+   estructura) y `56_contributions.tex`.
+4. `grant-flow-auditor` sobre §2.1 y §3, `tesis.py check`, `revisor` (GT3).
+
+### Fase T4 [GT4] Motivación
+
+`redactor` escribe `51_motivation.tex`; `grant-flow-auditor`, `tesis.py check`,
+`revisor`, que recibe también §1.2 para detectar repetición.
+
+### Fase T5 [GT5] Materiales y métodos
+
+1. Pedile al usuario la ficha de cada conjunto de datos: origen, tamaño, licencia
+   y estado ético. Escribila en `datasets[]` y corré `tesis.py render`.
+2. `redactor`: `57_data.tex` y `59_computing.tex`. `investigador`:
+   `58_foundations.tex`. Van en paralelo, en archivos distintos.
+3. `grant-flow-auditor`, `tesis.py check`, `revisor` (GT5).
+
+### Fase T6 propuesta [GT6] Metodología
+
+1. `investigador`: `duracion_meses` (la confirma el usuario) y `actividades[]`
+   (`objetivo`, `texto`, `inicio`, `fin`).
+2. `redactor`: `60_methodology.tex`, una sección por objetivo.
+3. `disenador-tikz` y el bucle de figuras con `metodologico`.
+4. `grant-flow-auditor`, `tesis.py check`, `revisor` (GT6).
+
+### Fase T7 propuesta [GT7] Resultados esperados y cronograma
+
+1. `redactor`: `resultados[]` (`resultado`, `entregable`, `verificacion`) en la
+   estructura; `tesis.py render`.
+2. `redactor`: `61_expected_results.tex` y `62_schedule.tex`.
+3. `grant-flow-auditor`, `tesis.py check`, `revisor` y aprobación del usuario.
+
+### Fase T6 final [GT8] Conexión con papersmith
+
+Esta fase es del usuario; ningún agente elige un paper por su cuenta.
+
+1. Mostrá los tres objetivos y pedile la carpeta del proyecto papersmith de cada
+   uno. Un paper puede cubrir dos objetivos, no más.
+2. Por cada proyecto:
+   `python3 scripts/tesis.py vincular <RUN_ROOT> <carpeta> --objetivos OE1[,OE2]`.
+   El comando solo lee el proyecto y muestra la correspondencia que detectó entre
+   sus secciones y los papeles `introduction`, `related_work` y `conclusions`.
+3. Mostrale esa correspondencia y los avisos. Con su visto bueno:
+   `python3 scripts/tesis.py confirmar <RUN_ROOT> pN`, con
+   `--seccion rol=TÍTULO` si corrigió alguna.
+4. Pedile la `referencia` del paper y el `permiso` de la editorial para reusarlo, y
+   escribilos en `papers[]`.
+
+GT8 es PASS cuando cada objetivo tiene su paper y todas las correspondencias están
+confirmadas. Si un objetivo no tiene paper, la fase queda en FAIL: se escribe
+primero el paper o se vuelve a la modalidad propuesta.
+
+### Fase T7 final [GT9] Capítulos
+
+1. `python3 scripts/tesis.py importar <RUN_ROOT>`. Leé sus notas: referencias
+   faltantes, figuras que no aparecen y secciones que quedaron fuera.
+2. `redactor`, un `task` por capítulo: apertura, empalme con el anterior, notación
+   y remisiones a §4, y Summary. Recibe el capítulo, `pN.tex` y los bloques
+   `### Tesis §5F` y `§4`. No cambia cifras.
+3. `grant-flow-auditor` por capítulo, `tesis.py check` (cifras ajenas, Summary,
+   estado del arte repetido), `revisor` (GT9).
+
+Si el paper cambia después, `tesis.py check` avisa. `importar pN --reemplazar`
+regenera el capítulo y guarda el editado como `pN_previo_M.tex`.
+
+### Fase T8 final [GT10] Productos, conclusiones y trabajo futuro
+
+1. Pedile al usuario la lista de productos y su estado: `productos[]`.
+2. `investigador`: propone el `veredicto` de cada hipótesis con su `evidencia` (la
+   etiqueta LaTeX de la tabla o figura). El usuario lo aprueba.
+3. `tesis.py render`. `redactor`: `63_academic_products.tex` y
+   `64_conclusions.tex`.
+4. `grant-flow-auditor`, `tesis.py check`, `revisor` y aprobación del usuario.
+
+### Fase T9 [GT11] Preliminares
+
+`redactor`: `50_abstract.tex` y `65_symbols.tex`. Los datos de la portada los da el
+usuario y van en `redaccion/datos_proyecto.tex`. `grant-flow-auditor`, `revisor`.
+
+### Fase T10 [GT12] Auditoría final
+
+1. `python3 scripts/estilo_en.py audit <RUN_ROOT> --all` y `revisor-redundancia`
+   sobre el reporte.
+2. `python3 scripts/check_run.py <RUN_ROOT> --final` sin errores.
+3. `./build.sh` en `redaccion/` y revisión del PDF: referencias sin resolver,
+   tablas desbordadas, figuras ilegibles.
+4. `revisor` con la guía completa y aprobación del usuario: `next_step: done`.
+
+## Comandos que no aplican en este flujo
+
+`/propuesta-juez`, `/propuesta-juez-avance`, `/propuesta-novedad` y
+`/propuesta-convocatorias` evalúan propuestas de financiación. En una corrida de
+tesis decilo y no los despaches.

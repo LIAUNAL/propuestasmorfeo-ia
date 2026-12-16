@@ -47,7 +47,8 @@
       "propuesta-traducir.md",
       "compilar-pdf.md",
       "compilar-docx.md",
-      "_propuesta-steps.md"
+      "_propuesta-steps.md",
+      "_tesis-steps.md"
     ],
     "skill_files": [
       "constelacion-sota/SKILL.md",
@@ -172,7 +173,8 @@
         "propuesta-novedad.md",
         "propuesta-convocatorias.md",
         "propuesta-traducir.md",
-        "_propuesta-steps.md"
+        "_propuesta-steps.md",
+        "_tesis-steps.md"
       ],
       "find": "`Task`",
       "replace": "`subagent_run`",
@@ -231,6 +233,7 @@
       "id": "steps-commands-path",
       "applies_to": [
         "_propuesta-steps.md",
+        "_tesis-steps.md",
         "propuesta-analizar.md",
         "propuesta-continuar.md",
         "propuesta.md"
@@ -244,6 +247,7 @@
       "id": "steps-agents-path",
       "applies_to": [
         "_propuesta-steps.md",
+        "_tesis-steps.md",
         "propuesta-analizar.md",
         "propuesta-continuar.md"
       ],
@@ -255,7 +259,8 @@
     {
       "id": "steps-coordinador-ref-pi",
       "applies_to": [
-        "_propuesta-steps.md"
+        "_propuesta-steps.md",
+        "_tesis-steps.md"
       ],
       "find": "Also summarized in `.pi/agents/coordinador-propuesta.md`.",
       "replace": "Also summarized in the pipeline body of `.pi/prompts/propuesta.md`; the canonical coordinador-propuesta reference document is not part of this port."

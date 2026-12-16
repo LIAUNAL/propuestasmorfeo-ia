@@ -13,6 +13,11 @@ Fuente de detalle de cada sub-paso: los bloques **Fase 0** y **Fase 0.5** de
 Tabla de unidades y control de ejecución:
 `.opencode/commands/_propuesta-steps.md`.
 
+**Flujo tesis.** Si `.morfeo/config.json` (o `.marco/config.json`) declara
+`"flujo": "tesis"`, el intake sigue la receta «Fase 0» de
+`.opencode/commands/_tesis-steps.md`: sin Fase 0.5, sin TDR de convocatoria, con la
+modalidad confirmada por el usuario y `next_step: fase_t1` en lugar de `fase1a`.
+
 Entrada:
 
 $ARGUMENTS
