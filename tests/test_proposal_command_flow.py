@@ -576,7 +576,9 @@ class TestSgrAllianceRecipe(unittest.TestCase):
         self.assertIn("`null`", observer[observer.index(heading):])
         investigador = (agents / "investigador.md").read_text(encoding="utf-8")
         self.assertIn(heading, investigador)
-        self.assertIn("`articulacion`", investigador[investigador.index(heading):])
+        # The SGR procedures live in referencias/ (tests/test_prompt_budget.py).
+        reference = (REPO_ROOT / "referencias" / "investigador-sgr.md").read_text(encoding="utf-8")
+        self.assertIn("`articulacion`", reference[reference.index(heading):])
         redactor = (agents / "redactor.md").read_text(encoding="utf-8")
         self.assertIn("`29_idoneidad_trayectoria`", redactor)
         juez = (agents / "juez-sgr.md").read_text(encoding="utf-8")
@@ -657,7 +659,8 @@ class TestSgrBudgetScheduleRecipe(unittest.TestCase):
         investigador = (agents / "investigador.md").read_text(encoding="utf-8")
         heading = "## Hitos y etapas SGR (Fase 6.45)\n\nSGR flow only"
         self.assertIn(heading, investigador)
-        section = investigador[investigador.index(heading):]
+        reference = (REPO_ROOT / "referencias" / "investigador-sgr.md").read_text(encoding="utf-8")
+        section = reference[reference.index(heading):]
         self.assertIn("`artefactos/sgr/hitos.json`", section)
         self.assertIn("`etapa`", section)
         redactor = " ".join((agents / "redactor.md").read_text(encoding="utf-8").split())
@@ -760,7 +763,8 @@ class TestSgrComponentsRecipe(unittest.TestCase):
         heading = "## TRL y componentes SGR (Fase 5.5 SGR, compuerta GComponentes)\n\nSGR flow only"
         investigador = (agents / "investigador.md").read_text(encoding="utf-8")
         self.assertIn(heading, investigador)
-        section = " ".join(investigador[investigador.index(heading):].split())
+        reference = (REPO_ROOT / "referencias" / "investigador-sgr.md").read_text(encoding="utf-8")
+        section = " ".join(reference[reference.index(heading):].split())
         for field in ("`trl`", "`transferencia`", "`uso_posterior`", "`evidencia_entrada`", "`verificacion`"):
             self.assertIn(field, section)
         self.assertIn("never declare a TRL", section)
@@ -871,8 +875,9 @@ class TestSgrProductsRecipe(unittest.TestCase):
         heading = "## Productos, talento e indicadores SGR (Fase 5 SGR, compuerta GProductos)\n\nSGR flow only"
         investigador = (agents / "investigador.md").read_text(encoding="utf-8")
         self.assertIn(heading, investigador)
-        start = investigador.index(heading)
-        section = " ".join(investigador[start:investigador.index("\n## ", start)].split())
+        reference = (REPO_ROOT / "referencias" / "investigador-sgr.md").read_text(encoding="utf-8")
+        start = reference.index(heading)
+        section = " ".join(reference[start:reference.index("\n## ", start)].split())
         for field in ("`productos_ctei`", "`divulgacion`", "`indicadores_gestion`", "`adicional`",
                       "`categoria`", "`producto_cadena`", "`periodicidad`", "`costeada`"):
             self.assertIn(field, section)
@@ -922,6 +927,10 @@ class TestSgrRequirementsRecipe(unittest.TestCase):
         raw = (self.AGENTS / f"{name}.md").read_text(encoding="utf-8")
         heading = self.HEADING if heading is None else heading
         self.assertIn(heading, raw, name)
+        if name == "investigador":
+            # The agent keeps the heading and a pointer; the procedure lives in referencias/.
+            raw = (REPO_ROOT / "referencias" / "investigador-sgr.md").read_text(encoding="utf-8")
+            self.assertIn(heading, raw, name)
         start = raw.index(heading)
         end = raw.find("\n## ", start + len(heading))
         return " ".join(raw[start:end if end != -1 else len(raw)].split())

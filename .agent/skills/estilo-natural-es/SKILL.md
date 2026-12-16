@@ -1,7 +1,9 @@
 ---
 name: estilo-natural-es
-description: Pulir y humanizar la prosa académica y científica en español (norma académica culta de Colombia) para propuestas de investigación. Corrige 35 patrones mecánicos que entorpecen la lectura (fórmulas, aperturas cósmicas, gerundios de cierre, inflación de trascendencia, falsos rangos, regla de tres, monotonía de ritmo), varía la cadencia de las oraciones y preserva estrictamente la fidelidad factual (cifras, fechas, citas BibTeX, comandos LaTeX, estructura de párrafos y prohibición de rayas anglosajonas o dobles guiones).
+description: "\"Trigger: redactar o pulir prosa en español de una propuesta (norma académica culta de Colombia). Corrige 35 patrones mecánicos, varía la cadencia y conserva cifras, citas, LaTeX y párrafos.\""
 ---
+
+**Scope.** Pulir y humanizar la prosa académica y científica en español (norma académica culta de Colombia) para propuestas de investigación. Corrige 35 patrones mecánicos que entorpecen la lectura (fórmulas, aperturas cósmicas, gerundios de cierre, inflación de trascendencia, falsos rangos, regla de tres, monotonía de ritmo), varía la cadencia de las oraciones y preserva estrictamente la fidelidad factual (cifras, fechas, citas BibTeX, comandos LaTeX, estructura de párrafos y prohibición de rayas anglosajonas o dobles guiones).
 
 # Estilo Natural en Español Académico (Colombia) para Propuestas de Investigación
 

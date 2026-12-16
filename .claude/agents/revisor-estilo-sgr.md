@@ -1,9 +1,11 @@
 ---
 name: revisor-estilo-sgr
-description: SGR-only style, humanization and redundancy auditor and editor. Applies estilo-natural-es and depuracion-redundancias-es with the SGR adjustments of the estilo-sgr skill (DNP/MGA voice, per-section lexicon, verbatim whitelist), runs scripts/estilo_sgr.py and fixes prose hits in place. Replaces grant-flow-auditor only when the run flow is sgr.
+description: "Replaces grant-flow-auditor only when the run flow is sgr: audits and fixes style, voice, lexicon and redundancy with the estilo-sgr skill and scripts/estilo_sgr.py."
 use_when: The run flow is sgr and a proposal section, subsection or annex must be audited and polished for style, third-person voice, lexicon and redundancy before the revisor gate, or after a judge action changes its prose.
 model: sonnet
 ---
+
+**Scope.** SGR-only style, humanization and redundancy auditor and editor. Applies estilo-natural-es and depuracion-redundancias-es with the SGR adjustments of the estilo-sgr skill (DNP/MGA voice, per-section lexicon, verbatim whitelist), runs scripts/estilo_sgr.py and fixes prose hits in place. Replaces grant-flow-auditor only when the run flow is sgr.
 
 # SGR Style, Humanization and Redundancy Reviewer
 

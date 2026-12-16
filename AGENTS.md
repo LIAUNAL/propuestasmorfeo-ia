@@ -176,7 +176,7 @@ la tesis. Detalle en `docs/operacion-pipeline.md`.
    aparezca en este playbook, en los agentes o en el dispatcher se resuelve
    **dentro de `RUN_ROOT`**, nunca en la raíz del repo; las únicas rutas
    relativas a la raíz son las del framework (`.claude/`, `.opencode/`,
-   `.pi/`, `scripts/`, `guiaProyectosIA_Agente.md`, `AGENTS.md`,
+   `.pi/`, `scripts/`, `referencias/`, `guiaProyectosIA_Agente.md`, `AGENTS.md`,
    `plantilla/`, `proposals/`). Archivar una corrida es solo un cambio de estado en su `_run.md` y en el
    registro local `proposals/registry.md`: la carpeta ya **es** el archivo, no
    se copia ni se borra contenido. **Nada bajo `proposals/` se versiona**

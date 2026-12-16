@@ -1,7 +1,9 @@
 ---
 name: estilo-natural-en
-description: Polish English academic and scientific prose for research proposals written in English (runs with LANG=en). Fixes 36 mechanical patterns that slow a reviewer down (stock phrases, inflated significance, overused academic vocabulary such as delve or tapestry, trailing participle clauses, reflexive triads, negative parallelisms, hedging stacks, Spanish-shaped phrasing), varies sentence cadence, and keeps strict factual fidelity (figures, dates, BibTeX keys, LaTeX commands, paragraph structure, no em dashes or double hyphens). English counterpart of estilo-natural-es.
+description: "Trigger: writing or polishing English prose of a proposal or thesis (LANG=en). Fixes 36 mechanical patterns, varies cadence and keeps figures, citations, LaTeX and paragraphs intact."
 ---
+
+**Scope.** Polish English academic and scientific prose for research proposals written in English (runs with LANG=en). Fixes 36 mechanical patterns that slow a reviewer down (stock phrases, inflated significance, overused academic vocabulary such as delve or tapestry, trailing participle clauses, reflexive triads, negative parallelisms, hedging stacks, Spanish-shaped phrasing), varies sentence cadence, and keeps strict factual fidelity (figures, dates, BibTeX keys, LaTeX commands, paragraph structure, no em dashes or double hyphens). English counterpart of estilo-natural-es.
 
 # Natural Academic English for Research Proposals
 

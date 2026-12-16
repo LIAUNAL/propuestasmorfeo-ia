@@ -350,3 +350,14 @@ config lang en` lo rechaza y las herramientas lo tratan como `es`. El flujo tesi
 es el caso contrario: solo inglés, y `morfeo config lang es` lo rechaza. Los tokens
 de compuerta (`PASS`, `FAIL`, `APROBADA`) y las claves de los JSON no se
 traducen. El idioma del tablero es otro ajuste, propio de cada persona.
+
+## Presupuesto de lectura de los prompts
+
+El cuerpo de un agente es el system prompt de cada
+despacho, y una skill o un comando se leen enteros; por eso ninguno pasa de
+51 200 bytes ni su descripción de 250 caracteres, que empieza por cuándo se usa
+y deja el resto en un párrafo **Scope** del cuerpo. Lo que solo usa una fase o
+un flujo vive en `referencias/` y el agente conserva el encabezado con una línea
+`Section reference:` (las secciones SGR y el modo novedad de `investigador`).
+`tests/test_prompt_budget.py` lo verifica. `propuesta.md` queda exento: el modo
+paso a paso lo lee por rangos de líneas.

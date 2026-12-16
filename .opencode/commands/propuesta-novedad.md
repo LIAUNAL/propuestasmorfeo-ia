@@ -1,6 +1,8 @@
 ---
-description: Novedad e hipótesis de la propuesta activa. El investigador propone los pilares de novedad y las hipótesis, cada una con sus experimentos, acciones, implementaciones, intervenciones o transferencias, ligados a las causas y a los objetivos de los árboles; scripts/novedad.py los valida y los registra para el tablero. Es asesor y no reescribe secciones.
+description: "Pilares de novedad e hipótesis de la corrida activa, cada uno con sus experimentos o transferencias ligados a los árboles; scripts/novedad.py los valida para el tablero. Es asesor y no reescribe secciones."
 ---
+
+**Scope.** Novedad e hipótesis de la propuesta activa. El investigador propone los pilares de novedad y las hipótesis, cada una con sus experimentos, acciones, implementaciones, intervenciones o transferencias, ligados a las causas y a los objetivos de los árboles; scripts/novedad.py los valida y los registra para el tablero. Es asesor y no reescribe secciones.
 
 # /propuesta-novedad: pilares de novedad e hipótesis
 

@@ -1,7 +1,9 @@
 ---
 name: constelacion-sota
-description: "\"Trigger: construir o actualizar la constelación SOTA de una corrida (artefactos/scoping/atlas.json) a partir de los abstracts de artefactos/scoping/papers/paper-N.md, validarla con scripts/check_atlas.py y dibujarla con scripts/render_atlas.py. Un sistema por paper con planetas tipados (tema, problema, novedad, resultados…), cada uno con cita textual. Port de la skill plausibility de papersmith-ai.\""
+description: "\"Trigger: construir o actualizar la constelación SOTA de una corrida (artefactos/scoping/atlas.json) desde los abstracts de los papers; la valida scripts/check_atlas.py y la dibuja scripts/render_atlas.py.\""
 ---
+
+**Scope.** Trigger: construir o actualizar la constelación SOTA de una corrida (artefactos/scoping/atlas.json) a partir de los abstracts de artefactos/scoping/papers/paper-N.md, validarla con scripts/check_atlas.py y dibujarla con scripts/render_atlas.py. Un sistema por paper con planetas tipados (tema, problema, novedad, resultados…), cada uno con cita textual. Port de la skill plausibility de papersmith-ai.
 
 # Constelación SOTA
 
