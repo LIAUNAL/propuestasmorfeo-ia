@@ -1,0 +1,238 @@
+"""scripts/tesis.py: the structure of a thesis, its checks and its generated tables."""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from tesis_fixtures import codes, filled, filled_proposal, load_script, make_run  # noqa: E402
+
+tesis = load_script("tesis")
+check_run = load_script("check_run")
+HAS_TEX = shutil.which("latexmk") is not None and shutil.which("pdflatex") is not None
+
+
+class Base(unittest.TestCase):
+    modalidad = "propuesta"
+
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.run = make_run(self.root, self.modalidad)
+        self.sections = self.run / "redaccion" / "sections"
+
+    def save(self, data: dict) -> None:
+        tesis.save(self.run, data)
+
+    def write(self, stem: str, text: str) -> None:
+        (self.sections / f"{stem}.tex").write_text(text, encoding="utf-8")
+
+
+class InitTest(Base):
+    def test_the_run_starts_with_the_book_the_modality_and_the_structure(self) -> None:
+        data = tesis.load(self.run)
+        self.assertEqual(data["modalidad"], "propuesta")
+        self.assertEqual([o["subproblema"] for o in data["objetivos"]], ["P1", "P2", "P3"])
+        main = (self.run / "redaccion" / "main.tex").read_text()
+        self.assertIn("{book}", main)
+        self.assertIn("[english]{babel}", main)
+        self.assertIn(r"\tesisfinalfalse", (self.run / "redaccion" / "modalidad.tex").read_text())
+        self.assertIn("| idioma | en |", (self.run / "_run.md").read_text())
+        for shared in ("build.sh", "logos/logo_unal.png", "scripts/figura.py"):
+            self.assertTrue((self.run / "redaccion" / shared).exists(), shared)
+
+    def test_init_never_overwrites_the_structure(self) -> None:
+        data = tesis.load(self.run)
+        data["pregunta"] = "Mine"
+        self.save(data)
+        self.assertFalse(tesis.init(self.run))
+        self.assertEqual(tesis.load(self.run)["pregunta"], "Mine")
+
+    def test_changing_the_modality_changes_the_document_too(self) -> None:
+        self.assertEqual(tesis.main(["modalidad", str(self.run), "final"]), 0)
+        self.assertEqual(tesis.load(self.run)["modalidad"], "final")
+        self.assertIn(r"\tesisfinaltrue", (self.run / "redaccion" / "modalidad.tex").read_text())
+
+    def test_a_broken_structure_is_an_error_not_a_crash(self) -> None:
+        (self.run / tesis.DATA_FILE).write_text("{")
+        self.assertEqual(codes(tesis.findings(self.run)), {"tesis-estructura"})
+        self.assertEqual(tesis.main(["render", str(self.run)]), 2)
+
+
+class StructureTest(Base):
+    def test_a_fresh_thesis_has_warnings_but_no_errors(self) -> None:
+        self.assertEqual(codes(tesis.findings(self.run), "error"), set())
+        self.assertIn("tesis-sin-hipotesis", codes(tesis.findings(self.run), "warning"))
+
+    def test_final_turns_what_is_missing_into_errors(self) -> None:
+        errors = codes(tesis.findings(self.run, final=True), "error")
+        self.assertLessEqual({"seccion-faltante", "tesis-campo-vacio", "tesis-sin-actividades"}, errors)
+
+    def test_traceability_breaks_are_errors(self) -> None:
+        cases = {
+            "tesis-subproblemas": lambda d: d["subproblemas"].pop(),
+            "tesis-objetivo-subproblema": lambda d: d["objetivos"][1].update(subproblema="P1"),
+            "tesis-objetivo-inexistente": lambda d: d["aportes"][0].update(objetivos=["OE9"]),
+            "tesis-sin-objetivo": lambda d: d["hipotesis"][0].update(objetivos=[]),
+            "tesis-hipotesis-sin-comprobacion": lambda d: d["hipotesis"][0].update(comprobacion=""),
+            "tesis-dataset-incompleto": lambda d: d["datasets"][0].update(licencia=""),
+            "tesis-actividad-fechas": lambda d: d["actividades"][2].update(fin=40),
+            "tesis-id-repetido": lambda d: d["aportes"][1].update(id="A1"),
+        }
+        for code, mutate in cases.items():
+            with self.subTest(code=code):
+                data = filled_proposal(tesis.empty_structure())
+                mutate(data)
+                self.save(data)
+                self.assertIn(code, codes(tesis.findings(self.run), "error"))
+
+    def test_a_complete_structure_has_no_structural_errors(self) -> None:
+        self.save(filled_proposal(tesis.empty_structure()))
+        tesis.render(self.run)
+        self.assertEqual(codes(tesis.findings(self.run)), set())
+
+
+class TablesTest(Base):
+    def setUp(self) -> None:
+        super().setUp()
+        self.save(filled_proposal(tesis.empty_structure()))
+
+    def test_render_writes_the_tables_of_the_modality(self) -> None:
+        self.assertEqual(tesis.render(self.run),
+                         ["tab_datasets", "tab_expected_results", "tab_schedule", "tab_traceability"])
+        trace = (self.sections / "tab_traceability.tex").read_text()
+        self.assertIn(r"50\% \& more", trace)
+        self.assertIn("SO1", trace)
+        self.assertIn("Deliverable 1", trace)
+        self.assertIn(r"Field\_set", (self.sections / "tab_datasets.tex").read_text())
+        schedule = (self.sections / "tab_schedule.tex").read_text()
+        self.assertEqual(schedule.count(r"\cellcolor"), 12)  # 36 months in quarters, 12 per year-long activities
+        self.assertIn("quarters", schedule)
+
+    def test_a_table_edited_by_hand_or_stale_is_an_error(self) -> None:
+        tesis.render(self.run)
+        data = tesis.load(self.run)
+        data["aportes"][0]["texto"] = "Another"
+        self.save(data)
+        self.assertIn("tesis-tabla-desactualizada", codes(tesis.findings(self.run), "error"))
+
+    def test_the_section_must_include_its_table(self) -> None:
+        tesis.render(self.run)
+        self.write("56_contributions", "Text.")
+        self.assertIn("tesis-tabla-sin-incluir", codes(tesis.findings(self.run), "error"))
+        self.write("56_contributions", "Text.\n\\input{sections/tab_traceability}\n")
+        self.assertNotIn("tesis-tabla-sin-incluir", codes(tesis.findings(self.run)))
+
+    def test_objectives_are_copied_verbatim(self) -> None:
+        self.write("55_objectives", "To build something else.")
+        self.assertIn("tesis-objetivo-distinto", codes(tesis.findings(self.run), "error"))
+
+
+def soa(words: int = 5400, keys: int = 45, tables: bool = True, described: bool = True, families: int = 2) -> str:
+    per_paragraph = words // (3 * families * 3)
+    out, key = ["\\section{State of the Art}\\label{sec:state-of-the-art}"], 0
+    for n in (1, 2, 3):
+        out.append(f"\\subsection{{Problem {n}}}\\label{{sec:soa-P{n}}}")
+        for family in range(families):
+            out.append(f"\\subsubsection{{Family {family}}}")
+            for _ in range(3):
+                cites = " ".join(f"\\citep{{k{(key + i) % keys}}}" for i in range(3))
+                key += 3
+                out.append("word " * per_paragraph + cites + ".\n")
+        if described:
+            out.append(f"\\Cref{{tab:p{n}}} compares them.\n")
+        if tables:
+            out.append(f"\\begin{{table}}\\caption{{C}}\\label{{tab:p{n}}}\\begin{{tabular}}{{l}}a\\end{{tabular}}"
+                       "\\end{table}")
+    return "\n".join(out)
+
+
+class StateOfTheArtTest(Base):
+    def setUp(self) -> None:
+        super().setUp()
+        self.save(filled_proposal(tesis.empty_structure()))
+        tesis.render(self.run)
+        (self.run / "redaccion" / "refs.bib").write_text(
+            "\n".join(f"@article{{k{n}, title={{T{n}}}, year={{2024}}}}" for n in range(60)))
+
+    def found(self, text: str, severity: str = "error") -> set[str]:
+        self.write("53_state_of_the_art", text)
+        return codes(tesis.findings(self.run), severity)
+
+    def test_a_state_of_the_art_that_meets_the_contract_passes(self) -> None:
+        self.assertEqual(self.found(soa()), set())
+        self.assertEqual(self.found(soa(), "warning"), set())
+
+    def test_length_references_tables_and_families(self) -> None:
+        self.assertIn("tesis-arte-corto", self.found(soa(words=3000)))
+        self.assertIn("tesis-arte-largo", self.found(soa(words=9000), "warning"))
+        self.assertIn("tesis-arte-referencias", self.found(soa(keys=39)))
+        self.assertIn("tesis-arte-sin-tabla", self.found(soa(tables=False)))
+        self.assertIn("tesis-arte-tabla-sin-describir", self.found(soa(described=False)))
+        self.assertIn("tesis-arte-familias", self.found(soa(families=1)))
+        self.assertIn("tesis-arte-sin-bloque", self.found(soa().replace("sec:soa-P2", "sec:other")))
+
+    def test_forty_references_are_enough(self) -> None:
+        self.assertNotIn("tesis-arte-referencias", self.found(soa(keys=40)))
+
+
+class TextTest(Base):
+    def test_citations_references_and_dashes(self) -> None:
+        self.write("51_motivation", "As \\cite{x} and \\citep{missing} show --- see \\ref{sec:none}.\n")
+        errors = codes(tesis.findings(self.run), "error")
+        self.assertLessEqual({"cite-generico", "cita-sin-referencia", "raya-en-prosa"}, errors)
+        self.assertIn("referencia-rota", codes(tesis.findings(self.run), "warning"))
+
+    def test_english_en_dash_between_words_and_numbers_is_allowed(self) -> None:
+        self.write("51_motivation", "The train--test split of 2015--2025 in \\cref{ch:materials}.\n")
+        self.assertNotIn("raya-en-prosa", codes(tesis.findings(self.run)))
+        self.assertNotIn("referencia-rota", codes(tesis.findings(self.run)))
+
+
+class CheckRunTest(Base):
+    def test_check_run_applies_the_thesis_rules_and_not_the_proposal_ones(self) -> None:
+        self.write("53_state_of_the_art", soa(words=3000))
+        report = check_run.run_checks(self.run, True)
+        found = codes(report.findings)
+        self.assertEqual(report.flujo, "tesis")
+        self.assertIn("tesis-arte-corto", found)
+        self.assertIn("portada-sin-completar", found)
+        self.assertFalse({"piso-referencias", "setcounter-ausente", "trl-ausente"} & found)
+        self.assertFalse([f for f in report.findings if "02_justificacion" in f["message"]])
+
+    def test_the_command_line_exits_one_on_errors(self) -> None:
+        result = subprocess.run([sys.executable, "scripts/check_run.py", str(self.run), "--final", "--json"],
+                                cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["flujo"], "tesis")
+
+
+@unittest.skipUnless(HAS_TEX, "latexmk/pdflatex not installed")
+class CompileTest(Base):
+    def test_an_empty_thesis_and_one_with_tables_compile(self) -> None:
+        def build() -> subprocess.CompletedProcess:
+            return subprocess.run(["bash", "build.sh"], cwd=self.run / "redaccion", capture_output=True, text=True,
+                                  env=dict(os.environ, SKIP_DOI_REPAIR="1"), timeout=300)
+        result = build()
+        self.assertEqual(result.returncode, 0, result.stdout[-2000:])
+        self.save(filled_proposal(tesis.empty_structure()))
+        tesis.render(self.run)
+        for table, section in tesis.TABLES.items():
+            if (self.sections / f"{table}.tex").is_file():
+                self.write(section, f"Text.\n\\input{{sections/{table}}}\n")
+        result = build()
+        self.assertEqual(result.returncode, 0, result.stdout[-2000:])
+        self.assertNotIn("real(es)", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

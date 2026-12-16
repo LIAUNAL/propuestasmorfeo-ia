@@ -380,6 +380,28 @@ def check_objectives(report: Report, sections: dict[str, Path], texts: dict[str,
                    f"§7 enumera {items} objetivos específicos; el mapeo 1:1 exige {expected}.", sections[name])
 
 
+def check_thesis(report: Report, run_root: Path, final: bool) -> None:
+    """The thesis has its own sections, floors and cross-references: scripts/tesis.py checks them.
+
+    The proposal rules (§1 to §18, TRL, MGA trees, reference floors) do not apply.
+    """
+    red = run_root / "redaccion"
+    try:
+        module = _sibling_module("tesis")
+        if module is None:
+            raise FileNotFoundError("scripts/tesis.py")
+        found = module.findings(run_root, final)
+    except Exception as exc:  # reported, never a silent pass
+        report.add("error", "tesis-sin-verificar", f"No se pudo correr scripts/tesis.py: {exc!r}.")
+        found = []
+    for f in found:
+        report.add(f["severity"], f["code"], f["message"], run_root / f["file"], f["line"])
+    if final and not (red / "main.tex").is_file():
+        report.add("error", "main-ausente", "No existe redaccion/main.tex.")
+    check_cover(report, red, final)
+    check_pdf(report, red)
+
+
 def check_main(report: Report, red: Path, final: bool) -> None:
     main = red / "main.tex"
     if not main.is_file():
@@ -1720,6 +1742,10 @@ def run_checks(run_root: Path, final: bool, flujo: str | None = None, lang: str 
     for stray in sorted(sec_dir.glob("01_titulo*.tex")):
         report.add("error", "seccion-1-en-cuerpo",
                    "No debe existir un archivo de §1: el título va solo en la portada de main.tex.", stray)
+
+    if report.flujo == "tesis":
+        check_thesis(report, run_root, final)
+        return report
 
     sgr = report.flujo == "sgr"
     convocatoria = load_convocatoria(run_root, report) if sgr else {}

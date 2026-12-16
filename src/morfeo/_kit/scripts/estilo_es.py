@@ -497,7 +497,7 @@ def run_sections(run_root: Path) -> list[Section]:
     if not folder.is_dir():
         return []
     present = {p.stem for p in folder.glob("*.tex")
-               if not p.stem.startswith(("diag_", "01_titulo"))}
+               if not p.stem.startswith(("diag_", "tab_", "01_titulo"))}
     ordered: list[str] = []
     for chapter in _tdr_chapters(run_root):
         ordered += [n for n in chapter.get("archivos") or [] if isinstance(n, str)]
