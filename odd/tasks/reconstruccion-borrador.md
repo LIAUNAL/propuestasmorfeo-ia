@@ -56,7 +56,7 @@ primero `feat/reconstruccion-nucleo`. Runner: `python3 -m unittest discover -s t
 | T2 | S1, S2 | inline | hecho: RED 19 fallas y 1 error, GREEN | 21df5c2, PR #29 |
 | T3 | S3, S4 (juez y compuerta GPlan) | inline | hecho: RED 7 fallas y 1 error, GREEN | 206f632, PR #30 |
 | T4 | S4 (jurados externos) | inline | hecho: RED 13 fallas, GREEN | 9c94583, PR #31 |
-| T5a | S5 (aplicar, revisar, volver a juzgar) | inline | hecho: RED 3 fallas, GREEN | |
+| T5a | S5 (aplicar, revisar, volver a juzgar) | inline | hecho: RED 3 fallas, GREEN | 14329cf |
 | T5b | S6 (carta de respuesta y cambios en azul) | inline | pendiente | |
 | T6 | S7 | inline | pendiente | |
 
