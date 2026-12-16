@@ -55,7 +55,7 @@ SOA_BALANCE = 2.0
 VERDICTS = ("supported", "partially supported", "not supported")
 PRODUCT_STATES = ("published", "accepted", "under review", "in preparation", "released")
 
-COMMON_SECTIONS = ("50_abstract", "51_motivation", "52_problem_statement", "53_state_of_the_art", "54_hypotheses",
+COMMON_SECTIONS = ("48_resumen", "50_abstract", "51_motivation", "52_problem_statement", "53_state_of_the_art", "54_hypotheses",
                    "55_objectives", "56_contributions", "57_data", "58_foundations", "59_computing")
 MODALITY_SECTIONS = {
     "propuesta": ("60_methodology", "61_expected_results", "62_schedule"),

@@ -169,6 +169,15 @@ class ReportTests(Base):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)["alcance"], "seccion_contra_documento")
 
+    def test_the_spanish_resumen_of_a_thesis_is_left_out(self) -> None:
+        run = self.make_run({"48_resumen": "Cabe destacar que el sistema mide la voz. Cabe destacar que anota el ritmo.",
+                             "50_abstract": "The team measures the voice. Then it records the rhythm."})
+        result = cli(SCRIPT, "audit", run, "--all", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual([s["seccion"] for s in report["secciones"]], ["50_abstract"])
+        self.assertNotIn("48_resumen", result.stdout)
+
     def test_a_missing_run_is_an_input_error(self) -> None:
         result = cli(SCRIPT, "audit", self.tmp / "nope")
         self.assertEqual(result.returncode, 2)
