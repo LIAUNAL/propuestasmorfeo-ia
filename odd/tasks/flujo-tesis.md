@@ -98,3 +98,8 @@ S9. Portabilidad: guía, comandos, plantilla y scripts llegan al kit y a OpenCod
   vio en el Word del ensayo (L6) y S9 en los `--check` (L9). Comparación de `base` y `sgr` contra 6a6eb78:
   iguales en `init`, `init-run.sh`, `config lang` y `check_run.py` (este, con una corrida vacía);
   `status --json` suma la clave `modalidad`, nula fuera de la tesis.
+- L11 (2026-12-15): «sube la rama y abre los PRs encadenados». Cadena `stacked-to-main` sin reescribir la
+  historia, un PR por commit: #18 (ef037a8), #19 (c97ff47), #20 (6104182), #21 (e41a0bd), #22 (542acea) y
+  #23 (4e08b1d a este registro, rama `feat/flujo-tesis`). El fix de Word no pudo ir primero porque su prueba
+  usa `plantilla-tesis/`, y `tesis.py` importa `tesis_papers`, así que #19 no se parte. #19, #21 y #22
+  superan las 400 líneas y piden `size:exception` en su cuerpo; el repositorio no tiene etiqueta de tamaño.
