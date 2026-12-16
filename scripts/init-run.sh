@@ -100,14 +100,44 @@ for d in \
   mkdir -p "$d"
 done
 
+# --- project flow ----------------------------------------------------------
+# `morfeo init [--sgr]` records the flow ("base" or "sgr") in .morfeo/config.json
+# (legacy: .marco/config.json). A missing file, key or python3 means "base", so
+# this lookup never fails the script.
+read_flujo() {
+  local cfg value
+  for cfg in "$REPO_ROOT/.morfeo/config.json" "$REPO_ROOT/.marco/config.json"; do
+    [ -f "$cfg" ] || continue
+    value="$(python3 -c 'import json,sys
+try:
+    v = json.load(open(sys.argv[1], encoding="utf-8")).get("flujo")
+except Exception:
+    v = None
+print(v if v in ("base", "sgr", "tesis") else "")' "$cfg" 2>/dev/null || true)"
+    if [ -n "$value" ]; then
+      printf '%s' "$value"
+      return 0
+    fi
+  done
+  printf 'base'
+}
+flujo="$(read_flujo)"
+
 # --- LaTeX skeleton, copied (never symlinked: the run must stay
 #     self-contained and readable after the framework moves on) -------------
 # main.tex and datos_proyecto.tex are seeded once and never overwritten: the
 # run fills them in. logos-opcionales/ (e.g. the UTP logo) stays in the
 # framework; a proposal that needs one copies it into redaccion/logos/.
+# The thesis flow keeps the same tooling and takes its own LaTeX files (a book,
+# already in English) from plantilla-tesis/.
 seeded=()
-for item in build.sh scripts logos templates main.tex datos_proyecto.tex; do
+items=(build.sh scripts logos templates main.tex datos_proyecto.tex)
+[ "$flujo" = "tesis" ] && items+=(modalidad.tex)
+for item in "${items[@]}"; do
   src="$SKELETON/$item"
+  if [ "$flujo" = "tesis" ] && [ -e "$REPO_ROOT/plantilla-tesis/$item" ]; then
+    src="$REPO_ROOT/plantilla-tesis/$item"
+  fi
   dest="$RUN_ROOT/redaccion/$item"
   [ -e "$src" ] || die "framework skeleton missing: $src"
   if [ ! -e "$dest" ]; then
@@ -149,29 +179,6 @@ if [ ! -e "$RUN_ROOT/artefactos/vault/.cbmignore" ]; then
 EOF
 fi
 
-# --- project flow ----------------------------------------------------------
-# `morfeo init [--sgr]` records the flow ("base" or "sgr") in .morfeo/config.json
-# (legacy: .marco/config.json). A missing file, key or python3 means "base", so
-# this lookup never fails the script.
-read_flujo() {
-  local cfg value
-  for cfg in "$REPO_ROOT/.morfeo/config.json" "$REPO_ROOT/.marco/config.json"; do
-    [ -f "$cfg" ] || continue
-    value="$(python3 -c 'import json,sys
-try:
-    v = json.load(open(sys.argv[1], encoding="utf-8")).get("flujo")
-except Exception:
-    v = None
-print(v if v in ("base", "sgr", "tesis") else "")' "$cfg" 2>/dev/null || true)"
-    if [ -n "$value" ]; then
-      printf '%s' "$value"
-      return 0
-    fi
-  done
-  printf 'base'
-}
-flujo="$(read_flujo)"
-
 # --- writing language --------------------------------------------------------
 # `morfeo init --lang` / `morfeo config lang` record "lang" ("es" or "en") in
 # the same config; scripts/language.py resolves it (always "es" in the SGR
@@ -198,7 +205,7 @@ run_lang="$lang"
 if [ -e "$RUN_ROOT/_run.md" ]; then
   run_lang="$(python3 "$REPO_ROOT/scripts/language.py" run "$RUN_ROOT" 2>/dev/null || printf 'es')"
 fi
-if [ "$run_lang" = "en" ] && [ "${#seeded[@]}" -gt 0 ]; then
+if [ "$flujo" != "tesis" ] && [ "$run_lang" = "en" ] && [ "${#seeded[@]}" -gt 0 ]; then
   python3 "$REPO_ROOT/scripts/language.py" localize --lang en "${seeded[@]}" \
     || die "could not write the English LaTeX skeleton"
 fi
@@ -235,6 +242,13 @@ Nada de esto se versiona (\`.gitignore\`: \`proposals/\`), ni el registro local
 Índices de \`codebase-memory\` de esta corrida: \`$run_id-papers\`
 (\`artefactos/scoping/papers\`) y \`$run_id-vault\` (\`artefactos/vault\`).
 EOF
+fi
+
+# --- thesis data ---------------------------------------------------------------
+# artefactos/tesis/estructura.json holds the modality, the traceability matrix
+# and the linked papers; `init` never touches an existing file.
+if [ "$flujo" = "tesis" ]; then
+  python3 "$REPO_ROOT/scripts/tesis.py" init "$RUN_ROOT" >/dev/null || die "could not seed the thesis data"
 fi
 
 # --- registry (bootstrapped if absent; never versioned) --------------------
