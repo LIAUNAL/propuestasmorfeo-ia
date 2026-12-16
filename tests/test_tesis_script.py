@@ -44,10 +44,11 @@ class InitTest(Base):
         self.assertEqual([o["subproblema"] for o in data["objetivos"]], ["P1", "P2", "P3"])
         main = (self.run / "redaccion" / "main.tex").read_text()
         self.assertIn("{book}", main)
-        self.assertIn("[english]{babel}", main)
+        # English is the main language (babel's last option); Spanish serves the Resumen.
+        self.assertIn("[spanish,es-noshorthands,english]{babel}", main)
         self.assertIn(r"\tesisfinalfalse", (self.run / "redaccion" / "modalidad.tex").read_text())
         self.assertIn("| idioma | en |", (self.run / "_run.md").read_text())
-        for shared in ("build.sh", "logos/logo_unal.png", "scripts/figura.py"):
+        for shared in ("build.sh", "logos/logo_unal.png", "logos/escudo_unal.jpg", "scripts/figura.py"):
             self.assertTrue((self.run / "redaccion" / shared).exists(), shared)
 
     def test_init_never_overwrites_the_structure(self) -> None:

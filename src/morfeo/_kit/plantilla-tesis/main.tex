@@ -1,31 +1,44 @@
 % =====================================================================
 % main.tex: canonical thesis skeleton (copied by init-run.sh, flow `tesis`)
 %
+% Format: the UNAL thesis template of the Dirección Nacional de Bibliotecas
+% ("Plantilla Tesis Trabajo Final UNAL 2022", repositorio.unal.edu.co, item
+% 6e4c15e2-fa48-416e-9cef-cbde18da3c6f, CC BY-NC 4.0): 10 pt book, two sides,
+% sans-serif headings without the word "Chapter", running heads, figures and
+% tables numbered chapter-number, and its preliminary pages in order.
+%
 % Compiles from the first gate: each section and each diagram enters only if
 % its file exists in sections/, so this file is never rewritten to add one.
-% Title page data live in datos_proyecto.tex; the modality (proposal or final
+% Cover data live in datos_proyecto.tex; the modality (proposal or final
 % thesis), in modalidad.tex, which scripts/tesis.py writes.
 %
-% Order: title page, abstract, lists, chapters 1 to 4 (common), then
+% Order: first cover with the UNAL crest, second cover, dedication and the
+% UNAL declaration (final thesis), acknowledgements, symbols, Resumen (Spanish),
+% Abstract, lists and contents; chapters 1 to 4 (common), then
 %   proposal: 5 Methodology, 6 Expected Results, 7 Schedule
 %   final:    one chapter per linked paper (70_ to 79_), Academic Products,
 %             Conclusions and Future Work
-% and the bibliography. The manuscript is always in English.
+% then appendices and the bibliography. The manuscript is in English; only
+% the Resumen and the UNAL declaration are in Spanish.
+%
+% Every \iftesisfinal has an \else and no other \if...\fi inside it:
+% plantilla/scripts/prep_docx.py resolves them with a regular expression.
 % =====================================================================
-\documentclass[11pt,letterpaper,oneside,openany]{book}
+\documentclass[10pt,letterpaper,twoside,openany,fleqn]{book}
 
-% --- Encoding and language -------------------------------------------------
+% --- Encoding and language (English main, Spanish for the Resumen) -----------
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[english]{babel}
+\usepackage[spanish,es-noshorthands,english]{babel}
 \usepackage{lmodern}
 \usepackage{microtype}
 
-% --- Geometry, header and footer --------------------------------------------
-\usepackage[letterpaper,margin=2.5cm,headheight=38pt,footskip=1.3cm]{geometry}
-\usepackage{setspace}
+% --- Page geometry of the UNAL template (text 467 x 650 pt) ------------------
+\usepackage[letterpaper,asymmetric,textwidth=467pt,textheight=650pt,left=1in,top=1.12in,
+            headheight=22pt,headsep=5pt,footskip=20pt]{geometry}
 \usepackage{fancyhdr}
 \usepackage{graphicx}
+\usepackage{etoolbox}
 
 % --- Mathematics, lists and tables ------------------------------------------
 \usepackage{amsmath,amssymb,amsthm}
@@ -39,6 +52,7 @@
 \usepackage{array}
 \usepackage{adjustbox}
 \usepackage{subcaption}
+\captionsetup{labelfont=bf}
 
 % --- Diagrams ----------------------------------------------------------------
 \usepackage{tikz}
@@ -50,32 +64,44 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage[nameinlink]{cleveref}
 
-% --- Institutional colours (single source) -----------------------------------
+% --- Institutional colours (single source, used by the diagrams) --------------
 \definecolor{azulUNAL}{HTML}{0066B3}
 \definecolor{grisLabIA}{HTML}{666666}
 \definecolor{verdeGCPDS}{HTML}{2E8B57}
 \definecolor{rojoLimitante}{HTML}{C0392B}
 
-% --- Heading hierarchy -------------------------------------------------------
-\usepackage{sectsty}
-\chapterfont{\Large\bfseries}
-\sectionfont{\large\bfseries}
-\subsectionfont{\normalsize\bfseries}
-\subsubsectionfont{\normalsize\bfseries}
+% --- Headings of the UNAL template: sans serif, number without "Chapter" ------
+\usepackage{titlesec}
+\titleformat{\chapter}[hang]{\sffamily\Huge\bfseries}{\thechapter}{0.5cm}{\sffamily\Huge}
+\titleformat{\section}[hang]{\sffamily\LARGE}{\thesection}{0.5cm}{}
+\titleformat{\subsection}[hang]{\sffamily\Large}{\thesubsection}{0.5cm}{}
+\titleformat{\subsubsection}[hang]{\sffamily\large}{\thesubsubsection}{0.5cm}{}
+\titleformat{\paragraph}[runin]{\sffamily\normalsize}{}{}{\emph}
 
-% --- Institutional header and footer -------------------------------------------
+% --- Numbering chapter-number, as the UNAL template ----------------------------
+\renewcommand{\theequation}{\thechapter-\arabic{equation}}
+\renewcommand{\thefigure}{\thechapter-\arabic{figure}}
+\renewcommand{\thetable}{\thechapter-\arabic{table}}
+
+% --- Paragraphs: no indent, one blank line between them ------------------------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{\baselineskip}
+
+% --- Running heads: chapter on one side, section on the other; title on the
+%     first page of each chapter and on the preliminary pages -------------------
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyhead[RE,LO]{\small\bfseries\TituloProyecto}%
+  \fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
 \fancypagestyle{tesis}{%
   \fancyhf{}%
-  \fancyhead[R]{\includegraphics[height=1.1cm]{logos/logo_unal.png}}%
-  \IfFileExists{logos/logo_utp.png}{%
-    \fancyhead[L]{\includegraphics[height=1.1cm]{logos/logo_utp.png}}}{}%
-  \fancyfoot[L]{\includegraphics[height=1.0cm]{logos/logogcpds.png}}%
-  \fancyfoot[C]{\small\thepage}%
-  \fancyfoot[R]{\includegraphics[height=1.0cm]{logos/logo_labIA.png}}%
-  \renewcommand{\headrulewidth}{0pt}%
-  \renewcommand{\footrulewidth}{0pt}}
-\fancypagestyle{plain}[tesis]{}
-\pagestyle{tesis}
+  \fancyhead[LO,RE]{\small\leftmark}%
+  \fancyhead[RO,LE]{\small\rightmark}%
+  \fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0.4pt}}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter.\; #1}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection.\; #1}}
 
 % --- Tolerant assembly: sections and diagrams only if they exist ---------------
 \newcommand{\SeccionSiExiste}[1]{\IfFileExists{sections/#1.tex}{\input{sections/#1}}{}}
@@ -103,37 +129,106 @@
 \makeatother
 
 \input{datos_proyecto}
-\onehalfspacing
+\renewcommand{\bibname}{References}
 
 \begin{document}
 \frontmatter
+\pagestyle{empty}
 
-% --- Title page ----------------------------------------------------------------
+% --- First cover: crest, title, author, faculty, campus and year ---------------
 \begin{titlepage}
   \centering
-  \includegraphics[height=2.2cm]{logos/logo_unal.png}\par
+  \IfFileExists{logos/escudo_unal.jpg}{\includegraphics[width=8cm]{logos/escudo_unal.jpg}}{}\par
   \vspace{2.5cm}
-  {\Large\bfseries \TituloProyecto\par}
-  \vspace{2cm}
-  {\large \AutorTesis\par}
-  \vspace{2cm}
-  {\normalsize \iftesisfinal Thesis submitted\else Thesis proposal submitted\fi{} in partial
-   fulfilment of the requirements for the degree of\par\smallskip \GradoTesis\par}
-  \vspace{1.5cm}
-  {\normalsize Advisor: \DirectorTesis\par}
-  \ifx\CodirectorTesis\empty\else{\normalsize Co-advisor: \CodirectorTesis\par}\fi
+  {\Huge\bfseries \TituloProyecto\par}
+  \vspace{2.5cm}
+  {\Large\bfseries \AutorTesis\par}
   \vfill
-  {\small \AfiliacionProyecto\par\smallskip Universidad Nacional de Colombia\par\smallskip \CiudadFecha\par}
+  \Facultad\par
+  \Departamento\par
+  \SedeTesis, Colombia\par
+  \AnioEntrega\par
 \end{titlepage}
 
-% --- Unnumbered front matter -----------------------------------------------------
-\IfFileExists{sections/50_abstract.tex}{\chapter{Abstract}\SeccionSiExiste{50_abstract}}{}
+% --- Second cover: degree, advisors, research line and group -------------------
+\begin{titlepage}
+  \centering
+  {\Huge\bfseries \TituloProyecto\par}
+  \vspace{1.2cm}
+  {\Large\bfseries \AutorTesis\par}
+  \vspace{1.2cm}
+  {\small \iftesisfinal Thesis submitted\else Thesis proposal submitted\fi{} as a partial requirement to qualify
+   for the degree of:\par}
+  {\bfseries \GradoTesis\par}
+  \vspace{1cm}
+  \textbf{Advisor:}\par
+  \DirectorTesis\par
+  \DirectorAfiliacion\par
+  Universidad Nacional de Colombia\par
+  \ifdefempty{\CodirectorTesis}{}{%
+    \medskip\textbf{Co-advisor:}\par\CodirectorTesis\par\CodirectorAfiliacion\par}
+  \vspace{0.8cm}
+  \textbf{Research line:}\par
+  \LineaInvestigacion\par
+  \textbf{Research group:}\par
+  \GrupoInvestigacion\par
+  \ifdefempty{\GrupoInvestigacionDos}{}{\GrupoInvestigacionDos\par}
+  \vfill
+  Universidad Nacional de Colombia\par
+  \Facultad\par
+  \Departamento\par
+  \SedeTesis, Colombia\par
+  \AnioEntrega\par
+\end{titlepage}
+
+% --- Dedication (optional) ----------------------------------------------------------
+\IfFileExists{sections/46_dedication.tex}{%
+  \clearpage
+  \vspace*{10em}
+  \begin{flushright}\begin{minipage}{12.5cm}\SeccionSiExiste{46_dedication}\end{minipage}\end{flushright}
+  \clearpage}{}
+
+% --- Declaration: the fixed text of the UNAL template, final thesis only -------------
+\iftesisfinal
+  \chapter*{Declaración}
+  \thispagestyle{empty}
+  \begin{otherlanguage}{spanish}
+  Me permito afirmar que he realizado ésta tesis de manera autónoma y con la única ayuda de los
+  medios permitidos y no diferentes a los mencionados el presente texto. Todos los pasajes que se
+  han tomado de manera textual o figurativa de textos publicados y no publicados, los he
+  reconocido en el presente trabajo. Ninguna parte del presente trabajo se ha empleado en ningún
+  otro tipo de tesis.
+
+  \SedeTesis, \FechaEntrega
+
+  \vspace{6em}
+  \rule{6cm}{0.5pt}\par
+  \AutorTesis
+  \end{otherlanguage}
+  \clearpage
+\else
+\fi
+
+% --- Preliminary pages, numbered in roman ----------------------------------------
+\pagenumbering{roman}
+\pagestyle{plain}
+\IfFileExists{sections/47_acknowledgements.tex}{\chapter{Acknowledgements}\SeccionSiExiste{47_acknowledgements}}{}
 \IfFileExists{sections/65_symbols.tex}{\chapter{Symbols and Abbreviations}\SeccionSiExiste{65_symbols}}{}
-\tableofcontents
+\IfFileExists{sections/48_resumen.tex}{\chapter{Resumen}%
+  \begin{otherlanguage}{spanish}\begin{center}\textbf{\large \TituloEspanol}\end{center}%
+  \SeccionSiExiste{48_resumen}\end{otherlanguage}}{}
+\IfFileExists{sections/50_abstract.tex}{\chapter{Abstract}%
+  \begin{center}\textbf{\large \TituloProyecto}\end{center}%
+  \SeccionSiExiste{50_abstract}}{}
+\clearpage\phantomsection\addcontentsline{toc}{chapter}{\listfigurename}
 \listoffigures
+\clearpage\phantomsection\addcontentsline{toc}{chapter}{\listtablename}
 \listoftables
+\clearpage\phantomsection\addcontentsline{toc}{chapter}{\contentsname}
+\tableofcontents
 
 \mainmatter
+\pagestyle{tesis}
 
 % --- Chapters 1 to 4: common to both modalities ----------------------------------
 \chapter{Preliminaries}\label{ch:preliminaries}
@@ -186,9 +281,13 @@
   \SeccionSiExiste{62_schedule}
 \fi
 
+% --- Appendices (optional): the file opens one \chapter per appendix ----------------
+\IfFileExists{sections/90_appendices.tex}{\appendix\SeccionSiExiste{90_appendices}}{}
+
 \backmatter
 \makeatletter
 \if@HayCitas
+  \clearpage\phantomsection\addcontentsline{toc}{chapter}{\bibname}
   \bibliographystyle{apalike}
   \bibliography{refs}
 \fi

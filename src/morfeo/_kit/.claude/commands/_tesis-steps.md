@@ -173,8 +173,15 @@ regenera el capítulo y guarda el editado como `pN_previo_M.tex`.
 
 ### Fase T9 [GT11] Preliminares
 
-`redactor`: `50_abstract.tex` y `65_symbols.tex`. Los datos de la portada los da el
-usuario y van en `redaccion/datos_proyecto.tex`. `grant-flow-auditor`, `revisor`.
+1. Pedile al usuario los datos de las portadas UNAL y completá
+   `redaccion/datos_proyecto.tex`: títulos en inglés y en español, título
+   académico, director, codirector, línea, grupo, facultad, departamento, sede y
+   fechas. En la final, pedile también la dedicatoria y los agradecimientos si
+   los quiere.
+2. `redactor`: `50_abstract.tex`, `48_resumen.tex` (en español, con
+   `estilo-natural-es`), `65_symbols.tex` y, si el usuario los dio,
+   `46_dedication.tex` y `47_acknowledgements.tex`.
+3. `grant-flow-auditor` (el Resumen, con `estilo-natural-es`), `revisor`.
 
 ### Fase T10 [GT12] Auditoría final
 

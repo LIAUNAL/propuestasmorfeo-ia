@@ -42,6 +42,11 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 
+# Sections written in Spanish inside an English run: the Resumen the UNAL thesis
+# template requires. estilo_es.py audits it; this report leaves it out.
+SPANISH_SECTIONS = ("48_resumen",)
+
+
 def _load_engine():
     """A private instance of estilo_es.py: rebinding its tables here never touches
     the module estilo_es.py itself runs with."""
@@ -352,7 +357,7 @@ def command_audit(args: argparse.Namespace) -> int:
             return _fail(f"{file_path} is not a readable .docx: {error}")
         source = file_path.name
     else:
-        sections = engine.run_sections(run_root)
+        sections = [s for s in engine.run_sections(run_root) if s.name not in SPANISH_SECTIONS]
         source = run_root.resolve().name
 
     only = None

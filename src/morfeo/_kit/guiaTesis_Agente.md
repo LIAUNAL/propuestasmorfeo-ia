@@ -21,7 +21,10 @@ en `insumos/tdr/`) manda sobre esta guía en formato, extensión y partes exigid
 1. **Inglés siempre.** El manuscrito se escribe en inglés, en las dos
    modalidades. Rigen `estilo-natural-en`, `depuracion-redundancias-en` y
    `scripts/estilo_en.py`. También van en inglés los textos de
-   `artefactos/tesis/estructura.json`, porque llegan a las tablas.
+   `artefactos/tesis/estructura.json`, porque llegan a las tablas. Hay dos
+   excepciones, ambas de la plantilla UNAL: el Resumen (`48_resumen.tex`), que
+   se escribe en español con `estilo-natural-es`, y la Declaración, que
+   `main.tex` imprime con el texto fijo de la universidad.
 2. **Dos modalidades.** `propuesta` es el proyecto de tesis que se presenta al
    comité; `final` es la tesis terminada. Los capítulos 1 a 4 son los mismos. Se
    cambia con `python3 scripts/tesis.py modalidad <RUN_ROOT> propuesta|final`.
@@ -248,11 +251,36 @@ No trae resultados nuevos ni copia los Summary: los integra.
 
 ## Preliminares
 
-### Tesis §0 Abstract, keywords and symbols
+### Tesis §0 Preliminares UNAL: portadas, declaración, resumen, abstract y símbolos
 
+El formato es el de la plantilla de tesis de la Dirección Nacional de
+Bibliotecas («Plantilla Tesis Trabajo Final UNAL 2022», en
+repositorio.unal.edu.co, licencia CC BY-NC 4.0). `main.tex` ya trae su orden:
+primera portada con el escudo, segunda portada, dedicatoria, Declaración,
+agradecimientos, símbolos, Resumen, Abstract, listas de figuras y de tablas y
+contenido. Los agentes escriben solo los archivos de esta lista; el resto lo arma
+`main.tex`.
+
+- Portadas: `redaccion/datos_proyecto.tex`. Los datos los da el estudiante y
+  nadie los inventa: título en inglés y en español (el aprobado por la
+  Facultad), autor, título académico, director y codirector con su cargo,
+  línea y grupo de investigación, facultad, departamento, sede, año y fecha de
+  entrega. El codirector y el segundo grupo son opcionales y quedan vacíos si no
+  aplican. El escudo es `redaccion/logos/escudo_unal.jpg`.
+- Declaración: solo en la modalidad final. Es el texto literal de la plantilla
+  UNAL, con la sede, la fecha y el nombre del autor. No se edita ni se traduce.
+- `46_dedication.tex` (opcional, solo en la final): una o dos citas o una
+  dedicatoria breve que da el estudiante. Sin `\chapter{}` ni `\section{}`.
+- `47_acknowledgements.tex` (opcional): los agradecimientos que da el
+  estudiante, incluidas las fuentes de financiación. Sin `\chapter{}`.
+- `48_resumen.tex`: en español, la versión fiel de `50_abstract.tex`, con las
+  mismas cifras y en el mismo orden. Cierra con `\textbf{Palabras clave:}` y
+  los mismos términos traducidos. Sin citas ni `\section{}`. Se redacta y se
+  pule con `estilo-natural-es`; `scripts/estilo_en.py` no lo audita.
 - `50_abstract.tex`: entre 250 y 400 palabras: problema, brecha, qué se propone,
   resultados con cifras (en la final) o resultados esperados (en la propuesta) e
   implicación. Cierra con `\textbf{Keywords:}` y de cinco a siete términos. Sin
   citas. Se escribe al final, con el cuerpo cerrado. Sin `\section{}`.
 - `65_symbols.tex`: siglas y símbolos en orden alfabético, cada uno una sola vez.
-- Portada: `redaccion/datos_proyecto.tex`, con los datos que da el estudiante.
+- `90_appendices.tex` (opcional): un `\chapter{}` por anexo. `main.tex` lo pone
+  después del último capítulo, con `\appendix`.

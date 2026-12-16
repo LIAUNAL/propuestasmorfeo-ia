@@ -283,7 +283,7 @@ control de ejecución, las reglas de compuerta, el bucle de figuras y los grafos
 | Pieza | En el flujo tesis |
 |---|---|
 | Idioma | Siempre inglés (`LANG=en`) |
-| Plantilla | `plantilla-tesis/` (clase `book`), en lugar de `plantilla/` |
+| Plantilla | `plantilla-tesis/` (clase `book`, formato de la plantilla de tesis UNAL con escudo, portadas y declaración), en lugar de `plantilla/` |
 | Datos | `artefactos/tesis/estructura.json`: subproblemas, objetivos, hipótesis, aportes, datos, actividades o papers, productos |
 | Compuertas | GT1 a GT12; las de una modalidad no existen en la otra |
 | Verificador | `scripts/tesis.py check <RUN_ROOT> [--final]`, que también corre dentro de `scripts/check_run.py` |

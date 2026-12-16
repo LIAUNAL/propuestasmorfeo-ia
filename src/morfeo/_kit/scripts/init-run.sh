@@ -145,6 +145,10 @@ for item in "${items[@]}"; do
     case "$item" in main.tex|datos_proyecto.tex) seeded+=("$dest") ;; esac
   fi
 done
+# The thesis adds the crest of the UNAL thesis template to the shared logos.
+if [ "$flujo" = "tesis" ] && [ ! -e "$RUN_ROOT/redaccion/logos/escudo_unal.jpg" ]; then
+  cp "$REPO_ROOT/plantilla-tesis/escudo_unal.jpg" "$RUN_ROOT/redaccion/logos/escudo_unal.jpg"
+fi
 
 # --- empty artifacts the dispatcher fills in -------------------------------
 for f in \

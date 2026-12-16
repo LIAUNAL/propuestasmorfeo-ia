@@ -62,6 +62,9 @@ SECTION_TITLES = {
     "38_licencias_permisos": "§38 Análisis de licencias y permisos",
     "39_anexos": "§39 Anexos (requisitos sectoriales)",
     # Flujo tesis (manuscrito en inglés); los capítulos 70 a 79 toman su título de \chapter.
+    "46_dedication": "Dedication",
+    "47_acknowledgements": "Acknowledgements",
+    "48_resumen": "Resumen",
     "50_abstract": "Abstract",
     "51_motivation": "1.1 Motivation",
     "52_problem_statement": "1.2 Problem Statement",
@@ -78,6 +81,7 @@ SECTION_TITLES = {
     "63_academic_products": "Academic Products",
     "64_conclusions": "Conclusions and Future Work",
     "65_symbols": "Symbols and Abbreviations",
+    "90_appendices": "Appendices",
 }
 
 

@@ -82,7 +82,7 @@ GATE_INFO: dict[str, dict[str, str]] = {
         "name": "Preliminares de la tesis",
         "phase": "Fase T9",
         "reviewer": "Revisor",
-        "criteria": "Portada completa, resumen en inglés coherente con el cuerpo y siglas definidas una sola vez.",
+        "criteria": "Portadas UNAL completas, Resumen en español y Abstract coherentes con el cuerpo y siglas definidas una sola vez.",
     },
     "GT12": {
         "name": "Auditoría final de la tesis",
@@ -170,10 +170,10 @@ UNITS: list[dict[str, Any]] = [
     },
     {
         "id": "fase_t9", "kind": "step", "name": "Preliminares",
-        "desc": "Portada, resumen en inglés, palabras clave y lista de siglas y símbolos, escritos con el cuerpo ya cerrado.",
-        "gate": "GT11", "sections": ["50", "65"], "artifacts": ["redaccion/datos_proyecto.tex"],
+        "desc": "Portadas y declaración UNAL, Resumen en español, Abstract, agradecimientos y lista de siglas y símbolos, escritos con el cuerpo ya cerrado.",
+        "gate": "GT11", "sections": ["46", "47", "48", "50", "65"], "artifacts": ["redaccion/datos_proyecto.tex"],
         "agents": ["redactor", "grant-flow-auditor", "revisor"],
-        "skills": ["estilo-natural-en"], "next": "fase_t10",
+        "skills": ["estilo-natural-en", "estilo-natural-es"], "next": "fase_t10",
     },
     {
         "id": "fase_t10", "kind": "step", "name": "Auditoría final",
