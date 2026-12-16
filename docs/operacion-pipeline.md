@@ -263,6 +263,50 @@ porque §13 costea participantes y riesgos. `scripts/matriz_actividades.py`
 importa el Excel de actividades del consorcio y genera un paquete por
 investigador.
 
+En el SGR las figuras de los dos árboles salen del panel de árboles del
+tablero, nunca de un texto redactado aparte: el de problemas es la spec que el
+panel aprueba y el de objetivos lo genera `scripts/arbol_objetivos.py` desde
+`artefactos/arboles/arbol_objetivos.json`. `scripts/check_run.py` marca como
+error una figura compilada desde una spec anterior. La metodología declara la
+etapa MGA y los OE de cada fase, y el cronograma agrupa por etapa y marca la
+ruta crítica. Cuando el TDR fija sus capítulos (el Anexo 2, por ejemplo),
+`scripts/ensamblar_main.py` arma el cuerpo de `main.tex` en ese orden desde
+`artefactos/estructura_tdr.json`, con los títulos textuales del TDR.
+
+## Flujo tesis
+
+Un proyecto con `"flujo": "tesis"` no usa las fases de este documento: su tabla
+de unidades y sus recetas están en `.claude/commands/_tesis-steps.md`, y su guía
+es `guiaTesis_Agente.md`. Comparte con los otros flujos la raíz de corrida, el
+control de ejecución, las reglas de compuerta, el bucle de figuras y los grafos.
+
+| Pieza | En el flujo tesis |
+|---|---|
+| Idioma | Siempre inglés (`LANG=en`) |
+| Plantilla | `plantilla-tesis/` (clase `book`), en lugar de `plantilla/` |
+| Datos | `artefactos/tesis/estructura.json`: subproblemas, objetivos, hipótesis, aportes, datos, actividades o papers, productos |
+| Compuertas | GT1 a GT12; las de una modalidad no existen en la otra |
+| Verificador | `scripts/tesis.py check <RUN_ROOT> [--final]`, que también corre dentro de `scripts/check_run.py` |
+| Tablas | `scripts/tesis.py render <RUN_ROOT>` genera las `tab_*.tex`; nadie las edita a mano |
+
+Estado del arte: cerca de 6000 palabras por familias de métodos, al menos una
+tabla por subproblema y 40 referencias distintas o más.
+
+En la modalidad `final`, los capítulos salen de proyectos papersmith, que Morfeo
+solo lee:
+
+```bash
+python3 scripts/tesis.py vincular <RUN_ROOT> <carpeta-papersmith> --objetivos OE1,OE2
+python3 scripts/tesis.py confirmar <RUN_ROOT> p1
+python3 scripts/tesis.py importar <RUN_ROOT> p1
+```
+
+`vincular` propone la correspondencia de secciones y el usuario la confirma. Un
+paper cubre como máximo dos objetivos. `importar` guarda una copia con su huella
+en `artefactos/tesis/papers/`, trae figuras y referencias y deja el borrador del
+capítulo. Si el paper cambia después, `check` lo avisa; una cifra del capítulo
+que no está en su paper es un error.
+
 ## Puntaje de estilo y redundancia
 
 `scripts/estilo_es.py` da un índice de 0 a 100 (mayor es mejor) por sección y
@@ -297,6 +341,7 @@ despacho. Con `en`:
 | `check_run.py` | Detecta el idioma (o `--lang`); reglas de TRL, portada, nombre de tablas en el PDF y árboles en inglés; `--json` agrega `"lang": "en"` |
 
 El flujo SGR se redacta solo en español (metodología MGA del DNP): `morfeo
-config lang en` lo rechaza y las herramientas lo tratan como `es`. Los tokens
+config lang en` lo rechaza y las herramientas lo tratan como `es`. El flujo tesis
+es el caso contrario: solo inglés, y `morfeo config lang es` lo rechaza. Los tokens
 de compuerta (`PASS`, `FAIL`, `APROBADA`) y las claves de los JSON no se
 traducen. El idioma del tablero es otro ajuste, propio de cada persona.

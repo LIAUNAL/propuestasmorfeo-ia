@@ -46,6 +46,7 @@ Si `marco` no se encuentra después de la instalación, ejecutar
 
 ```
 marco init <dir> [--title TITLE] [--tools TOOLS] [--lang CODE] [--model-preset NAME] [--sgr]
+           [--flujo base|sgr|tesis] [--modalidad propuesta|final]
 ```
 
 Crea una carpeta de proyecto autocontenida en `<dir>` con el kit completo
@@ -61,6 +62,8 @@ y la configuración de idioma y modelo.
 | `--lang` | `es` (o prompt interactivo) | Código BCP-47 del idioma de la propuesta. En TTY sin flag, muestra un menú interactivo |
 | `--model-preset` | `claude` (o prompt interactivo) | Nombre del preset de modelos. En TTY sin flag, muestra un menú interactivo. Presets válidos: `claude`, `gpt`, `opencode-go` |
 | `--sgr` | apagado | El proyecto sigue el flujo del Sistema General de Regalías (metodología MGA). Guarda `"flujo": "sgr"` en la configuración; sin la bandera queda `"flujo": "base"` |
+| `--flujo` | `base` | Flujo del proyecto: `base`, `sgr` (igual que `--sgr`) o `tesis` (tesis de posgrado, siempre en inglés). Con `--sgr` y otro valor, error |
+| `--modalidad` | `propuesta` | Solo con `--flujo tesis`: `propuesta` (metodología, resultados esperados y cronograma) o `final` (un capítulo por objetivo desde un paper de papersmith) |
 
 **Comportamiento:**
 
@@ -108,19 +111,27 @@ marco init /tmp/p3 --title "Demo" --tools claude,pi
 marco init /tmp/p4 --lang en --model-preset gpt
 marco init /tmp/p5 --lang en --model-preset opencode-go --tools claude
 marco init /tmp/p6 --title "Regalías" --sgr
+marco init /tmp/p7 --title "Mi tesis" --flujo tesis --modalidad final
 ```
 
-**Clave `flujo`:** vale `base` (pipeline de siempre) o `sgr` (Sistema General
-de Regalías, MGA). Un proyecto creado antes de esta clave se trata como `base`.
+**Clave `flujo`:** vale `base` (pipeline de siempre), `sgr` (Sistema General
+de Regalías, MGA) o `tesis` (tesis de posgrado). Un proyecto creado antes de esta clave se trata como `base`.
 `scripts/init-run.sh` copia el valor a la fila `flujo` del `_run.md` de cada
 corrida nueva, y `morfeo status` y el tablero lo muestran.
+
+**Clave `modalidad`:** solo existe en proyectos de tesis, con `propuesta` o
+`final`. Es el valor con el que nace cada corrida; después manda el de
+`artefactos/tesis/estructura.json`, que cambia `python3 scripts/tesis.py
+modalidad <RUN_ROOT> final`.
 
 **Clave `lang`:** es el idioma de redacción del proyecto, `es` (por defecto) o
 `en`, y decide en qué idioma se escriben los artefactos, las fases y el
 manuscrito. `morfeo init --lang en` lo fija al crear el proyecto y
 `morfeo config lang` lo cambia después (§2.7). El flujo SGR solo admite `es`,
 porque la metodología MGA del DNP y sus plantillas están en español: `morfeo
-init --sgr --lang en` termina con error. Cada corrida conserva el idioma con el
+init --sgr --lang en` termina con error. El flujo tesis solo admite `en`, así
+que un proyecto de tesis queda en inglés sin pedirlo y `--lang es` termina con
+error. Cada corrida conserva el idioma con el
 que se creó: `scripts/init-run.sh` escribe la fila `| idioma | en |` en el
 `_run.md` de una corrida en inglés y ninguna fila en una en español, de modo que
 un cambio posterior del proyecto no mezcla dos idiomas en la misma corrida.
@@ -363,6 +374,7 @@ creen después: las existentes conservan el idioma registrado en su `_run.md`.
 | `morfeo config lang` | Imprime `es` o `en` |
 | `morfeo config lang en` | Pasa el proyecto a inglés (código 0) |
 | `morfeo config lang en` en un proyecto SGR | Error (código 2): el flujo SGR se redacta solo en español |
+| `morfeo config lang es` en un proyecto de tesis | Error (código 2): el flujo tesis se redacta solo en inglés |
 | `morfeo config lang fr` | Error (código 2): los idiomas válidos son `es` y `en` |
 | Fuera de un proyecto Morfeo | Error (código 2) |
 
