@@ -10,7 +10,7 @@ from typing import Any
 
 from ..errors import UserError
 from .language import read_project_lang, read_run_lang
-from .flujos import FLUJOS
+from .flujos import FLUJOS, MODALIDADES
 from .pipeline_units import canonical_gates, normalise_gate, units_for_flujo
 from .unit_progress import heartbeat_is_stale, unit_progress
 
@@ -61,6 +61,23 @@ SECTION_TITLES = {
     # Licencias y anexos del flujo SGR (Anexo 2 caps. 28 y 31), generados desde requisitos.json.
     "38_licencias_permisos": "§38 Análisis de licencias y permisos",
     "39_anexos": "§39 Anexos (requisitos sectoriales)",
+    # Flujo tesis (manuscrito en inglés); los capítulos 70 a 79 toman su título de \chapter.
+    "50_abstract": "Abstract",
+    "51_motivation": "1.1 Motivation",
+    "52_problem_statement": "1.2 Problem Statement",
+    "53_state_of_the_art": "1.3 State of the Art",
+    "54_hypotheses": "2.1 Hypotheses",
+    "55_objectives": "2.2 Objectives",
+    "56_contributions": "3 Outline and Contributions",
+    "57_data": "4.1 Data",
+    "58_foundations": "4.2 Theoretical Foundations",
+    "59_computing": "4.3 Computing and Reproducibility",
+    "60_methodology": "5 Methodology",
+    "61_expected_results": "6 Expected Results",
+    "62_schedule": "7 Schedule",
+    "63_academic_products": "Academic Products",
+    "64_conclusions": "Conclusions and Future Work",
+    "65_symbols": "Symbols and Abbreviations",
 }
 
 
@@ -81,6 +98,22 @@ def read_flujo(target_dir: Path) -> str:
         if value in FLUJOS:
             return value
     return "base"
+
+
+def read_modalidad(target_dir: Path, run_dir: Path | None = None) -> str | None:
+    """Thesis modality: the one the run records, else the project's; None outside the thesis flow."""
+    if read_flujo(target_dir) != "tesis":
+        return None
+    sources = [run_dir / "artefactos" / "tesis" / "estructura.json"] if run_dir else []
+    sources += [target_dir / marker / "config.json" for marker in (".morfeo", ".marco")]
+    for path in sources:
+        try:
+            value = json.loads(path.read_text(encoding="utf-8")).get("modalidad")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if value in MODALIDADES:
+            return value
+    return MODALIDADES[0]
 
 # La lista canónica se deriva del inventario de unidades, no se escribe aquí. Antes
 # este bloque la duplicaba y las dos copias se contradecían: faltaban G1a y G1b,
@@ -181,6 +214,8 @@ _SECTION_INPUT = re.compile(r"\\input\{sections/((?!diag_)[^}#]+?)(?:\.tex)?\}")
 # diagram only exists in the document when its file does.
 _TEMPLATE_SECTION = re.compile(r"\\SeccionSiExiste\{([^}#]+)\}")
 _TEMPLATE_FIGURE = re.compile(r"\\DiagramaSiExiste\{(diag_[^}#]+)\}")
+_CHAPTER_STEM = re.compile(r"7\d_chapter$")
+_CHAPTER_TITLE = re.compile(r"\\chapter(?:\[[^\]]*\])?\{([^{}]+)\}")
 _TITLE_MACRO = re.compile(r"\\newcommand\{\\TituloProyecto\}\{(.+)\}\s*$", re.M)
 
 
@@ -229,7 +264,7 @@ def parse_sections_info(run_dir: Path) -> list[dict[str, Any]]:
 
     sections: list[dict[str, Any]] = []
     for f in sorted(sections_dir.glob("*.tex")):
-        if f.name.startswith("diag_"):
+        if f.name.startswith(("diag_", "tab_")):
             continue
 
         raw = f.read_text(encoding="utf-8", errors="replace")
@@ -245,6 +280,9 @@ def parse_sections_info(run_dir: Path) -> list[dict[str, Any]]:
         # Extract title from leading comment or fall back to map
         m = re.search(r"%\s*(§\d+[a-z]?\s+[^%\n]+)", raw)
         title = m.group(1).strip() if m else SECTION_TITLES.get(stem, stem)
+        chapter = _CHAPTER_TITLE.search(_strip_tex_comments(raw)) if _CHAPTER_STEM.match(stem) else None
+        if chapter:
+            title = chapter.group(1).strip()
 
         # Status heuristic
         status = "SEALED" if words > 50 else "DRAFTING"
@@ -284,7 +322,8 @@ def _gate_token_in(needle: str, haystack: str) -> bool:
     return False
 
 
-def parse_gates_info(run_dir: Path, flujo: str | None = None) -> list[dict[str, Any]]:
+def parse_gates_info(run_dir: Path, flujo: str | None = None,
+                     modalidad: str | None = None) -> list[dict[str, Any]]:
     """Gate verdicts of a run; with `flujo`, only that flow's gates are listed."""
     estado_file = run_dir / "artefactos" / "estado_propuesta.md"
     pipeline_file = run_dir / "artefactos" / "pipeline" / "_estado.md"
@@ -316,7 +355,7 @@ def parse_gates_info(run_dir: Path, flujo: str | None = None) -> list[dict[str, 
                 recorded_gates["G0.5"] = "PASS"
 
     result: list[dict[str, Any]] = []
-    for g in (CANONICAL_GATES if flujo is None else canonical_gates(flujo)):
+    for g in (CANONICAL_GATES if flujo is None else canonical_gates(flujo, modalidad)):
         status = "PENDING"
         gid_lower = g["id"].lower()
         phase_key = g["phase"].lower().replace(" ", "").replace(".", "_")
@@ -550,7 +589,6 @@ def get_project_status(target_dir: Path, force_refresh: bool = False) -> dict:
     version = _package_version()
     # Flujo del proyecto (`base` o `sgr`): decide qué unidades y compuertas le tocan.
     flujo = read_flujo(target_dir)
-    flow_gates = canonical_gates(flujo)
     workspace_title = None
     marker = target_dir / ".morfeo"
     if not marker.is_dir():
@@ -574,6 +612,10 @@ def get_project_status(target_dir: Path, force_refresh: bool = False) -> dict:
     if current_run_pointer.is_file():
         active_run = current_run_pointer.read_text(encoding="utf-8").strip()
 
+    run_path = target_dir / "proposals" / active_run if active_run else None
+    modalidad = read_modalidad(target_dir, run_path)
+    flow_gates = canonical_gates(flujo, modalidad)
+
     run_info: dict[str, Any] = {}
     sections: list[dict[str, Any]] = []
     gates: list[dict[str, Any]] = []
@@ -582,7 +624,7 @@ def get_project_status(target_dir: Path, force_refresh: bool = False) -> dict:
     en_curso: dict[str, Any] | None = None
     control: dict[str, Any] | None = None
     progress: dict[str, dict[str, Any]] = {}
-    units = units_for_flujo(flujo)
+    units = units_for_flujo(flujo, modalidad)
     totals: dict[str, Any] = {
         "sections_count": 0,
         "total_words": 0,
@@ -625,7 +667,7 @@ def get_project_status(target_dir: Path, force_refresh: bool = False) -> dict:
 
             # Sections, gates, telemetry, artifacts
             sections = parse_sections_info(run_dir)
-            gates = parse_gates_info(run_dir, flujo)
+            gates = parse_gates_info(run_dir, flujo, modalidad)
             telemetria = parse_telemetry_info(run_dir)
             artifacts = list_artifacts_info(run_dir)
             if en_curso is not None:
@@ -687,6 +729,8 @@ def get_project_status(target_dir: Path, force_refresh: bool = False) -> dict:
         "workspace_title": workspace_title,
         # Flujo del proyecto (`base` o `sgr`), fijado por `morfeo init [--sgr]`.
         "flujo": flujo,
+        # Modalidad de la tesis (`propuesta` o `final`); None en los demás flujos.
+        "modalidad": modalidad,
         # Idioma de redacción del proyecto (`es` o `en`) y el que registró la
         # corrida activa al crearse (las corridas no cambian de idioma).
         "lang": read_project_lang(target_dir),

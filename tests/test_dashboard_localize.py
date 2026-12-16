@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from morfeo.core import board
 from morfeo.core.pipeline_units import GATE_INFO, PIPELINE_UNITS
+from morfeo.core import tesis_units
 from morfeo.core.status import SECTION_TITLES
 from morfeo.dashboard import localize
 from morfeo.dashboard.server import MorfeoDashboardHandler
@@ -72,8 +73,9 @@ class Server:
 
 class CatalogueTests(unittest.TestCase):
     def test_every_framework_label_of_the_pipeline_has_an_english_entry(self) -> None:
-        texts = {value for gate in GATE_INFO.values() for value in gate.values()}
-        texts |= {unit[key] for unit in PIPELINE_UNITS for key in ("name", "desc") if unit.get(key)}
+        texts = {value for gates in (GATE_INFO, tesis_units.GATE_INFO) for gate in gates.values()
+                 for value in gate.values()}
+        texts |= {unit[key] for unit in [*PIPELINE_UNITS, *tesis_units.UNITS] for key in ("name", "desc") if unit.get(key)}
         texts |= set(SECTION_TITLES.values())
         texts |= {label for _, label, _ in board.GENERATORS}
         missing = sorted(text for text in texts if localize.lookup(text) is None)

@@ -18,6 +18,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from . import tesis_units
+
 # --- Compuertas canónicas -------------------------------------------------
 # El id numérico es el que usan los artefactos de una corrida. Los nombres en
 # prosa de la tabla de pasos y las variantes que aparecen en los artefactos son
@@ -198,7 +200,7 @@ def normalise_gate(raw: Any) -> str | None:
         return GATE_ALIASES[value]
     if value in ARTIFACT_ALIASES:
         return ARTIFACT_ALIASES[value]
-    return value if value in GATE_INFO else None
+    return value if value in GATE_INFO or value in tesis_units.GATE_INFO else None
 
 
 # --- Unidades -------------------------------------------------------------
@@ -543,7 +545,7 @@ AGENT_REPLACEMENTS_FLUJO: dict[str, dict[str, str]] = {
 }
 
 
-def units_for_flujo(flujo: str | None) -> list[dict[str, Any]]:
+def units_for_flujo(flujo: str | None, modalidad: str | None = None) -> list[dict[str, Any]]:
     """Inventario de unidades de un flujo (`base` o `sgr`), en orden de pipeline.
 
     Un flujo desconocido es el base. Las unidades exclusivas de otro flujo se
@@ -553,7 +555,10 @@ def units_for_flujo(flujo: str | None) -> list[dict[str, Any]]:
     declara en `agents_flujo` y los archivos de `artifacts_flujo` para este
     flujo, y cada agente que el flujo
     reemplaza (`AGENT_REPLACEMENTS_FLUJO`) se lista con su reemplazo.
+    El flujo `tesis` tiene su propio inventario (`tesis_units`), según la modalidad.
     """
+    if flujo == "tesis":
+        return tesis_units.units_for_modalidad(modalidad)
     flujo = flujo if flujo in ("base", "sgr") else "base"
     kept = [dict(u) for u in PIPELINE_UNITS if u.get("flujo", flujo) == flujo]
     ids = {u["id"] for u in kept}
@@ -576,7 +581,7 @@ def units_for_flujo(flujo: str | None) -> list[dict[str, Any]]:
     return kept
 
 
-def canonical_gates(flujo: str | None = None) -> list[dict[str, Any]]:
+def canonical_gates(flujo: str | None = None, modalidad: str | None = None) -> list[dict[str, Any]]:
     """Compuertas en orden de pipeline, una por unidad que declare una.
 
     El orden es el del pipeline y no el alfabético: la lista alimenta el
@@ -585,12 +590,12 @@ def canonical_gates(flujo: str | None = None) -> list[dict[str, Any]]:
     """
     gates: list[dict[str, Any]] = []
     seen: set[str] = set()
-    for unit in (PIPELINE_UNITS if flujo is None else units_for_flujo(flujo)):
+    for unit in (PIPELINE_UNITS if flujo is None else units_for_flujo(flujo, modalidad)):
         gate = unit.get("gate")
         if not gate or gate in seen:
             continue
         seen.add(gate)
-        info = GATE_INFO.get(gate)
+        info = GATE_INFO.get(gate) or tesis_units.GATE_INFO.get(gate)
         if info is None:
             raise KeyError(
                 f"la unidad {unit['id']} declara la compuerta {gate}, que no está en GATE_INFO"
