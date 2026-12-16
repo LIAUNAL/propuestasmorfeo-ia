@@ -93,3 +93,8 @@ S9. Portabilidad: guía, comandos, plantilla y scripts llegan al kit y a OpenCod
   `prep_docx.py`, que también usan los flujos `base` y `sgr`.
 - Pendiente de decidir por el usuario: push y PR; reglas de la UNAL sobre formato, resumen en español y
   declaración de uso de IA. Sin probar: una corrida completa con agentes y la traducción de una tesis.
+- L10 (2026-12-15): verificación independiente sobre 5d327c3, sin bloqueantes; 69 pruebas focalizadas OK.
+  S1, S2, S4, S6 y S8 pasan con casos límite; S3 y S5, solo en el esqueleto. S7 y S9 no las revisó: S7 se
+  vio en el Word del ensayo (L6) y S9 en los `--check` (L9). Comparación de `base` y `sgr` contra 6a6eb78:
+  iguales en `init`, `init-run.sh`, `config lang` y `check_run.py` (este, con una corrida vacía);
+  `status --json` suma la clave `modalidad`, nula fuera de la tesis.
