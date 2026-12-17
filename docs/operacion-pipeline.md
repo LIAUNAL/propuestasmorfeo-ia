@@ -448,3 +448,17 @@ nuevo de sus secciones; el script lo busca textual en el manuscrito, así que
 la carta solo cita lo que de verdad quedó escrito. Al final la propuesta se
 vuelve a juzgar (`juez-avance final`, o `juez-sgr` en el SGR) y
 `nueva-ronda` abre otra vuelta con lo pendiente.
+
+`/propuesta-reconstruir carta` arma la carta de respuesta a los jurados con
+`scripts/carta_respuesta.py`, solo cuando todos los puntos de la ronda están
+cerrados en el plan. La estructura es fija: título con la propuesta y la lista
+de evaluadores; agradecimiento con la nota de que los cambios están resaltados
+en azul; aclaración general de los cambios transversales; y, en una página por
+jurado, un agradecimiento según su tono y cada punto con las palabras textuales
+del jurado, la respuesta registrada en el plan y el texto incorporado en azul.
+El `redactor` (`MODE=carta`) escribe solo el agradecimiento, la aclaración y el
+saludo a cada jurado; el script rechaza las rayas y las claves que no estén en
+`refs.bib`, y escapa el texto para LaTeX. `armar` deja además una copia de las
+secciones con cada párrafo nuevo en azul y `redaccion/main_cambios.tex` para
+compilarla, sin depender de `latexdiff`; los párrafos nuevos con tablas o
+entornos quedan en `sin_resaltar` para revisarlos a mano.

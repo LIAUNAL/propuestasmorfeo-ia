@@ -57,7 +57,7 @@ primero `feat/reconstruccion-nucleo`. Runner: `python3 -m unittest discover -s t
 | T3 | S3, S4 (juez y compuerta GPlan) | inline | hecho: RED 7 fallas y 1 error, GREEN | 206f632, PR #30 |
 | T4 | S4 (jurados externos) | inline | hecho: RED 13 fallas, GREEN | 9c94583, PR #31 |
 | T5a | S5 (aplicar, revisar, volver a juzgar) | inline | hecho: RED 3 fallas, GREEN | 14329cf, PR #32 |
-| T5b | S6 (carta de respuesta y cambios en azul) | inline | pendiente | |
+| T5b | S6 (carta de respuesta y cambios en azul) | inline | hecho: RED 8 fallas, GREEN | 23589e5, PR #33 |
 | T6 | S7 | inline | pendiente | |
 
 ## Log
@@ -170,3 +170,21 @@ primero `feat/reconstruccion-nucleo`. Runner: `python3 -m unittest discover -s t
   commit base (agregar, aprobar, resolver y estado): igual. Pruebas: 3 nuevas
   en `tests/test_plan_mejora.py`. Risk: none (suma un subcomando y una opción;
   el diferencial confirma lo existente). Siguiente: T5b, la carta.
+- L12 (2026-12-16), T5b: `scripts/carta_respuesta.py` (`paquete`, `armar`).
+  La carta sigue la estructura de S6 con rótulos genéricos propios (es y en,
+  según `language.run_lang`); ningún texto de la carta de Jenny entra al repo.
+  Los puntos salen de las observaciones (cita textual del jurado) y del plan
+  (respuesta y `citas` en azul); el `redactor` (`MODE=carta`,
+  `referencias/redactor-carta.md`) escribe solo agradecimiento, aclaración
+  general y saludo por jurado. `armar` exige todos los puntos cerrados
+  (`PUNTOS_ABIERTOS`), rechaza rayas y claves fuera de `refs.bib`, escapa
+  LaTeX y conserva `\citep`/`\citet`. Sin `latexdiff`, el manuscrito marcado
+  se arma por párrafos contra la copia de la aprobación: cada párrafo nuevo va
+  en `{\color{blue}…}`, los que tienen entornos o tablas quedan en
+  `sin_resaltar`, y `redaccion/main_cambios.tex` lo compila. Comprobado a mano:
+  la carta y `main_cambios.tex` compilan con pdflatex sin errores. Paso 9 de
+  `/propuesta-reconstruir` (`carta`). Desviación: las referencias al final
+  solo aparecen si una respuesta cita una clave de `refs.bib`. Pruebas:
+  `tests/test_carta_respuesta.py` (8). Risk: none (script nuevo; el manuscrito
+  marcado es una copia y nunca toca `redaccion/sections/`, lo que comprueba una
+  prueba). Siguiente: T6, el panel del tablero.

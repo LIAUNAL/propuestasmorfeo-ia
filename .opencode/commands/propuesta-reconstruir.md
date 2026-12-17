@@ -1,5 +1,5 @@
 ---
-description: "Reconstruye la propuesta desde un borrador de insumos/draft: acuerda el tipo (IA aplicada, regalías o tesis), la reconstruye con citas, la juzga y propone el plan de mejora (GPlan); con `aplicar`, lo ejecuta y la vuelve a juzgar."
+description: "Reconstruye la propuesta desde un borrador de insumos/draft: acuerda el tipo (IA aplicada, regalías o tesis), la reconstruye con citas, la juzga y propone el plan de mejora (GPlan); con `aplicar` lo ejecuta y con `carta` responde a los jurados."
 ---
 
 **Scope.** Primer tramo de la reconstrucción desde un borrador base, al estilo
@@ -21,8 +21,8 @@ versión que evaluaron los jurados»):
 $ARGUMENTS
 
 Si la primera palabra de la entrada es `aplicar`, saltá directo al paso 8: el
-plan ya está aprobado y toca ejecutarlo. El resto de la entrada son
-indicaciones para esa aplicación.
+plan ya está aprobado y toca ejecutarlo. Si es `carta`, saltá al paso 9. El
+resto de la entrada son indicaciones para ese paso.
 
 ## 1. Resolver la corrida y el borrador
 
@@ -173,6 +173,33 @@ una carpeta por jurado (`/propuesta-insumos` crea la zona).
    (`artefactos/juez/avance_borrador.json`) y los ítems que quedaron abiertos o
    aplazados. Para otra vuelta, `plan_mejora.py nueva-ronda` traslada esos
    ítems y el ciclo sigue desde el paso 7.
+
+## 9. Carta de respuesta a los jurados (`/propuesta-reconstruir carta`)
+
+Solo cuando hubo evaluaciones de jurados externos (paso 6).
+
+1. Corré `python3 scripts/carta_respuesta.py paquete <RUN_ROOT>`.
+   `PUNTOS_ABIERTOS`: la carta responde cada punto, así que esos ítems se
+   aplican (paso 8) o se responden como `aplazado` o `descartado` antes;
+   mostrá la lista y detenete. `PUNTO_SIN_ITEM`: falta `evaluaciones.py plan`.
+2. Despachá con `task` al agente `redactor` con `MODE=carta`, `RUN_ROOT`
+   absoluto, `LANG` y la ronda (sección «Modo carta» del agente). Escribe solo
+   el agradecimiento, la aclaración general de los cambios transversales y el
+   agradecimiento a cada jurado según su tono, y corre `python3
+   scripts/carta_respuesta.py armar <RUN_ROOT>` hasta que sale con 0.
+3. `armar` deja la carta en `redaccion/respuesta/ronda-N/carta.tex`, con esta
+   estructura: título con la propuesta y la lista de evaluadores;
+   agradecimiento con la nota de que los cambios están resaltados en azul;
+   aclaración general; y, en una página por jurado, su agradecimiento y cada
+   punto con las palabras textuales del jurado, la respuesta del plan y el
+   texto incorporado en azul. También deja la copia de las secciones con cada
+   párrafo nuevo en azul y `redaccion/main_cambios.tex`, que la compila.
+4. Compilá las dos: `latexmk -pdf carta.tex` dentro de
+   `redaccion/respuesta/ronda-N/` (con `bibtex` si la carta cita) y `latexmk
+   -pdf main_cambios.tex` dentro de `redaccion/`. Si la salida de `armar` trae
+   archivos en `sin_resaltar`, decilo: tienen párrafos nuevos con tablas,
+   entornos o etiquetas que no se pintan de azul y el operador los revisa a
+   mano.
 
 ## Qué nunca hace este comando
 
