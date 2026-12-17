@@ -90,7 +90,7 @@
       const values = Array.isArray(value) ? list(value) : (value && typeof value === 'object' ? [value] : []);
       const body = values.length
         ? `<ul>${values.map((v) => `<li>${esc(v.texto)}${quote(v.cita)}</li>`).join('')}</ul>`
-        : `<div class="rc-muted">${unclear.has(area) ? tr('unclear', { reason: esc(unclear.get(area)) }) : tr('none')}</div>`;
+        : `<div class="rc-muted">${unclear.has(area) ? `${badge('parcial', tr('unclear'))} ${esc(unclear.get(area))}` : tr('none')}</div>`;
       return `<div class="rc-area" data-area="${area}"><b>${tr(AREA_KEYS[area])}</b>${body}</div>`;
     }).join('');
     const sections = list(tree.secciones).map((s) => `<tr data-section="${esc(s.seccion)}" data-state="${esc(s.estado)}">

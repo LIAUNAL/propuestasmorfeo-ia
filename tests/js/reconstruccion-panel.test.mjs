@@ -99,6 +99,9 @@ test('the tab shows the type, the tree with its unclear areas and the section st
   assert.equal(tree.querySelector('b b, li b'), null);
   assert.match(tree.textContent, /cita de Sensores escasos\./);
   assert.match(tree.textContent, /No enuncia un objetivo general\./);
+  const general = tree.querySelector('[data-area="objetivo_general"]');
+  assert.equal(general.querySelector('.badge').textContent, 'no está claro en el borrador');
+  assert.doesNotMatch(general.textContent, /:\s*No enuncia/, 'the reason does not follow a colon');
   assert.match(tree.querySelector('.rc-stale').textContent, /borrador cambió/);
   assert.deepEqual(Array.from(tree.querySelectorAll('[data-section]'), r => r.dataset.section + ':' + r.dataset.state),
     ['13_presupuesto:parcial', '14_cronograma_actividades:ausente']);
