@@ -1,6 +1,6 @@
 ---
 name: propuesta-reconstruir
-description: "\"Reconstruye la propuesta desde un borrador de insumos/draft: acuerda el tipo (IA aplicada, regalías o tesis), arma árbol, objetivos e hipótesis con cita del borrador, lo juzga y propone el plan de mejora (compuerta GPlan).\""
+description: "\"Reconstruye la propuesta desde un borrador de insumos/draft: acuerda el tipo (IA aplicada, regalías o tesis), la reconstruye con citas, la juzga y propone el plan de mejora (GPlan); con `aplicar`, lo ejecuta y la vuelve a juzgar.\""
 ---
 
 **Scope.** Primer tramo de la reconstrucción desde un borrador base, al estilo
@@ -20,6 +20,10 @@ Entrada (indicaciones opcionales del operador, por ejemplo «el borrador es la
 versión que evaluaron los jurados»):
 
 $ARGUMENTS
+
+Si la primera palabra de la entrada es `aplicar`, saltá directo al paso 8: el
+plan ya está aprobado y toca ejecutarlo. El resto de la entrada son
+indicaciones para esa aplicación.
 
 ## 1. Resolver la corrida y el borrador
 
@@ -120,14 +124,62 @@ una carpeta por jurado (`/propuesta-insumos` crea la zona).
    `plan_mejora.py resolver <RUN_ROOT> <id> --estado descartado --respuesta
    "<por qué>"`. Volvé a mostrar el plan después de cada cambio.
 4. Con la aprobación, corré `python3 scripts/plan_mejora.py aprobar <RUN_ROOT>`:
-   guarda la copia del manuscrito con la que se medirán los cambios. Aplicar el
-   plan, con revisiones y depuración, y la carta de respuesta llegan en otra
-   tarea.
+   guarda la copia del manuscrito con la que se medirán los cambios. Cerrá
+   diciendo que el plan se ejecuta con `/propuesta-reconstruir aplicar`.
+
+## 8. Aplicar el plan aprobado (`/propuesta-reconstruir aplicar`)
+
+1. Corré `python3 scripts/plan_mejora.py lote <RUN_ROOT>`. `PLAN_NO_APROBADO`:
+   el plan pasa antes por la compuerta GPlan (paso 7); detenete. La salida
+   agrupa los ítems abiertos por unidad del pipeline, en el orden en que el
+   pipeline escribe las secciones; los ítems sin unidad van al final.
+2. Para cada lote con unidad, en ese orden, corré la receta de la unidad como
+   lo hace `/propuesta-continuar` (su bloque **Fase …** en el fragmento que
+   indica la tabla de `propuesta-continuar.md`, o en `_tesis-steps.md` en el
+   flujo tesis), con estas diferencias:
+   - en el prompt de cada Task que redacta, bajo `## ÍTEMS DEL PLAN DE MEJORA`,
+     van los ítems del lote tal cual (id, procedencia y texto) y, para los de
+     procedencia `jurado:<id>`, la `cita` del jurado que sale de
+     `artefactos/evaluaciones/ronda-N/observaciones.json`;
+   - el borrador base (`artefactos/reconstruccion/borrador.txt`) y su
+     reconstrucción (`reconstruccion.json`) son fuentes de la unidad: lo que el
+     borrador ya dice bien se conserva, y nada se inventa;
+   - el agente toca solo las secciones del lote;
+   - la unidad no cambia `next_step` ni el `## Control de ejecución`, y su
+     compuerta no se ofrece al operador: la revisión es la del punto 3.
+3. Revisiones y depuración del lote, en este orden y sobre las secciones que
+   cambiaron: `grant-flow-auditor` con las skills de estilo y de depuración de
+   redundancias del idioma (`revisor-estilo-sgr` en el flujo SGR) y después
+   `revisor`, con los ítems del lote como criterio adicional. Con FAIL, una
+   corrección del agente de la unidad y una segunda revisión; si sigue en FAIL,
+   los ítems quedan abiertos y lo reportás.
+4. Cerrá cada ítem del lote con `python3 scripts/plan_mejora.py resolver
+   <RUN_ROOT> <id> --estado aplicado --respuesta "<respuesta>" --cita "<texto
+   nuevo>"`. La respuesta, en el idioma de la corrida y con la skill de estilo,
+   dice qué cambió y en qué sección; es el cuerpo de la carta a los jurados.
+   `--cita` copia uno o dos pasajes nuevos de la sección tal como quedaron
+   (el script los verifica contra el manuscrito). Un ítem que el agente juzgó
+   improcedente va como `descartado` con su razón; uno que necesita datos del
+   equipo, como `aplazado`.
+5. Los ítems sin unidad (generales o de `usuario`) se muestran al operador: él
+   decide si los aplica una unidad concreta (`plan_mejora.py editar <id>
+   --unidad …`, y se repite el punto 2), si los responde como `aplazado` o
+   `descartado`, o si aporta el dato que falta.
+6. Con los lotes cerrados, compilá (`/compilar-pdf`), corré `python3
+   scripts/check_run.py <RUN_ROOT>` y mostrá `python3 scripts/plan_mejora.py
+   cambios <RUN_ROOT>`.
+7. Volvé a juzgar la propuesta: en los flujos `base` y `tesis`, `juez-avance`
+   con la etapa `final` (`/propuesta-juez-avance final`); en el SGR, `juez-sgr`
+   (`/propuesta-juez`). Mostrá el puntaje nuevo junto al del borrador
+   (`artefactos/juez/avance_borrador.json`) y los ítems que quedaron abiertos o
+   aplazados. Para otra vuelta, `plan_mejora.py nueva-ronda` traslada esos
+   ítems y el ciclo sigue desde el paso 7.
 
 ## Qué nunca hace este comando
 
-- No escribe ni reescribe `redaccion/`: la reconstrucción vive en
-  `artefactos/reconstruccion/`.
+- Hasta la compuerta GPlan no escribe `redaccion/`: la reconstrucción vive en
+  `artefactos/reconstruccion/`. Solo `aplicar` escribe, y solo las secciones de
+  cada lote del plan aprobado.
 - No cambia el flujo del proyecto, no toca `next_step` ni el `## Control de
   ejecución` de `artefactos/estado_propuesta.md` y no aprueba compuertas.
 - No acuerda el tipo ni aprueba el plan por el operador.

@@ -437,3 +437,14 @@ del flujo del proyecto. `evaluaciones.py plan` suma un ítem por observación co
 la procedencia `jurado:<id>`, de modo que la carta de respuesta pueda contestar
 cada punto. Si los conceptos cambian después de registrar, las observaciones
 quedan desactualizadas y hay que rehacerlas.
+
+`/propuesta-reconstruir aplicar` ejecuta el plan aprobado. `plan_mejora.py lote`
+agrupa los ítems abiertos por unidad, en el orden de las tablas de pasos, y
+cada lote corre la receta de su unidad como en `/propuesta-continuar`, con los
+ítems inyectados en el prompt y el borrador como fuente, sin mover `next_step`.
+Después de cada lote pasan el auditor de estilo y el `revisor`. Cada ítem se
+cierra con `resolver`, y un ítem aplicado puede citar con `--cita` el texto
+nuevo de sus secciones; el script lo busca textual en el manuscrito, así que
+la carta solo cita lo que de verdad quedó escrito. Al final la propuesta se
+vuelve a juzgar (`juez-avance final`, o `juez-sgr` en el SGR) y
+`nueva-ronda` abre otra vuelta con lo pendiente.

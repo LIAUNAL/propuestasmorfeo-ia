@@ -8,7 +8,10 @@ agent and the sections it touches. Approving the plan freezes it and copies
 `redaccion/` (main.tex, refs.bib, sections/) with the sha256 of each file, so
 the files changed while applying it can be listed per item. Closing an item
 (`aplicado`, `aplazado` or `descartado`) needs a written answer, which is the
-body of the response letter. Nothing is deleted: a discarded item stays with
+body of the response letter; an applied item can also quote (`--cita`) the new
+text of its sections, checked verbatim against the manuscript, for the letter
+to cite. `lote` orders the open items of an approved plan by pipeline unit, so
+they are applied in the order the pipeline writes the sections. Nothing is deleted: a discarded item stays with
 its answer, and every change is kept in the item's `historial`. Standard
 library only, like the rest of Morfeo's scripts; this is the deterministic
 half the agents and the dashboard call, never a gate by itself.
@@ -20,6 +23,8 @@ Usage:
   python3 scripts/plan_mejora.py editar      [RUN_ROOT] ID [--texto T] [--unidad U] [--agente A]
                                              [--seccion S ...] [--prioridad P]
   python3 scripts/plan_mejora.py resolver    [RUN_ROOT] ID --estado aplicado|aplazado|descartado --respuesta R
+                                             [--cita TEXTO ...]
+  python3 scripts/plan_mejora.py lote        [RUN_ROOT]
   python3 scripts/plan_mejora.py aprobar     [RUN_ROOT]
   python3 scripts/plan_mejora.py nueva-ronda [RUN_ROOT]
   python3 scripts/plan_mejora.py estado      [RUN_ROOT]
@@ -45,6 +50,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -137,16 +143,22 @@ def _save(run: Path, plan: dict) -> None:
 
 # --- Validation ----------------------------------------------------------------
 
-def known_units() -> set[str] | None:
-    """Unit ids of the step tables, or None when no table is installed (any `fase…` id is then accepted)."""
-    units: set[str] = set()
+def unit_order() -> list[str] | None:
+    """Unit ids in the order of the step tables, or None when no table is installed."""
+    units: list[str] = []
     found = False
     for table in STEP_TABLES:
         path = PROJECT_ROOT / table
         if path.is_file():
             found = True
-            units.update(UNIT_ROW_RE.findall(path.read_text(encoding="utf-8")))
+            units += [u for u in UNIT_ROW_RE.findall(path.read_text(encoding="utf-8")) if u not in units]
     return units if found else None
+
+
+def known_units() -> set[str] | None:
+    """Unit ids of the step tables, or None when no table is installed (any `fase…` id is then accepted)."""
+    order = unit_order()
+    return set(order) if order is not None else None
 
 
 def _check_fields(fields: dict, units: set[str] | None, partial: bool = False) -> dict:
@@ -325,7 +337,28 @@ def edit(run: Path, item_id: str, fields: dict) -> dict:
     return {"ok": True, "item": item}
 
 
-def resolve(run: Path, item_id: str, estado: str, respuesta: str) -> dict:
+def _quotes_module():
+    spec = importlib.util.spec_from_file_location("citas_textuales", Path(__file__).resolve().parent / "citas_textuales.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _check_new_text(run: Path, item: dict, quotes: list[str]) -> list[str]:
+    """The quotes, once each appears verbatim in a section of the item (or anywhere in the manuscript)."""
+    red = run / "redaccion"
+    wanted = set(item.get("secciones") or [])
+    files = [red / rel for rel in manuscript_files(run) if not wanted or Path(rel).stem in wanted]
+    source = "\n\n".join(p.read_text(encoding="utf-8", errors="replace") for p in files)
+    problems = _quotes_module().check_quotes(quotes, source, latex=True)
+    if problems:
+        first = problems[0]
+        raise Refused(first["codigo"], f"la cita {first['cita'][:120]!r} no aparece textual en "
+                                       f"{', '.join(sorted(wanted)) or 'el manuscrito'}.")
+    return [" ".join(q.split()) for q in quotes]
+
+
+def resolve(run: Path, item_id: str, estado: str, respuesta: str, quotes: list[str] | None = None) -> dict:
     plan = _load(run)
     item = _find(plan, item_id)
     if estado not in CERRADOS:
@@ -338,7 +371,11 @@ def resolve(run: Path, item_id: str, estado: str, respuesta: str) -> dict:
         raise Refused("RESPUESTA_LARGA", f"la respuesta pasa de {RESPUESTA} caracteres.")
     if estado != "descartado" and plan["estado"] != "aprobado":
         raise Refused("PLAN_NO_APROBADO", f"{estado} se registra después de aprobar el plan (plan_mejora.py aprobar).")
+    if quotes and estado != "aplicado":
+        raise Refused("CITA_SIN_CAMBIO", "solo un ítem aplicado cita el texto nuevo del manuscrito.")
     if estado == "aplicado":
+        if quotes:
+            item["citas"] = _check_new_text(run, item, quotes)
         diff = changes(run, None, plan)
         touched = diff["modificados"] + diff["nuevos"]
         wanted = set(item.get("secciones") or [])
@@ -348,6 +385,29 @@ def resolve(run: Path, item_id: str, estado: str, respuesta: str) -> dict:
     item["historial"].append({"fecha": _now(), "accion": estado, "detalle": f"{previous} → {estado}"})
     _save(run, plan)
     return {"ok": True, "item": item}
+
+
+def batches(run: Path) -> dict:
+    """Open items of the approved plan grouped by unit, in pipeline order; unassigned items go last."""
+    plan = _load(run)
+    if plan["estado"] != "aprobado":
+        raise Refused("PLAN_NO_APROBADO", "se aplica un plan aprobado (plan_mejora.py aprobar).")
+    order = unit_order() or []
+    rank = {unit: i for i, unit in enumerate(order)}
+    groups: dict = {}
+    for item in plan["items"]:
+        if item["estado"] == "abierto":
+            groups.setdefault(item.get("unidad"), []).append(item)
+    keys = sorted(groups, key=lambda u: (u is None, rank.get(u, len(rank)), u or ""))
+    lotes = []
+    for unit in keys:
+        items = groups[unit]
+        lotes.append({"unidad": unit,
+                      "agentes": list(dict.fromkeys(i["agente"] for i in items if i.get("agente"))),
+                      "secciones": list(dict.fromkeys(s for i in items for s in i.get("secciones") or [])),
+                      "items": [{k: i.get(k) for k in ("id", "fuente", "texto", "agente", "secciones", "prioridad")}
+                                for i in items]})
+    return {"ok": True, "ronda": plan["ronda"], "abiertos": sum(len(g) for g in groups.values()), "lotes": lotes}
 
 
 def approve(run: Path) -> dict:
@@ -414,7 +474,7 @@ def _item_fields(args: argparse.Namespace) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     verbs = parser.add_subparsers(dest="verb", required=True)
-    for name in ("agregar", "importar", "editar", "resolver", "aprobar", "nueva-ronda", "estado", "cambios"):
+    for name in ("agregar", "importar", "editar", "resolver", "aprobar", "nueva-ronda", "estado", "cambios", "lote"):
         sub = verbs.add_parser(name)
         sub.add_argument("run_root", nargs="?", metavar="RUN_ROOT")
         if name in ("editar", "resolver"):
@@ -432,6 +492,7 @@ def main(argv: list[str] | None = None) -> int:
         if name == "resolver":
             sub.add_argument("--estado", required=True)
             sub.add_argument("--respuesta", required=True)
+            sub.add_argument("--cita", action="append")
         if name == "cambios":
             sub.add_argument("--iteracion", type=int)
     args = parser.parse_args(argv)
@@ -448,13 +509,15 @@ def main(argv: list[str] | None = None) -> int:
             fields.pop("fuente")
             result = edit(run, args.item_id, fields)
         elif args.verb == "resolver":
-            result = resolve(run, args.item_id, args.estado, args.respuesta)
+            result = resolve(run, args.item_id, args.estado, args.respuesta, args.cita)
         elif args.verb == "aprobar":
             result = approve(run)
         elif args.verb == "nueva-ronda":
             result = new_round(run)
         elif args.verb == "cambios":
             result = changes(run, args.iteracion)
+        elif args.verb == "lote":
+            result = batches(run)
         else:
             result = status(run)
     except Refused as refusal:
