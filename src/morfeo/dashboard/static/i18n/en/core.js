@@ -1717,6 +1717,7 @@
   "page.fundingCalls": "Funding calls",
   "page.pipelineProgress": "Pipeline and progress",
   "page.problemObjectiveTrees": "Problem and objective trees",
+  "page.reconstruction": "Reconstruction",
   "page.noveltyHypothesis": "Novelty and hypothesis",
   "page.sections": "Sections",
   "page.projectGraphs": "Project graphs",

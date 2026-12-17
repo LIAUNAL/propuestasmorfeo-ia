@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 
 import { createViewerHarness, flush } from './harness.mjs';
 
-const BASE_TABS = ['Flujo general', 'Convocatorias', 'Pipeline y Avance', 'Árbol de problemas y objetivos', 'Novedad e hipótesis', 'Secciones',
+const BASE_TABS = ['Flujo general', 'Convocatorias', 'Pipeline y Avance', 'Árbol de problemas y objetivos', 'Novedad e hipótesis', 'Secciones', 'Reconstrucción',
   'Grafos Proyecto', 'Previsualización PDF', 'Artefactos',
   'Telemetría y Costos'];
 

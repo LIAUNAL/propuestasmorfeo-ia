@@ -78,6 +78,7 @@ DISPLAY_FIELDS: dict[str, tuple[str, ...]] = {
     ),
     "/api/judge-avance": ("errores",),
     "/api/novedad": ("errores", "validacion.errores"),
+    "/api/reconstruccion": ("errores",),
     "/api/convocatorias": ("vista.oportunidades.alertas.texto",),
     "/api/convocatorias/progreso": ("progreso.fase_nombre", "progreso.phase_label"),
 }

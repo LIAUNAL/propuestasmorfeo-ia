@@ -30,6 +30,8 @@
   <script src="/static/i18n/en/novedad-panel.js"></script>
   <script src="/static/i18n/es/pdf-locate.js"></script>
   <script src="/static/i18n/en/pdf-locate.js"></script>
+  <script src="/static/i18n/es/reconstruccion-panel.js"></script>
+  <script src="/static/i18n/en/reconstruccion-panel.js"></script>
   <script src="/static/i18n/es/section-folds.js"></script>
   <script src="/static/i18n/en/section-folds.js"></script>
   <script src="/static/i18n/es/tesis-panel.js"></script>
@@ -3109,6 +3111,7 @@
     <button class="tab-nav__btn" onclick="navigateTab('trees')" data-i18n="page.problemObjectiveTrees">Árbol de problemas y objetivos</button>
     <button class="tab-nav__btn" onclick="navigateTab('novedad')" data-i18n="page.noveltyHypothesis">Novedad e hipótesis</button>
     <button class="tab-nav__btn" onclick="navigateTab('sections')" data-i18n="page.sections">Secciones</button>
+    <button class="tab-nav__btn" onclick="navigateTab('reconstruccion')" data-i18n="page.reconstruction">Reconstrucción</button>
     <button class="tab-nav__btn" onclick="navigateTab('atlas')" data-i18n="page.projectGraphs">Grafos Proyecto</button>
     <button class="tab-nav__btn" onclick="navigateTab('preview')" data-i18n="page.pdfPreview">Previsualización PDF</button>
     <button class="tab-nav__btn" onclick="navigateTab('artifacts')" data-i18n="page.artifacts">Artefactos</button>
@@ -3354,6 +3357,9 @@
 
     <!-- TAB: TESIS (tesis-panel.js; only in the thesis flow, read only) -->
     <div id="pane-tesis" class="tab-pane"></div>
+
+    <!-- TAB: RECONSTRUCCIÓN (reconstruccion-panel.js; command /propuesta-reconstruir, read only) -->
+    <div id="pane-reconstruccion" class="tab-pane"></div>
 
     <!-- TAB: NOVEDAD E HIPÓTESIS (novedad-panel.js; command /propuesta-novedad, script scripts/novedad.py) -->
     <div id="pane-novedad" class="tab-pane">
@@ -4263,6 +4269,7 @@
   <script src="/static/judge-avance.js"></script>
   <script src="/static/novedad-panel.js"></script>
   <script src="/static/tesis-panel.js"></script>
+  <script src="/static/reconstruccion-panel.js"></script>
   <script src="/static/traduccion-panel.js"></script>
   <script src="/static/convocatorias-map.js"></script>
   <script src="/static/convocatorias-progress.js"></script>
@@ -5397,6 +5404,19 @@
 
     function stopTesisPanel() {
       if (TESIS_PANEL) TESIS_PANEL.stop();
+    }
+
+    let RECONSTRUCCION_PANEL = null;
+    function startReconstruccionPanel() {
+      const root = document.getElementById('pane-reconstruccion');
+      if (!RECONSTRUCCION_PANEL && root && window.ReconstruccionPanel) {
+        RECONSTRUCCION_PANEL = window.ReconstruccionPanel.mount(root, { interval: 5000 });
+      }
+      if (RECONSTRUCCION_PANEL) RECONSTRUCCION_PANEL.start();
+    }
+
+    function stopReconstruccionPanel() {
+      if (RECONSTRUCCION_PANEL) RECONSTRUCCION_PANEL.stop();
     }
 
     function setTreeView(view) {
@@ -9507,6 +9527,9 @@
 
       if (tabId === 'tesis') startTesisPanel();
       else stopTesisPanel();
+
+      if (tabId === 'reconstruccion') startReconstruccionPanel();
+      else stopReconstruccionPanel();
 
       if (tabId === 'preview') startJudgePolling();
       else {

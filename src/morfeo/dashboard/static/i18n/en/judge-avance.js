@@ -6,6 +6,7 @@
   "panel.judgeAvance.levelLow": "Low",
   "panel.judgeAvance.stageArbol": "the problem and objective trees",
   "panel.judgeAvance.stageNovedad": "the novelty and the hypotheses",
+  "panel.judgeAvance.stageBorrador": "the reconstructed draft",
   "panel.judgeAvance.stageFinal": "the whole proposal",
   "panel.judgeAvance.finalName": "final judge",
   "panel.judgeAvance.finalIntro": "The final judge scores the whole proposal (0 to 100), with all its sections and the guide's cross dependencies, and sums up the idea, its strengths, its weaknesses and the alerts. It is advisory: it does not change the reviewer's verdict or pass gates.",

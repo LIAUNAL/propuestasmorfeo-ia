@@ -462,3 +462,7 @@ saludo a cada jurado; el script rechaza las rayas y las claves que no estén en
 secciones con cada párrafo nuevo en azul y `redaccion/main_cambios.tex` para
 compilarla, sin depender de `latexdiff`; los párrafos nuevos con tablas o
 entornos quedan en `sin_resaltar` para revisarlos a mano.
+
+La pestaña «Reconstrucción» del tablero lee todo esto sin escribir nada: el tipo,
+el puntaje del juez en la etapa `borrador`, el árbol reconstruido, el plan, las
+observaciones de la última ronda por jurado y la carta (`GET /api/reconstruccion`).
