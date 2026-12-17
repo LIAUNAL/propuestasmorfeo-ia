@@ -25,7 +25,7 @@
   "panel.reconstruccionPanel.areaGeneral": "Objetivo general",
   "panel.reconstruccionPanel.areaSpecific": "Objetivos específicos",
   "panel.reconstruccionPanel.areaHypotheses": "Hipótesis",
-  "panel.reconstruccionPanel.unclear": "No está claro en el borrador: {reason}",
+  "panel.reconstruccionPanel.unclear": "no está claro en el borrador",
   "panel.reconstruccionPanel.stale": "El borrador cambió después de esta reconstrucción: corre /propuesta-reconstruir de nuevo.",
   "panel.reconstruccionPanel.section": "Sección",
   "panel.reconstruccionPanel.state": "Estado",

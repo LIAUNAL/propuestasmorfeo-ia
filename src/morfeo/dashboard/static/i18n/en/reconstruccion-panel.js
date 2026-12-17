@@ -25,7 +25,7 @@
   "panel.reconstruccionPanel.areaGeneral": "General objective",
   "panel.reconstruccionPanel.areaSpecific": "Specific objectives",
   "panel.reconstruccionPanel.areaHypotheses": "Hypotheses",
-  "panel.reconstruccionPanel.unclear": "Unclear in the draft: {reason}",
+  "panel.reconstruccionPanel.unclear": "unclear in the draft",
   "panel.reconstruccionPanel.stale": "The draft changed after this reconstruction: run /propuesta-reconstruir again.",
   "panel.reconstruccionPanel.section": "Section",
   "panel.reconstruccionPanel.state": "State",
