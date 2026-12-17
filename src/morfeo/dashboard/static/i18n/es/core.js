@@ -1717,6 +1717,7 @@
   "page.fundingCalls": "Convocatorias",
   "page.pipelineProgress": "Pipeline y Avance",
   "page.problemObjectiveTrees": "Árbol de problemas y objetivos",
+  "page.reconstruction": "Reconstrucción",
   "page.noveltyHypothesis": "Novedad e hipótesis",
   "page.sections": "Secciones",
   "page.projectGraphs": "Grafos Proyecto",

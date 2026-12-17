@@ -6,6 +6,7 @@
   "panel.judgeAvance.levelLow": "Baja",
   "panel.judgeAvance.stageArbol": "el árbol de problemas y objetivos",
   "panel.judgeAvance.stageNovedad": "la novedad y las hipótesis",
+  "panel.judgeAvance.stageBorrador": "el borrador reconstruido",
   "panel.judgeAvance.stageFinal": "la propuesta completa",
   "panel.judgeAvance.finalName": "juez final",
   "panel.judgeAvance.finalIntro": "El juez final puntúa la propuesta completa (0 a 100), con todas sus secciones y las dependencias cruzadas de la guía, y resume la idea, sus puntos fuertes, sus puntos débiles y las alertas. Es asesor: no cambia el veredicto del revisor ni aprueba compuertas.",

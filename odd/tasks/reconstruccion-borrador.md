@@ -58,7 +58,7 @@ primero `feat/reconstruccion-nucleo`. Runner: `python3 -m unittest discover -s t
 | T4 | S4 (jurados externos) | inline | hecho: RED 13 fallas, GREEN | 9c94583, PR #31 |
 | T5a | S5 (aplicar, revisar, volver a juzgar) | inline | hecho: RED 3 fallas, GREEN | 14329cf, PR #32 |
 | T5b | S6 (carta de respuesta y cambios en azul) | inline | hecho: RED 8 fallas, GREEN | 23589e5, PR #33 |
-| T6 | S7 | inline | pendiente | |
+| T6 | S7 | inline (mapa del tablero por un explorador: más de 5 consultas) | hecho: RED (módulo y panel ausentes), GREEN | |
 
 ## Log
 
@@ -188,3 +188,19 @@ primero `feat/reconstruccion-nucleo`. Runner: `python3 -m unittest discover -s t
   `tests/test_carta_respuesta.py` (8). Risk: none (script nuevo; el manuscrito
   marcado es una copia y nunca toca `redaccion/sections/`, lo que comprueba una
   prueba). Siguiente: T6, el panel del tablero.
+- L13 (2026-12-17), T6: pestaña «Reconstrucción» del tablero, de solo lectura,
+  después de «Secciones». `src/morfeo/core/reconstruccion.py` lee el borrador,
+  el tipo, el árbol, el plan, las observaciones de la última ronda (cada una
+  con el ítem del plan que la responde, por la fuente `jurado:<id>`) y la carta
+  (tex, pdf si existe, `main_cambios.tex` y los textos), y responde en
+  `GET /api/reconstruccion`; un archivo dañado va a `errores` sin tumbar el
+  resto. El puntaje sale del juez de avance ya existente con la etapa
+  `borrador`, que `judge-avance.js` ahora rotula («el borrador reconstruido»).
+  Catálogos es/en. Las listas fijas de pestañas del flujo base en
+  `annex2-panel` y `requirements-panel` suman la pestaña nueva (cambio pedido).
+  Diferencial contra `main` de `/api/judge-avance` (arbol, borrador, etapa
+  inválida, `lang=en`) y `/api/novedad`: idéntico. Pruebas:
+  `tests/test_dashboard_reconstruccion.py` (9) y
+  `tests/js/reconstruccion-panel.test.mjs` (6); node 472 OK. Risk: none (ruta y
+  pestaña nuevas de solo lectura; el juez solo suma una etapa al rótulo).
+  Cierra la funcionalidad.

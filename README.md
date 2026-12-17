@@ -225,6 +225,12 @@ El comando `morfeo ui` despliega un Command Center web interactivo en `http://lo
    - El desplegable «Matriz del proyecto» resume la propuesta con la lógica de la cadena de valor: una fila por objetivo específico con su causa directa, pilares, hipótesis, experimentos o acciones, productos, resultado esperado con su indicador y los efectos del árbol de problemas. Trae buscador y filtro por tipo de acción.
    - El desplegable «Juez de avance» repite la evaluación del árbol en la etapa `novedad`.
 
+8. **Reconstrucción:**
+   - Pestaña de solo lectura, después de «Secciones», para lo que arma `/propuesta-reconstruir` desde un borrador de `insumos/draft/`. Sin reconstrucción, indica el comando.
+   - Muestra el borrador con su tipo sugerido, su confianza y el tipo acordado; el puntaje del juez de avance en la etapa `borrador`; el árbol reconstruido con la cita del borrador en cada elemento, las áreas que no quedaron claras y el estado de cada sección; y el plan de mejora con la fuente, la prioridad, el estado y la respuesta de cada ítem.
+   - Si hubo jurados externos, muestra las observaciones de la última ronda por jurado, cada una con el ítem del plan que la responde, y la carta de respuesta con su PDF, si ya se compiló, y el manuscrito con los cambios en azul.
+   - Avisa cuando el borrador cambió después de la reconstrucción.
+
 ---
 
 ## Ecosistema de Agentes Especializados

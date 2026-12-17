@@ -13,8 +13,9 @@
  *
  * Public surface (window.JudgeAvance):
  *   mount(root, { etapa, interval, fetch, send }) -> controller
- *     etapa     'arbol' (trees pane), 'novedad' (novelty pane) or 'final' (the
- *               «Juez final» fold of the PDF preview, base flow); default 'arbol'
+ *     etapa     'arbol' (trees pane), 'novedad' (novelty pane), 'final' (the
+ *               «Juez final» fold of the PDF preview, base flow) or 'borrador'
+ *               (reconstruction pane); default 'arbol'
  *     interval  polling period in ms while started; default 5000
  *     fetch     fetch implementation; default window.fetch at call time
  *     send      async (prompt) => boolean; default window.sendTerminalPrompt
@@ -40,6 +41,7 @@
     arbol: 'panel.judgeAvance.stageArbol',
     novedad: 'panel.judgeAvance.stageNovedad',
     final: 'panel.judgeAvance.stageFinal',
+    borrador: 'panel.judgeAvance.stageBorrador',
   };
 
   // UI copy per stage. `arbol` and `novedad` judge the proposal up to a panel;
