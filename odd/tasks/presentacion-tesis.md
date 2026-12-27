@@ -43,9 +43,9 @@ Un módulo sin fuente se omite o se marca pendiente; nunca se inventa contenido.
 
 | ID | Specs | Ruta | Estado | Commit |
 |---|---|---|---|---|
-| T1 | S2, S3, S4 | inline | pendiente | |
-| T2 | S1, S2 | inline | pendiente | |
-| T3 | S1 | inline | pendiente | |
+| T1 | S2, S3, S4 | inline | hecha | `10fac3c` |
+| T2 | S1, S2 | inline | hecha | `0130528` |
+| T3 | S1 | inline | hecha | `d551d28` |
 
 - T1: `scripts/presentacion.py` (borrador, validar, construir) y `scripts/assets/presentacion/` (CSS, JS, MathJax).
 - T2: comando `/propuesta-presentacion`, referencia del redactor, ports, kit y documentación.
@@ -53,5 +53,10 @@ Un módulo sin fuente se omite o se marca pendiente; nunca se inventa contenido.
 
 ## Log
 
+Las citas omiten con […] un nombre propio y el origen del archivo de referencia: el repositorio es público.
+
 - **L1** (2026-12-27), pedido original: «revisa el estado actual y constirye comando dentro del proyecto y boton en el panel de previsualización del pdf que construya una presentacion del proyecto tipo tesis posgrado. mira […] la presentación de tesis de doctorado de […]. explora su estrucutra y estilo y genera un plan para dicha estructura. para el esitlo usa el estilo de la presentación de pinns que esta en github lia unal, para que se pueda generar en html. mira tambien el manejo de librerias y ecuacion latex como en pinns».
 - **L2:** PIML usa React, ReactFlow y MathJax `tex-chtml` con carpeta de fuentes. El kit es Python sin dependencias, así que se conserva la misma versión de MathJax con el componente `tex-svg-full`: un solo archivo, sin fuentes aparte, que permite entregar la presentación como un único HTML sin conexión. Los diagramas son las figuras ya renderizadas de la corrida.
+- **L3** (2026-12-27), verificación: Python, 108 módulos y 2233 pruebas; jsdom, 474 de 474; ports y kit sin desvío. `test_interrupt_stops_the_running_command_and_keeps_the_session` falla, también en `main`, solo cuando el proceso hereda SIGINT ignorado (suite lanzada con `&`); en un proceso normal pasa en las dos ramas. En Chrome, sobre una copia de la corrida activa: el botón abre 36 diapositivas, sin desbordes a 1600x900, 1280x720 ni 1024x768, y las ecuaciones de prueba se componen sin errores.
+- **L4:** sin comprobar con datos reales: la redacción con `/propuesta-presentacion` (despacha al `redactor`) y una tesis en modalidad final, cubierta solo por la prueba con datos de ejemplo. RDD está apagado: no hubo revisión nativa.
+- Riesgo: ninguno (archivos y rutas nuevos; el botón «Presentación» y su ruta no cambian).
