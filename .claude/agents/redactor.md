@@ -433,3 +433,8 @@ Return a short summary of what you produced to the Orchestrator.
 
 All flows, outside the pipeline. Section reference: `referencias/redactor-carta.md`, section «Modo carta (MODE=carta, /propuesta-reconstruir carta)»: read that section
 before working on this unit and follow it as part of these instructions.
+
+## Modo presentación (MODE=presentacion, /propuesta-presentacion)
+
+All flows, outside the pipeline. Section reference: `referencias/redactor-presentacion.md`, section «Modo presentación (MODE=presentacion, /propuesta-presentacion)»: read that section
+before working on this unit and follow it as part of these instructions.
