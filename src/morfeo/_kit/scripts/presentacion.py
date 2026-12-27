@@ -359,6 +359,7 @@ class Drafter:
             prose = " ".join(paragraphs(tex))
             asked = re.findall(r"¿[^?]+\?", prose) or [s for s in sentences(prose) if s.endswith("?")]
             question = asked[-1] if asked else ""
+        question = re.sub(r"^¿?\w", lambda m: m.group(0).upper(), question)
         self.add("problema", "pregunta", self.t["pregunta"], source, destacado=question)
 
     def literature(self) -> None:
@@ -380,6 +381,11 @@ class Drafter:
                 self.add("estado_arte", "hipotesis", self.t["hipotesis"], source, destacado=blocks[0])
             else:
                 stated = [s for block in blocks for s in sentences(block) if _speakable(s)]
+                # The section argues before it states: start where it names the hypothesis.
+                named = next((n for n, s in enumerate(stated) if re.search(r"hip[óo]tesis|hypothes[ie]s", s, re.I)), 0)
+                if named + 1 < len(stated) and len(stated[named].split()) < 12:  # it only announces the statement
+                    named += 1
+                stated = stated[named:]
                 self.add("estado_arte", "hipotesis", self.t["hipotesis"], source, vinetas=stated[:DRAFT_BULLETS])
 
     def aims(self) -> None:
@@ -716,12 +722,16 @@ def state(run_root: Path) -> dict[str, Any]:
             "html": HTML_FILE.as_posix() if built.is_file() else None}
 
 
-def build(run_root: Path) -> dict[str, Any]:
-    """Write the HTML of the run and return its state."""
+def page(run_root: Path) -> str:
+    """The deck as HTML: the recorded one or, without it, the automatic draft."""
     ms = Manuscript(run_root)
     deck, stale = load_deck(ms)
-    page = html.render(deck, ms.redaccion, ms.bib, ms.lang, math_macros(ms.main), stale, ms.root.resolve().name)
-    _write(ms.root / HTML_FILE, page)
+    return html.render(deck, ms.redaccion, ms.bib, ms.lang, math_macros(ms.main), stale, ms.root.resolve().name)
+
+
+def build(run_root: Path) -> dict[str, Any]:
+    """Write the HTML of the run and return its state."""
+    _write(Path(run_root) / HTML_FILE, page(run_root))
     return state(run_root)
 
 

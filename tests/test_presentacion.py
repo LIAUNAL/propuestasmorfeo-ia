@@ -140,6 +140,14 @@ class DraftTest(DeckCase):
         bullets = self.by_id(presentacion.draft_deck(self.ms))["motivacion"]["vinetas"]
         self.assertEqual(bullets, [r"Solo el 9,1 % recibe tratamiento adecuado en el mundo \citep{perez2024}."])
 
+    def test_a_long_hypothesis_section_shows_its_statement_not_its_background(self) -> None:
+        background = "La literatura revisada converge en carencias que ninguna línea resuelve en conjunto. " * 9
+        path = self.run_root / "redaccion" / "sections" / "05_hipotesis.tex"
+        path.write_text(background + "Sobre ese diagnóstico descansa la hipótesis de trabajo. "
+                        "El sistema alineará cada segmento de habla con su ítem.", encoding="utf-8")
+        slides = self.by_id(presentacion.draft_deck(presentacion.Manuscript(self.run_root)))
+        self.assertEqual(slides["hipotesis"]["vinetas"], ["El sistema alineará cada segmento de habla con su ítem."])
+
     def test_placeholders_of_the_cover_are_not_shown(self) -> None:
         cover = presentacion.cover_of(self.ms)
         self.assertEqual((cover["autor"], cover["lineas"]), ("Andrés Pérez", []))
@@ -282,6 +290,11 @@ class PageTest(DeckCase):
         self.assertIn("Sistema portable &lt;IA&gt; &amp; habla", page)
         self.assertIn('<span class="cite">(Pérez et al., 2024)</span>', page)
         self.assertIn('<span class="cite">Solo (2025)</span>', page)
+
+    def test_bibtex_others_reads_as_et_al(self) -> None:
+        entry = {"author": "Levis, Brooke and others", "title": "Cutoffs", "year": "2024"}
+        self.assertEqual(html.cite_text(entry, "k", "es"), ("Levis et al.", "2024"))
+        self.assertTrue(html.reference_line(entry, "k", "es").startswith("Levis, B., et al. (2024)"))
 
     def test_references_list_only_the_cited_works(self) -> None:
         presentacion.write_draft(self.run_root)

@@ -152,6 +152,7 @@
   "{passed}/{total} compuertas aprobadas": "{passed}/{total} gates passed",
   "Ya hay una actualización del tablero en curso": "A board refresh is already running",
   "No hay una corrida activa seleccionada": "No active run is selected",
+  "El manuscrito no tiene secciones redactadas para armar la presentación.": "The manuscript has no written sections to build the slides from.",
   "JSON payload inválido": "Invalid JSON payload",
   "JSON payload inválido: {detail}": "Invalid JSON payload: {detail}",
   "Corrida '{run}' no encontrada o sin _run.md": "Run '{run}' not found or without _run.md",

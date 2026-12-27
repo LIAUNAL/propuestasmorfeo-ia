@@ -142,7 +142,9 @@ def surnames(entry: dict[str, str]) -> list[str]:
         raw = raw.strip()
         if not raw:
             continue
-        if raw.startswith("{") and raw.endswith("}"):
+        if raw == "others":  # BibTeX for "et al.": never one more name
+            names += ["", ""]
+        elif raw.startswith("{") and raw.endswith("}"):
             names.append(_clean(raw))
         elif "," in raw:
             names.append(_clean(raw.split(",", 1)[0]))
@@ -164,7 +166,9 @@ def cite_text(entry: dict[str, str] | None, key: str, lang: str) -> tuple[str, s
 def reference_line(entry: dict[str, str], key: str, lang: str) -> str:
     authors = []
     for raw in re.split(r"\s+and\s+", entry.get("author") or entry.get("editor") or key):
-        if "," in raw and not raw.startswith("{"):
+        if raw.strip() == "others":
+            authors.append("et al.")
+        elif "," in raw and not raw.startswith("{"):
             last, first = raw.split(",", 1)
             initials = " ".join(f"{w[0]}." for w in _clean(first).replace("-", " ").split() if w)
             authors.append(f"{_clean(last)}, {initials}".strip(" ,"))
@@ -310,7 +314,8 @@ def render(deck: dict[str, Any], redaccion: Path, bib: dict[str, dict[str, str]]
             body += f'<p class="slide-source">{words["fuente"]}: {escape(slide["fuente"])}</p>'
         more = any(slide.get(k) for k in ("vinetas", "tarjetas", "ecuaciones", "tabla", "mensaje"))
         inner = f'<div class="slide-content{" is-centered" if slide.get("destacado") and not more and not figure else ""}">{body}</div>'
-        roomy = len(re.sub(r"<[^>]+>", "", body)) < ROOMY_TEXT and len(slide.get("ecuaciones") or []) < 3
+        roomy = len(re.sub(r"<[^>]+>", "", body)) < ROOMY_TEXT and len(slide.get("ecuaciones") or []) < 3 \
+            and len(slide.get("vinetas") or []) < 6
         if figure:
             caption = f'<figcaption>{draw.inline(figure["leyenda"])}</figcaption>' if figure.get("leyenda") else ""
             inner += (f'<figure class="slide-figure"><img src="{data_uri(redaccion / figure["archivo"])}" '

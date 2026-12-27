@@ -33,6 +33,7 @@ from ..core.judge_avance import ETAPAS as JUDGE_AVANCE_ETAPAS, ETAPAS_TEXTO as J
 from ..core.novedad import build_run_command as build_novedad_command, load_novedad
 from ..core.reconstruccion import load_reconstruccion
 from ..core.tesis import load_tesis
+from ..core.thesis_deck import ThesisDeckError, build as build_thesis_deck, render_page as render_thesis_deck
 from ..core.trees import _workspace_path, approve_tree, load_trees, record_feedback
 from ..core.style_sgr import load_style
 from ..core import translation as manuscript_translation
@@ -250,6 +251,8 @@ class MorfeoDashboardHandler(SimpleHTTPRequestHandler):
             self.serve_pdf_version()
         elif path == "/presentacion":
             self.serve_presentation()
+        elif path == "/presentacion/tesis":
+            self.serve_thesis_deck()
         elif path == "/api/presentation/asset":
             self.serve_presentation_asset()
         elif path == "/api/pdf/annotations":
@@ -335,6 +338,8 @@ class MorfeoDashboardHandler(SimpleHTTPRequestHandler):
             self.handle_judge_avance_run()
         elif path == "/api/novedad/run":
             self.handle_novedad_run()
+        elif path == "/api/presentation/thesis/build":
+            self.handle_thesis_deck_build()
         elif path == "/api/value-chain/approve":
             self.handle_value_chain_approve()
         elif path == "/api/value-chain/adjust":
@@ -1353,6 +1358,34 @@ class MorfeoDashboardHandler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
+
+    def serve_thesis_deck(self) -> None:
+        run_dir = self._active_run_dir()
+        if run_dir is None:
+            self.send_error(404, "No active run")
+            return
+        try:
+            status, kind, text = 200, "text/html", render_thesis_deck(run_dir)
+        except ThesisDeckError as err:
+            status, kind, text = 422, "text/plain", str(err)
+        body = text.encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", f"{kind}; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def handle_thesis_deck_build(self) -> None:
+        # Same-origin is enforced for every POST by terminal_routes.dispatch.
+        run_dir = self._active_run_dir()
+        if run_dir is None:
+            self._send_json(404, {"ok": False, "error": "No hay una corrida activa seleccionada"})
+            return
+        try:
+            self._send_json(200, {"ok": True, **build_thesis_deck(run_dir)})
+        except ThesisDeckError as err:
+            self._send_json(422, {"ok": False, "error": str(err)})
 
     def serve_presentation_asset(self) -> None:
         from urllib.parse import parse_qs, urlparse
