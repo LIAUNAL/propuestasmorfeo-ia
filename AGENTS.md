@@ -14,13 +14,14 @@ cada fase al subagente correspondiente definido en `.claude/agents/`.
 | `/propuesta-init` | Crea y activa la carpeta de la corrida (`proposals/<run-id>/`) |
 | `/propuesta-insumos` | Zonas de depósito dentro de `insumos/` (incl. `ideas/`) |
 | `/propuesta-analizar` | Intake (Fase 0 + G0.5) desde args o `ideas/`; para antes del scoping |
-| `/propuesta-continuar` | Una unidad del pipeline (`next_step`); imprime el siguiente comando |
+| `/propuesta-continuar` | Una unidad del pipeline (`next_step`) |
 | `/propuesta` | Pipeline completo en una sesión |
-| `/propuesta-exportar` | Exporta la corrida activa con artefactos a .tar.gz o .zip |
+| `/propuesta-exportar` | Exporta la corrida activa a .tar.gz o .zip |
 | `/propuesta-limpiar` | Cierra la corrida activa |
 | `/propuesta-juez` | Juez SGR: puntaje estimado, alertas y acciones (asesor) |
 | `/propuesta-juez-avance` | Juez de avance por etapa (`arbol`, `novedad`, `final`, `borrador`) |
 | `/propuesta-novedad` | Pilares de novedad e hipótesis para el tablero (asesor) |
+| `/propuesta-presentacion` | Presentación HTML tipo tesis (asesor) |
 | `/propuesta-reconstruir` | Rearma un borrador: juez, plan de mejora y carta a jurados |
 | `/propuesta-convocatorias` | Convocatorias afines (CO, LatAm, intl.; es/en) al tablero |
 | `/propuesta-traducir` | Versión traducida del manuscrito (`en` o `es`; derivada, asesor) |
@@ -47,7 +48,7 @@ proyecto portable creado con `marco init`. En ese modo:
   **`/propuesta-insumos`** re-siembra las zonas de depósito dentro de
   `insumos/`. Usá `marco init` solo para crear el proyecto portable en sí.
 
-Referencia completa del CLI (comandos, flags, entorno, manifest) en
+Referencia completa del CLI en
 [`docs/marco-cli.md`](docs/marco-cli.md).
 
 ### Flujo SGR (`morfeo init --sgr`)

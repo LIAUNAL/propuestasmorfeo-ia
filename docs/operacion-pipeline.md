@@ -351,6 +351,34 @@ es el caso contrario: solo inglés, y `morfeo config lang es` lo rechaza. Los to
 de compuerta (`PASS`, `FAIL`, `APROBADA`) y las claves de los JSON no se
 traducen. El idioma del tablero es otro ajuste, propio de cada persona.
 
+## Presentación de sustentación
+
+`/propuesta-presentacion` y el botón «Presentación tesis» del visor PDF producen
+`redaccion/presentacion/presentacion.html` con `scripts/presentacion.py`. Está
+fuera del pipeline: no toca secciones, compuertas ni `next_step`.
+
+| Módulo | Flujos `base` y `sgr` | Flujo `tesis` |
+|---|---|---|
+| Portada | `datos_proyecto.tex` o `main.tex` | `datos_proyecto.tex` |
+| Motivación | §2 | `51_` |
+| Problema | árbol de problemas, una diapositiva por subproblema y la pregunta de §3 | `52_`, `estructura.json` |
+| Estado del arte | figuras y subsecciones de §4; hipótesis de §5 | `53_`, `54_` |
+| Objetivos | §6 y §7 | `55_`, `estructura.json` |
+| Aportes | figura metodológica y `novedad.json` | `56_` |
+| Datos | subsección de datos de §10 | `57_` |
+| Un bloque por objetivo | subsecciones de §10: marco con el objetivo resaltado, enfoque y ecuaciones | `60_` (propuesta) o `70_` a `79_` (final) |
+| Resultados esperados y cronograma | §11 y la figura del cronograma | `61_` (solo propuesta) |
+| Productos | §15 | `63_` |
+| Conclusiones y trabajo futuro | no aplica | `64_` (final) |
+| Referencias | obras de `refs.bib` citadas en las diapositivas | igual |
+| Respaldo | ecuaciones de §8 y árbol de objetivos | ecuaciones de `58_` |
+
+Un módulo sin fuente se omite. La presentación tiene tres estados: `borrador`
+(oraciones literales, sin agente), `redactada` (la escribió el `redactor` y pasó la
+validación) y `desactualizada` (alguna sección cambió después de registrarla). El
+pie de la diapositiva muestra el primero y el último. Las ecuaciones las compone
+MathJax 3.2.2, incluido en el archivo, con las macros del preámbulo de `main.tex`.
+
 ## Presupuesto de lectura de los prompts
 
 El cuerpo de un agente es el system prompt de cada
@@ -358,7 +386,7 @@ despacho, y una skill o un comando se leen enteros; por eso ninguno pasa de
 51 200 bytes ni su descripción de 250 caracteres, que empieza por cuándo se usa
 y deja el resto en un párrafo **Scope** del cuerpo. Lo que solo usa una fase o
 un flujo vive en `referencias/` y el agente conserva el encabezado con una línea
-`Section reference:` (las secciones SGR y el modo novedad de `investigador`).
+`Section reference:` (las secciones SGR y el modo novedad de `investigador`; los modos carta y presentación de `redactor`).
 `propuesta.md` conserva las secciones comunes y un índice `## Pipeline`; los
 bloques **Fase …** viven en cuatro fragmentos portados
 (`.claude/commands/_propuesta-fases-0.md`, `-1`, `-2-5` y `-6-7`) y el bucle de

@@ -72,3 +72,24 @@ Para actualizar el bundle: copiar el de papersmith-ai, volver a anteponer el
 comentario de origen y actualizar aquí ambos `SHA-256`. Igual que el bundle de
 three.js r128, no debe contener la secuencia `</script`; `render_atlas.py` lo
 verifica y se niega a empotrarlo si aparece.
+
+## MathJax 3.2.2
+
+| Campo | Valor |
+|---|---|
+| Archivo | `scripts/assets/presentacion/mathjax-tex-svg-full.js` |
+| Origen | paquete `mathjax@3.2.2` de npm, `es5/tex-svg-full.js`, sin cambios |
+| Tamaño | 2 275 113 bytes |
+| SHA-256 | `a4354ff94fd868aea0cc6eaaa79a57fda0588646fc46ee3700a349ee0a11cbe6` |
+| Licencia | Apache-2.0 (`scripts/assets/presentacion/LICENSE-mathjax`) |
+
+`scripts/presentacion_html.py` lo empotra en la presentación, que así compone sus
+ecuaciones sin conexión. Es la versión que fija LIAUNAL/presentacion-piml, con la
+salida SVG en lugar de CHTML porque no necesita una carpeta de fuentes aparte.
+
+## LIAUNAL/presentacion-piml
+
+`scripts/assets/presentacion/deck.css` parte de `src/deck/deck.css` (commit
+`fdeafd3b`), recortado a las reglas que usa la presentación; `deck.js` reproduce el
+comportamiento de `DeckShell.jsx` y `Rail.jsx` sin React. Es un repositorio del
+laboratorio, sin archivo de licencia.
