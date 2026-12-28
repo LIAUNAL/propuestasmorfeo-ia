@@ -30,8 +30,8 @@ primero `feat/reconstruccion-nucleo`. Runner: `python3 -m unittest discover -s t
   auditor, la depuración de redundancias y el `revisor`; luego se vuelve a
   juzgar.
 - S6. «construir csrta de respuesta a jurados siguiendo estructura carta a
-  evaluadores de jenny y usando reglas de estilo y escritura morfeo»: la carta
-  sigue la estructura de la carta a los jurados de la tesis de Jenny (título y
+  evaluadores de […] y usando reglas de estilo y escritura morfeo»: la carta
+  sigue la estructura de la carta a los jurados de la tesis de referencia (título y
   comité, agradecimiento con los cambios resaltados en azul, aclaración general
   de los cambios transversales, por jurado «Dear …» con «Point N.» y
   «Response.» que dice qué cambió, dónde y cita el texto nuevo, y referencias al
@@ -64,7 +64,7 @@ primero `feat/reconstruccion-nucleo`. Runner: `python3 -m unittest discover -s t
 
 - L1 (2026-12-16), pedido original: «mira el tipo de paper reconstructed draft. a
   ese me refiero. luego, busca en mi correo la csrta de respuestas a jurado de
-  la tesis de doctorado de jenny y explora como incluir una estructura similar
+  la tesis de doctorado de […] y explora como incluir una estructura similar
   para responder a jurados evaluadores si existen comentarios. el objetivo es
   iterar tipo reconstructred draft, estimar tipo de propuesta segun morfeo
   (investigacion ia aplicada, regalias o tesis posgrado), lanzae juez de
@@ -72,7 +72,7 @@ primero `feat/reconstruccion-nucleo`. Runner: `python3 -m unittest discover -s t
   flujo morfeo, recomendaciones del juez, y analizando revsiones de jruados
   externos si existen. luego proponer e implementar plan de mejorar de la
   propuedta, lanzar revsiones y depuracion y luego construir csrta de respuesta
-  a jurados siguiendo estructura carta a evaluadores de jenny y usando reglas de
+  a jurados siguiendo estructura carta a evaluadores de […] y usando reglas de
   estilo y escritura morfeo». Antes, en el mismo hilo: «explora el panel de
   revision a jurados que tenemos en papersmith. explira como podemos
   implementar un panel y flujo similar para aplicar correcciones y generar carta
@@ -88,7 +88,7 @@ primero `feat/reconstruccion-nucleo`. Runner: `python3 -m unittest discover -s t
     tipo `restructured-draft` (`paper_types.json`, línea `restructure`) exige
     cita o `unclear` en cada elemento (`draft_judgment.py:172-227`).
   - El correo no se pudo consultar (sin conector de Gmail en la sesión). La
-    carta estaba en disco, en el proyecto `viewsJennyPaper`
+    carta estaba en disco, en el proyecto de papersmith correspondiente
     (`restructure/source/response_letter_examiners.pdf`, 45 páginas).
   - Morfeo no tiene noción de evaluación de jurados ni versionado del
     manuscrito; el juez SGR ya aplica acciones por id (`core/judge.py:97`) y
@@ -172,7 +172,7 @@ primero `feat/reconstruccion-nucleo`. Runner: `python3 -m unittest discover -s t
   el diferencial confirma lo existente). Siguiente: T5b, la carta.
 - L12 (2026-12-16), T5b: `scripts/carta_respuesta.py` (`paquete`, `armar`).
   La carta sigue la estructura de S6 con rótulos genéricos propios (es y en,
-  según `language.run_lang`); ningún texto de la carta de Jenny entra al repo.
+  según `language.run_lang`); ningún texto de la carta de referencia entra al repo.
   Los puntos salen de las observaciones (cita textual del jurado) y del plan
   (respuesta y `citas` en azul); el `redactor` (`MODE=carta`,
   `referencias/redactor-carta.md`) escribe solo agradecimiento, aclaración
