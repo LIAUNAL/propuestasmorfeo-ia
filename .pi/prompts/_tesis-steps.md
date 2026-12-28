@@ -198,8 +198,12 @@ regenera el capítulo y guarda el editado como `pN_previo_M.tex`.
    tablas desbordadas, figuras ilegibles.
 5. `revisor` con la guía completa y aprobación del usuario: `next_step: done`.
 
-## Comandos que no aplican en este flujo
+## Comandos asesores en este flujo
 
-`/propuesta-juez`, `/propuesta-juez-avance`, `/propuesta-novedad` y
-`/propuesta-convocatorias` evalúan propuestas de financiación. En una corrida de
-tesis decilo y no los despaches.
+- `/propuesta-reconstruir` rearma la tesis desde un borrador. Usa la etapa
+  `borrador` de `juez-avance` para medir la mejora.
+- `/propuesta-presentacion` construye la sustentación en HTML desde el manuscrito.
+
+`/propuesta-juez`, `/propuesta-novedad`, `/propuesta-convocatorias` y las demás
+etapas de `/propuesta-juez-avance` evalúan propuestas de financiación. En una
+corrida de tesis decilo y no los despaches.

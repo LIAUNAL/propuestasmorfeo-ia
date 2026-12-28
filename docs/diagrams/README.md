@@ -1,29 +1,35 @@
-# Diagrama de Arquitectura y Flujo de Morfeo IA
+# Diagramas de flujo de Morfeo IA
 
-`morfeo-pipeline-flow.html` es el diagrama canónico e interactivo de arquitectura del ecosistema **Morfeo IA**: documenta los 11 subagentes especializados, las 13 fases metodológicas, las 8 compuertas de revisión (*gates* G0.5–G7), los comandos del CLI, el tablero de seguimiento (*Command Center UI*), el bucle determinista de TikZ y la capa de grafos de conocimiento.
+La pestaña «Flujo general» del tablero muestra uno de estos dos diagramas según el flujo del proyecto. Ambos son HTML autónomos y navegables; al pulsar una caja se lee su propósito en dos líneas.
 
-| Archivo | Descripción |
+| Archivo | Flujo | Contenido |
+|---|---|---|
+| [`morfeo-pipeline-flow.html`](./morfeo-pipeline-flow.html) | `base` y `sgr` | Fases 0 a 7, compuertas G0.5 a G7, compuertas propias del SGR, comandos asesores, tablero y grafos |
+| [`morfeo-tesis-flow.html`](./morfeo-tesis-flow.html) | `tesis` | Fases T0 a T10, compuertas GT1 a GT12 y las modalidades propuesta y final |
+
+| Fuente | Función |
 |---|---|
-| [`morfeo-pipeline-flow.html`](./morfeo-pipeline-flow.html) | Artefacto HTML autónomo (*standalone*), navegable, sin dependencias de red |
-| [`morfeo-pipeline-flow.png`](./morfeo-pipeline-flow.png) | Render gráfico PNG a alta resolución para visualización directa |
-| [`morfeo-flow.build.mjs`](./morfeo-flow.build.mjs) | Código fuente generador en Node.js |
-| `candidate.json` | Especificación JSON intermedia validada contra el esquema de Archify |
+| [`flow-kit.mjs`](./flow-kit.mjs) | Piezas comunes: nodos, enlaces, citas al código y render |
+| [`morfeo-flow.build.mjs`](./morfeo-flow.build.mjs) y `candidate.json` | Diagrama general y su especificación |
+| [`tesis-flow.build.mjs`](./tesis-flow.build.mjs) y `tesis-candidate.json` | Diagrama de la tesis y su especificación |
+| [`morfeo-pipeline-flow.png`](./morfeo-pipeline-flow.png) | Captura del diagrama general para el README |
 
 ## Regeneración
 
 Requisitos: Node.js y la skill Archify (`~/.claude/skills/archify`).
 
 ```bash
-# 1. Generar la especificación candidate.json
-node docs/diagrams/morfeo-flow.build.mjs docs/diagrams/candidate.json
-
-# 2. Renderizar el artefacto interactivo con Archify
-node ~/.claude/skills/archify/bin/archify.mjs render architecture \
-  docs/diagrams/candidate.json docs/diagrams/morfeo-pipeline-flow.html \
-  --repo-root .
-
-# 3. Auditar cumplimiento de estándares visuales y métricas
-node ~/.claude/skills/archify/bin/archify.mjs check docs/diagrams/morfeo-pipeline-flow.html
+node docs/diagrams/morfeo-flow.build.mjs
+node docs/diagrams/tesis-flow.build.mjs
 ```
 
-La auditoría mecánica verifica legibilidad de texto a 1440px, ausencia de colisiones en flechas, ortogonalidad de rutas y distancias mínimas entre etiquetas y nodos.
+Cada comando escribe la especificación, dibuja el HTML y lo copia a `src/morfeo/dashboard/static/`, desde donde lo sirve el tablero. Las líneas de código citadas se buscan en el commit `REVISION` de `flow-kit.mjs`; conviene moverlo a un commit ya publicado cuando cambien las fuentes.
+
+Para auditar un diagrama con las compuertas de Archify, incluida la del navegador:
+
+```bash
+node ~/.claude/skills/archify/bin/archify.mjs finalize architecture \
+  docs/diagrams/tesis-candidate.json /tmp/tesis.html --repo-root . --quality showcase --json
+```
+
+Si Archify no encuentra el navegador, `ARCHIFY_CHROME` indica la ruta de Chrome. `tests/test_flow_diagrams.py` comprueba que cada compuerta del tablero esté en su diagrama y que la copia del tablero sea la publicada.

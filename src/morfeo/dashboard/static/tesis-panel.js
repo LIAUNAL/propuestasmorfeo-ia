@@ -15,6 +15,9 @@
  * Public surface (window.TesisPanel):
  *   mount(root, { interval, fetch }) -> { refresh(), start(), stop(), data }
  *   render(data) -> HTML (pure)
+ *   structure(stem, guide, options) -> { code, title, body, connections } of one
+ *     section, from GET /api/guide/tesis; `null` when the guide has no block
+ *   markdown(text) -> HTML of a guide block, escaped (pure)
  */
 (function () {
   'use strict';
@@ -124,6 +127,85 @@
       + panel(tr('findings'), findings(found), tr('counts', { errors: count('error'), warnings: count('warning') }));
   }
 
+  // How the sections feed each other (guiaTesis_Agente.md and the checks of
+  // scripts/tesis.py): [from, to, text key, modality when it only holds in one].
+  const LINKS = [
+    ['52_problem_statement', '53_state_of_the_art', 'problemSoa'],
+    ['52_problem_statement', '55_objectives', 'problemObjectives'],
+    ['52_problem_statement', '51_motivation', 'problemMotivation'],
+    ['52_problem_statement', '64_conclusions', 'questionConclusions', 'final'],
+    ['53_state_of_the_art', '51_motivation', 'soaMotivation'],
+    ['53_state_of_the_art', '54_hypotheses', 'soaHypotheses'],
+    ['54_hypotheses', '56_contributions', 'hypothesesContributions'],
+    ['54_hypotheses', '64_conclusions', 'hypothesesConclusions', 'final'],
+    ['55_objectives', '56_contributions', 'objectivesContributions'],
+    ['55_objectives', '60_methodology', 'objectivesMethodology', 'propuesta'],
+    ['55_objectives', '61_expected_results', 'objectivesResults', 'propuesta'],
+    ['55_objectives', '70_chapter', 'objectivesChapters', 'final'],
+    ['57_data', '60_methodology', 'dataMethodology', 'propuesta'],
+    ['57_data', '70_chapter', 'dataChapters', 'final'],
+    ['58_foundations', '60_methodology', 'foundationsMethodology', 'propuesta'],
+    ['58_foundations', '70_chapter', 'foundationsChapters', 'final'],
+    ['58_foundations', '65_symbols', 'foundationsSymbols'],
+    ['59_computing', '70_chapter', 'computingChapters', 'final'],
+    ['60_methodology', '62_schedule', 'methodologySchedule', 'propuesta'],
+    ['61_expected_results', '50_abstract', 'resultsAbstract', 'propuesta'],
+    ['70_chapter', '53_state_of_the_art', 'chaptersSoa', 'final'],
+    ['70_chapter', '63_academic_products', 'chaptersProducts', 'final'],
+    ['70_chapter', '64_conclusions', 'chaptersConclusions', 'final'],
+    ['64_conclusions', '50_abstract', 'conclusionsAbstract', 'final'],
+    ['50_abstract', '48_resumen', 'abstractResumen'],
+  ];
+
+  function structure(stem, guide, options) {
+    const opts = options || {};
+    const sections = (guide && guide.sections) || {};
+    const titles = opts.titles || {};
+    // Every paper chapter (70_ to 79_) follows the same block.
+    const key = /^7\d_chapter$/.test(stem) ? '70_chapter' : stem;
+    const block = sections[key];
+    if (!block) return null;
+    const node = (id, rel) => {
+      const target = sections[id] || {};
+      return { id, code: target.code || '§', title: target.title || titles[id] || id, rel: tr(`link.${rel}`) };
+    };
+    const live = LINKS.filter(([, , , modality]) => !modality || modality === (opts.modalidad || 'propuesta'));
+    return {
+      code: block.code, title: block.title || titles[stem] || stem, body: block.body,
+      connections: {
+        inputs: live.filter((l) => l[1] === key).map((l) => node(l[0], l[2])),
+        outputs: live.filter((l) => l[0] === key).map((l) => node(l[1], l[2])),
+      },
+    };
+  }
+
+  // The Markdown the guide uses: paragraphs, "- " and "1. " lists whose items
+  // continue on the next lines, **bold** and `code`.
+  function markdown(text) {
+    const inline = (v) => esc(v).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+    const blocks = [];
+    let open = null;
+    String(text || '').split('\n').forEach((line) => {
+      const item = /^(-|\d+\.) +(.*)$/.exec(line);
+      if (item) {
+        const tag = item[1] === '-' ? 'ul' : 'ol';
+        const last = blocks[blocks.length - 1];
+        if (last && last.tag === tag) last.items.push(item[2]);
+        else blocks.push({ tag, items: [item[2]] });
+        open = blocks[blocks.length - 1];
+      } else if (!line.trim()) {
+        open = null;
+      } else if (open) {
+        open.items[open.items.length - 1] += ` ${line.trim()}`;
+      } else {
+        open = { tag: 'p', items: [line.trim()] };
+        blocks.push(open);
+      }
+    });
+    return blocks.map((b) => (b.tag === 'p' ? `<p>${inline(b.items[0])}</p>`
+      : `<${b.tag}>${b.items.map((v) => `<li>${inline(v)}</li>`).join('')}</${b.tag}>`)).join('');
+  }
+
   function mount(root, options) {
     const opts = options || {};
     const doFetch = opts.fetch || ((...args) => window.fetch(...args));
@@ -172,5 +254,5 @@
     return controller;
   }
 
-  window.TesisPanel = { mount, render };
+  window.TesisPanel = { mount, render, structure, markdown };
 })();

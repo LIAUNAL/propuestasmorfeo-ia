@@ -302,6 +302,56 @@ class TestPdfAnnotator(unittest.TestCase):
         self.assertIn("89.4%", result)
         self.assertIn("F1-score", result)
 
+    def test_humanize_keeps_numeric_ranges(self):
+        """`2010--2020` is a range, not a parenthetical dash."""
+        self.assertIn("2010--2020", _humanize_text_span("El periodo 2010--2020 fue estable."))
+        self.assertIn("2010–2020", _humanize_text_span("El periodo 2010–2020 fue estable."))
+        self.assertEqual(_humanize_text_span("El modelo -- ya validado -- funciona."),
+                         "El modelo, ya validado, funciona.")
+
+    def _english_run(self, tmpdir: str, name: str, text: str) -> tuple[Path, Path]:
+        project = Path(tmpdir)
+        (project / ".morfeo").mkdir()
+        (project / ".morfeo" / "config.json").write_text('{"flujo": "tesis"}', encoding="utf-8")
+        run_dir = project / "proposals" / "2026-12-tesis"
+        sec = run_dir / "redaccion" / "sections" / name
+        sec.parent.mkdir(parents=True)
+        sec.write_text(text, encoding="utf-8")
+        return run_dir, sec
+
+    def test_humanize_follows_the_language_of_the_manuscript(self):
+        text = ("It is worth noting that the the sensors, e.g. the camera, fail in order to save power "
+                "— a known issue \\citep{a2020} over 2010--2020.")
+        with tempfile.TemporaryDirectory() as tmpdir:
+            run_dir, sec = self._english_run(tmpdir, "52_problem_statement.tex", text + "\n")
+            res = apply_pdf_annotations(run_dir, [{"id": "h", "type": "humanize", "text": text, "page": 1}])
+            self.assertTrue(res["ok"])
+            self.assertEqual(sec.read_text(encoding="utf-8").strip(),
+                             "The sensors, e.g. the camera, fail to save power, a known issue "
+                             "\\citep{a2020} over 2010--2020.")
+        spanish = "Cabe resaltar que los sensores fallan con el fin de ahorrar energía."
+        with tempfile.TemporaryDirectory() as tmpdir:
+            run_dir, sec = self._english_run(tmpdir, "48_resumen.tex", spanish + "\n")
+            apply_pdf_annotations(run_dir, [{"id": "h", "type": "humanize", "text": spanish, "page": 1}])
+            self.assertEqual(sec.read_text(encoding="utf-8").strip(), "Los sensores fallan para ahorrar energía.")
+
+    def test_a_comment_never_writes_spanish_prose_in_an_english_manuscript(self):
+        """The built-in answers to «agrega una oración…» are Spanish sentences: in
+        an English manuscript the instruction waits for the writing agent."""
+        text = "The sensors fail in the field."
+        with tempfile.TemporaryDirectory() as tmpdir:
+            run_dir, sec = self._english_run(tmpdir, "51_motivation.tex", text + "\n")
+            note = {"id": "c", "type": "comment", "text": text, "page": 1,
+                    "comment": "agrega una oración que dé contexto antes de este texto"}
+            for _ in range(2):  # the second run meets the queued instruction
+                res = apply_pdf_annotations(run_dir, [note], process_pending=True)
+                self.assertEqual(sec.read_text(encoding="utf-8"), text + "\n")
+            self.assertEqual(res["summary"]["comments_applied"], 0)
+            self.assertIn("- [ ]", self._pendientes(run_dir).read_text(encoding="utf-8"))
+            literal = {**note, "id": "d", "comment": "cambiar por The cameras fail in the field."}
+            apply_pdf_annotations(run_dir, [literal])
+            self.assertEqual(sec.read_text(encoding="utf-8").strip(), "The cameras fail in the field.")
+
     def test_apply_pdf_annotations_mock_workspace(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             run_dir = Path(tmpdir) / "run_01"

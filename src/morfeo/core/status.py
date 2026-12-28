@@ -204,7 +204,7 @@ def parse_run_metadata(run_dir: Path) -> dict[str, Any]:
     datos = run_dir / "redaccion" / "datos_proyecto.tex"
     if not meta["title"] and datos.is_file():
         m = _TITLE_MACRO.search(datos.read_text(encoding="utf-8", errors="replace"))
-        if m and not m.group(1).strip().startswith("[Por definir"):
+        if m and not m.group(1).strip().startswith(("[Por definir", "[To be defined")):
             meta["title"] = m.group(1).strip()
     if not meta["title"]:
         meta["title"] = meta["idea"]

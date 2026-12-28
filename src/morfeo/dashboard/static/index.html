@@ -1019,7 +1019,7 @@
     .pdf-main-column > .exp-fold { margin-bottom: 0; }
     .preview-judge .panel { margin-bottom: 0.75rem; }
     .preview-judge .judge-intro { margin-bottom: 0.75rem; }
-    .preview-judge [hidden] { display: none !important; }
+    .preview-judge [hidden], .preview-judge[hidden], #btnPresentacion[hidden] { display: none !important; }
     .style-drawer {
       position: fixed; top: 0; right: 0; bottom: 0; z-index: 190;
       width: min(460px, 100vw); display: flex; flex-direction: column;
@@ -1422,6 +1422,13 @@
     /* =========================================================
        FLUJO GENERAL: ETAPAS ILUMINADAS VS SIN LUZ
        ========================================================= */
+    .ts-guide { margin-top: 1rem; font-size: 0.86rem; line-height: 1.55; }
+    .ts-guide h4, .ts-guide summary { margin: 0 0 0.4rem; font-size: 0.88rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--accent); }
+    .ts-guide summary { cursor: pointer; }
+    .ts-guide .ts-muted { color: var(--text-muted); font-size: 0.8rem; }
+    .ts-guide p { margin: 0 0 0.6rem; }
+    .ts-guide ul, .ts-guide ol { margin: 0 0 0.6rem; padding-left: 1.3rem; }
+    .ts-guide li { margin-bottom: 0.35rem; }
     .flujo-general-card {
       background: linear-gradient(180deg, var(--surface) 0%, rgba(17, 24, 39, 0.98) 100%);
       border: 1px solid var(--border);
@@ -3094,7 +3101,7 @@
   <div class="meta-strip">
     <div class="meta-strip__left">
       <div class="meta-strip__item">
-        <span data-i18n-html="page.proposal"><strong>Propuesta:</strong></span>
+        <span id="runTitleLabel" data-i18n-html="page.proposal"><strong>Propuesta:</strong></span>
         <span id="metaProposalTitle" data-i18n="page.loading">Cargando...</span>
       </div>
     </div>
@@ -3849,11 +3856,11 @@
                   <small>Eliminar fragmento en fuentes LaTeX</small>
                 </span>
               </button>
-              <button class="btn--tool btn--humanize" id="btnHumanize" onclick="triggerHumanize()" title="Humanizar el texto seleccionado con la skill estilo-natural-es" data-i18n-attr="title:page.humanizeSelectedTextWithEstilo">
+              <button class="btn--tool btn--humanize" id="btnHumanize" onclick="triggerHumanize()" title="Humanizar el texto seleccionado con la skill estilo-natural" data-i18n-attr="title:page.humanizeSelectedTextWithEstilo">
                 <span class="tool-icon">✨</span>
                 <span class="tool-text" data-i18n-html="page.humanizeWordingRewriteWithEstilo">
                   <strong>Humanizar la redacción</strong>
-                  <small>Reescribir con skill estilo-natural-es</small>
+                  <small>Reescribir con skill estilo-natural</small>
                 </span>
               </button>
               <button class="btn--tool btn--replace" id="btnReplace" onclick="triggerReplace()" title="Reemplazar texto seleccionado por otro texto literal o borrarlo" data-i18n-attr="title:page.replaceSelectedTextWithOther">
@@ -3918,10 +3925,10 @@
 
           <!-- 5. Botón de Ejecutar Cambios (Exigido) -->
           <div class="control-panel__footer">
-            <button class="btn btn--primary btn--execute" id="btnExecuteChanges" style="width: 100%; justify-content: center; padding: 0.75rem; font-size: 0.88rem;" onclick="confirmAndExecuteChanges()" title="Ejecutar cambios en LaTeX, aplicar estilo-natural-es y recompilar PDF" data-i18n-attr="title:page.runChangesLatexApplyEstilo">
+            <button class="btn btn--primary btn--execute" id="btnExecuteChanges" style="width: 100%; justify-content: center; padding: 0.75rem; font-size: 0.88rem;" onclick="confirmAndExecuteChanges()" title="Ejecutar cambios en LaTeX, aplicar estilo-natural y recompilar PDF" data-i18n-attr="title:page.runChangesLatexApplyEstilo">
               <span><span data-i18n="page.runChanges">🚀 Ejecutar Cambios (</span><span id="sidebarBtnCount">0</span>)</span>
             </button>
-            <p class="execute-hint" data-i18n-html="page.replacesStrikesLatexAppliesEstilo">Reemplaza y tacha en LaTeX, aplica <code>estilo-natural-es</code>, registra los comentarios para el redactor y recompila <code>main.pdf</code>.</p>
+            <p class="execute-hint" data-i18n-html="page.replacesStrikesLatexAppliesEstilo">Reemplaza y tacha en LaTeX, aplica <code>estilo-natural</code>, registra los comentarios para el redactor y recompila <code>main.pdf</code>.</p>
           </div>
 
           <!-- 6. Historial de Última Ejecución -->
@@ -3939,7 +3946,7 @@
     <div id="pane-artifacts" class="tab-pane">
       <div class="panel">
         <div class="panel__header">
-          <div class="panel__title" data-i18n="page.proposalArtifactExplorer">Explorador de Artefactos de la Propuesta</div>
+          <div class="panel__title" id="artifactsTitle" data-i18n="page.proposalArtifactExplorer">Explorador de Artefactos de la Propuesta</div>
           <span class="panel__meta" data-i18n="page.markdownDocumentsGeneratedDuringDrafting">Documentos Markdown generados durante el ciclo de formulación</span>
         </div>
         <div class="split-layout">
@@ -4114,7 +4121,7 @@
         </div>
 
         <div style="background: rgba(56, 189, 248, 0.08); border-left: 3px solid var(--accent); padding: 0.65rem 0.85rem; border-radius: 4px; font-size: 0.8rem; color: var(--text-muted);" data-i18n-html="page.iStruckTextWillBe">
-          ℹ️ Los textos tachados serán eliminados de las secciones LaTeX correspondientes. Los comentarios se insertarán como anotaciones de revisión y los textos marcados se humanizarán aplicando la skill <code>estilo-natural-es</code>. Finalmente, se ejecutará la recompilación a PDF.
+          ℹ️ Los textos tachados serán eliminados de las secciones LaTeX correspondientes. Los comentarios se insertarán como anotaciones de revisión y los textos marcados se humanizarán aplicando la skill <code>estilo-natural</code>. Finalmente, se ejecutará la recompilación a PDF.
         </div>
 
         <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.5rem;">
@@ -5367,6 +5374,24 @@
       return !!(currentStatus && currentStatus.flujo === 'tesis');
     }
 
+    // Outside the tabs, a thesis has no funding judge nor the five-slide funding
+    // deck, and the labels that say «propuesta» name the thesis.
+    function syncProposalPieces(tesis) {
+      const fold = document.getElementById('previewJudgeFold');
+      [fold && (fold.closest('details.exp-fold') || fold), document.getElementById('btnPresentacion')]
+        .forEach(el => { if (el) el.hidden = tesis; });
+      const label = document.getElementById('runTitleLabel');
+      if (label) {
+        label.dataset.i18nHtml = tesis ? 'page.thesisLabel' : 'page.proposal';
+        label.innerHTML = t(label.dataset.i18nHtml);
+      }
+      const artifacts = document.getElementById('artifactsTitle');
+      if (artifacts) {
+        artifacts.dataset.i18n = tesis ? 'page.thesisArtifactExplorer' : 'page.proposalArtifactExplorer';
+        artifacts.textContent = t(artifacts.dataset.i18n);
+      }
+    }
+
     function syncTesisTab() {
       const nav = document.querySelector('.tabs-nav');
       if (!nav) return;
@@ -5374,6 +5399,7 @@
       const by = (tab) => Array.from(nav.querySelectorAll('.tab-nav__btn'))
         .find(b => (b.getAttribute('onclick') || '').includes(`'${tab}'`));
       PROPOSAL_TABS.forEach(tab => { const b = by(tab); if (b) b.hidden = tesis; });
+      syncProposalPieces(tesis);
       let btn = document.getElementById('tesisTabBtn');
       if (!tesis) {
         if (btn) btn.remove();
@@ -5880,6 +5906,7 @@
     // polls every 5 s only while the preview is active and the fold stays open.
     const JUDGE_FOLD = 'juez-final';
     function judgeFoldOpen() {
+      if (isTesisFlujo()) return false;
       const wrapped = document.querySelector(`details.exp-fold[data-fold-name="${JUDGE_FOLD}"]`);
       return wrapped ? wrapped.open : true;
     }
@@ -11501,9 +11528,50 @@
       });
     }
 
+    function showSectionStructure(code, title, html) {
+      const badge = document.getElementById('secModalBadge');
+      const heading = document.getElementById('secModalTitle');
+      const body = document.getElementById('secModalBody');
+      const modal = document.getElementById('sectionStructureModal');
+      if (badge) badge.textContent = code || '§';
+      if (heading) heading.textContent = `${code || '§'}: ${title}`;
+      if (body) body.innerHTML = html;
+      if (modal) {
+        modal.classList.add('active');
+        modal.style.display = 'flex';
+      }
+    }
+
+    // Thesis flow: the block of guiaTesis_Agente.md for that file, the same one
+    // the writing agent receives, with its links (tesis-panel.js).
+    async function openTesisStructure(stem) {
+      let guide = null;
+      try {
+        const res = await fetch('/api/guide/tesis');
+        guide = res.ok ? await res.json() : null;
+      } catch (err) { /* the modal says it below */ }
+      const titles = Object.fromEntries(((currentStatus && currentStatus.sections) || []).map(s => [s.id, s.title]));
+      const data = guide && window.TesisPanel
+        && window.TesisPanel.structure(stem, guide, { modalidad: currentStatus && currentStatus.modalidad, titles });
+      if (!data) {
+        const reason = guide && window.TesisPanel ? t('panel.tesisPanel.noBlock') : t('panel.tesisPanel.guideError');
+        showSectionStructure('§', titles[stem] ? `${titles[stem]} (${stem})` : stem, `<div class="annots-empty"><p>${reason}</p></div>`);
+        return;
+      }
+      showSectionStructure(data.code, data.title, `
+        ${renderSectionMiniGraph(data)}
+        <div class="sec-structure-block ts-guide" data-tesis-section="${escapeHtml(stem)}">
+          <h4>📝 ${t('panel.tesisPanel.writing')}</h4>
+          <p class="ts-muted">${t('panel.tesisPanel.source', { code: escapeHtml(data.code) })}</p>
+          ${window.TesisPanel.markdown(data.body)}
+        </div>
+        ${guide.general ? `<details class="sec-structure-block ts-guide"><summary>⚖️ ${t('panel.tesisPanel.directives')}</summary>${window.TesisPanel.markdown(guide.general)}</details>` : ''}`);
+    }
+
     function openSectionStructure(secId) {
       if (!secId) return;
       const cleanId = String(secId).trim().toLowerCase().replace('§', '');
+      if (isTesisFlujo()) return openTesisStructure(cleanId);
       let key = Object.keys(SECTIONS_STRUCTURE_DATA).find(k => k === cleanId || k.startsWith(cleanId) || cleanId.startsWith(k));
       if (!key) {
         const num = cleanId.split('_')[0].padStart(2, '0');
@@ -11521,20 +11589,13 @@
         const chapter = tdrChapters.find(c => (c.archivos || []).some(item => item.nombre === cleanId));
         base = { code: chapter ? t('openSectionStructure.ch', { numero: chapter.numero }) : 'TDR', title: (chapter && chapter.titulo) || cleanId, principle: t('openSectionStructure.chapterRequiredByCallTerms'), connections: { inputs: [], outputs: [] }, paragraphs: [], rules: { allowed: [], forbidden: [] } };
       }
-      base = base || SECTIONS_STRUCTURE_DATA["03_descripcion_problema"];
-      const data = sgr && base && base.sgr ? { ...base, ...base.sgr } : base;
-      if (!data) return;
-
-      const modal = document.getElementById('sectionStructureModal');
-      const badgeEl = document.getElementById('secModalBadge');
-      const titleEl = document.getElementById('secModalTitle');
-      const bodyEl = document.getElementById('secModalBody');
-
-      if (badgeEl) badgeEl.textContent = data.code || '§';
-      if (titleEl) titleEl.textContent = `${data.code}: ${data.title}`;
-
-      if (bodyEl) {
-        bodyEl.innerHTML = `
+      if (!base) {
+        // Never the structure of another section in its place.
+        showSectionStructure('§', cleanId, `<div class="annots-empty"><p>${t('openSectionStructure.noStructure')}</p></div>`);
+        return;
+      }
+      const data = sgr && base.sgr ? { ...base, ...base.sgr } : base;
+      showSectionStructure(data.code, data.title, `
           <!-- 1. Principio Básico -->
           <div class="sec-structure-block" style="margin-bottom: 1rem;">
             <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
@@ -11555,14 +11616,8 @@
 
           <!-- 5. Reglas explícitas de la guía SGR (solo flujo SGR) -->
           <div id="secModalSgr"></div>
-        `;
-        if (sgr && sgrKey) fillSgrRules(sgrKey);
-      }
-
-      if (modal) {
-        modal.classList.add('active');
-        modal.style.display = 'flex';
-      }
+        `);
+      if (sgr && sgrKey) fillSgrRules(sgrKey);
     }
 
     function closeSectionStructureModal(e) {

@@ -9,7 +9,7 @@
       "url": "https://github.com/LIAUNAL/propuestasmorfeo-ia",
       "provider": "github",
       "link_mode": "web",
-      "revision": "74ab9344f9c74b1f8f19a8cc699aad7217d9c064"
+      "revision": "893d8672506a9bff21a59b029b0f507635c4a05c"
     },
     "legend": {
       "mode": "auto",
@@ -30,7 +30,7 @@
           "label": "Artefacto en Disco"
         },
         "external": {
-          "label": "Skill / Servicio MCP"
+          "label": "Skill / Servicio Externo"
         }
       }
     }
@@ -50,6 +50,7 @@
   "components": [
     {
       "id": "cliInit",
+      "col": 0,
       "type": "frontend",
       "label": "morfeo init",
       "sublabel": "workspace por corrida",
@@ -61,7 +62,6 @@
         }
       ],
       "row": 0,
-      "col": 0,
       "size": [
         186,
         58
@@ -69,9 +69,10 @@
     },
     {
       "id": "kitBundle",
+      "col": 1,
       "type": "database",
       "label": "morfeo._kit",
-      "sublabel": "67 activos base",
+      "sublabel": "agentes, skills y guías",
       "sources": [
         {
           "path": "src/morfeo/kit.py",
@@ -80,7 +81,6 @@
         }
       ],
       "row": 0,
-      "col": 1,
       "size": [
         186,
         58
@@ -88,18 +88,18 @@
     },
     {
       "id": "runRoot",
+      "col": 2,
       "type": "database",
       "label": "proposals/<run-id>/",
       "sublabel": "4 carpetas estructuradas",
       "sources": [
         {
           "path": "AGENTS.md",
-          "line": 60,
-          "end_line": 95
+          "line": 163,
+          "end_line": 192
         }
       ],
       "row": 0,
-      "col": 2,
       "size": [
         186,
         58
@@ -107,9 +107,10 @@
     },
     {
       "id": "cliStat",
+      "col": 3,
       "type": "messagebus",
       "label": "morfeo status",
-      "sublabel": "auditoria y estado",
+      "sublabel": "auditoría y estado",
       "sources": [
         {
           "path": "src/morfeo/core/status.py",
@@ -118,7 +119,6 @@
         }
       ],
       "row": 0,
-      "col": 3,
       "size": [
         186,
         58
@@ -126,6 +126,7 @@
     },
     {
       "id": "cliComp",
+      "col": 4,
       "type": "messagebus",
       "label": "morfeo compile",
       "sublabel": "compilador build.sh",
@@ -137,7 +138,6 @@
         }
       ],
       "row": 0,
-      "col": 4,
       "size": [
         186,
         58
@@ -145,18 +145,18 @@
     },
     {
       "id": "cmdAnalizar",
+      "col": 0,
       "type": "frontend",
       "label": "/propuesta-analizar",
       "sublabel": "intake y checklist",
       "sources": [
         {
-          "path": ".claude/commands/propuesta.md",
+          "path": ".claude/commands/propuesta-analizar.md",
           "line": 1,
           "end_line": 40
         }
       ],
       "row": 1,
-      "col": 0,
       "size": [
         186,
         58
@@ -164,6 +164,7 @@
     },
     {
       "id": "insumosObs",
+      "col": 1,
       "type": "backend",
       "label": "insumos-observador",
       "sublabel": "ingesta de documentos",
@@ -171,11 +172,10 @@
         {
           "path": ".claude/agents/insumos-observador.md",
           "line": 1,
-          "end_line": 472
+          "end_line": 572
         }
       ],
       "row": 1,
-      "col": 1,
       "size": [
         186,
         58
@@ -183,18 +183,18 @@
     },
     {
       "id": "insumosMd",
+      "col": 2,
       "type": "database",
       "label": "insumos.md",
       "sublabel": "corpus estructurado",
       "sources": [
         {
           "path": "AGENTS.md",
-          "line": 35,
-          "end_line": 55
+          "line": 103,
+          "end_line": 114
         }
       ],
       "row": 1,
-      "col": 2,
       "size": [
         186,
         58
@@ -202,18 +202,75 @@
     },
     {
       "id": "gate05",
+      "col": 3,
       "type": "security",
       "label": "GATE G0.5 (TDR)",
       "sublabel": "tabla TDR aprobada",
       "sources": [
         {
-          "path": ".claude/commands/propuesta.md",
-          "line": 100,
-          "end_line": 130
+          "path": ".claude/commands/_propuesta-fases-0.md",
+          "line": 101,
+          "end_line": 114
         }
       ],
       "row": 1,
-      "col": 3,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "bibScope",
+      "col": 0,
+      "type": "backend",
+      "label": "bibliografo-propuesta",
+      "sublabel": "cinco papers de encuadre",
+      "sources": [
+        {
+          "path": ".claude/agents/bibliografo-propuesta.md",
+          "line": 1,
+          "end_line": 584
+        }
+      ],
+      "row": 2,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "invScope",
+      "col": 1,
+      "type": "backend",
+      "label": "investigador (F1a)",
+      "sublabel": "tres subproblemas",
+      "sources": [
+        {
+          "path": ".claude/agents/investigador.md",
+          "line": 1,
+          "end_line": 609
+        }
+      ],
+      "row": 2,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate1a",
+      "col": 2,
+      "type": "security",
+      "label": "GATE G1a",
+      "sublabel": "alcance y subproblemas",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-1.md",
+          "line": 10,
+          "end_line": 23
+        }
+      ],
+      "row": 2,
       "size": [
         186,
         58
@@ -221,6 +278,7 @@
     },
     {
       "id": "invProb",
+      "col": 0,
       "type": "backend",
       "label": "investigador (F1b)",
       "sublabel": "árboles MGA",
@@ -228,11 +286,10 @@
         {
           "path": ".claude/agents/investigador.md",
           "line": 1,
-          "end_line": 479
+          "end_line": 609
         }
       ],
-      "row": 2,
-      "col": 0,
+      "row": 3,
       "size": [
         186,
         58
@@ -240,6 +297,7 @@
     },
     {
       "id": "tikzTree",
+      "col": 1,
       "type": "backend",
       "label": "disenador-tikz",
       "sublabel": "spec arbol_problemas",
@@ -247,11 +305,10 @@
         {
           "path": ".claude/agents/disenador-tikz.md",
           "line": 1,
-          "end_line": 148
+          "end_line": 182
         }
       ],
-      "row": 2,
-      "col": 1,
+      "row": 3,
       "size": [
         186,
         58
@@ -259,9 +316,10 @@
     },
     {
       "id": "figEngine",
+      "col": 2,
       "type": "messagebus",
       "label": "figura.py",
-      "sublabel": "render y auditoria",
+      "sublabel": "render y auditoría",
       "sources": [
         {
           "path": "plantilla/scripts/figura.py",
@@ -269,8 +327,7 @@
           "end_line": 50
         }
       ],
-      "row": 2,
-      "col": 2,
+      "row": 3,
       "size": [
         186,
         58
@@ -278,6 +335,7 @@
     },
     {
       "id": "revFig",
+      "col": 3,
       "type": "backend",
       "label": "revisor-figuras",
       "sublabel": "criterios visuales PNG",
@@ -288,8 +346,7 @@
           "end_line": 113
         }
       ],
-      "row": 2,
-      "col": 3,
+      "row": 3,
       "size": [
         186,
         58
@@ -297,18 +354,56 @@
     },
     {
       "id": "gate1b",
+      "col": 4,
       "type": "security",
       "label": "GATE G1b",
-      "sublabel": "aprobacion arboles",
+      "sublabel": "aprobación árboles",
       "sources": [
         {
-          "path": ".claude/commands/propuesta.md",
-          "line": 836,
-          "end_line": 870
+          "path": ".claude/commands/_propuesta-fases-1.md",
+          "line": 271,
+          "end_line": 284
         }
       ],
-      "row": 2,
-      "col": 4,
+      "row": 3,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "bibCorpus",
+      "col": 0,
+      "type": "backend",
+      "label": "bibliografo-propuesta",
+      "sublabel": "corpus y constelación",
+      "sources": [
+        {
+          "path": ".claude/agents/bibliografo-propuesta.md",
+          "line": 1,
+          "end_line": 584
+        }
+      ],
+      "row": 4,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate1c",
+      "col": 1,
+      "type": "security",
+      "label": "GATE G1c",
+      "sublabel": "cobertura del corpus",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-1.md",
+          "line": 379,
+          "end_line": 392
+        }
+      ],
+      "row": 4,
       "size": [
         186,
         58
@@ -316,6 +411,7 @@
     },
     {
       "id": "mgaRes",
+      "col": 2,
       "type": "backend",
       "label": "investigador (F1)",
       "sublabel": "MGA resumido y §3",
@@ -323,11 +419,10 @@
         {
           "path": ".claude/agents/investigador.md",
           "line": 1,
-          "end_line": 479
+          "end_line": 609
         }
       ],
-      "row": 3,
-      "col": 0,
+      "row": 4,
       "size": [
         186,
         58
@@ -335,18 +430,18 @@
     },
     {
       "id": "gate1",
+      "col": 3,
       "type": "security",
       "label": "GATE G1",
-      "sublabel": "aprobacion MGA y §3",
+      "sublabel": "aprobación MGA y §3",
       "sources": [
         {
-          "path": ".claude/commands/propuesta.md",
-          "line": 990,
-          "end_line": 1040
+          "path": ".claude/commands/_propuesta-fases-1.md",
+          "line": 499,
+          "end_line": 512
         }
       ],
-      "row": 3,
-      "col": 1,
+      "row": 4,
       "size": [
         186,
         58
@@ -354,6 +449,7 @@
     },
     {
       "id": "bibSota",
+      "col": 0,
       "type": "backend",
       "label": "bibliografo-propuesta",
       "sublabel": "§4 SOTA (≥39 refs Q1/Q2)",
@@ -361,11 +457,10 @@
         {
           "path": ".claude/agents/bibliografo-propuesta.md",
           "line": 1,
-          "end_line": 538
+          "end_line": 584
         }
       ],
-      "row": 4,
-      "col": 0,
+      "row": 5,
       "size": [
         186,
         58
@@ -373,18 +468,18 @@
     },
     {
       "id": "invHip",
+      "col": 1,
       "type": "backend",
       "label": "investigador (F2)",
-      "sublabel": "§5 hipotesis",
+      "sublabel": "§5 hipótesis",
       "sources": [
         {
           "path": ".claude/agents/investigador.md",
           "line": 1,
-          "end_line": 479
+          "end_line": 609
         }
       ],
-      "row": 4,
-      "col": 1,
+      "row": 5,
       "size": [
         186,
         58
@@ -392,6 +487,7 @@
     },
     {
       "id": "tikzSota",
+      "col": 2,
       "type": "backend",
       "label": "disenador-tikz (F2)",
       "sublabel": "spec estado_arte",
@@ -399,11 +495,10 @@
         {
           "path": ".claude/agents/disenador-tikz.md",
           "line": 1,
-          "end_line": 148
+          "end_line": 182
         }
       ],
-      "row": 4,
-      "col": 2,
+      "row": 5,
       "size": [
         186,
         58
@@ -411,18 +506,18 @@
     },
     {
       "id": "gate2",
+      "col": 3,
       "type": "security",
       "label": "GATE G2",
-      "sublabel": "aprobacion SOTA",
+      "sublabel": "aprobación SOTA",
       "sources": [
         {
-          "path": ".claude/commands/propuesta.md",
-          "line": 180,
-          "end_line": 210
+          "path": ".claude/commands/_propuesta-fases-2-5.md",
+          "line": 10,
+          "end_line": 23
         }
       ],
-      "row": 4,
-      "col": 3,
+      "row": 5,
       "size": [
         186,
         58
@@ -430,6 +525,7 @@
     },
     {
       "id": "redJust",
+      "col": 0,
       "type": "backend",
       "label": "redactor (F3)",
       "sublabel": "§2 pertinencia TRL 6/7",
@@ -437,11 +533,10 @@
         {
           "path": ".claude/agents/redactor.md",
           "line": 1,
-          "end_line": 281
+          "end_line": 440
         }
       ],
-      "row": 5,
-      "col": 0,
+      "row": 6,
       "size": [
         186,
         58
@@ -449,6 +544,7 @@
     },
     {
       "id": "audJust",
+      "col": 1,
       "type": "backend",
       "label": "grant-flow-auditor",
       "sublabel": "cadencia y voz activa",
@@ -456,11 +552,10 @@
         {
           "path": ".claude/agents/grant-flow-auditor.md",
           "line": 1,
-          "end_line": 86
+          "end_line": 167
         }
       ],
-      "row": 5,
-      "col": 1,
+      "row": 6,
       "size": [
         186,
         58
@@ -468,18 +563,18 @@
     },
     {
       "id": "gate3",
+      "col": 2,
       "type": "security",
       "label": "GATE G3",
-      "sublabel": "aprobacion justificacion",
+      "sublabel": "aprobación justificación",
       "sources": [
         {
-          "path": ".claude/commands/propuesta.md",
-          "line": 215,
-          "end_line": 235
+          "path": ".claude/commands/_propuesta-fases-2-5.md",
+          "line": 50,
+          "end_line": 63
         }
       ],
-      "row": 5,
-      "col": 2,
+      "row": 6,
       "size": [
         186,
         58
@@ -487,18 +582,18 @@
     },
     {
       "id": "invObj",
+      "col": 3,
       "type": "backend",
       "label": "investigador (F4)",
-      "sublabel": "§6 gral y §7 especificos",
+      "sublabel": "§6 gral y §7 específicos",
       "sources": [
         {
           "path": ".claude/agents/investigador.md",
           "line": 1,
-          "end_line": 479
+          "end_line": 609
         }
       ],
-      "row": 5,
-      "col": 3,
+      "row": 6,
       "size": [
         186,
         58
@@ -506,18 +601,18 @@
     },
     {
       "id": "gate4",
+      "col": 4,
       "type": "security",
       "label": "GATE G4",
       "sublabel": "mapeo 1:1 subproblemas",
       "sources": [
         {
-          "path": ".claude/commands/propuesta.md",
-          "line": 240,
-          "end_line": 260
+          "path": ".claude/commands/_propuesta-fases-2-5.md",
+          "line": 72,
+          "end_line": 85
         }
       ],
-      "row": 5,
-      "col": 4,
+      "row": 6,
       "size": [
         186,
         58
@@ -525,6 +620,7 @@
     },
     {
       "id": "invMarco",
+      "col": 0,
       "type": "backend",
       "label": "investigador (F5)",
       "sublabel": "§8 marco conceptual",
@@ -532,11 +628,10 @@
         {
           "path": ".claude/agents/investigador.md",
           "line": 1,
-          "end_line": 479
+          "end_line": 609
         }
       ],
-      "row": 6,
-      "col": 0,
+      "row": 7,
       "size": [
         186,
         58
@@ -544,6 +639,7 @@
     },
     {
       "id": "redEquipo",
+      "col": 1,
       "type": "backend",
       "label": "redactor (F5)",
       "sublabel": "roles derivados de §7",
@@ -551,11 +647,10 @@
         {
           "path": ".claude/agents/redactor.md",
           "line": 1,
-          "end_line": 281
+          "end_line": 440
         }
       ],
-      "row": 6,
-      "col": 1,
+      "row": 7,
       "size": [
         186,
         58
@@ -563,18 +658,18 @@
     },
     {
       "id": "gate5",
+      "col": 2,
       "type": "security",
       "label": "GATE G5",
-      "sublabel": "aprobacion marco y equipo",
+      "sublabel": "aprobación marco y equipo",
       "sources": [
         {
-          "path": ".claude/commands/propuesta.md",
-          "line": 270,
-          "end_line": 290
+          "path": ".claude/commands/_propuesta-fases-2-5.md",
+          "line": 155,
+          "end_line": 168
         }
       ],
-      "row": 6,
-      "col": 2,
+      "row": 7,
       "size": [
         186,
         58
@@ -582,18 +677,18 @@
     },
     {
       "id": "redMet",
+      "col": 0,
       "type": "backend",
       "label": "redactor (F5.5)",
-      "sublabel": "§10 metodologia",
+      "sublabel": "§10 metodología",
       "sources": [
         {
           "path": ".claude/agents/redactor.md",
           "line": 1,
-          "end_line": 281
+          "end_line": 440
         }
       ],
-      "row": 7,
-      "col": 0,
+      "row": 8,
       "size": [
         186,
         58
@@ -601,18 +696,18 @@
     },
     {
       "id": "tikzMet",
+      "col": 1,
       "type": "backend",
       "label": "disenador-tikz (F5.5)",
-      "sublabel": "spec metodologico",
+      "sublabel": "spec metodológico",
       "sources": [
         {
           "path": ".claude/agents/disenador-tikz.md",
           "line": 1,
-          "end_line": 148
+          "end_line": 182
         }
       ],
-      "row": 7,
-      "col": 1,
+      "row": 8,
       "size": [
         186,
         58
@@ -620,6 +715,7 @@
     },
     {
       "id": "audMet",
+      "col": 2,
       "type": "backend",
       "label": "grant-flow-auditor (F5.5)",
       "sublabel": "prosa natural",
@@ -627,11 +723,10 @@
         {
           "path": ".claude/agents/grant-flow-auditor.md",
           "line": 1,
-          "end_line": 86
+          "end_line": 167
         }
       ],
-      "row": 7,
-      "col": 2,
+      "row": 8,
       "size": [
         186,
         58
@@ -639,18 +734,18 @@
     },
     {
       "id": "gate55",
+      "col": 3,
       "type": "security",
       "label": "GATE G5.5",
-      "sublabel": "aprobacion metodologia",
+      "sublabel": "aprobación metodología",
       "sources": [
         {
-          "path": ".claude/commands/propuesta.md",
-          "line": 300,
-          "end_line": 320
+          "path": ".claude/commands/_propuesta-fases-2-5.md",
+          "line": 265,
+          "end_line": 278
         }
       ],
-      "row": 7,
-      "col": 3,
+      "row": 8,
       "size": [
         186,
         58
@@ -658,18 +753,18 @@
     },
     {
       "id": "redRes",
+      "col": 0,
       "type": "backend",
       "label": "redactor (F6)",
-      "sublabel": "§11 resultados y §12 etica",
+      "sublabel": "§11 resultados y §12 ética",
       "sources": [
         {
           "path": ".claude/agents/redactor.md",
           "line": 1,
-          "end_line": 281
+          "end_line": 440
         }
       ],
-      "row": 8,
-      "col": 0,
+      "row": 9,
       "size": [
         186,
         58
@@ -677,6 +772,7 @@
     },
     {
       "id": "presup",
+      "col": 1,
       "type": "backend",
       "label": "presupuestador (F6.4)",
       "sublabel": "§13 presupuesto",
@@ -684,11 +780,10 @@
         {
           "path": ".claude/agents/presupuestador.md",
           "line": 1,
-          "end_line": 138
+          "end_line": 236
         }
       ],
-      "row": 8,
-      "col": 1,
+      "row": 9,
       "size": [
         186,
         58
@@ -696,18 +791,18 @@
     },
     {
       "id": "gate64",
+      "col": 2,
       "type": "security",
       "label": "GATE G6.4",
-      "sublabel": "aritmetica verificada",
+      "sublabel": "aritmética verificada",
       "sources": [
         {
-          "path": ".claude/commands/propuesta.md",
-          "line": 330,
-          "end_line": 350
+          "path": ".claude/commands/_propuesta-fases-6-7.md",
+          "line": 33,
+          "end_line": 46
         }
       ],
-      "row": 8,
-      "col": 2,
+      "row": 9,
       "size": [
         186,
         58
@@ -715,6 +810,7 @@
     },
     {
       "id": "redGantt",
+      "col": 3,
       "type": "backend",
       "label": "redactor (F6.45)",
       "sublabel": "§14 cronograma y §15 entregables",
@@ -722,11 +818,10 @@
         {
           "path": ".claude/agents/redactor.md",
           "line": 1,
-          "end_line": 281
+          "end_line": 440
         }
       ],
-      "row": 8,
-      "col": 3,
+      "row": 9,
       "size": [
         186,
         58
@@ -734,18 +829,56 @@
     },
     {
       "id": "bibBib",
+      "col": 4,
       "type": "backend",
       "label": "bibliografo-propuesta (F6.45)",
-      "sublabel": "§16 bibliografia APA",
+      "sublabel": "§16 bibliografía APA",
       "sources": [
         {
           "path": ".claude/agents/bibliografo-propuesta.md",
           "line": 1,
-          "end_line": 538
+          "end_line": 584
         }
       ],
-      "row": 8,
-      "col": 4,
+      "row": 9,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "redCom",
+      "col": 0,
+      "type": "backend",
+      "label": "redactor (F6.46)",
+      "sublabel": "§17 comunidades y §18",
+      "sources": [
+        {
+          "path": ".claude/agents/redactor.md",
+          "line": 1,
+          "end_line": 440
+        }
+      ],
+      "row": 10,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate646",
+      "col": 1,
+      "type": "security",
+      "label": "GATE G6.46",
+      "sublabel": "apropiación social",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-6-7.md",
+          "line": 206,
+          "end_line": 219
+        }
+      ],
+      "row": 10,
       "size": [
         186,
         58
@@ -753,6 +886,7 @@
     },
     {
       "id": "redFront",
+      "col": 0,
       "type": "backend",
       "label": "redactor (F6.5)",
       "sublabel": "resumen ejecutivo",
@@ -760,11 +894,10 @@
         {
           "path": ".claude/agents/redactor.md",
           "line": 1,
-          "end_line": 281
+          "end_line": 440
         }
       ],
-      "row": 9,
-      "col": 0,
+      "row": 11,
       "size": [
         186,
         58
@@ -772,18 +905,18 @@
     },
     {
       "id": "gate65",
+      "col": 1,
       "type": "security",
       "label": "GATE G6.5",
-      "sublabel": "aprobacion front-matter",
+      "sublabel": "aprobación front-matter",
       "sources": [
         {
-          "path": ".claude/commands/propuesta.md",
-          "line": 370,
-          "end_line": 390
+          "path": ".claude/commands/_propuesta-fases-6-7.md",
+          "line": 284,
+          "end_line": 297
         }
       ],
-      "row": 9,
-      "col": 1,
+      "row": 11,
       "size": [
         186,
         58
@@ -791,18 +924,18 @@
     },
     {
       "id": "revFinal",
+      "col": 2,
       "type": "backend",
       "label": "revisor (Fase 7)",
-      "sublabel": "auditoria integral",
+      "sublabel": "auditoría integral",
       "sources": [
         {
           "path": ".claude/agents/revisor.md",
           "line": 1,
-          "end_line": 224
+          "end_line": 311
         }
       ],
-      "row": 9,
-      "col": 2,
+      "row": 11,
       "size": [
         186,
         58
@@ -810,18 +943,18 @@
     },
     {
       "id": "gate7",
+      "col": 3,
       "type": "security",
       "label": "GATE G7 Final",
-      "sublabel": "aprobacion formal",
+      "sublabel": "aprobación formal",
       "sources": [
         {
-          "path": ".claude/commands/propuesta.md",
-          "line": 400,
-          "end_line": 420
+          "path": ".claude/commands/_propuesta-fases-6-7.md",
+          "line": 388,
+          "end_line": 401
         }
       ],
-      "row": 9,
-      "col": 3,
+      "row": 11,
       "size": [
         186,
         58
@@ -829,6 +962,7 @@
     },
     {
       "id": "coordEns",
+      "col": 4,
       "type": "backend",
       "label": "coordinador-propuesta",
       "sublabel": "ensambla y compila",
@@ -836,11 +970,10 @@
         {
           "path": ".claude/agents/coordinador-propuesta.md",
           "line": 1,
-          "end_line": 222
+          "end_line": 244
         }
       ],
-      "row": 9,
-      "col": 4,
+      "row": 11,
       "size": [
         186,
         58
@@ -848,6 +981,7 @@
     },
     {
       "id": "uiServer",
+      "col": 0,
       "type": "frontend",
       "label": "morfeo ui",
       "sublabel": "tablero de seguimiento",
@@ -858,8 +992,7 @@
           "end_line": 40
         }
       ],
-      "row": 10,
-      "col": 0,
+      "row": 16,
       "size": [
         186,
         58
@@ -867,18 +1000,18 @@
     },
     {
       "id": "cbmMcp",
+      "col": 1,
       "type": "external",
       "label": "codebase-memory MCP",
-      "sublabel": "servidor MCP codegraph",
+      "sublabel": "grafo de papers y vault",
       "sources": [
         {
           "path": "AGENTS.md",
-          "line": 100,
-          "end_line": 125
+          "line": 209,
+          "end_line": 234
         }
       ],
-      "row": 10,
-      "col": 1,
+      "row": 16,
       "size": [
         186,
         58
@@ -886,6 +1019,7 @@
     },
     {
       "id": "graphPapers",
+      "col": 2,
       "type": "database",
       "label": "papers-graph",
       "sublabel": "grafo interactivo SOTA",
@@ -896,8 +1030,7 @@
           "end_line": 40
         }
       ],
-      "row": 10,
-      "col": 2,
+      "row": 16,
       "size": [
         186,
         58
@@ -905,6 +1038,7 @@
     },
     {
       "id": "graphVault",
+      "col": 3,
       "type": "database",
       "label": "vault-graph",
       "sublabel": "grafo espejo obsidian",
@@ -915,8 +1049,7 @@
           "end_line": 40
         }
       ],
-      "row": 10,
-      "col": 3,
+      "row": 16,
       "size": [
         186,
         58
@@ -924,6 +1057,7 @@
     },
     {
       "id": "pdfViewer",
+      "col": 4,
       "type": "database",
       "label": "PDF Previewer",
       "sublabel": "visor PDF en tiempo real",
@@ -934,8 +1068,330 @@
           "end_line": 60
         }
       ],
-      "row": 10,
+      "row": 16,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gCausas",
+      "col": 0,
+      "type": "security",
+      "label": "GCausas",
+      "sublabel": "tras G1a: causas MGA",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-1.md",
+          "line": 233,
+          "end_line": 246
+        }
+      ],
+      "row": 12,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gTerritorio",
+      "col": 1,
+      "type": "security",
+      "label": "GTerritorio",
+      "sublabel": "tras G1b: territorio",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-1.md",
+          "line": 333,
+          "end_line": 346
+        }
+      ],
+      "row": 12,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gCadena",
+      "col": 2,
+      "type": "security",
+      "label": "G4.cv",
+      "sublabel": "tras G4: cadena de valor",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-2-5.md",
+          "line": 110,
+          "end_line": 123
+        }
+      ],
+      "row": 12,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gProductos",
+      "col": 3,
+      "type": "security",
+      "label": "GProductos",
+      "sublabel": "tras G5: productos CTeI",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-2-5.md",
+          "line": 197,
+          "end_line": 210
+        }
+      ],
+      "row": 12,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gComponentes",
       "col": 4,
+      "type": "security",
+      "label": "GComponentes",
+      "sublabel": "tras G5.5: ruta TRL",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-2-5.md",
+          "line": 307,
+          "end_line": 320
+        }
+      ],
+      "row": 12,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate63",
+      "col": 0,
+      "type": "security",
+      "label": "G6.3",
+      "sublabel": "participantes y riesgos",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-6-7.md",
+          "line": 21,
+          "end_line": 34
+        }
+      ],
+      "row": 13,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate647",
+      "col": 1,
+      "type": "security",
+      "label": "G6.47",
+      "sublabel": "anexos MGA de cierre",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-6-7.md",
+          "line": 240,
+          "end_line": 253
+        }
+      ],
+      "row": 13,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gRequisitos",
+      "col": 2,
+      "type": "security",
+      "label": "GRequisitos",
+      "sublabel": "licencias y permisos",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-6-7.md",
+          "line": 311,
+          "end_line": 324
+        }
+      ],
+      "row": 13,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "estiloSgr",
+      "col": 3,
+      "type": "backend",
+      "label": "revisor-estilo-sgr",
+      "sublabel": "voz y léxico MGA",
+      "sources": [
+        {
+          "path": ".claude/agents/revisor-estilo-sgr.md",
+          "line": 1,
+          "end_line": 120
+        }
+      ],
+      "row": 13,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "juezSgr",
+      "col": 4,
+      "type": "backend",
+      "label": "juez-sgr",
+      "sublabel": "puntaje estimado",
+      "sources": [
+        {
+          "path": ".claude/agents/juez-sgr.md",
+          "line": 1,
+          "end_line": 282
+        }
+      ],
+      "row": 13,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "cmdReconstruir",
+      "col": 0,
+      "type": "frontend",
+      "label": "/propuesta-reconstruir",
+      "sublabel": "parte de un borrador",
+      "sources": [
+        {
+          "path": ".claude/commands/propuesta-reconstruir.md",
+          "line": 1,
+          "end_line": 40
+        }
+      ],
+      "row": 14,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "cmdConvocatorias",
+      "col": 1,
+      "type": "frontend",
+      "label": "/propuesta-convocatorias",
+      "sublabel": "financiación afín",
+      "sources": [
+        {
+          "path": ".claude/commands/propuesta-convocatorias.md",
+          "line": 1,
+          "end_line": 40
+        }
+      ],
+      "row": 14,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "cmdNovedad",
+      "col": 2,
+      "type": "frontend",
+      "label": "/propuesta-novedad",
+      "sublabel": "pilares e hipótesis",
+      "sources": [
+        {
+          "path": ".claude/commands/propuesta-novedad.md",
+          "line": 1,
+          "end_line": 40
+        }
+      ],
+      "row": 14,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "juezAvance",
+      "col": 3,
+      "type": "backend",
+      "label": "juez-avance",
+      "sublabel": "puntaje por etapa",
+      "sources": [
+        {
+          "path": ".claude/agents/juez-avance.md",
+          "line": 1,
+          "end_line": 222
+        }
+      ],
+      "row": 14,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "cmdTraducir",
+      "col": 0,
+      "type": "frontend",
+      "label": "/propuesta-traducir",
+      "sublabel": "versión es o en",
+      "sources": [
+        {
+          "path": ".claude/commands/propuesta-traducir.md",
+          "line": 1,
+          "end_line": 40
+        }
+      ],
+      "row": 15,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "cmdPresentacion",
+      "col": 1,
+      "type": "frontend",
+      "label": "/propuesta-presentacion",
+      "sublabel": "sustentación en HTML",
+      "sources": [
+        {
+          "path": ".claude/commands/propuesta-presentacion.md",
+          "line": 1,
+          "end_line": 40
+        }
+      ],
+      "row": 15,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "cmdExportar",
+      "col": 2,
+      "type": "frontend",
+      "label": "/propuesta-exportar",
+      "sublabel": "corrida en .zip o .tar.gz",
+      "sources": [
+        {
+          "path": ".claude/commands/propuesta-exportar.md",
+          "line": 1,
+          "end_line": 31
+        }
+      ],
+      "row": 15,
       "size": [
         186,
         58
@@ -943,6 +1399,7 @@
     },
     {
       "id": "skEstilo",
+      "col": 0,
       "type": "external",
       "label": "estilo-natural-es",
       "sublabel": "cadencia y naturalidad",
@@ -953,8 +1410,7 @@
           "end_line": 30
         }
       ],
-      "row": 11,
-      "col": 0,
+      "row": 17,
       "size": [
         186,
         58
@@ -962,9 +1418,10 @@
     },
     {
       "id": "skDepur",
+      "col": 1,
       "type": "external",
       "label": "depuracion-redundancias",
-      "sublabel": "depuracion redundancias",
+      "sublabel": "sin ideas repetidas",
       "sources": [
         {
           "path": ".claude/skills/depuracion-redundancias-es/SKILL.md",
@@ -972,8 +1429,7 @@
           "end_line": 30
         }
       ],
-      "row": 11,
-      "col": 1,
+      "row": 17,
       "size": [
         186,
         58
@@ -981,6 +1437,7 @@
     },
     {
       "id": "guiaDoc",
+      "col": 2,
       "type": "database",
       "label": "guiaProyectosIA",
       "sublabel": "norma 18 secciones",
@@ -991,8 +1448,7 @@
           "end_line": 50
         }
       ],
-      "row": 11,
-      "col": 2,
+      "row": 17,
       "size": [
         186,
         58
@@ -1000,18 +1456,18 @@
     },
     {
       "id": "telemetria",
+      "col": 3,
       "type": "database",
       "label": "telemetria_tokens",
-      "sublabel": "costo y duracion por fase",
+      "sublabel": "costo y duración por fase",
       "sources": [
         {
-          "path": "AGENTS.md",
-          "line": 170,
-          "end_line": 190
+          "path": ".claude/commands/propuesta.md",
+          "line": 407,
+          "end_line": 426
         }
       ],
-      "row": 11,
-      "col": 3,
+      "row": 17,
       "size": [
         186,
         58
@@ -1042,7 +1498,16 @@
     },
     {
       "kind": "region",
-      "label": "2 · Árboles MGA (Fase 1b)",
+      "label": "2 · Scoping (Fase 1a)",
+      "wraps": [
+        "bibScope",
+        "invScope",
+        "gate1a"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "3 · Árboles MGA (Fase 1b)",
       "wraps": [
         "invProb",
         "tikzTree",
@@ -1053,15 +1518,17 @@
     },
     {
       "kind": "region",
-      "label": "3 · MGA resumido & Problema (Fase 1)",
+      "label": "4 · Corpus, MGA resumido & Problema (Fases 1c y 1)",
       "wraps": [
+        "bibCorpus",
+        "gate1c",
         "mgaRes",
         "gate1"
       ]
     },
     {
       "kind": "region",
-      "label": "4 · SOTA & Hipótesis (Fase 2)",
+      "label": "5 · SOTA & Hipótesis (Fase 2)",
       "wraps": [
         "bibSota",
         "invHip",
@@ -1071,7 +1538,7 @@
     },
     {
       "kind": "region",
-      "label": "5 · Justificación & Objetivos (Fases 3 y 4)",
+      "label": "6 · Justificación & Objetivos (Fases 3 y 4)",
       "wraps": [
         "redJust",
         "audJust",
@@ -1082,7 +1549,7 @@
     },
     {
       "kind": "region",
-      "label": "6 · Marco & Equipo (Fase 5)",
+      "label": "7 · Marco & Equipo (Fase 5)",
       "wraps": [
         "invMarco",
         "redEquipo",
@@ -1091,7 +1558,7 @@
     },
     {
       "kind": "region",
-      "label": "7 · Metodología & Diagrama (Fase 5.5)",
+      "label": "8 · Metodología & Diagrama (Fase 5.5)",
       "wraps": [
         "redMet",
         "tikzMet",
@@ -1101,7 +1568,7 @@
     },
     {
       "kind": "region",
-      "label": "8 · Resultados, Presupuesto & Gantt (Fase 6)",
+      "label": "9 · Resultados, Presupuesto & Gantt (Fase 6)",
       "wraps": [
         "redRes",
         "presup",
@@ -1112,7 +1579,15 @@
     },
     {
       "kind": "region",
-      "label": "9 · Front-Matter & Ensamble (Fases 6.5 y 7)",
+      "label": "10 · Comunidades & Apropiación (Fase 6.46)",
+      "wraps": [
+        "redCom",
+        "gate646"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "11 · Front-Matter & Ensamble (Fases 6.5 y 7)",
       "wraps": [
         "redFront",
         "gate65",
@@ -1123,7 +1598,48 @@
     },
     {
       "kind": "region",
-      "label": "10 · Command Center & Grafos",
+      "label": "Solo SGR · Compuertas de formulación",
+      "wraps": [
+        "gCausas",
+        "gTerritorio",
+        "gCadena",
+        "gProductos",
+        "gComponentes"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Solo SGR · Anexos MGA, estilo y juez",
+      "wraps": [
+        "gate63",
+        "gate647",
+        "gRequisitos",
+        "estiloSgr",
+        "juezSgr"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Comandos asesores · Arranque y evaluación",
+      "wraps": [
+        "cmdReconstruir",
+        "cmdConvocatorias",
+        "cmdNovedad",
+        "juezAvance"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Comandos asesores · Entrega",
+      "wraps": [
+        "cmdTraducir",
+        "cmdPresentacion",
+        "cmdExportar"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Command Center & Grafos",
       "wraps": [
         "uiServer",
         "cbmMcp",
@@ -1188,8 +1704,26 @@
       "variant": "security"
     },
     {
-      "id": "gate05-invProb",
+      "id": "gate05-bibScope",
       "from": "gate05",
+      "to": "bibScope",
+      "label": "Fase 1a",
+      "variant": "emphasis"
+    },
+    {
+      "id": "bibScope-invScope",
+      "from": "bibScope",
+      "to": "invScope"
+    },
+    {
+      "id": "invScope-gate1a",
+      "from": "invScope",
+      "to": "gate1a",
+      "variant": "security"
+    },
+    {
+      "id": "gate1a-invProb",
+      "from": "gate1a",
       "to": "invProb",
       "label": "Fase 1b",
       "variant": "emphasis"
@@ -1216,10 +1750,22 @@
       "variant": "security"
     },
     {
-      "id": "gate1b-mgaRes",
+      "id": "gate1b-bibCorpus",
       "from": "gate1b",
+      "to": "bibCorpus",
+      "label": "Fase 1c",
+      "variant": "emphasis"
+    },
+    {
+      "id": "bibCorpus-gate1c",
+      "from": "bibCorpus",
+      "to": "gate1c",
+      "variant": "security"
+    },
+    {
+      "id": "gate1c-mgaRes",
+      "from": "gate1c",
       "to": "mgaRes",
-      "label": "Fase 1",
       "variant": "emphasis"
     },
     {
@@ -1352,8 +1898,21 @@
       "to": "bibBib"
     },
     {
-      "id": "bibBib-redFront",
+      "id": "bibBib-redCom",
       "from": "bibBib",
+      "to": "redCom",
+      "label": "Fase 6.46",
+      "variant": "emphasis"
+    },
+    {
+      "id": "redCom-gate646",
+      "from": "redCom",
+      "to": "gate646",
+      "variant": "security"
+    },
+    {
+      "id": "gate646-redFront",
+      "from": "gate646",
       "to": "redFront",
       "label": "Fase 6.5",
       "variant": "emphasis"
@@ -1400,6 +1959,71 @@
       "id": "graphVault-pdfViewer",
       "from": "graphVault",
       "to": "pdfViewer"
+    },
+    {
+      "id": "gCausas-gTerritorio",
+      "from": "gCausas",
+      "to": "gTerritorio"
+    },
+    {
+      "id": "gTerritorio-gCadena",
+      "from": "gTerritorio",
+      "to": "gCadena"
+    },
+    {
+      "id": "gCadena-gProductos",
+      "from": "gCadena",
+      "to": "gProductos"
+    },
+    {
+      "id": "gProductos-gComponentes",
+      "from": "gProductos",
+      "to": "gComponentes"
+    },
+    {
+      "id": "gate63-gate647",
+      "from": "gate63",
+      "to": "gate647"
+    },
+    {
+      "id": "gate647-gRequisitos",
+      "from": "gate647",
+      "to": "gRequisitos"
+    },
+    {
+      "id": "gRequisitos-estiloSgr",
+      "from": "gRequisitos",
+      "to": "estiloSgr"
+    },
+    {
+      "id": "estiloSgr-juezSgr",
+      "from": "estiloSgr",
+      "to": "juezSgr"
+    },
+    {
+      "id": "cmdReconstruir-cmdConvocatorias",
+      "from": "cmdReconstruir",
+      "to": "cmdConvocatorias"
+    },
+    {
+      "id": "cmdConvocatorias-cmdNovedad",
+      "from": "cmdConvocatorias",
+      "to": "cmdNovedad"
+    },
+    {
+      "id": "cmdNovedad-juezAvance",
+      "from": "cmdNovedad",
+      "to": "juezAvance"
+    },
+    {
+      "id": "cmdTraducir-cmdPresentacion",
+      "from": "cmdTraducir",
+      "to": "cmdPresentacion"
+    },
+    {
+      "id": "cmdPresentacion-cmdExportar",
+      "from": "cmdPresentacion",
+      "to": "cmdExportar"
     },
     {
       "id": "skEstilo-skDepur",
@@ -1456,10 +2080,11 @@
       "dot": "amber",
       "title": "Ecosistema de Agentes, Calidad y CLI",
       "items": [
-        "11 subagentes especializados orquestados sin invocar agentes anidados.",
+        "18 agentes especializados que despacha el asistente primario, sin agentes anidados.",
         "Bucle determinista de figuras TikZ: Diseñador-TikZ (spec JSON) + figura.py + Revisor-Figuras.",
-        "Skill estilo-natural-es: cadencia humana, voz activa y eliminación de fórmulas mecánicas.",
-        "morfeo ui: Command Center con visor PDF en tiempo real, grafos interactivos y telemetría."
+        "Skills de estilo y redundancia en español e inglés; el flujo SGR usa estilo-sgr.",
+        "morfeo ui: Command Center con visor PDF en tiempo real, grafos interactivos y telemetría.",
+        "Una tesis tiene su propio flujo (T0 a T10), que el tablero muestra en esos proyectos."
       ]
     }
   ]

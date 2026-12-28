@@ -20,7 +20,7 @@ licencias van en la ficha de cada conjunto de datos.
 S4. Estado del arte: «sigue el esquema de related work de papersmith, en donde se parte  por fsmilias
 de metodos, pero para tesis aumenta la descriocion y la presentacion de las tablas que los resumen, al
 menos a una tabla por metofod que resuelven cada peoblema declarado. y aumenta la longitud a los 6000
-aprox de la tesis de jenny, aumentando a mas de dos parrafos, si es necesario cada familia y aumenta
+aprox de la tesis de […], aumentando a mas de dos parrafos, si es necesario cada familia y aumenta
 tambien la cantidad de referencias en total en el estafo del arte, al menos a 40». Lectura presentada
 en el plan: una tabla por subproblema, que compara sus métodos agrupados por familia.
 
@@ -60,11 +60,11 @@ S9. Portabilidad: guía, comandos, plantilla y scripts llegan al kit y a OpenCod
 - L1 (2026-12-15), pedido original: «explora la estructura de la tesis, secciones, subsecciones,
   srgumentos, longitud de textos etc luego, explira como podemos construir un nuevo flujo morfeo, ademas
   del de investigscion aplciado, y de sgr, que se llamara tesis posgrado a partir de la estructura de la
-  tesis de jenny.»
+  tesis de […].»
 - L2 (2026-12-15): «para el estado del arte, sigue el esquema de related work de papersmith, en donde se
   parte  por fsmilias de metodos, pero para tesis aumenta la descriocion y la presentacion de las tablas
   que los resumen, al menos a una tabla por metofod que resuelven cada peoblema declarado. y aumenta la
-  longitud a los 6000 aprox de la tesis de jenny, aumentando a mas de dos parrafos, si es necesario cada
+  longitud a los 6000 aprox de la tesis de […], aumentando a mas de dos parrafos, si es necesario cada
   familia y aumenta tambien la cantidad de referencias en total en el estafo del arte, al menos a 40.
   deja luego tu esteucturs hasta Datos. quita protocolo. manten la seccion de fundamentos y computo y
   reproducibilidad. despues de esa seccion, plantea dos alternativas: si es peopuesta de tesis, se debe

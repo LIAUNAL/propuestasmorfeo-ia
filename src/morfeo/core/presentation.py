@@ -97,7 +97,7 @@ def _tex_macro(tex: str, name: str) -> str | None:
     if not match:
         return None
     value = match.group(1).strip()
-    return None if not value or value.startswith("[Por definir") else value
+    return None if not value or value.startswith(("[Por definir", "[To be defined")) else value
 
 
 def _convocatoria(run_dir: Path) -> str | None:

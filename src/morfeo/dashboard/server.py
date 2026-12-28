@@ -27,12 +27,14 @@ from ..core.presentation import ASSET_TYPES, build_presentation, resolve_asset
 from ..core.sgr_panel import load_style_report, load_tdr_chapters
 from ..core.sgr_rules import load_sgr_blocks
 from ..core import board
+from ..core.language import read_run_lang
 from ..core.status import get_project_status, read_flujo, record_server_start
 from ..core.judge import EVALUACION_FILE, JUDGE_COMMAND, build_action_prompt, load_judge
 from ..core.judge_avance import ETAPAS as JUDGE_AVANCE_ETAPAS, ETAPAS_TEXTO as JUDGE_AVANCE_ETAPAS_TEXTO, build_run_command as build_judge_avance_command, load_judge_avance
 from ..core.novedad import build_run_command as build_novedad_command, load_novedad
 from ..core.reconstruccion import load_reconstruccion
 from ..core.tesis import load_tesis
+from ..core.tesis_guide import load_tesis_guide
 from ..core.thesis_deck import ThesisDeckError, build as build_thesis_deck, render_page as render_thesis_deck
 from ..core.trees import _workspace_path, approve_tree, load_trees, record_feedback
 from ..core.style_sgr import load_style
@@ -146,7 +148,7 @@ PAGE_SCRIPTS = frozenset({"cli-console.js", "board-refresh.js", "convocatorias-m
 
 
 # --- Sentence text of the style findings --------------------------------------
-# A finding of scripts/estilo_es.py names its sentence by section and index and
+# A finding of scripts/estilo_es.py (estilo_en.py in an English manuscript) names its sentence by section and index and
 # quotes only a fragment of it, often a word or two. The style panel looks the
 # finding up in the PDF by its sentence, so `/api/estilo` attaches the sentence
 # text, rebuilt with the script's own splitter. It is attached only when the
@@ -162,10 +164,15 @@ def _loose_text(value: Any) -> str:
     return "".join(ch for ch in folded if ch.isalnum() and not unicodedata.combining(ch))
 
 
+def style_script(scripts_dir: Path, run_dir: Path) -> Path:
+    """The auditor of the manuscript's language."""
+    return scripts_dir / f"estilo_{read_run_lang(run_dir)}.py"
+
+
 def _style_module(script: Path) -> Any:
     key = (str(script), script.stat().st_mtime_ns)
     if _STYLE_MODULE["key"] != key:
-        name = "_morfeo_dashboard_estilo_es"
+        name = f"_morfeo_dashboard_{script.stem}"
         spec = importlib.util.spec_from_file_location(name, script)
         module = importlib.util.module_from_spec(spec)
         # Its dataclasses resolve their annotations through sys.modules.
@@ -180,8 +187,8 @@ def _style_module(script: Path) -> Any:
 
 
 def style_sentence_texts(scripts_dir: Path, run_dir: Path) -> dict[tuple[str, int], str]:
-    """(section, sentence index) -> sentence text, numbered as scripts/estilo_es.py numbers them."""
-    script = scripts_dir / "estilo_es.py"
+    """(section, sentence index) -> sentence text, numbered as the auditor numbers them."""
+    script = style_script(scripts_dir, run_dir)
     folder = run_dir / "redaccion" / "sections"
     if not script.is_file() or not folder.is_dir():
         return {}
@@ -193,7 +200,10 @@ def style_sentence_texts(scripts_dir: Path, run_dir: Path) -> dict[tuple[str, in
     with _STYLE_SENTENCES_LOCK:
         if _STYLE_SENTENCES["key"] != key:
             module = _style_module(script)
-            sections = module.run_sections(run_dir)
+            skipped = getattr(module, "SPANISH_SECTIONS", ())
+            # estilo_en.py runs on a private copy of the Spanish engine.
+            module = getattr(module, "engine", module)
+            sections = [s for s in module.run_sections(run_dir) if s.name not in skipped]
             collapser = module.Collapser(module.build_terms(run_dir), module.check_run.detect_flujo(run_dir),
                                          module.Exemptions())
             texts = {(s.section, s.index): s.text for s in module.build_sentences(sections, collapser)}
@@ -267,6 +277,8 @@ class MorfeoDashboardHandler(SimpleHTTPRequestHandler):
             self.serve_trees()
         elif path == "/api/guide/sgr":
             self.serve_sgr_guide()
+        elif path == "/api/guide/tesis":
+            self._send_json(200, {"ok": True, **load_tesis_guide(self.workspace_dir)})
         elif path == "/api/tdr/capitulos":
             self.serve_tdr_chapters()
         elif path == "/api/estilo":
@@ -689,11 +701,14 @@ class MorfeoDashboardHandler(SimpleHTTPRequestHandler):
         self.wfile.write(content)
 
     def serve_flow(self) -> None:
-        flow_path = self.workspace_dir / "docs" / "diagrams" / "morfeo-pipeline-flow.html"
+        tesis = read_flujo(self.workspace_dir) == "tesis"
+        name = "morfeo-tesis-flow.html" if tesis else "morfeo-pipeline-flow.html"
+        flow_path = self.workspace_dir / "docs" / "diagrams" / name
         if not flow_path.is_file():
-            flow_path = Path(__file__).resolve().parent / "static" / "morfeo-pipeline-flow.html"
+            flow_path = Path(__file__).resolve().parent / "static" / name
         if not flow_path.is_file():
-            self.send_error(404, "Diagrama Archify no encontrado. Genera con: node docs/diagrams/morfeo-flow.build.mjs")
+            source = "tesis-flow" if tesis else "morfeo-flow"
+            self.send_error(404, f"Diagrama Archify no encontrado. Genera con: node docs/diagrams/{source}.build.mjs")
             return
 
         content = flow_path.read_bytes()
@@ -1321,7 +1336,7 @@ class MorfeoDashboardHandler(SimpleHTTPRequestHandler):
         if run_dir is None:
             self._send_json(404, {"ok": False, "error": "No hay una corrida activa seleccionada"})
             return
-        script = self._resolve_scripts_dir() / "estilo_es.py"
+        script = style_script(self._resolve_scripts_dir(), run_dir)
         try:
             done = subprocess.run(
                 [sys.executable, str(script), "auditar", str(run_dir), "--todo"],
