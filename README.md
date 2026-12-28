@@ -375,6 +375,8 @@ El diagrama muestra cada etapa en este orden con su comando, sus agentes especia
 
 👉 [`docs/diagrams/morfeo-pipeline-flow.html`](docs/diagrams/morfeo-pipeline-flow.html) *(abre en cualquier navegador web; generado con [Archify](https://github.com/tt-a1i/archify) y validado con `archify check`). Su fuente y especificación viven en [`docs/diagrams/`](docs/diagrams/README.md).*
 
+Una tesis sigue otro recorrido, con fases T0 a T10 y dos modalidades: [`docs/diagrams/morfeo-tesis-flow.html`](docs/diagrams/morfeo-tesis-flow.html). La pestaña «Flujo general» del tablero muestra el diagrama que corresponde al flujo del proyecto.
+
 [![Morfeo IA: arquitectura, pipeline y compuertas de revisión](docs/diagrams/morfeo-pipeline-flow.png)](docs/diagrams/morfeo-pipeline-flow.html)
 
 - **Diagrama de Flujo (Mermaid/SVG):** Visualiza también la secuencia BPMN en [`docs/pipeline-flow.svg`](docs/pipeline-flow.svg) o revisa las notas de diseño en [`docs/pipeline-flow.md`](docs/pipeline-flow.md).
