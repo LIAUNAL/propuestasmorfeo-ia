@@ -14,7 +14,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 export const REPO = fileURLToPath(new URL('../../', import.meta.url)).replace(/\/$/, '');
-export const REVISION = '893d8672506a9bff21a59b029b0f507635c4a05c';
+export const REVISION = 'bc643a9ef7bbb3292a327fcf5747cd676d46e8ae';
 
 const git = (...args) => execFileSync('git', ['-C', REPO, ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
 const cache = new Map();
@@ -51,6 +51,7 @@ export function flowDocument({ title, output, lanes, nodes, edges, cards }) {
     meta: {
       title,
       quality_profile: 'showcase',
+      feedback_links: false,
       output,
       repository: {
         url: 'https://github.com/LIAUNAL/propuestasmorfeo-ia',
@@ -184,10 +185,13 @@ export function enhanceHtml(htmlPath, nodePurposes) {
       const id = g.getAttribute('data-node-id');
       const p = NODE_PURPOSES[id];
       if (p) {
-        const titleEl = g.querySelector('title');
-        if (titleEl) {
-          titleEl.textContent = \`\${p.title}\\n\\nPropósito:\\n• \${p.line1}\\n• \${p.line2}\`;
+        // The viewer removes the native titles when it loads (seen in Archify 3.5).
+        let titleEl = g.querySelector('title');
+        if (!titleEl) {
+          titleEl = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+          g.insertBefore(titleEl, g.firstChild);
         }
+        titleEl.textContent = \`\${p.title}\\n\\nPropósito:\\n• \${p.line1}\\n• \${p.line2}\`;
         g.addEventListener('click', function () {
           setTimeout(function () { updatePurposeForNode(id, g); }, 20);
         });
