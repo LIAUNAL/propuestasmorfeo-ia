@@ -16,7 +16,7 @@ La pestaña «Flujo general» del tablero muestra uno de estos dos diagramas seg
 
 ## Regeneración
 
-Requisitos: Node.js y la skill Archify (`~/.claude/skills/archify`).
+Requisitos: Node.js y la skill Archify 3.3 o posterior (`~/.claude/skills/archify`); los HTML publicados salen de la 3.5.0.
 
 ```bash
 node docs/diagrams/morfeo-flow.build.mjs

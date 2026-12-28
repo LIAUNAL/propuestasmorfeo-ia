@@ -4,12 +4,13 @@
   "meta": {
     "title": "Morfeo IA — Architecture, Pipeline Stages and Review Gates",
     "quality_profile": "showcase",
+    "feedback_links": false,
     "output": "docs/diagrams/morfeo-pipeline-flow.html",
     "repository": {
       "url": "https://github.com/LIAUNAL/propuestasmorfeo-ia",
       "provider": "github",
       "link_mode": "web",
-      "revision": "893d8672506a9bff21a59b029b0f507635c4a05c"
+      "revision": "bc643a9ef7bbb3292a327fcf5747cd676d46e8ae"
     },
     "legend": {
       "mode": "auto",
