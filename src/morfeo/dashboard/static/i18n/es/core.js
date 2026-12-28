@@ -1511,6 +1511,7 @@
   "openSectionStructure.mgaAnnexSgrFlowIts": "Anexo MGA del flujo SGR. Sus reglas salen de la guía SGR.",
   "openSectionStructure.ch": "Cap. {numero}",
   "openSectionStructure.chapterRequiredByCallTerms": "Capítulo exigido por el TDR de la convocatoria. Su título se conserva textualmente y su contenido sigue la guía ajustada.",
+  "openSectionStructure.noStructure": "No hay una estructura descrita para esta sección.",
   "openSectionStructure.basicPrincipleGuidingPurpose": "Principio Básico y Propósito Rector",
   "pdfScale.setZoom": "Ajustar zoom al {pct}",
   "initPdfViewer.pages": "{pdfTotalPages} páginas",

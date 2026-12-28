@@ -1511,6 +1511,7 @@
   "openSectionStructure.mgaAnnexSgrFlowIts": "MGA annex of the SGR flow. Its rules come from the SGR guide.",
   "openSectionStructure.ch": "Ch. {numero}",
   "openSectionStructure.chapterRequiredByCallTerms": "Chapter required by the call terms. Its title is kept verbatim and its content follows the adjusted guide.",
+  "openSectionStructure.noStructure": "There is no structure described for this section.",
   "openSectionStructure.basicPrincipleGuidingPurpose": "Basic principle and guiding purpose",
   "pdfScale.setZoom": "Set zoom to {pct}",
   "initPdfViewer.pages": "{pdfTotalPages} pages",

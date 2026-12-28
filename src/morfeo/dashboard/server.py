@@ -33,6 +33,7 @@ from ..core.judge_avance import ETAPAS as JUDGE_AVANCE_ETAPAS, ETAPAS_TEXTO as J
 from ..core.novedad import build_run_command as build_novedad_command, load_novedad
 from ..core.reconstruccion import load_reconstruccion
 from ..core.tesis import load_tesis
+from ..core.tesis_guide import load_tesis_guide
 from ..core.thesis_deck import ThesisDeckError, build as build_thesis_deck, render_page as render_thesis_deck
 from ..core.trees import _workspace_path, approve_tree, load_trees, record_feedback
 from ..core.style_sgr import load_style
@@ -267,6 +268,8 @@ class MorfeoDashboardHandler(SimpleHTTPRequestHandler):
             self.serve_trees()
         elif path == "/api/guide/sgr":
             self.serve_sgr_guide()
+        elif path == "/api/guide/tesis":
+            self._send_json(200, {"ok": True, **load_tesis_guide(self.workspace_dir)})
         elif path == "/api/tdr/capitulos":
             self.serve_tdr_chapters()
         elif path == "/api/estilo":

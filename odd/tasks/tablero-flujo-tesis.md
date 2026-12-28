@@ -22,9 +22,9 @@ Pruebas: `uv run python -m unittest discover tests -p "test_*.py"` y `npm test`.
 
 | ID | Specs | Ruta | Estado | Commit |
 |---|---|---|---|---|
-| T1 Quitar los nombres | S1 | inline | hecho | |
-| T2 Estructura de escritura de cada sección de tesis | S3 | inline | en curso | |
-| T3 Diagrama Archify de la tesis y puesta al día del general | S2 | inline | pendiente | |
+| T1 Quitar los nombres | S1 | inline | hecho | e51f8ea |
+| T2 Estructura de escritura de cada sección de tesis | S3 | inline | hecho: RED 5 de 6 en JS, GREEN | este commit |
+| T3 Diagrama Archify de la tesis y puesta al día del general | S2 | inline | en curso | |
 | T4 Resto del tablero y recetas de la tesis | S4 | inline | pendiente | |
 | T5 PR, merge, release y limpieza | S5 | inline | pendiente | |
 
