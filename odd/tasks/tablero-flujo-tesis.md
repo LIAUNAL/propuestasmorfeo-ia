@@ -23,10 +23,10 @@ Pruebas: `uv run python -m unittest discover tests -p "test_*.py"` y `npm test`.
 | ID | Specs | Ruta | Estado | Commit |
 |---|---|---|---|---|
 | T1 Quitar los nombres | S1 | inline | hecho | e51f8ea |
-| T2 Estructura de escritura de cada sección de tesis | S3 | inline | hecho: RED 5 de 6 en JS, GREEN | este commit |
-| T3 Diagrama Archify de la tesis y puesta al día del general | S2 | inline | en curso | |
-| T4 Resto del tablero y recetas de la tesis | S4 | inline | pendiente | |
-| T5 PR, merge, release y limpieza | S5 | inline | pendiente | |
+| T2 Estructura de escritura de cada sección de tesis | S3 | inline | hecho: RED 5 de 6 en JS, GREEN | 23540b5 |
+| T3 Diagrama Archify de la tesis y puesta al día del general | S2 | inline | hecho: RED 1 de 3, GREEN; Archify `finalize` pasa en los dos | feat(diagramas) |
+| T4 Resto del tablero y recetas de la tesis | S4 | inline | hecho: RED 3 en anotaciones, GREEN | feat(tablero) |
+| T5 PR, merge, release y limpieza | S5 | inline | en curso | |
 
 ## Log
 
@@ -39,3 +39,10 @@ Pruebas: `uv run python -m unittest discover tests -p "test_*.py"` y `npm test`.
   los tres flujos; ese diagrama habla de 11 subagentes (hoy son 18).
 - L3: las ramas remotas están completas en `main`. La carpeta de worktree `review-slice` también;
   `precadena-panel` guarda cuatro commits de una función SGR que git ya no tiene.
+- L4: el tablero auditaba el inglés con las reglas del español. «Humanizar» cambiaba «e.g. the» por
+  «e. G. The» y `2010--2020` por `2010, 2020`; un comentario del revisor insertaba oraciones en
+  español. Ahora manda el idioma del manuscrito, y en inglés las instrucciones que piden redactar
+  esperan al agente.
+- L5: suites completas en local: 2249 pruebas de Python y 481 de interfaz, sin fallos. En el
+  navegador, las 16 secciones de una tesis de ejemplo abren su propio bloque, en español e inglés.
+  Risk: none.

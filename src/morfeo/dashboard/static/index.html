@@ -1019,7 +1019,7 @@
     .pdf-main-column > .exp-fold { margin-bottom: 0; }
     .preview-judge .panel { margin-bottom: 0.75rem; }
     .preview-judge .judge-intro { margin-bottom: 0.75rem; }
-    .preview-judge [hidden] { display: none !important; }
+    .preview-judge [hidden], .preview-judge[hidden], #btnPresentacion[hidden] { display: none !important; }
     .style-drawer {
       position: fixed; top: 0; right: 0; bottom: 0; z-index: 190;
       width: min(460px, 100vw); display: flex; flex-direction: column;
@@ -3101,7 +3101,7 @@
   <div class="meta-strip">
     <div class="meta-strip__left">
       <div class="meta-strip__item">
-        <span data-i18n-html="page.proposal"><strong>Propuesta:</strong></span>
+        <span id="runTitleLabel" data-i18n-html="page.proposal"><strong>Propuesta:</strong></span>
         <span id="metaProposalTitle" data-i18n="page.loading">Cargando...</span>
       </div>
     </div>
@@ -3856,11 +3856,11 @@
                   <small>Eliminar fragmento en fuentes LaTeX</small>
                 </span>
               </button>
-              <button class="btn--tool btn--humanize" id="btnHumanize" onclick="triggerHumanize()" title="Humanizar el texto seleccionado con la skill estilo-natural-es" data-i18n-attr="title:page.humanizeSelectedTextWithEstilo">
+              <button class="btn--tool btn--humanize" id="btnHumanize" onclick="triggerHumanize()" title="Humanizar el texto seleccionado con la skill estilo-natural" data-i18n-attr="title:page.humanizeSelectedTextWithEstilo">
                 <span class="tool-icon">✨</span>
                 <span class="tool-text" data-i18n-html="page.humanizeWordingRewriteWithEstilo">
                   <strong>Humanizar la redacción</strong>
-                  <small>Reescribir con skill estilo-natural-es</small>
+                  <small>Reescribir con skill estilo-natural</small>
                 </span>
               </button>
               <button class="btn--tool btn--replace" id="btnReplace" onclick="triggerReplace()" title="Reemplazar texto seleccionado por otro texto literal o borrarlo" data-i18n-attr="title:page.replaceSelectedTextWithOther">
@@ -3925,10 +3925,10 @@
 
           <!-- 5. Botón de Ejecutar Cambios (Exigido) -->
           <div class="control-panel__footer">
-            <button class="btn btn--primary btn--execute" id="btnExecuteChanges" style="width: 100%; justify-content: center; padding: 0.75rem; font-size: 0.88rem;" onclick="confirmAndExecuteChanges()" title="Ejecutar cambios en LaTeX, aplicar estilo-natural-es y recompilar PDF" data-i18n-attr="title:page.runChangesLatexApplyEstilo">
+            <button class="btn btn--primary btn--execute" id="btnExecuteChanges" style="width: 100%; justify-content: center; padding: 0.75rem; font-size: 0.88rem;" onclick="confirmAndExecuteChanges()" title="Ejecutar cambios en LaTeX, aplicar estilo-natural y recompilar PDF" data-i18n-attr="title:page.runChangesLatexApplyEstilo">
               <span><span data-i18n="page.runChanges">🚀 Ejecutar Cambios (</span><span id="sidebarBtnCount">0</span>)</span>
             </button>
-            <p class="execute-hint" data-i18n-html="page.replacesStrikesLatexAppliesEstilo">Reemplaza y tacha en LaTeX, aplica <code>estilo-natural-es</code>, registra los comentarios para el redactor y recompila <code>main.pdf</code>.</p>
+            <p class="execute-hint" data-i18n-html="page.replacesStrikesLatexAppliesEstilo">Reemplaza y tacha en LaTeX, aplica <code>estilo-natural</code>, registra los comentarios para el redactor y recompila <code>main.pdf</code>.</p>
           </div>
 
           <!-- 6. Historial de Última Ejecución -->
@@ -3946,7 +3946,7 @@
     <div id="pane-artifacts" class="tab-pane">
       <div class="panel">
         <div class="panel__header">
-          <div class="panel__title" data-i18n="page.proposalArtifactExplorer">Explorador de Artefactos de la Propuesta</div>
+          <div class="panel__title" id="artifactsTitle" data-i18n="page.proposalArtifactExplorer">Explorador de Artefactos de la Propuesta</div>
           <span class="panel__meta" data-i18n="page.markdownDocumentsGeneratedDuringDrafting">Documentos Markdown generados durante el ciclo de formulación</span>
         </div>
         <div class="split-layout">
@@ -4121,7 +4121,7 @@
         </div>
 
         <div style="background: rgba(56, 189, 248, 0.08); border-left: 3px solid var(--accent); padding: 0.65rem 0.85rem; border-radius: 4px; font-size: 0.8rem; color: var(--text-muted);" data-i18n-html="page.iStruckTextWillBe">
-          ℹ️ Los textos tachados serán eliminados de las secciones LaTeX correspondientes. Los comentarios se insertarán como anotaciones de revisión y los textos marcados se humanizarán aplicando la skill <code>estilo-natural-es</code>. Finalmente, se ejecutará la recompilación a PDF.
+          ℹ️ Los textos tachados serán eliminados de las secciones LaTeX correspondientes. Los comentarios se insertarán como anotaciones de revisión y los textos marcados se humanizarán aplicando la skill <code>estilo-natural</code>. Finalmente, se ejecutará la recompilación a PDF.
         </div>
 
         <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.5rem;">
@@ -5374,6 +5374,24 @@
       return !!(currentStatus && currentStatus.flujo === 'tesis');
     }
 
+    // Outside the tabs, a thesis has no funding judge nor the five-slide funding
+    // deck, and the labels that say «propuesta» name the thesis.
+    function syncProposalPieces(tesis) {
+      const fold = document.getElementById('previewJudgeFold');
+      [fold && (fold.closest('details.exp-fold') || fold), document.getElementById('btnPresentacion')]
+        .forEach(el => { if (el) el.hidden = tesis; });
+      const label = document.getElementById('runTitleLabel');
+      if (label) {
+        label.dataset.i18nHtml = tesis ? 'page.thesisLabel' : 'page.proposal';
+        label.innerHTML = t(label.dataset.i18nHtml);
+      }
+      const artifacts = document.getElementById('artifactsTitle');
+      if (artifacts) {
+        artifacts.dataset.i18n = tesis ? 'page.thesisArtifactExplorer' : 'page.proposalArtifactExplorer';
+        artifacts.textContent = t(artifacts.dataset.i18n);
+      }
+    }
+
     function syncTesisTab() {
       const nav = document.querySelector('.tabs-nav');
       if (!nav) return;
@@ -5381,6 +5399,7 @@
       const by = (tab) => Array.from(nav.querySelectorAll('.tab-nav__btn'))
         .find(b => (b.getAttribute('onclick') || '').includes(`'${tab}'`));
       PROPOSAL_TABS.forEach(tab => { const b = by(tab); if (b) b.hidden = tesis; });
+      syncProposalPieces(tesis);
       let btn = document.getElementById('tesisTabBtn');
       if (!tesis) {
         if (btn) btn.remove();
@@ -5887,6 +5906,7 @@
     // polls every 5 s only while the preview is active and the fold stays open.
     const JUDGE_FOLD = 'juez-final';
     function judgeFoldOpen() {
+      if (isTesisFlujo()) return false;
       const wrapped = document.querySelector(`details.exp-fold[data-fold-name="${JUDGE_FOLD}"]`);
       return wrapped ? wrapped.open : true;
     }

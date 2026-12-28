@@ -106,6 +106,23 @@ class StyleEndpointTest(unittest.TestCase):
         for served, written in zip(data["hallazgos"], REPORT["hallazgos"]):
             self.assertEqual({k: v for k, v in served.items() if k != "oracion_texto"}, written)
 
+    def test_an_english_manuscript_is_audited_with_the_english_rules(self) -> None:
+        (self.root / ".morfeo").mkdir()
+        (self.root / ".morfeo" / "config.json").write_text('{"flujo": "tesis"}', encoding="utf-8")
+        folder = self.run_dir / "redaccion" / "sections"
+        (folder / "48_resumen.tex").write_text("El resumen va en español.\n", encoding="utf-8")
+        (folder / "51_motivation.tex").write_text(
+            "\\section{Motivation}\nThe sensors fail in the field.\n"
+            "The model plays a crucial role in the harvest.\n", encoding="utf-8")
+        request = urllib.request.Request(self.base + "/api/estilo/auditar", data=b"{}", method="POST",
+                                         headers={"Content-Type": "application/json", "Origin": self.base})
+        with urllib.request.urlopen(request) as res:
+            data = json.loads(res.read())
+        self.assertEqual(data["idioma"], "en")
+        self.assertEqual([s["seccion"] for s in data["secciones"]], ["51_motivation"])
+        cliche = [h for h in data["hallazgos"] if h["categoria"] == "cliche"]
+        self.assertEqual([h["oracion_texto"] for h in cliche], ["The model plays a crucial role in the harvest."])
+
     def test_each_finding_carries_the_text_of_its_sentence(self) -> None:
         self._write_section()
         self._write_report()

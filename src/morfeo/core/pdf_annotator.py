@@ -7,7 +7,8 @@ Processes annotations marked by the user in the PDF preview:
   (or remove it when the deletion was confirmed explicitly). This path is
   fully deterministic and no model participates in it.
 - Strikethroughs: locates and removes / comments out selected text from LaTeX sources.
-- Humanization: locates selected text and polishes it using estilo-natural-es rules.
+- Humanization: locates selected text and polishes it with the rules of the
+  manuscript's language (estilo-natural-es or estilo-natural-en).
 - Recompilation: triggers build.sh / pdflatex and records summary reports.
 """
 
@@ -19,9 +20,12 @@ import os
 import re
 import subprocess
 import time
+from contextvars import ContextVar
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+
+from .language import read_run_lang
 
 
 def _normalize_words(text: str) -> list[str]:
@@ -501,6 +505,7 @@ def consume_pending_instructions(
     if "- [ ]" not in content:
         return 0, 0
 
+    run_lang = read_run_lang(run_dir)
     all_tex_files = tex_files if tex_files is not None else list(file_contents.keys())
     lines = content.split("\n")
     new_lines: list[str] = []
@@ -586,13 +591,18 @@ def consume_pending_instructions(
                             target_path = sec_f
                             m_span = sec_s
 
-                    if target_path and target_path in file_contents and m_span:
+                    outcome: tuple[str, str] | None = None
+                    located = bool(target_path and target_path in file_contents and m_span)
+                    if located:
                         cur_text = file_contents[target_path]
                         m_start, m_end = m_span
                         matched_orig = cur_text[m_start:m_end]
-                        act_type, new_text = _execute_redactor_instruction(
+                        _use_language_of(run_lang, target_path)
+                        outcome = _execute_redactor_instruction(
                             instruction, anchor, matched_orig, section_context=cur_text
                         )
+                    if outcome is not None:
+                        act_type, new_text = outcome
                         rel_target = str(target_path.relative_to(run_dir))
                         block_lines[0] = re.sub(
                             r"sin ubicar en las fuentes",
@@ -664,7 +674,7 @@ def consume_pending_instructions(
                                 "executed": True,
                                 "agent": "redactor + grant-flow-auditor",
                             })
-                    else:
+                    elif not located:
                         # Anchor was already deleted or superseded in the manuscript
                         is_satisfied = True
 
@@ -1039,6 +1049,60 @@ def _fix_spanish_orthography_and_grammar(text: str) -> str:
     return fixed.strip()
 
 
+# Language of the file being edited; every rule that writes prose reads it.
+_TEXT_LANG: ContextVar[str] = ContextVar("morfeo_text_lang", default="es")
+# Sections written in Spanish inside an English manuscript (scripts/estilo_en.py).
+_SPANISH_SECTIONS = ("48_resumen",)
+_DASH_RE = re.compile(r"\s*(?:—|---?)\s*")
+_RANGE_RE = re.compile(r"(?<=\d)\s?(?:–|---?|—)\s?(?=\d)")
+
+
+def _use_language_of(run_lang: str, path: Path | None) -> None:
+    spanish = path is not None and path.stem in _SPANISH_SECTIONS
+    _TEXT_LANG.set("es" if spanish else run_lang)
+
+
+def _dashes_to_commas(text: str) -> str:
+    """Parenthetical dashes become commas; a range between figures stays (`2010--2020`)."""
+    kept = [m.span() for m in _RANGE_RE.finditer(text)]
+    return _DASH_RE.sub(lambda m: m.group(0) if any(a <= m.start() and m.end() <= b for a, b in kept) else ", ", text)
+
+
+_ENGLISH_FILLERS = tuple((re.compile(pattern, re.IGNORECASE), replacement) for pattern, replacement in (
+    (r"\bit (?:is|should be) (?:worth|important|crucial|essential|necessary) (?:noting|mentioning|highlighting|to (?:note|mention|highlight|emphasize|stress|remember)) that\s+(\w)", r"\1"),
+    (r"\bit (?:should|must) be (?:noted|mentioned|emphasized|stressed) that\s+(\w)", r"\1"),
+    (r"(?:(?<=^)|(?<=[.!?]\s))(?:crucially|importantly|notably|needless to say|in this regard|in this sense),\s*(\w)", r"\1"),
+    (r"\bin order to\b", "to"),
+    (r"\bdue to the fact that\b", "because"),
+    (r"\bin spite of the fact that\b", "although"),
+    (r"\b(?:has|have) the (?:ability|capacity) to\b", "can"),
+    (r"\bfor the purpose of (?=\w+ing\b)", "for "),
+    (r"\bat this point in time\b", "now"),
+    (r"\ba (?:wide|broad|vast) (?:range|array|variety) of\b", "many"),
+    (r"\bplays an? (?:crucial|key|pivotal|vital|fundamental|critical) role in\b", "is central to"),
+    (r"\bserves as a testament to\b", "shows"),
+    (r"\butilize(s|d)?\b", r"use\1"),
+    (r"\bdelves into\b", "examines"),
+    (r"\bdelve into\b", "examine"),
+    (r"\b(the|a|an|of|to|in|on|for|and|or|is|are|with|by|that) \1\b", r"\1"),
+))
+
+
+def _humanize_english_span(text: str) -> str:
+    """The mechanical subset of estilo-natural-en: fillers, wordy formulas, dashes
+    and spacing. It never adds content nor touches figures, citations or math."""
+    polished, placeholders = _protect_latex_tokens(text)
+    polished = _dashes_to_commas(polished)
+    for pattern, replacement in _ENGLISH_FILLERS:
+        def _swap(match: re.Match[str], replacement: str = replacement) -> str:
+            result = match.expand(replacement)
+            return result[:1].upper() + result[1:] if match.group(0)[:1].isupper() else result
+        polished = pattern.sub(_swap, polished)
+    polished = re.sub(r" +([,.;:)\]])", r"\1", polished)
+    polished = re.sub(r",\s*,+", ",", re.sub(r" {2,}", " ", polished)).strip()
+    return _restore_latex_tokens(polished, placeholders).strip()
+
+
 def _humanize_text_span(text: str) -> str:
     """Apply estilo-natural-es, depuracion-redundancias-es, and orthography/punctuation/grammar rules to a span of text.
 
@@ -1048,13 +1112,14 @@ def _humanize_text_span(text: str) -> str:
     """
     if not text:
         return ""
+    if _TEXT_LANG.get() == "en":
+        return _humanize_english_span(text)
 
     had_initial_upper = bool(re.match(r"^[\s\.,;:]*[A-ZÁÉÍÓÚÑ]", text))
     polished, placeholders = _protect_latex_tokens(text)
 
     # 1. Prohibición estricta de rayas anglosajonas (—) y dobles guiones (--)
-    polished = re.sub(r"\s*—\s*", ", ", polished)
-    polished = re.sub(r"\s*--\s*", ", ", polished)
+    polished = _dashes_to_commas(polished)
 
     # 2. Erradicación de fórmulas mecánicas y clichés de IA (Catálogo estilo-natural-es)
     replacements = [
@@ -1384,11 +1449,13 @@ def _execute_redactor_instruction(
     target_text: str,
     matched_original: str,
     section_context: str = "",
-) -> tuple[str, str]:
+) -> tuple[str, str] | None:
     """Execute an editorial comment on `matched_original` via the redactor + grant-flow-auditor rules.
 
     Strictly operates ONLY on `matched_original` (the anchored passage) and never touches outside text.
-    Returns (action_type, new_text).
+    Returns (action_type, new_text), or None when the instruction must wait for
+    the writing agent: the answers built in below are Spanish prose, so in an
+    English manuscript only the literal commands are executed here.
     """
     direct = _parse_instruction_action(comment, target_text, matched_original)
     if direct is not None:
@@ -1396,6 +1463,8 @@ def _execute_redactor_instruction(
         if act_type == "replace" and res_text:
             return (act_type, _humanize_text_span(res_text))
         return direct
+    if _TEXT_LANG.get() == "en":
+        return None
 
     raw_c = (comment or "").strip()
     if not raw_c:
@@ -1631,6 +1700,8 @@ def apply_pdf_annotations(
         if name not in agents_invoked:
             agents_invoked.append(name)
 
+    run_lang = read_run_lang(run_dir)
+
     # Map file contents in memory
     file_contents: dict[Path, str] = {tf: tf.read_text(encoding="utf-8", errors="replace") for tf in tex_files}
     files_modified: set[Path] = set()
@@ -1702,25 +1773,27 @@ def apply_pdf_annotations(
             else None
         )
 
+        _use_language_of(run_lang, matched_file)
+
         # Manejo de comentarios / instrucciones del usuario
         if ann_type in ("comment", "comentario"):
             action = _parse_instruction_action(comment_body, target_text, matched_original or target_text)
-            apply_directly = bool(ann.get("apply_directly")) or process_pending
+            literal = bool(ann.get("apply_directly")) and not process_pending
+            if action is not None and action[0] == "replace" and action[1]:
+                action = ("replace", _humanize_text_span(action[1]))
+            elif action is None and process_pending and matched_file and match_span:
+                action = _execute_redactor_instruction(
+                    comment_body,
+                    target_text,
+                    matched_original or target_text,
+                    section_context=file_contents[matched_file],
+                )
 
-            if matched_file and match_span and (action is not None or apply_directly):
+            if matched_file and match_span and (action is not None or literal):
                 if action is not None:
                     act_type, new_text = action
-                    if act_type == "replace" and new_text:
-                        new_text = _humanize_text_span(new_text)
-                elif bool(ann.get("apply_directly")) and not process_pending:
-                    act_type, new_text = ("replace", comment_body)
                 else:
-                    act_type, new_text = _execute_redactor_instruction(
-                        comment_body,
-                        target_text,
-                        matched_original or target_text,
-                        section_context=file_contents[matched_file],
-                    )
+                    act_type, new_text = ("replace", comment_body)
 
                 content = file_contents[matched_file]
                 start, end = match_span

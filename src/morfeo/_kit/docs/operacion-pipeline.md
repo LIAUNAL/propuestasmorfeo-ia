@@ -288,6 +288,7 @@ control de ejecución, las reglas de compuerta, el bucle de figuras y los grafos
 | Compuertas | GT1 a GT12; las de una modalidad no existen en la otra |
 | Verificador | `scripts/tesis.py check <RUN_ROOT> [--final]`, que también corre dentro de `scripts/check_run.py` |
 | Tablas | `scripts/tesis.py render <RUN_ROOT>` genera las `tab_*.tex`; nadie las edita a mano |
+| Tablero | Pestaña «Tesis»; «Flujo general» con `morfeo-tesis-flow.html`; «Ver» en Secciones con el bloque de `guiaTesis_Agente.md`. Estilo y «Humanizar» con las reglas del inglés (el Resumen, con las del español). Sin juez final, novedad, árboles, convocatorias ni presentación de cinco diapositivas |
 
 Estado del arte: cerca de 6000 palabras por familias de métodos, al menos una
 tabla por subproblema y 40 referencias distintas o más.
