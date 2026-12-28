@@ -24,9 +24,9 @@ Pruebas: `uv run python -m unittest discover tests -p "test_*.py"` y `npm test`.
 |---|---|---|---|---|
 | T1 Quitar los nombres | S1 | inline | hecho | e51f8ea |
 | T2 Estructura de escritura de cada sección de tesis | S3 | inline | hecho: RED 5 de 6 en JS, GREEN | 23540b5 |
-| T3 Diagrama Archify de la tesis y puesta al día del general | S2 | inline | hecho: RED 1 de 3, GREEN; Archify `finalize` pasa en los dos | feat(diagramas) |
-| T4 Resto del tablero y recetas de la tesis | S4 | inline | hecho: RED 3 en anotaciones, GREEN | feat(tablero) |
-| T5 PR, merge, release y limpieza | S5 | inline | en curso | |
+| T3 Diagrama Archify de la tesis y puesta al día del general | S2 | inline | hecho: RED 1 de 3, GREEN; Archify `finalize` pasa en los dos | 2bc9a8b |
+| T4 Resto del tablero y recetas de la tesis | S4 | inline | hecho: RED 3 en anotaciones, GREEN | 7590f66 |
+| T5 PR, merge, release y limpieza | S5 | inline | PR #37 en `main`; v0.14.0 | este commit |
 
 ## Log
 
