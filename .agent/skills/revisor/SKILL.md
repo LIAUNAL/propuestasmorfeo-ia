@@ -44,7 +44,9 @@ Audit the sections against the injected `### Tesis §N` blocks and the findings 
 those of the thesis: subproblem to objective one to one, objective to hypothesis
 and contribution, objective to methodology section (proposal) or to chapter
 (final), `Summary` against the paper's conclusions, and each hypothesis verdict
-against its evidence. Do not ask for TRL, budget, team, communities or the
+against its evidence. In GT3, also check that the planned papers (`plan_papers`)
+follow `### Tesis §3P`: they do not overlap and each idea answers the subproblem of
+its objective. A thesis without a plan is not a failure. Do not ask for TRL, budget, team, communities or the
 proposal's reference floors.
 
 ## What you check (always)

@@ -7,10 +7,13 @@
  *   - the state of the art against its targets (words, references, tables);
  *   - one row per specific objective: subproblem, hypotheses, contributions and
  *     either its planned activities (proposal) or its chapters (final);
- *   - the linked papersmith papers (final modality);
+ *   - the plan of papers to write with papersmith, with the state of each one
+ *     and the `smith init` command to copy;
+ *   - the linked papersmith papers (always in the final modality, and in a
+ *     proposal once there is one);
  *   - the findings of the check.
- * Linking a paper happens in the terminal: the panel never writes. Every value
- * is escaped; what the student wrote is shown as written.
+ * Approving and linking a paper happen in the terminal: the panel never writes.
+ * Every value is escaped; what the student wrote is shown as written.
  *
  * Public surface (window.TesisPanel):
  *   mount(root, { interval, fetch }) -> { refresh(), start(), stop(), data }
@@ -41,6 +44,8 @@
     .ts-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
     .ts-table th, .ts-table td { text-align: left; vertical-align: top; padding: 0.5rem; border-bottom: 1px solid var(--border); }
     .ts-table ul { margin: 0; padding-left: 1rem; }
+    .ts-step { min-width: 15rem; }
+    .ts-step code { display: block; margin: 0.25rem 0; font-size: 0.78rem; overflow-wrap: anywhere; }
     .ts-muted { color: var(--text-muted); font-size: 0.82rem; }
     .ts-finding { padding: 0.4rem 0; border-bottom: 1px solid var(--border-subtle); font-size: 0.85rem; overflow-wrap: anywhere; }`;
 
@@ -87,13 +92,40 @@
     return ['badge--bad', tr('paperUnconfirmed')];
   }
 
+  // State of a planned paper (scripts/tesis_papers.py plan_state) -> tone and text key.
+  const PLAN_STATES = {
+    propuesto: ['badge--warn', 'Proposed'],
+    aprobado: ['badge--warn', 'Approved'],
+    'en curso': ['badge--warn', 'InProgress'],
+    manuscrito: ['badge--ok', 'Manuscript'],
+    vinculado: ['badge--ok', 'Linked'],
+    importado: ['badge--ok', 'Imported'],
+  };
+
+  function plan(values) {
+    if (!values.length) return `<p class="ts-muted">${tr('noPlan')}</p>`;
+    return `<div class="ts-scroll"><table class="ts-table"><thead><tr><th>${tr('paper')}</th><th>${tr('objectives')}</th>
+      <th>${tr('kind')}</th><th>${tr('state')}</th><th>${tr('nextStep')}</th></tr></thead><tbody>${values.map((p) => {
+      const [tone, key] = PLAN_STATES[p.estado] || ['', ''];
+      const command = p.comando ? `<code>${esc(p.comando)}</code>
+        <button type="button" class="btn" data-copy="${esc(p.comando)}">${tr('copy')}</button>` : '';
+      return `<tr data-plan="${esc(p.id)}"><td><b>${esc(p.id)}</b> ${esc(p.titulo)}<div class="ts-muted">${esc(p.idea)}</div>${
+        p.datos ? `<div class="ts-muted">${tr('data', { data: esc(p.datos) })}</div>` : ''}</td>
+        <td>${ids(p.objetivos).map(esc).join(', ')}<div class="ts-muted">${ids(p.hipotesis).map(esc).join(', ')}</div></td>
+        <td>${esc(p.tipo)}</td>
+        <td><span class="badge ${tone}">${key ? tr(`plan${key}`) : esc(p.estado)}</span></td>
+        <td class="ts-step">${key ? tr(`step${key}`, { paper: esc(p.paper) }) : ''}${command}${
+        p.carpeta && !p.comando ? `<div class="ts-muted">${esc(p.carpeta)}</div>` : ''}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+  }
+
   function papers(values) {
     if (!values.length) return `<p class="ts-muted">${tr('noPapers')}</p>`;
     return `<div class="ts-scroll"><table class="ts-table"><thead><tr><th>${tr('paper')}</th><th>${tr('objectives')}</th>
       <th>${tr('project')}</th><th>${tr('state')}</th><th>${tr('figures')}</th></tr></thead><tbody>${values.map((p) => {
       const [tone, label] = paperState(p);
       return `<tr data-paper="${esc(p.id)}"><td><b>${esc(p.id)}</b> ${esc(p.titulo)}<div class="ts-muted">${esc(p.capitulo)}</div></td>
-        <td>${ids(p.objetivos).map(esc).join(', ')}</td><td>${esc(p.proyecto)}</td>
+        <td>${ids(p.objetivos).map(esc).join(', ') || `<span class="ts-muted">${tr('unassigned')}</span>`}</td><td>${esc(p.proyecto)}</td>
         <td><span class="badge ${tone}">${label}</span></td><td>${Number(p.figuras_pendientes) || 0}</td></tr>`;
     }).join('')}</tbody></table></div>`;
   }
@@ -123,7 +155,8 @@
         meter(tr('references'), soa.referencias, Number(soa.minimo_referencias) || 40)}${
         meter(tr('tables'), soa.tablas, list(e.subproblemas).length || 3)}</div>`)
       + panel(tr('traceability'), objectives(e))
-      + (e.modalidad === 'final' ? panel(tr('papers'), papers(list(data.papers))) : '')
+      + panel(tr('plan'), plan(list(data.plan_papers)))
+      + (e.modalidad === 'final' || list(data.papers).length ? panel(tr('papers'), papers(list(data.papers))) : '')
       + panel(tr('findings'), findings(found), tr('counts', { errors: count('error'), warnings: count('warning') }));
   }
 
@@ -250,6 +283,12 @@
       timer = null;
     }
 
+    root.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-copy]');
+      if (!button) return;
+      if (typeof window.copyCommand === 'function') window.copyCommand(button.dataset.copy, button);
+      else if (navigator.clipboard) navigator.clipboard.writeText(button.dataset.copy);
+    });
     document.addEventListener('languagechange', () => { if (controller.data) draw(); });
     return controller;
   }

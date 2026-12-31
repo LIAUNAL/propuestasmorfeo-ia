@@ -5,7 +5,12 @@ A papersmith project is read, never written. The run keeps its own snapshot in
 `artefactos/tesis/papers/` (`pN.tex` with every \\input expanded, `pN.bib`) and
 a fingerprint, so the thesis knows when the paper changed afterwards.
 
-How a paper becomes a chapter:
+A finished paper can be linked in any phase and in both modalities: `confirm`
+leaves its related work ready for the state of the art. The papers still to be
+written live in `plan_papers[]`, whose state is read from the papersmith folder
+(`plan_state`); Morfeo prints the `smith init` command and never runs it.
+
+How a paper becomes a chapter (final modality):
   - its introduction opens the chapter;
   - its related work stays out (chapter 1.3 is the state of the art) and is
     saved as `pN_related_work.tex` for that section;
@@ -22,7 +27,9 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import shlex
 import shutil
+import unicodedata
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -31,6 +38,9 @@ import check_run
 
 ROLES = ("introduction", "related_work", "conclusions")
 MAX_OBJECTIVES = 2
+# The paper lines `smith init --kind` accepts (papersmith 0.93).
+SMITH_KINDS = ("experimental", "review", "observational-measurement", "hardware", "lab-simulation", "data-resource",
+               "experiment-intervention", "qualitative-participatory", "restructure")
 CHAPTERS_PER_OBJECTIVE = 3
 PAPERS_DIR = Path("artefactos") / "tesis" / "papers"
 FIGURES_DIR = Path("figuras")
@@ -377,10 +387,7 @@ def figures_pending(project: Path) -> list[str]:
     return pending
 
 
-def link(run_root: Path, data: dict[str, Any], project: Path, objectives: list[str],
-         overrides: dict[str, str]) -> tuple[dict[str, Any], list[str]]:
-    if data["modalidad"] != "final":
-        raise PaperError("Los papers se vinculan en la modalidad final (tesis.py modalidad RUN_ROOT final).")
+def _objectives(data: dict[str, Any], objectives: list[str]) -> list[str]:
     known = [o.get("id") for o in data["objetivos"]]
     objectives = sorted(set(objectives), key=lambda o: known.index(o) if o in known else len(known))
     if not objectives or len(objectives) > MAX_OBJECTIVES:
@@ -388,23 +395,52 @@ def link(run_root: Path, data: dict[str, Any], project: Path, objectives: list[s
     unknown = [o for o in objectives if o not in known]
     if unknown:
         raise PaperError(f"Objetivos desconocidos: {', '.join(unknown)}. La tesis declara: {', '.join(known)}.")
+    return objectives
+
+
+def _free_chapter(data: dict[str, Any], objective: str) -> str:
+    """The first free chapter file of the objective a paper opens with."""
+    taken = {record.get("capitulo") for record in data["papers"]}
+    base = 70 + CHAPTERS_PER_OBJECTIVE * [o.get("id") for o in data["objetivos"]].index(objective)
+    free = [s for s in (f"{n}_chapter" for n in range(base, base + CHAPTERS_PER_OBJECTIVE)) if s not in taken]
+    if not free:
+        raise PaperError(f"{objective} ya abre {CHAPTERS_PER_OBJECTIVE} capítulos, el máximo.")
+    return free[0]
+
+
+def assign(data: dict[str, Any], pid: str, objectives: list[str]) -> dict[str, Any]:
+    """Tie a linked paper to its objectives, once the thesis has them."""
+    record = _record(data, pid)
+    if record.get("importado"):
+        raise PaperError(f"{pid} ya tiene capítulo ({record['capitulo']}.tex); desvinculalo para cambiar sus objetivos.")
+    objectives = _objectives(data, objectives)
+    record["capitulo"] = ""  # its own chapter is free again
+    record["capitulo"] = _free_chapter(data, objectives[0])
+    record["objetivos"] = objectives
+    return record
+
+
+def link(run_root: Path, data: dict[str, Any], project: Path, objectives: list[str],
+         overrides: dict[str, str], plan_id: str | None = None) -> tuple[dict[str, Any], list[str]]:
+    """Link a finished paper; without objectives it waits for `assign`."""
     folder = paper_dir(project)
+    planned = plan_item(data, plan_id) if plan_id else next(
+        (item for item in data["plan_papers"] if str(folder) in _plan_folders(item)), None)
+    if planned and not objectives:
+        objectives = planned.get("objetivos") or []
+    if objectives:
+        objectives = _objectives(data, objectives)
     if any(record.get("proyecto") == str(folder) for record in data["papers"]):
         raise PaperError(f"{folder} ya está vinculado; desvinculalo para cambiar sus objetivos.")
     source = read_source(folder)
     titles = [t for t, _ in sections(source)]
-    taken = {record.get("capitulo") for record in data["papers"]}
-    base = 70 + CHAPTERS_PER_OBJECTIVE * known.index(objectives[0])
-    free = [s for s in (f"{n}_chapter" for n in range(base, base + CHAPTERS_PER_OBJECTIVE)) if s not in taken]
-    if not free:
-        raise PaperError(f"{objectives[0]} ya abre {CHAPTERS_PER_OBJECTIVE} capítulos, el máximo.")
     used = {record.get("id") for record in data["papers"]}
     record = {
         "id": next(f"p{n}" for n in range(1, 100) if f"p{n}" not in used),
         "titulo": paper_title(source),
         "proyecto": str(folder),
         "objetivos": objectives,
-        "capitulo": free[0],
+        "capitulo": _free_chapter(data, objectives[0]) if objectives else "",
         "secciones": propose_map(titles),
         "mapa_confirmado": False,
         "referencia": "",
@@ -413,7 +449,12 @@ def link(run_root: Path, data: dict[str, Any], project: Path, objectives: list[s
     }
     _apply_map(record, titles, overrides)
     data["papers"].append(record)
+    if planned:
+        planned.update(carpeta=str(project.expanduser().resolve()), aprobado=True)
     notes = [f"Secciones del paper: {'; '.join(titles)}"]
+    if not objectives:
+        notes.append(f"Sin objetivos todavía: tesis.py asignar RUN_ROOT {record['id']} --objetivos OE1[,OE2] cuando "
+                     "la tesis los tenga.")
     if not record["titulo"]:
         notes.append("El paper no tiene \\title: escribí `titulo` (en inglés) en estructura.json antes de importar.")
     if "conclusions" not in record["secciones"]:
@@ -448,8 +489,20 @@ def confirm(run_root: Path, data: dict[str, Any], pid: str, overrides: dict[str,
         raise PaperError(f"Falta la sección del paper para: {', '.join(missing)} (--seccion rol=TÍTULO).")
     if not record.get("titulo"):
         raise PaperError(f"Falta el título del capítulo: `titulo` de {pid} en estructura.json.")
+    related = record["secciones"].get("related_work")
+    _store_sections(run_root / PAPERS_DIR, pid, "related_work",
+                    {title: body for title, body in sections(source) if title == related})
     record["mapa_confirmado"] = True
     return record
+
+
+def _store_sections(store: Path, pid: str, suffix: str, chosen: dict[str, str]) -> None:
+    """Write the sections that stay out of the chapter as `pN_<suffix>.tex`, or remove a stale file."""
+    path = store / f"{pid}_{suffix}.tex"
+    if chosen:
+        path.write_text("\n\n".join(f"\\section{{{t}}}\n{body}" for t, body in chosen.items()) + "\n", encoding="utf-8")
+    elif path.is_file():
+        path.unlink()
 
 
 def unlink(data: dict[str, Any], pid: str) -> None:
@@ -458,9 +511,158 @@ def unlink(data: dict[str, Any], pid: str) -> None:
 
 def describe(record: dict[str, Any], notes: list[str]) -> str:
     lines = [f"{record['id']}: {record['titulo'] or '(sin título)'}",
-             f"  objetivos: {', '.join(record['objetivos'])} · capítulo: {record['capitulo']}.tex"]
+             f"  objetivos: {', '.join(record['objetivos'])} · capítulo: {record['capitulo']}.tex" if record["objetivos"]
+             else "  objetivos: (sin asignar)"]
     lines += [f"  {role}: {record['secciones'].get(role, '(sin sección)')}" for role in ROLES]
     return "\n".join(lines + [f"  {note}" for note in notes])
+
+
+# --- Papers to write -----------------------------------------------------------------------------
+def plan_item(data: dict[str, Any], pid: str) -> dict[str, Any]:
+    for item in data["plan_papers"]:
+        if item.get("id") == pid:
+            return item
+    raise PaperError(f"El plan no tiene un paper con id {pid}.")
+
+
+def _plan_text(item: dict[str, Any], key: str) -> str:
+    value = item.get(key)
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _plan_folders(item: dict[str, Any]) -> set[str]:
+    """The folders where the manuscript of a planned paper can be, as `link` records them."""
+    text = _plan_text(item, "carpeta")
+    if not text:
+        return set()
+    folder = Path(text).expanduser().resolve()
+    return {str(folder / "paper"), str(folder)}
+
+
+def plan_problems(data: dict[str, Any], item: dict[str, Any]) -> list[tuple[str, str]]:
+    """What keeps a planned paper from being approved: (code, message)."""
+    pid, out = item.get("id"), []
+    for field, label in (("titulo", "título"), ("idea", "idea")):
+        if not _plan_text(item, field):
+            out.append(("tesis-campo-vacio", f"El paper planeado {pid} no tiene {label}."))
+    if item.get("tipo") not in SMITH_KINDS:
+        out.append(("tesis-plan-tipo", f"El tipo de {pid} debe ser uno de papersmith: {', '.join(SMITH_KINDS)}."))
+    objectives = [o for o in item.get("objetivos") or [] if isinstance(o, str)]
+    unknown = [o for o in objectives if o not in [x.get("id") for x in data["objetivos"]]]
+    if not objectives:
+        out.append(("tesis-sin-objetivo", f"El paper planeado {pid} no se liga a ningún objetivo específico."))
+    if unknown:
+        out.append(("tesis-objetivo-inexistente",
+                    f"El paper planeado {pid} apunta a un objetivo que no existe: {', '.join(unknown)}."))
+    if len(objectives) > MAX_OBJECTIVES:
+        out.append(("tesis-paper-objetivos", f"El paper planeado {pid} cubre más de {MAX_OBJECTIVES} objetivos."))
+    absent = [h for h in item.get("hipotesis") or [] if h not in [x.get("id") for x in data["hipotesis"]]]
+    if absent:
+        out.append(("tesis-plan-hipotesis",
+                    f"El paper planeado {pid} cita hipótesis que no existen: {', '.join(map(str, absent))}."))
+    return out
+
+
+def _is_started(folder: Path) -> bool:
+    return any((folder / name).is_file() for name in ("papersmith.yaml", "paper/main.tex", "main.tex"))
+
+
+def _has_manuscript(folder: Path) -> bool:
+    """Whether the paper can already be linked: it has its introduction and its conclusions."""
+    try:
+        found = propose_map([title for title, _ in sections(read_source(paper_dir(folder)))])
+    except (OSError, PaperError):
+        return False
+    return "introduction" in found and "conclusions" in found
+
+
+def default_folder(run_root: Path, data: dict[str, Any], item: dict[str, Any]) -> Path:
+    """A free folder next to the thesis project, named after the paper."""
+    run_root = run_root.resolve()
+    project = next((p for p in run_root.parents if (p / ".morfeo").is_dir() or (p / ".marco").is_dir()),
+                   run_root.parent.parent)
+    plain = unicodedata.normalize("NFKD", _plan_text(item, "titulo")).encode("ascii", "ignore").decode().lower()
+    slug = "-".join(re.findall(r"[a-z0-9]+", plain)[:6]) or "paper"
+    taken = {folder for other in data["plan_papers"] if other is not item for folder in _plan_folders(other)}
+    number, name = 1, slug
+    while (folder := project.parent / name).exists() or str(folder) in taken:
+        number += 1
+        name = f"{slug}-{number}"
+    return folder
+
+
+def set_folder(data: dict[str, Any], pid: str, folder: Path) -> None:
+    item = plan_item(data, pid)
+    if linked := _plan_record(data, item):
+        raise PaperError(f"{pid} ya está vinculado como {linked['id']}; desvinculalo para cambiar su carpeta.")
+    folder = folder.expanduser().resolve()
+    if any(str(folder) in _plan_folders(other) for other in data["plan_papers"] if other is not item):
+        raise PaperError(f"{folder} ya es la carpeta de otro paper del plan.")
+    item["carpeta"] = str(folder)
+
+
+def approve(run_root: Path, data: dict[str, Any], pids: list[str]) -> list[str]:
+    """Record the user's approval; every paper gets its folder."""
+    items = data["plan_papers"] if pids == ["todos"] else [plan_item(data, pid) for pid in pids]
+    if not items:
+        raise PaperError("El plan de papers está vacío.")
+    problems = [message for item in items for _, message in plan_problems(data, item)]
+    if problems:
+        raise PaperError(" ".join(problems))
+    for item in items:
+        if not _plan_text(item, "carpeta"):
+            item["carpeta"] = str(default_folder(run_root, data, item))
+        item["aprobado"] = True
+    return [item["id"] for item in items]
+
+
+def _plan_record(data: dict[str, Any], item: dict[str, Any]) -> dict[str, Any] | None:
+    folders = _plan_folders(item)
+    return next((r for r in data["papers"] if r.get("proyecto") in folders), None)
+
+
+def smith_command(item: dict[str, Any]) -> str:
+    """The command that creates the papersmith project; the user runs it."""
+    return shlex.join(["smith", "init", _plan_text(item, "carpeta"), "--kind", str(item.get("tipo")),
+                       "--title", _plan_text(item, "titulo"), "--topic", _plan_text(item, "idea")])
+
+
+def plan_state(data: dict[str, Any], item: dict[str, Any]) -> dict[str, Any]:
+    """A planned paper with its state: propuesto, aprobado, en curso, manuscrito, vinculado or importado."""
+    folder = Path(_plan_text(item, "carpeta")).expanduser() if _plan_text(item, "carpeta") else None
+    record = _plan_record(data, item)
+    if record:
+        state = "importado" if record.get("importado") else "vinculado"
+    elif folder and _has_manuscript(folder):
+        state = "manuscrito"
+    elif folder and _is_started(folder):
+        state = "en curso"
+    else:
+        state = "aprobado" if item.get("aprobado") is True else "propuesto"
+    return {
+        "id": item.get("id"), "titulo": _plan_text(item, "titulo"), "idea": _plan_text(item, "idea"),
+        "objetivos": item.get("objetivos") or [], "hipotesis": item.get("hipotesis") or [],
+        "datos": _plan_text(item, "datos"), "tipo": item.get("tipo"), "carpeta": _plan_text(item, "carpeta"),
+        "aprobado": item.get("aprobado") is True, "estado": state, "paper": record.get("id") if record else None,
+        "comando": smith_command(item) if state == "aprobado" and folder else "",
+    }
+
+
+def describe_plan(data: dict[str, Any]) -> str:
+    if not data["plan_papers"]:
+        return "El plan de papers está vacío."
+    lines = []
+    for item in (plan_state(data, i) for i in data["plan_papers"]):
+        lines += [f"{item['id']} [{item['estado']}] {item['titulo'] or '(sin título)'}",
+                  f"  objetivos: {', '.join(item['objetivos']) or '(ninguno)'} · tipo: {item['tipo']}",
+                  f"  idea: {item['idea'] or '(sin idea)'}"]
+        if item["carpeta"]:
+            lines.append(f"  carpeta: {item['carpeta']}")
+        if item["comando"]:
+            lines.append(f"  crear en papersmith: {item['comando']}")
+        elif item["estado"] == "manuscrito":
+            lines.append(f"  listo para: tesis.py vincular RUN_ROOT {shlex.quote(item['carpeta'])}")
+    return "\n".join(lines)
 
 
 # --- Importing --------------------------------------------------------------------------------
@@ -554,6 +756,8 @@ def _hash(text: str) -> str:
 
 
 def import_papers(run_root: Path, data: dict[str, Any], pid: str | None, replace: bool) -> list[str]:
+    if data["modalidad"] != "final":
+        raise PaperError("Los capítulos se importan en la modalidad final (tesis.py modalidad RUN_ROOT final).")
     records = [_record(data, pid)] if pid else list(data["papers"])
     if not records:
         raise PaperError("No hay papers vinculados (tesis.py vincular).")
@@ -561,6 +765,9 @@ def import_papers(run_root: Path, data: dict[str, Any], pid: str | None, replace
     if unconfirmed:
         raise PaperError(f"Confirmá primero la correspondencia de secciones de: {', '.join(unconfirmed)} "
                          "(tesis.py confirmar).")
+    unassigned = [r["id"] for r in records if not r.get("objetivos")]
+    if unassigned:
+        raise PaperError(f"Faltan los objetivos de: {', '.join(unassigned)} (tesis.py asignar).")
     red = run_root / "redaccion"
     notes = []
     for record in records:
@@ -606,13 +813,8 @@ def import_papers(run_root: Path, data: dict[str, Any], pid: str | None, replace
         chapter.parent.mkdir(parents=True, exist_ok=True)
         chapter.write_text(text, encoding="utf-8")
         related = record["secciones"].get("related_work")
-        for suffix, chosen in (("related_work", [t for t in left_out if t == related]),
-                               ("omitidas", [t for t in left_out if t != related])):
-            path = store / f"{record['id']}_{suffix}.tex"
-            if chosen:
-                path.write_text("\n\n".join(f"\\section{{{t}}}\n{left_out[t]}" for t in chosen) + "\n", encoding="utf-8")
-            elif path.is_file():
-                path.unlink()
+        _store_sections(store, record["id"], "related_work", {t: b for t, b in left_out.items() if t == related})
+        _store_sections(store, record["id"], "omitidas", {t: b for t, b in left_out.items() if t != related})
         record["importado"] = {"fecha": date.today().isoformat(), "sha_paper": fingerprint(source, bib),
                                "sha_capitulo": _hash(text), "omitidas": list(left_out)}
         notes.append(f"{record['id']}: {chapter.name} con {len(figures)} figuras y {added} referencias nuevas.")
@@ -672,6 +874,8 @@ def findings(run_root: Path, data: dict[str, Any], texts: dict[str, str],
         if not record.get("mapa_confirmado"):
             out.append((late, "tesis-paper-sin-confirmar",
                         f"La correspondencia de secciones de {pid} no está confirmada (tesis.py confirmar).", structure))
+        if data["modalidad"] != "final":
+            continue  # a proposal only takes its related work
         stem = str(record.get("capitulo"))
         file = f"redaccion/sections/{stem}.tex"
         if not record.get("importado") or stem not in texts:

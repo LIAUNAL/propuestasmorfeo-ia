@@ -102,6 +102,45 @@ test('the proposal modality shows activities and no papers', async (t) => {
   assert.doesNotMatch(pane.textContent, /Papers conectados/);
 });
 
+const planned = (id, estado, extra = {}) => ({
+  id, estado, titulo: `Paper <i>${id}</i>`, idea: 'Views fail. A gate may help.', objetivos: ['OE1'], hipotesis: ['H1'],
+  datos: 'Field_set', tipo: 'experimental', carpeta: '', aprobado: estado !== 'propuesto', paper: null, comando: '', ...extra,
+});
+
+test('the paper plan shows the state and the next step of each paper in both modalities', async (t) => {
+  const command = `smith init /home/me/gate --kind experimental --title 'What'"'"'s next' --topic 'Views & "gates"'`;
+  const plan = [planned('pp1', 'propuesto'), planned('pp2', 'aprobado', { carpeta: '/home/me/gate', comando: command }),
+    planned('pp3', 'en curso', { carpeta: '/home/me/two' }), planned('pp4', 'manuscrito', { carpeta: '/home/me/three' }),
+    planned('pp5', 'vinculado', { paper: 'p1' }), planned('pp6', 'importado', { paper: 'p2' })];
+  for (const modalidad of ['propuesta', 'final']) {
+    const viewer = await opened(t, { body: { ...thesis(modalidad), plan_papers: plan } });
+    const pane = viewer.window.document.getElementById('pane-tesis');
+    const row = (id) => pane.querySelector(`[data-plan="${id}"]`);
+    assert.match(row('pp1').textContent, /Propuesto[\s\S]*Falta tu aprobación/);
+    assert.match(row('pp2').textContent, /Aprobado/);
+    assert.equal(row('pp2').querySelector('code').textContent, command);
+    assert.match(row('pp3').textContent, /En curso en papersmith[\s\S]*\/home\/me\/two/);
+    assert.match(row('pp4').textContent, /Manuscrito listo/);
+    assert.match(row('pp5').textContent, /Vinculado[\s\S]*p1/);
+    assert.match(row('pp6').textContent, /Importado[\s\S]*p2/);
+    assert.equal(pane.querySelectorAll('[data-plan] i').length, 0, 'escaped');
+    const buttons = pane.querySelectorAll('button');
+    assert.equal(buttons.length, 1, 'only the command can be copied; nothing writes');
+    const copied = [];
+    viewer.window.copyCommand = (text) => copied.push(text);
+    buttons[0].click();
+    assert.deepEqual(copied, [command]);
+  }
+});
+
+test('without a plan the panel says when it is proposed, and an early linked paper shows in the proposal', async (t) => {
+  const body = { ...thesis('propuesta'), plan_papers: [] };
+  body.papers = [{ ...body.papers[0], objetivos: [], capitulo: '', importado: null, cambio: null }];
+  const pane = (await opened(t, { body })).window.document.getElementById('pane-tesis');
+  assert.match(pane.textContent, /Al cerrar la fase T3/);
+  assert.match(pane.querySelector('[data-paper="p1"]').textContent, /sin asignar/);
+});
+
 test('a failed read shows its error, and the language change redraws the panel', async (t) => {
   const failed = await opened(t, { body: { ok: false, error: 'No hay una corrida activa seleccionada' } });
   assert.match(failed.window.document.getElementById('pane-tesis').textContent, /No hay una corrida activa/);

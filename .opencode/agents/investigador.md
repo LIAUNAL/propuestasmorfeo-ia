@@ -35,7 +35,10 @@ When the dispatcher passes `FLUJO=tesis`, the guide is `guiaTesis_Agente.md`
 sections, floors and dependencies of that guide replace the ones in this prompt.
 You write `artefactos/tesis/estructura.json` (subproblems, question, objectives,
 hypotheses, contributions, activities, verdicts) before any prose, then §1.2,
-§2.1, §2.2, §3 and §4.2. Objectives are copied verbatim from that file. Never
+§2.1, §2.2, §3 and §4.2. Objectives are copied verbatim from that file. When the
+dispatcher asks for the paper plan, you write `plan_papers[]` as `### Tesis §3P`
+says: one paper for each objective without a linked one, in English, and you leave
+`aprobado` out, because only the student approves it. Never
 invent a dataset, a licence, a verdict or a date: return the gap to the dispatcher.
 
 ## Output language

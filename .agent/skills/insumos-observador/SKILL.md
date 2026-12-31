@@ -48,7 +48,9 @@ When the dispatcher passes `FLUJO=tesis`, the guide is `guiaTesis_Agente.md`
 (injected as `### Tesis §N` blocks), the language is always English and the
 sections, floors and dependencies of that guide replace the ones in this prompt.
 The inputs are the student's: an approved proposal, own papers, datasets and the
-rules of the graduate programme (`insumos/tdr/`). Report the programme's format
+rules of the graduate programme (`insumos/tdr/`). List each own paper with its
+state (published, finished manuscript or in progress) and its folder when it is a
+papersmith or LaTeX project; the dispatcher links it. Report the programme's format
 rules and, for each dataset, its licence and ethics status when the source states
 them; mark them as missing when it does not.
 

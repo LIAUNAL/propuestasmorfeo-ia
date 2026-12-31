@@ -7,15 +7,18 @@ Usage:
   tesis.py render     RUN_ROOT
   tesis.py check      RUN_ROOT [--final] [--json]
   tesis.py estado     RUN_ROOT
-  tesis.py vincular   RUN_ROOT PROJECT --objetivos OE1[,OE2] [--seccion role=TITLE]...
+  tesis.py plan       RUN_ROOT [--aprobar pp1[,pp2]|todos] [--carpeta pp1=FOLDER]...
+  tesis.py vincular   RUN_ROOT PROJECT [--objetivos OE1[,OE2]] [--plan pp1] [--seccion role=TITLE]...
+  tesis.py asignar    RUN_ROOT PAPER_ID --objetivos OE1[,OE2]
   tesis.py confirmar  RUN_ROOT PAPER_ID [--seccion role=TITLE]...
   tesis.py desvincular RUN_ROOT PAPER_ID
   tesis.py importar   RUN_ROOT [PAPER_ID] [--reemplazar]
 
 `artefactos/tesis/estructura.json` (schema morfeo.tesis/v1) is the single source
 of what must agree across chapters: subproblems, objectives, hypotheses,
-contributions, datasets, activities, linked papers and products. `render`
-writes the tables derived from it (sections/tab_*.tex); nobody edits them.
+contributions, datasets, activities, linked papers, papers to write with
+papersmith (`plan_papers`) and products. `render` writes the tables derived
+from it (sections/tab_*.tex); nobody edits them.
 
 The manuscript is always in English, so every text of the structure that
 reaches a table is in English. Messages to the operator are in Spanish.
@@ -95,12 +98,13 @@ def empty_structure(modalidad: str = "propuesta") -> dict[str, Any]:
         "actividades": [],
         "resultados": [],
         "papers": [],
+        "plan_papers": [],
         "productos": [],
     }
 
 
 LIST_KEYS = ("subproblemas", "objetivos", "hipotesis", "aportes", "datasets", "actividades", "resultados",
-             "papers", "productos")
+             "papers", "plan_papers", "productos")
 
 
 def load(run_root: Path) -> dict[str, Any]:
@@ -340,7 +344,8 @@ class Findings(list):
 
 
 def _unique_ids(out: Findings, data: dict[str, Any]) -> None:
-    for key in ("subproblemas", "objetivos", "hipotesis", "aportes", "datasets", "actividades", "papers"):
+    for key in ("subproblemas", "objetivos", "hipotesis", "aportes", "datasets", "actividades", "papers",
+                "plan_papers"):
         seen: set[str] = set()
         for item in data[key]:
             value = item.get("id")
@@ -382,7 +387,10 @@ def check_structure(out: Findings, data: dict[str, Any]) -> None:
             if unknown:
                 out.add("error", "tesis-objetivo-inexistente",
                         f"{name} apunta a un objetivo que no existe: {', '.join(unknown)}.")
-            if not ids_of(item):
+            if not ids_of(item) and key == "papers":
+                out.pending("tesis-paper-sin-objetivo",
+                            f"El paper vinculado {name} todavía no tiene objetivos (tesis.py asignar).")
+            elif not ids_of(item):
                 out.add("error", "tesis-sin-objetivo", f"{name} ({key}) no se liga a ningún objetivo específico.")
     for item in data["hipotesis"]:
         if not text_of(item, "texto"):
@@ -401,6 +409,12 @@ def check_structure(out: Findings, data: dict[str, Any]) -> None:
                 out.pending(f"tesis-sin-{key}", f"{oid} no tiene {label}.")
     if not data["datasets"]:
         out.pending("tesis-sin-datasets", "La tesis no declara conjuntos de datos.")
+    for item in data["plan_papers"]:
+        for code, message in papers.plan_problems(data, item):
+            out.add("error", code, message)
+        if papers.plan_state(data, item)["estado"] == "propuesto":
+            out.add("warning", "tesis-plan-sin-aprobar",
+                    f"El paper planeado {item.get('id')} espera la aprobación del estudiante (tesis.py plan --aprobar).")
 
 
 def check_proposal(out: Findings, data: dict[str, Any]) -> None:
@@ -429,13 +443,22 @@ def check_proposal(out: Findings, data: dict[str, Any]) -> None:
             out.pending("tesis-sin-actividades", f"{oid} no tiene actividades en la metodología.")
         if not any(r.get("objetivo") == oid for r in data["resultados"]):
             out.pending("tesis-sin-resultado", f"{oid} no tiene resultado esperado.")
+    # A thesis may go without papers; once it has some, every objective is accounted for.
+    for objective in data["objetivos"] if data["papers"] or data["plan_papers"] else []:
+        oid = objective.get("id", "")
+        if text_of(objective, "texto") and not _linked(data, "papers", oid) and not _linked(data, "plan_papers", oid):
+            out.add("warning", "tesis-objetivo-sin-plan", f"{oid} no tiene un paper vinculado ni planeado.")
 
 
 def check_final(out: Findings, data: dict[str, Any], run_root: Path, texts: dict[str, str]) -> None:
     for objective in data["objetivos"]:
-        if not _linked(data, "papers", objective.get("id", "")):
+        oid = objective.get("id", "")
+        if not _linked(data, "papers", oid):
+            planned = "; ".join(f"{p['id']}: {p['estado']}" for p in
+                                (papers.plan_state(data, item) for item in _linked(data, "plan_papers", oid)))
             out.pending("tesis-objetivo-sin-paper",
-                        f"{objective.get('id')} no tiene un proyecto papersmith vinculado (tesis.py vincular).")
+                        f"{oid} no tiene un proyecto papersmith vinculado (tesis.py vincular)."
+                        + (f" En el plan de papers, {planned}." if planned else ""))
     labels = set(re.findall(r"\\label\{([^}]+)\}", "\n".join(clean_tex(t) for t in texts.values())))
     for item in data["hipotesis"]:
         if item.get("veredicto") not in VERDICTS:
@@ -664,6 +687,7 @@ def state(run_root: Path) -> dict[str, Any]:
         "estado_arte": {"palabras": word_count(soa), "meta_palabras": 6000, "referencias": len(_cited(soa)),
                         "minimo_referencias": SOA_MIN_REFS, "tablas": len(TABLE_ENV_RE.findall(soa))},
         "papers": [papers.paper_state(run_root, p) for p in data["papers"]],
+        "plan_papers": [papers.plan_state(data, p) for p in data["plan_papers"]],
     }
 
 
@@ -676,6 +700,10 @@ def _section_map(values: list[str]) -> dict[str, str]:
             raise TesisError(f"--seccion espera rol=TÍTULO, con rol en: {', '.join(papers.ROLES)}.")
         result[role] = title.strip()
     return result
+
+
+def _ids(value: str) -> list[str]:
+    return [item.strip() for item in value.split(",") if item.strip()]
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -694,10 +722,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--final", action="store_true", help="exige la tesis completa")
     p.add_argument("--json", action="store_true")
     command("estado", "estado en JSON para el tablero")
-    p = command("vincular", "vincula un proyecto papersmith")
+    p = command("plan", "muestra, aprueba y ubica los papers por escribir con papersmith")
+    p.add_argument("--aprobar", metavar="IDS", help="ids separados por coma, o «todos»")
+    p.add_argument("--carpeta", action="append", default=[], metavar="ID=RUTA", help="carpeta del proyecto papersmith")
+    p = command("vincular", "vincula un proyecto papersmith ya escrito")
     p.add_argument("proyecto", type=Path)
-    p.add_argument("--objetivos", required=True, help="uno o dos ids separados por coma")
+    p.add_argument("--objetivos", default="", help="uno o dos ids separados por coma; sin ellos se asignan después")
+    p.add_argument("--plan", metavar="ID", help="paper del plan al que corresponde")
     p.add_argument("--seccion", action="append", metavar="rol=TÍTULO")
+    p = command("asignar", "liga un paper vinculado a sus objetivos")
+    p.add_argument("paper")
+    p.add_argument("--objetivos", required=True, help="uno o dos ids separados por coma")
     p = command("confirmar", "confirma la correspondencia de secciones")
     p.add_argument("paper")
     p.add_argument("--seccion", action="append", metavar="rol=TÍTULO")
@@ -736,10 +771,25 @@ def _run(args: argparse.Namespace) -> int:
     else:
         data = load(root)
         if args.command == "vincular":
-            objectives = [o.strip() for o in args.objetivos.split(",") if o.strip()]
-            record, notes = papers.link(root, data, args.proyecto, objectives, _section_map(args.seccion))
+            record, notes = papers.link(root, data, args.proyecto, _ids(args.objetivos), _section_map(args.seccion),
+                                        args.plan)
             save(root, data)
             print(papers.describe(record, notes))
+        elif args.command == "asignar":
+            record = papers.assign(data, args.paper, _ids(args.objetivos))
+            save(root, data)
+            print(papers.describe(record, []))
+        elif args.command == "plan":
+            for value in args.carpeta:
+                pid, separator, folder = value.partition("=")
+                if not separator or not folder.strip():
+                    raise TesisError("--carpeta espera ID=RUTA.")
+                papers.set_folder(data, pid.strip(), Path(folder.strip()))
+            if args.aprobar is not None:
+                papers.approve(root, data, _ids(args.aprobar))
+            if args.carpeta or args.aprobar is not None:
+                save(root, data)
+            print(papers.describe_plan(data))
         elif args.command == "confirmar":
             record = papers.confirm(root, data, args.paper, _section_map(args.seccion))
             save(root, data)

@@ -128,7 +128,7 @@ desarrollo:
   subproblema con el frente abierto que la tesis toma.
 
 Sin ecuaciones: la formulación va en los fundamentos (§4.2) o en el capítulo. En
-la modalidad final se aprovecha el related work de cada paper vinculado
+las dos modalidades se aprovecha el related work de cada paper vinculado
 (`artefactos/tesis/papers/pN_related_work.tex`), que no se repite en su capítulo.
 
 ### Tesis §2.1 Hypotheses (`54_hypotheses.tex`)
@@ -153,6 +153,34 @@ posible que antes no lo era y en qué capítulo está. Incluye la tabla generada
 `\input{sections/tab_traceability}`, presentada en el texto. Cierra con el mapa de
 la tesis, un renglón por capítulo. En la modalidad propuesta los aportes se
 escriben como esperados («This thesis is expected to…»).
+
+### Tesis §3P Plan de papers (`plan_papers[]`)
+
+No es una sección del manuscrito: son datos de `estructura.json`, para cada
+objetivo que no tiene un paper vinculado. Lo propone `investigador` cuando los
+objetivos ya están aprobados y el estudiante lo aprueba. Cada paper lleva:
+
+- `id`: `pp1`, `pp2`, `pp3`.
+- `objetivos`: uno o dos. Dos solo si comparten datos y método, y el resultado del
+  primero alimenta al segundo.
+- `titulo`: en inglés, con el método o hallazgo esperado y el problema que ataca.
+- `idea`: dos oraciones en inglés. La primera dice la falla que describe el
+  subproblema; la segunda, qué se propone y con qué se compara. Es el texto con que
+  papersmith comprueba si la idea es viable.
+- `hipotesis`: los ids de las hipótesis que pone a prueba.
+- `datos`: los conjuntos de datos que usaría y los que faltan por levantar.
+- `tipo`: la línea de papersmith. `experimental` (un método comparado con el estado
+  del arte), `review` (revisión sistemática), `observational-measurement` (estudio
+  con datos propios), `hardware` (dispositivo o sensor), `lab-simulation`
+  (simulación o laboratorio), `data-resource` (conjunto de datos o benchmark),
+  `experiment-intervention` (ensayo o intervención), `qualitative-participatory`
+  (estudio cualitativo) o `restructure` (parte de un borrador existente).
+- `carpeta`: solo si el proyecto papersmith ya existe. Al aprobar el plan se
+  sugiere una.
+
+Los papers no se solapan: cada uno tiene una pregunta propia y, juntos, cubren los
+tres objetivos. El título y la idea no prometen cifras ni aceptación. El estado de
+cada paper lo calcula `scripts/tesis.py plan` leyendo su carpeta; nadie lo escribe.
 
 ### Tesis §4.1 Data (`57_data.tex`)
 
@@ -203,7 +231,8 @@ hecho.
 
 Un párrafo por objetivo: el resultado que se espera, el entregable y cómo se
 verifica. Incluye `\input{sections/tab_expected_results}`. Menciona los productos
-académicos previstos (artículos, software, datos) sin prometer aceptación.
+académicos previstos (artículos, software, datos) sin prometer aceptación; los
+artículos son los del plan de papers (§3P) y los ya vinculados.
 
 ### Tesis §7P Schedule (`62_schedule.tex`)
 
@@ -218,8 +247,8 @@ cronograma se genera desde `actividades[]`; para mover una barra se cambian
 
 ### Tesis §5F Chapters (`70_chapter.tex` a `79_chapter.tex`)
 
-Un capítulo por paper vinculado. El usuario conecta cada objetivo con un proyecto
-papersmith; un paper puede cubrir **uno o dos objetivos** y, si cubre dos, da un
+Un capítulo por paper vinculado. Cada objetivo tiene su proyecto papersmith, que el
+usuario pudo vincular desde el intake o escribir según el plan (§3P); un paper puede cubrir **uno o dos objetivos** y, si cubre dos, da un
 solo capítulo. `scripts/tesis.py importar` arma la base y los agentes la integran:
 
 - **Apertura.** Qué objetivo desarrolla el capítulo, en qué paper se basa y cómo
