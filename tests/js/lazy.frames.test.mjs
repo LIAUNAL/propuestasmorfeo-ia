@@ -50,3 +50,16 @@ test('the flow, the default tab, loads at startup when its pane is the visible o
   viewer.viewer('ensureFlowLoaded');
   assert.match(src(viewer, 'flowIframe'), /^\/api\/flow\?theme=/);
 });
+
+test('the flow is asked for in the language of the board, in the frame and in its link', async (t) => {
+  const viewer = await harness(t);
+  const link = () => viewer.document.getElementById('flowLink').getAttribute('href');
+  viewer.viewer('navigateTab', 'flow');
+  assert.doesNotMatch(src(viewer, 'flowIframe') + link(), /lang=/, 'Spanish requests are sent unchanged');
+  viewer.window.i18n.setLanguage('en');
+  assert.match(src(viewer, 'flowIframe'), /^\/api\/flow\?theme=\w+&lang=en$/);
+  assert.equal(link(), '/api/flow?lang=en');
+  viewer.window.i18n.setLanguage('es');
+  assert.doesNotMatch(src(viewer, 'flowIframe') + link(), /lang=/);
+  await viewer.advance(100);
+});

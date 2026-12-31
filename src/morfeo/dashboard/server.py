@@ -703,10 +703,12 @@ class MorfeoDashboardHandler(SimpleHTTPRequestHandler):
     def serve_flow(self) -> None:
         tesis = read_flujo(self.workspace_dir) == "tesis"
         name = "morfeo-tesis-flow.html" if tesis else "morfeo-pipeline-flow.html"
-        flow_path = self.workspace_dir / "docs" / "diagrams" / name
-        if not flow_path.is_file():
-            flow_path = Path(__file__).resolve().parent / "static" / name
-        if not flow_path.is_file():
+        names = [name]
+        if requested_language(self.path) == "en":
+            names.insert(0, name.replace(".html", ".en.html"))
+        folders = (self.workspace_dir / "docs" / "diagrams", Path(__file__).resolve().parent / "static")
+        flow_path = next((folder / n for n in names for folder in folders if (folder / n).is_file()), None)
+        if flow_path is None:
             source = "tesis-flow" if tesis else "morfeo-flow"
             self.send_error(404, f"Diagrama Archify no encontrado. Genera con: node docs/diagrams/{source}.build.mjs")
             return

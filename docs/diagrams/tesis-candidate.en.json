@@ -1,0 +1,1482 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Morfeo IA — Thesis Flow, Phases T0 to T10 and Review Gates",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "output": "docs/diagrams/morfeo-tesis-flow.en.html",
+    "repository": {
+      "url": "https://github.com/LIAUNAL/propuestasmorfeo-ia",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "7e284efdeae8e87049817b9cda492ed3fb818815"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": {
+          "label": "CLI Command / UI"
+        },
+        "backend": {
+          "label": "Specialized Subagent"
+        },
+        "messagebus": {
+          "label": "Deterministic Script"
+        },
+        "security": {
+          "label": "Review Gate (Human / Reviewer)"
+        },
+        "database": {
+          "label": "Artifact on Disk"
+        },
+        "external": {
+          "label": "Skill / External Service"
+        }
+      }
+    },
+    "locale": "en"
+  },
+  "layout": {
+    "mode": "grid",
+    "origin": [
+      40,
+      48
+    ],
+    "cols": 5,
+    "cellW": 186,
+    "cellH": 58,
+    "gapX": 24,
+    "gapY": 58
+  },
+  "components": [
+    {
+      "id": "init",
+      "col": 0,
+      "type": "frontend",
+      "label": "morfeo init",
+      "sublabel": "--flujo tesis --modalidad",
+      "sources": [
+        {
+          "path": "src/morfeo/cli.py",
+          "line": 64,
+          "end_line": 75
+        }
+      ],
+      "row": 0,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "plantilla",
+      "col": 1,
+      "type": "database",
+      "label": "plantilla-tesis/",
+      "sublabel": "UNAL template",
+      "sources": [
+        {
+          "path": "plantilla-tesis/main.tex",
+          "line": 1,
+          "end_line": 40
+        }
+      ],
+      "row": 0,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "estructura",
+      "col": 2,
+      "type": "database",
+      "label": "estructura.json",
+      "sublabel": "data that must match",
+      "sources": [
+        {
+          "path": "scripts/tesis.py",
+          "line": 86,
+          "end_line": 107
+        }
+      ],
+      "row": 0,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "tesispy",
+      "col": 3,
+      "type": "messagebus",
+      "label": "tesis.py",
+      "sublabel": "render, check and papers",
+      "sources": [
+        {
+          "path": "scripts/tesis.py",
+          "line": 709,
+          "end_line": 738
+        }
+      ],
+      "row": 0,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "analizar",
+      "col": 0,
+      "type": "frontend",
+      "label": "/propuesta-analizar",
+      "sublabel": "thesis intake",
+      "sources": [
+        {
+          "path": ".claude/commands/_tesis-steps.md",
+          "line": 67,
+          "end_line": 76
+        }
+      ],
+      "row": 1,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "insumosObs",
+      "col": 1,
+      "type": "backend",
+      "label": "insumos-observador",
+      "sublabel": "project, papers and rules",
+      "sources": [
+        {
+          "path": ".claude/agents/insumos-observador.md",
+          "line": 1,
+          "end_line": 574
+        }
+      ],
+      "row": 1,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "insumosMd",
+      "col": 2,
+      "type": "database",
+      "label": "insumos.md",
+      "sublabel": "shared context",
+      "sources": [
+        {
+          "path": ".claude/commands/_tesis-steps.md",
+          "line": 67,
+          "end_line": 76
+        }
+      ],
+      "row": 1,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "papersT0",
+      "col": 3,
+      "type": "messagebus",
+      "label": "tesis.py vincular",
+      "sublabel": "papers already written",
+      "sources": [
+        {
+          "path": "scripts/tesis_papers.py",
+          "line": 423,
+          "end_line": 452
+        }
+      ],
+      "row": 1,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "bibT1",
+      "col": 0,
+      "type": "backend",
+      "label": "bibliografo-propuesta",
+      "sublabel": "five framing papers",
+      "sources": [
+        {
+          "path": ".claude/agents/bibliografo-propuesta.md",
+          "line": 1,
+          "end_line": 587
+        }
+      ],
+      "row": 2,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "invT1",
+      "col": 1,
+      "type": "backend",
+      "label": "investigador",
+      "sublabel": "three subproblems and §1.2",
+      "sources": [
+        {
+          "path": ".claude/agents/investigador.md",
+          "line": 1,
+          "end_line": 612
+        }
+      ],
+      "row": 2,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "tikzT1",
+      "col": 2,
+      "type": "backend",
+      "label": "disenador-tikz",
+      "sublabel": "problem tree",
+      "sources": [
+        {
+          "path": ".claude/agents/disenador-tikz.md",
+          "line": 1,
+          "end_line": 182
+        }
+      ],
+      "row": 2,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gt1",
+      "col": 3,
+      "type": "security",
+      "label": "GATE GT1",
+      "sublabel": "problem and question",
+      "sources": [
+        {
+          "path": ".claude/commands/_tesis-steps.md",
+          "line": 86,
+          "end_line": 95
+        }
+      ],
+      "row": 2,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "bibT2",
+      "col": 0,
+      "type": "backend",
+      "label": "bibliografo-propuesta",
+      "sublabel": "corpus by family",
+      "sources": [
+        {
+          "path": ".claude/agents/bibliografo-propuesta.md",
+          "line": 1,
+          "end_line": 587
+        }
+      ],
+      "row": 3,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "atlas",
+      "col": 1,
+      "type": "external",
+      "label": "constelacion-sota",
+      "sublabel": "paper constellation",
+      "sources": [
+        {
+          "path": ".claude/skills/constelacion-sota/SKILL.md",
+          "line": 1,
+          "end_line": 30
+        }
+      ],
+      "row": 3,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "soaT2",
+      "col": 2,
+      "type": "backend",
+      "label": "state of the art",
+      "sublabel": "§1.3, one table per block",
+      "sources": [
+        {
+          "path": "guiaTesis_Agente.md",
+          "line": 102,
+          "end_line": 131
+        }
+      ],
+      "row": 3,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gt2",
+      "col": 3,
+      "type": "security",
+      "label": "GATE GT2",
+      "sublabel": "length, tables and citations",
+      "sources": [
+        {
+          "path": ".claude/commands/_tesis-steps.md",
+          "line": 98,
+          "end_line": 107
+        }
+      ],
+      "row": 3,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "invT3",
+      "col": 0,
+      "type": "backend",
+      "label": "investigador",
+      "sublabel": "objectives and hypotheses",
+      "sources": [
+        {
+          "path": ".claude/agents/investigador.md",
+          "line": 1,
+          "end_line": 612
+        }
+      ],
+      "row": 4,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "renderT3",
+      "col": 1,
+      "type": "messagebus",
+      "label": "tesis.py render",
+      "sublabel": "traceability table",
+      "sources": [
+        {
+          "path": "scripts/tesis.py",
+          "line": 223,
+          "end_line": 244
+        }
+      ],
+      "row": 4,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "escT3",
+      "col": 2,
+      "type": "backend",
+      "label": "investigador",
+      "sublabel": "§2.1, §2.2 and §3",
+      "sources": [
+        {
+          "path": ".claude/agents/investigador.md",
+          "line": 1,
+          "end_line": 612
+        }
+      ],
+      "row": 4,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "planT3",
+      "col": 3,
+      "type": "messagebus",
+      "label": "tesis.py plan",
+      "sublabel": "papers to be written",
+      "sources": [
+        {
+          "path": "scripts/tesis_papers.py",
+          "line": 630,
+          "end_line": 655
+        }
+      ],
+      "row": 4,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gt3",
+      "col": 4,
+      "type": "security",
+      "label": "GATE GT3",
+      "sublabel": "traceability and plan",
+      "sources": [
+        {
+          "path": ".claude/commands/_tesis-steps.md",
+          "line": 112,
+          "end_line": 121
+        }
+      ],
+      "row": 4,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "redT4",
+      "col": 0,
+      "type": "backend",
+      "label": "redactor",
+      "sublabel": "§1.1 motivation",
+      "sources": [
+        {
+          "path": ".claude/agents/redactor.md",
+          "line": 1,
+          "end_line": 440
+        }
+      ],
+      "row": 5,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gt4",
+      "col": 1,
+      "type": "security",
+      "label": "GATE GT4",
+      "sublabel": "motivation, no repeats",
+      "sources": [
+        {
+          "path": ".claude/commands/_tesis-steps.md",
+          "line": 137,
+          "end_line": 146
+        }
+      ],
+      "row": 5,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "redT5",
+      "col": 2,
+      "type": "backend",
+      "label": "redactor",
+      "sublabel": "§4.1 data and §4.3 compute",
+      "sources": [
+        {
+          "path": ".claude/agents/redactor.md",
+          "line": 1,
+          "end_line": 440
+        }
+      ],
+      "row": 5,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "invT5",
+      "col": 3,
+      "type": "backend",
+      "label": "investigador",
+      "sublabel": "§4.2 foundations",
+      "sources": [
+        {
+          "path": ".claude/agents/investigador.md",
+          "line": 1,
+          "end_line": 612
+        }
+      ],
+      "row": 5,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gt5",
+      "col": 4,
+      "type": "security",
+      "label": "GATE GT5",
+      "sublabel": "data and foundations",
+      "sources": [
+        {
+          "path": ".claude/commands/_tesis-steps.md",
+          "line": 142,
+          "end_line": 151
+        }
+      ],
+      "row": 5,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "redT6",
+      "col": 0,
+      "type": "backend",
+      "label": "redactor",
+      "sublabel": "§5P methodology",
+      "sources": [
+        {
+          "path": ".claude/agents/redactor.md",
+          "line": 1,
+          "end_line": 440
+        }
+      ],
+      "row": 6,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gt6",
+      "col": 1,
+      "type": "security",
+      "label": "GATE GT6",
+      "sublabel": "methodology per objective",
+      "sources": [
+        {
+          "path": ".claude/commands/_tesis-steps.md",
+          "line": 150,
+          "end_line": 159
+        }
+      ],
+      "row": 6,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "redT7",
+      "col": 2,
+      "type": "backend",
+      "label": "redactor",
+      "sublabel": "§6P results and §7P",
+      "sources": [
+        {
+          "path": ".claude/agents/redactor.md",
+          "line": 1,
+          "end_line": 440
+        }
+      ],
+      "row": 6,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gt7",
+      "col": 3,
+      "type": "security",
+      "label": "GATE GT7",
+      "sublabel": "student sign-off",
+      "sources": [
+        {
+          "path": ".claude/commands/_tesis-steps.md",
+          "line": 158,
+          "end_line": 167
+        }
+      ],
+      "row": 6,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "vincular",
+      "col": 4,
+      "type": "messagebus",
+      "label": "tesis.py vincular",
+      "sublabel": "one paper per objective",
+      "sources": [
+        {
+          "path": ".claude/commands/_tesis-steps.md",
+          "line": 166,
+          "end_line": 175
+        }
+      ],
+      "row": 7,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "confirmar",
+      "col": 3,
+      "type": "messagebus",
+      "label": "tesis.py confirmar",
+      "sublabel": "mapping reviewed",
+      "sources": [
+        {
+          "path": "scripts/tesis.py",
+          "line": 736,
+          "end_line": 739
+        }
+      ],
+      "row": 7,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gt8",
+      "col": 2,
+      "type": "security",
+      "label": "GATE GT8",
+      "sublabel": "every objective has a paper",
+      "sources": [
+        {
+          "path": ".claude/commands/_tesis-steps.md",
+          "line": 166,
+          "end_line": 175
+        }
+      ],
+      "row": 7,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "importar",
+      "col": 0,
+      "type": "messagebus",
+      "label": "tesis.py importar",
+      "sublabel": "chapters from papers",
+      "sources": [
+        {
+          "path": "scripts/tesis.py",
+          "line": 740,
+          "end_line": 743
+        }
+      ],
+      "row": 8,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "redT7f",
+      "col": 1,
+      "type": "backend",
+      "label": "redactor",
+      "sublabel": "§5F chapters",
+      "sources": [
+        {
+          "path": ".claude/agents/redactor.md",
+          "line": 1,
+          "end_line": 440
+        }
+      ],
+      "row": 8,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gt9",
+      "col": 2,
+      "type": "security",
+      "label": "GATE GT9",
+      "sublabel": "chapters, no foreign figures",
+      "sources": [
+        {
+          "path": ".claude/commands/_tesis-steps.md",
+          "line": 189,
+          "end_line": 198
+        }
+      ],
+      "row": 8,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "concl",
+      "col": 3,
+      "type": "backend",
+      "label": "investigador and redactor",
+      "sublabel": "§6F and §7F",
+      "sources": [
+        {
+          "path": ".claude/agents/investigador.md",
+          "line": 1,
+          "end_line": 612
+        }
+      ],
+      "row": 8,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gt10",
+      "col": 4,
+      "type": "security",
+      "label": "GATE GT10",
+      "sublabel": "evidence-backed verdicts",
+      "sources": [
+        {
+          "path": ".claude/commands/_tesis-steps.md",
+          "line": 202,
+          "end_line": 211
+        }
+      ],
+      "row": 8,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "redT9",
+      "col": 0,
+      "type": "backend",
+      "label": "redactor",
+      "sublabel": "abstract and front matter",
+      "sources": [
+        {
+          "path": ".claude/agents/redactor.md",
+          "line": 1,
+          "end_line": 440
+        }
+      ],
+      "row": 9,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gt11",
+      "col": 1,
+      "type": "security",
+      "label": "GATE GT11",
+      "sublabel": "front matter",
+      "sources": [
+        {
+          "path": ".claude/commands/_tesis-steps.md",
+          "line": 211,
+          "end_line": 220
+        }
+      ],
+      "row": 9,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "consist",
+      "col": 2,
+      "type": "messagebus",
+      "label": "estilo_en.py",
+      "sublabel": "style and consistency",
+      "sources": [
+        {
+          "path": "scripts/estilo_en.py",
+          "line": 623,
+          "end_line": 636
+        }
+      ],
+      "row": 9,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "checkrun",
+      "col": 3,
+      "type": "messagebus",
+      "label": "check_run.py and build.sh",
+      "sublabel": "verification and PDF",
+      "sources": [
+        {
+          "path": "scripts/check_run.py",
+          "line": 1,
+          "end_line": 40
+        }
+      ],
+      "row": 9,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gt12",
+      "col": 4,
+      "type": "security",
+      "label": "GATE GT12",
+      "sublabel": "final approval",
+      "sources": [
+        {
+          "path": ".claude/commands/_tesis-steps.md",
+          "line": 223,
+          "end_line": 232
+        }
+      ],
+      "row": 9,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "ui",
+      "col": 0,
+      "type": "frontend",
+      "label": "morfeo ui",
+      "sublabel": "board and Thesis tab",
+      "sources": [
+        {
+          "path": "src/morfeo/dashboard/static/tesis-panel.js",
+          "line": 1,
+          "end_line": 30
+        }
+      ],
+      "row": 10,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "reconstruir",
+      "col": 1,
+      "type": "frontend",
+      "label": "/propuesta-reconstruir",
+      "sublabel": "starts from a draft",
+      "sources": [
+        {
+          "path": ".claude/commands/propuesta-reconstruir.md",
+          "line": 1,
+          "end_line": 40
+        }
+      ],
+      "row": 10,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "juez",
+      "col": 2,
+      "type": "backend",
+      "label": "juez-avance",
+      "sublabel": "draft stage",
+      "sources": [
+        {
+          "path": ".claude/agents/juez-avance.md",
+          "line": 1,
+          "end_line": 222
+        }
+      ],
+      "row": 10,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "presentacion",
+      "col": 3,
+      "type": "frontend",
+      "label": "/propuesta-presentacion",
+      "sublabel": "HTML defense deck",
+      "sources": [
+        {
+          "path": ".claude/commands/propuesta-presentacion.md",
+          "line": 1,
+          "end_line": 40
+        }
+      ],
+      "row": 10,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "guia",
+      "col": 0,
+      "type": "database",
+      "label": "guiaTesis_Agente.md",
+      "sublabel": "section-by-section structure",
+      "sources": [
+        {
+          "path": "guiaTesis_Agente.md",
+          "line": 1,
+          "end_line": 45
+        }
+      ],
+      "row": 11,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "estiloEn",
+      "col": 1,
+      "type": "external",
+      "label": "estilo-natural-en",
+      "sublabel": "academic prose",
+      "sources": [
+        {
+          "path": ".claude/skills/estilo-natural-en/SKILL.md",
+          "line": 1,
+          "end_line": 30
+        }
+      ],
+      "row": 11,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "depurEn",
+      "col": 2,
+      "type": "external",
+      "label": "depuracion-redundancias",
+      "sublabel": "English version",
+      "sources": [
+        {
+          "path": ".claude/skills/depuracion-redundancias-en/SKILL.md",
+          "line": 1,
+          "end_line": 30
+        }
+      ],
+      "row": 11,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "telemetria",
+      "col": 3,
+      "type": "database",
+      "label": "telemetria_tokens",
+      "sublabel": "cost and duration per phase",
+      "sources": [
+        {
+          "path": ".claude/commands/propuesta.md",
+          "line": 407,
+          "end_line": 426
+        }
+      ],
+      "row": 11,
+      "size": [
+        186,
+        58
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "0 · Thesis project",
+      "wraps": [
+        "init",
+        "plantilla",
+        "estructura",
+        "tesispy"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "T0 · Intake",
+      "wraps": [
+        "analizar",
+        "insumosObs",
+        "insumosMd",
+        "papersT0"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "T1 · Problem and question",
+      "wraps": [
+        "bibT1",
+        "invT1",
+        "tikzT1",
+        "gt1"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "T2 · State of the art by families",
+      "wraps": [
+        "bibT2",
+        "atlas",
+        "soaT2",
+        "gt2"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "T3 · Hypotheses, objectives and contributions",
+      "wraps": [
+        "invT3",
+        "renderT3",
+        "escT3",
+        "planT3",
+        "gt3"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "T4 and T5 · Motivation, materials and methods",
+      "wraps": [
+        "redT4",
+        "gt4",
+        "redT5",
+        "invT5",
+        "gt5"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Proposal only · T6 Methodology and T7 Results and schedule",
+      "wraps": [
+        "redT6",
+        "gt6",
+        "redT7",
+        "gt7"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Final only · T6 Connection with papersmith",
+      "wraps": [
+        "vincular",
+        "confirmar",
+        "gt8"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Final only · T7 Chapters and T8 Conclusions",
+      "wraps": [
+        "importar",
+        "redT7f",
+        "gt9",
+        "concl",
+        "gt10"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "T9 and T10 · Front matter and final audit",
+      "wraps": [
+        "redT9",
+        "gt11",
+        "consist",
+        "checkrun",
+        "gt12"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Advisory commands and board",
+      "wraps": [
+        "ui",
+        "reconstruir",
+        "juez",
+        "presentacion"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Cross-cutting · Guide, style and telemetry",
+      "wraps": [
+        "guia",
+        "estiloEn",
+        "depurEn",
+        "telemetria"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "init-plantilla",
+      "from": "init",
+      "to": "plantilla"
+    },
+    {
+      "id": "plantilla-estructura",
+      "from": "plantilla",
+      "to": "estructura"
+    },
+    {
+      "id": "estructura-tesispy",
+      "from": "estructura",
+      "to": "tesispy"
+    },
+    {
+      "id": "init-analizar",
+      "from": "init",
+      "to": "analizar",
+      "label": "insumos/",
+      "variant": "emphasis"
+    },
+    {
+      "id": "analizar-insumosObs",
+      "from": "analizar",
+      "to": "insumosObs"
+    },
+    {
+      "id": "insumosObs-insumosMd",
+      "from": "insumosObs",
+      "to": "insumosMd"
+    },
+    {
+      "id": "insumosMd-papersT0",
+      "from": "insumosMd",
+      "to": "papersT0"
+    },
+    {
+      "id": "papersT0-bibT1",
+      "from": "papersT0",
+      "to": "bibT1",
+      "label": "Phase T1",
+      "variant": "emphasis"
+    },
+    {
+      "id": "bibT1-invT1",
+      "from": "bibT1",
+      "to": "invT1"
+    },
+    {
+      "id": "invT1-tikzT1",
+      "from": "invT1",
+      "to": "tikzT1"
+    },
+    {
+      "id": "tikzT1-gt1",
+      "from": "tikzT1",
+      "to": "gt1",
+      "variant": "security"
+    },
+    {
+      "id": "gt1-bibT2",
+      "from": "gt1",
+      "to": "bibT2",
+      "label": "Phase T2",
+      "variant": "emphasis"
+    },
+    {
+      "id": "bibT2-atlas",
+      "from": "bibT2",
+      "to": "atlas"
+    },
+    {
+      "id": "atlas-soaT2",
+      "from": "atlas",
+      "to": "soaT2"
+    },
+    {
+      "id": "soaT2-gt2",
+      "from": "soaT2",
+      "to": "gt2",
+      "variant": "security"
+    },
+    {
+      "id": "gt2-invT3",
+      "from": "gt2",
+      "to": "invT3",
+      "label": "Phase T3",
+      "variant": "emphasis"
+    },
+    {
+      "id": "invT3-renderT3",
+      "from": "invT3",
+      "to": "renderT3"
+    },
+    {
+      "id": "renderT3-escT3",
+      "from": "renderT3",
+      "to": "escT3"
+    },
+    {
+      "id": "escT3-planT3",
+      "from": "escT3",
+      "to": "planT3"
+    },
+    {
+      "id": "planT3-gt3",
+      "from": "planT3",
+      "to": "gt3",
+      "variant": "security"
+    },
+    {
+      "id": "gt3-redT4",
+      "from": "gt3",
+      "to": "redT4",
+      "label": "Phase T4",
+      "variant": "emphasis"
+    },
+    {
+      "id": "redT4-gt4",
+      "from": "redT4",
+      "to": "gt4",
+      "variant": "security"
+    },
+    {
+      "id": "gt4-redT5",
+      "from": "gt4",
+      "to": "redT5",
+      "variant": "emphasis"
+    },
+    {
+      "id": "redT5-invT5",
+      "from": "redT5",
+      "to": "invT5"
+    },
+    {
+      "id": "invT5-gt5",
+      "from": "invT5",
+      "to": "gt5",
+      "variant": "security"
+    },
+    {
+      "id": "gt5-redT6",
+      "from": "gt5",
+      "to": "redT6",
+      "label": "proposal",
+      "variant": "emphasis"
+    },
+    {
+      "id": "redT6-gt6",
+      "from": "redT6",
+      "to": "gt6",
+      "variant": "security"
+    },
+    {
+      "id": "gt6-redT7",
+      "from": "gt6",
+      "to": "redT7",
+      "variant": "emphasis"
+    },
+    {
+      "id": "redT7-gt7",
+      "from": "redT7",
+      "to": "gt7",
+      "variant": "security"
+    },
+    {
+      "id": "gt5-vincular",
+      "from": "gt5",
+      "to": "vincular",
+      "label": "final",
+      "variant": "emphasis"
+    },
+    {
+      "id": "gt7-redT9",
+      "from": "gt7",
+      "to": "redT9",
+      "label": "proposal wrap-up",
+      "variant": "emphasis"
+    },
+    {
+      "id": "gt7-vincular",
+      "from": "gt7",
+      "to": "vincular",
+      "label": "approved",
+      "variant": "dashed"
+    },
+    {
+      "id": "vincular-confirmar",
+      "from": "vincular",
+      "to": "confirmar"
+    },
+    {
+      "id": "confirmar-gt8",
+      "from": "confirmar",
+      "to": "gt8",
+      "variant": "security"
+    },
+    {
+      "id": "gt8-importar",
+      "from": "gt8",
+      "to": "importar",
+      "label": "Phase T7",
+      "variant": "emphasis"
+    },
+    {
+      "id": "importar-redT7f",
+      "from": "importar",
+      "to": "redT7f"
+    },
+    {
+      "id": "redT7f-gt9",
+      "from": "redT7f",
+      "to": "gt9",
+      "variant": "security"
+    },
+    {
+      "id": "gt9-concl",
+      "from": "gt9",
+      "to": "concl",
+      "variant": "emphasis"
+    },
+    {
+      "id": "concl-gt10",
+      "from": "concl",
+      "to": "gt10",
+      "variant": "security"
+    },
+    {
+      "id": "gt10-redT9",
+      "from": "gt10",
+      "to": "redT9",
+      "label": "Phase T9",
+      "variant": "emphasis"
+    },
+    {
+      "id": "redT9-gt11",
+      "from": "redT9",
+      "to": "gt11",
+      "variant": "security"
+    },
+    {
+      "id": "gt11-consist",
+      "from": "gt11",
+      "to": "consist",
+      "variant": "emphasis"
+    },
+    {
+      "id": "consist-checkrun",
+      "from": "consist",
+      "to": "checkrun"
+    },
+    {
+      "id": "checkrun-gt12",
+      "from": "checkrun",
+      "to": "gt12",
+      "variant": "security"
+    },
+    {
+      "id": "ui-reconstruir",
+      "from": "ui",
+      "to": "reconstruir"
+    },
+    {
+      "id": "reconstruir-juez",
+      "from": "reconstruir",
+      "to": "juez"
+    },
+    {
+      "id": "juez-presentacion",
+      "from": "juez",
+      "to": "presentacion"
+    },
+    {
+      "id": "guia-estiloEn",
+      "from": "guia",
+      "to": "estiloEn"
+    },
+    {
+      "id": "estiloEn-depurEn",
+      "from": "estiloEn",
+      "to": "depurEn"
+    },
+    {
+      "id": "depurEn-telemetria",
+      "from": "depurEn",
+      "to": "telemetria"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Chapters common to both modalities (T0 to T5)",
+      "items": [
+        "T0: the student's inputs and the link to the papersmith papers already finished.",
+        "T1: three mutually exclusive subproblems, problem tree and research question (§1.2).",
+        "T2: state of the art by method families, with one table per subproblem and at least 40 references (§1.3).",
+        "T3: hypotheses, one objective per subproblem and contributions, joined in a traceability table (§2 and §3), and a plan for the missing papers.",
+        "T4: motivation, written once the problem and the state of the art are settled (§1.1).",
+        "T5: data, theoretical foundations and compute (§4)."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Proposal modality (T6 and T7)",
+      "items": [
+        "T6: methodology with one section per objective and methodology diagram (§5P).",
+        "T7: expected results with their deliverable and a schedule generated from the activities (§6P and §7P).",
+        "From GT7 it moves to the front matter (T9) and the final audit (T10).",
+        "Once the project is approved, tesis.py modalidad turns it into a final thesis and keeps chapters 1 to 4."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Final modality (T6 to T8)",
+      "items": [
+        "T6: each objective gets its papersmith paper, from T0 or the T3 plan; Morfeo only reads them.",
+        "T7: one chapter per paper, with opening, bridge and Summary, without changing figures (§5F).",
+        "T8: academic products, a verdict on each hypothesis with its evidence, and future work (§6F and §7F).",
+        "A thesis created with --modalidad final goes from GT5 to T6 final."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Wrap-up, quality and board",
+      "items": [
+        "T9 and T10: front matter, whole-book consistency, compilation and approval.",
+        "Before each gate: author, grant-flow-auditor, tesis.py check and revisor, in that order.",
+        "The board adds the Thesis tab and shows the guiaTesis_Agente.md block in each section.",
+        "/propuesta-presentacion builds the defense deck from the manuscript."
+      ]
+    }
+  ]
+}
