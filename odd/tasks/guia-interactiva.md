@@ -1,6 +1,6 @@
-# Guía interactiva de Morfeo
+# Morfeo interactive guide
 
-Objective: one interactive Spanish page, the Morfeo counterpart of `papersmith-ai/docs/guia`, that takes a new user from an empty terminal to a compiled proposal. Branch `docs/guia-interactiva`. Delivery: `ask-on-risk`. Checks: `tests/test_guia_page.py`, full `pytest`, a Playwright walk of every step.
+Objective: one interactive page, in English by default and in Spanish on request (S8), the Morfeo counterpart of `papersmith-ai/docs/guia`, that takes a new user from an empty terminal to a compiled proposal. Branch `docs/guia-interactiva`. Delivery: `ask-on-risk`. Checks: `tests/test_guia_page.py`, full `pytest`, a Playwright walk of every step.
 
 ## Specs
 
@@ -8,12 +8,14 @@ Objective: one interactive Spanish page, the Morfeo counterpart of `papersmith-a
 - S2. "incluebdo estilos y logos de morfeo"
 - S3. "usa como proyecto base el de ecosistema de agentes"
 - Assumption A1: the base project is `propuesta_hermes_Agentes`, run `2026-11-hermes-agentes-ia` ("Ecosistema de agentes autónomos de IA…"), captured from an isolated copy; the original is never written.
-- Assumption A2: the page is in Spanish, like its model. Publishing was authorized on 2026-12-30 (L2).
+- Assumption A2 (replaced by S8): the page is in Spanish, like its model. Publishing was authorized on 2026-12-30 (L2).
 - Assumption A3: names, identity numbers, e-mail addresses and home paths are hidden in the captures.
 - S4. "dejala en main, mergea y borra ramas. revisa responsive para disintas resoluciones y oara moviles. usa playwrith para verificar"
 - S5. "revisa bien, hicimos una ofina interactiva y la lanzamos como github pages en smith. mira en engram y en ese proyecto papersmth, los rwquisitos, herramientas, estilos etc"
 - S6. "puedes incluir como uno de los pasos con pantallazos de mi github, como y en donde se pide el token access clasico, que permisos se sugiere activar y como se conecta con codigo de temeinal, todo de forma interactiva como un paso justo despues de instalar lo que se requiere para trabajar cob morfeo"
 - S7. "uego actualiza readme y docuementacion del proyecto y github para incluir el link y relacin con la pagina explicativa de github pages"
+- S8. "si, ponle el mismo selector a la guía de morfeo", said of the selector of the Smith guide, which was asked for as: "ajusta la guía interactiva para que se muestre en español en inglés, por defecto pon ingles y el usuario podra pasarla a español como con el selector de idioma del tablero"
+- Assumption A4: the terminal messages of the `morfeo` command stay in Spanish in the English page, because the program prints them so; the captions explain them. The example proposal is in Spanish, and the first step says it.
 
 ## Tasks
 
@@ -24,6 +26,7 @@ Objective: one interactive Spanish page, the Morfeo counterpart of `papersmith-a
 - [x] T5 (S4, S5) Responsive check, Pages workflow and publication. Route: inline. Risk: item 5 (deploy workflow).
 - [x] T6 (S6) Chapter "Conectar GitHub" after "Instalar Morfeo": classic token, scopes and `gh auth login`. Route: inline. Risk: none.
 - [x] T7 (S7) README section, links in `docs/`, package metadata and repository website. Route: inline. Risk: none.
+- [x] T8 (S8) English texts, board captures in English and the board's own EN/ES selector. Route: inline. Risk: none.
 
 ## Log
 
@@ -41,3 +44,6 @@ Objective: one interactive Spanish page, the Morfeo counterpart of `papersmith-a
 - 2026-12-30, evidence: five real captures (menu, Settings, token list, "Generate new token" menu, "Confirm access") with the photo, name and user of the account covered. The form, the scopes and the new token stay recreated: they sit behind "Confirm access", which only the owner can pass. No token was generated.
 - L5 (2026-12-30), user, verbatim: S7. In the same message the user declined an "AI history" panel for Morfeo: "no lo crees".
 - 2026-12-30, evidence: RED 6 failures before the links, GREEN 17 tests; the anchors used by the documents were opened on the live page.
+- L6 (2026-12-31), user, verbatim: S8.
+- 2026-12-31, decision: the English text lives in `index.html` and the Spanish in `es.js`, by the same ids; the choice is kept in `morfeo.lang`, the key of the board. `capture.mjs` takes the English boards by default and the Spanish ones with `GUIDE_LANG=es`. Captures whose text is the project's own (manuscript graph, thesis slides) are shared.
+- 2026-12-31, evidence: 126 steps, gates, panels and commands walked in both languages at 1440, 2560, 820, 844x390, 390 and 320 px with no overflow, console error or external request; 22 tests; every new capture inspected, with names and amounts hidden.
