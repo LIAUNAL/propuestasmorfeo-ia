@@ -1,16 +1,18 @@
-// Draws the GitHub screens of the chapter "Conectar GitHub" that cannot be
+// Draws the GitHub screens of the chapter "Connect GitHub" that cannot be
 // captured: the form, the scopes and the new token sit behind "Confirm access",
 // and a real token must never be on screen. They are recreations, and say so.
 //
 //   PLAYWRIGHT=<dir with node_modules/playwright> node docs/guia/github-screens.mjs
 //
-// Each screen is saved as shots/<id>.webp and the box of every `data-mark`
+// GitHub's own words are the same in both languages; only the label is not. Each
+// screen is saved in shots/en/ and shots/, and the box of every `data-mark`
 // element goes to shots.js, like the captures of capture.mjs. The labels follow
 // "Managing your personal access tokens" in GitHub's documentation.
 import { createRequire } from 'node:module';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readBoxes, writeBoxes } from './boxes.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const { chromium } = createRequire(join(process.env.PLAYWRIGHT, 'x.js'))('playwright');
@@ -55,18 +57,21 @@ const SCREENS = {
 const browser = await chromium.launch({ channel: 'chrome' });
 const page = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: SCALE })).newPage();
 const file = join(HERE, 'shots.js');
-const boxes = JSON.parse(readFileSync(file, 'utf8').replace(/^[^{]*/, '').replace(/;\s*$/, ''));
-Object.assign(boxes, CAPTURED);
-for (const [id, body] of Object.entries(SCREENS)) {
-  await page.setContent(`<!doctype html><html lang="en"><style>${CSS}</style><body>${body}<span class="tag">Recreación</span></body></html>`);
-  boxes[id] = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-mark]')].map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.mark, [r.x, r.y, r.width, r.height].map(Math.round)]; })));
-  const png = (await page.screenshot()).toString('base64');
-  const webp = await page.evaluate(async (data) => {
-    const img = new Image(); img.src = `data:image/png;base64,${data}`; await img.decode();
-    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
-    return c.toDataURL('image/webp', 0.86).split(',')[1];
-  }, png);
-  writeFileSync(join(HERE, 'shots', `${id}.webp`), Buffer.from(webp, 'base64'));
+const boxes = readBoxes(file);
+Object.assign(boxes.SHOTS, CAPTURED);
+mkdirSync(join(HERE, 'shots', 'en'), { recursive: true });
+for (const [label, folder, found] of [['Recreation', join('shots', 'en'), boxes.SHOTS_EN], ['Recreación', 'shots', boxes.SHOTS]]) {
+  for (const [id, body] of Object.entries(SCREENS)) {
+    await page.setContent(`<!doctype html><html lang="en"><style>${CSS}</style><body>${body}<span class="tag">${label}</span></body></html>`);
+    found[id] = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-mark]')].map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.mark, [r.x, r.y, r.width, r.height].map(Math.round)]; })));
+    const png = (await page.screenshot()).toString('base64');
+    const webp = await page.evaluate(async (data) => {
+      const img = new Image(); img.src = `data:image/png;base64,${data}`; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+      return c.toDataURL('image/webp', 0.86).split(',')[1];
+    }, png);
+    writeFileSync(join(HERE, folder, `${id}.webp`), Buffer.from(webp, 'base64'));
+  }
 }
 await browser.close();
-writeFileSync(file, ['window.SHOTS = {', Object.entries(boxes).map(([id, b]) => ` ${JSON.stringify(id)}: ${JSON.stringify(b)}`).join(',\n'), '};', ''].join('\n'));
+writeBoxes(file, boxes);
