@@ -116,7 +116,19 @@ class GuidePage(unittest.TestCase):
         self.assertEqual(re.findall(r"[\w.+-]+@[\w-]+(?:\.[A-Za-z]{2,})+", text), [])
 
     def test_the_readme_links_the_guide(self) -> None:
-        self.assertIn("docs/guia/index.html", (REPO / "README.md").read_text(encoding="utf-8"))
+        readme = (REPO / "README.md").read_text(encoding="utf-8")
+        self.assertIn("https://liaunal.github.io/propuestasmorfeo-ia/", readme)
+        self.assertIn("docs/guia/index.html", readme)
+
+    def test_pages_publishes_only_the_guide(self) -> None:
+        workflow = (REPO / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"^\s+path: (.+)$", workflow, re.M), ["docs/guia"])
+        self.assertIn("branches: [main]", workflow)
+
+    def test_repository_files_linked_from_the_page_exist(self) -> None:
+        linked = re.findall(r"propuestasmorfeo-ia/blob/main/([^\"#]+)", self.html)
+        self.assertTrue(linked)
+        self.assertEqual([path for path in linked if not (REPO / path).is_file()], [])
 
 
 if __name__ == "__main__":
