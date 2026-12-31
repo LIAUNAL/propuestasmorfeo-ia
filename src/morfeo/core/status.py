@@ -19,7 +19,7 @@ SECTION_TITLES = {
     "00_frontmatter": "§0 Front-matter (Resumen, Resumen ejecutivo, Palabras clave)",
     "02_justificacion": "§2 Justificación y pertinencia (TRL 6/7)",
     "03_descripcion_problema": "§3 Descripción del problema y pregunta de investigación",
-    "04_estado_arte": "§4 Estado del arte (≥30 refs Q1/Q2)",
+    "04_estado_arte": "§4 Estado del arte (≥39 refs Q1/Q2)",
     "05_hipotesis": "§5 Hipótesis de investigación",
     "06_objetivo_general": "§6 Objetivo general",
     "07_objetivos_especificos": "§7 Objetivos específicos (mapeo 1:1 con subproblemas)",

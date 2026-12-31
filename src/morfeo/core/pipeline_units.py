@@ -66,7 +66,7 @@ GATE_INFO: dict[str, dict[str, str]] = {
         "name": "Estado del Arte e Hipótesis",
         "phase": "Fase 2",
         "reviewer": "Revisor",
-        "criteria": "≥30 referencias Q1/Q2 recientes e hipótesis falsable.",
+        "criteria": "≥39 referencias Q1/Q2 recientes e hipótesis falsable.",
     },
     "G3": {
         "name": "Justificación y Pertinencia",
