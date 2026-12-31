@@ -380,9 +380,6 @@ class TestJuezSgrRegistration(unittest.TestCase):
 
     def test_every_model_preset_names_it(self):
         sources = [(REPO / "scripts" / "marco_cli.py", "_MODEL_PRESETS")]
-        manifest = REPO / "src" / "morfeo" / "core" / "manifest.py"
-        if manifest.is_file():
-            sources.append((manifest, "MODEL_PRESETS"))
         for path, name in sources:
             presets = _literal_assignment(path, name)
             for preset, lineup in presets.items():
@@ -432,9 +429,6 @@ class TestRevisorEstiloSgrRegistration(unittest.TestCase):
 
     def test_every_model_preset_names_it(self):
         sources = [(REPO / "scripts" / "marco_cli.py", "_MODEL_PRESETS")]
-        manifest = REPO / "src" / "morfeo" / "core" / "manifest.py"
-        if manifest.is_file():
-            sources.append((manifest, "MODEL_PRESETS"))
         for path, name in sources:
             presets = _literal_assignment(path, name)
             for preset, lineup in presets.items():

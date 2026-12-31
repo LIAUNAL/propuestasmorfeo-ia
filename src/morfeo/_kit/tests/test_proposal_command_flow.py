@@ -380,14 +380,14 @@ class TestPreconditionMessages(unittest.TestCase):
 
     def test_done_state_references_build_and_limpiar(self):
         """When next_step is 'done', the precondition message must
-        reference build.sh and /propuesta-limpiar."""
+        reference /compilar-pdf and /propuesta-limpiar."""
         precond_marker = "Precondiciones"
         idx = self.text.index(precond_marker)
         next_section = self.text.find("\n## ", idx + 1)
         section = self.text[idx:next_section] if next_section > 0 else self.text[idx:]
 
-        self.assertIn("build.sh", section,
-                       "Done-state precondition does not reference build.sh")
+        self.assertIn("/compilar-pdf", section,
+                       "Done-state precondition does not reference /compilar-pdf")
         self.assertIn("/propuesta-limpiar", section,
                        "Done-state precondition does not reference "
                        "/propuesta-limpiar")

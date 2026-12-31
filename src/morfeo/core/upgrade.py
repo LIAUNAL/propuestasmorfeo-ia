@@ -15,7 +15,6 @@ from .manifest import compute_sha256, copy_kit_entry, matches_preserve
 
 def upgrade_project(
     target_dir: Path,
-    force: bool = False,
     quiet: bool = False,
 ) -> int:
     target_dir = target_dir.resolve()

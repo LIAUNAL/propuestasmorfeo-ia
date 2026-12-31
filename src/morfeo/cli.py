@@ -14,6 +14,7 @@ from .core.flujos import FLUJOS, MODALIDADES
 from .core.export import export_project
 from .core.import_project import import_project
 from .core.init import init_project
+from .core.manifest import PRESETS
 from .core.status import status_project
 from .core.ui import start_ui
 from .core.upgrade import upgrade_project
@@ -40,7 +41,7 @@ def build_parser() -> argparse.ArgumentParser:
         default="claude,opencode,pi,antigravity",
         help="Herramientas a habilitar (separadas por coma: claude,opencode,pi,antigravity)",
     )
-    p_init.add_argument("--preset", default="claude", choices=["claude", "gpt", "opencode-go"], help="Preset de modelos")
+    p_init.add_argument("--preset", default="claude", choices=PRESETS, help="Modelos de los agentes de OpenCode (default: claude)")
     p_init.add_argument(
         "--lang", default=None, choices=["es", "en"],
         help="Idioma de redacción de artefactos, fases y manuscrito (default: es; el flujo SGR solo admite es "
@@ -80,7 +81,7 @@ def build_parser() -> argparse.ArgumentParser:
     # --- upgrade ---
     p_upgrade = sub.add_parser("upgrade", help="Actualiza los componentes del kit preservando el contenido del usuario.")
     p_upgrade.add_argument("dir", nargs="?", type=Path, default=Path("."), help="Directorio del proyecto (default: actual)")
-    p_upgrade.add_argument("--force", action="store_true", help="Sobrescribir archivos protegidos")
+    p_upgrade.add_argument("--force", action="store_true", help=argparse.SUPPRESS)
 
     # --- audit ---
     p_audit = sub.add_parser("audit", help="Audita la integridad del kit contra el manifiesto SHA-256.")
@@ -176,7 +177,10 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "config":
             return config_project(target_dir=args.dir, key=args.key, value=args.value)
         elif args.command == "upgrade":
-            return upgrade_project(target_dir=args.dir, force=args.force)
+            if args.force:  # Accepted so that older scripts keep working.
+                print("Aviso: --force no hace falta; upgrade siempre reemplaza los archivos del marco "
+                      "y nunca toca tu contenido.", file=sys.stderr)
+            return upgrade_project(target_dir=args.dir)
         elif args.command == "audit":
             return audit_project(target_dir=args.dir, as_json=args.json)
         elif args.command == "status":

@@ -143,7 +143,7 @@ Solo si aún no avanzaste unidades post-intake:
 (o /propuesta)
 
 ### Compilar al final (cuando next_step sea done)
-cd proposal && ./build.sh
+/compilar-pdf
 
 ## 🎯 NEXT STEPS
 - **Fase Completada**: /propuesta-analizar (Fase 0 Intake & Clasificación)
