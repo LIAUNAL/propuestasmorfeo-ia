@@ -1,0 +1,123 @@
+"""The interactive guide (`docs/guia/`) keeps pointing at things that exist.
+
+`docs/guia/index.html` carries its scenes as one JSON block. These tests read
+that block, so a renamed screenshot, a unit nobody explains or a private path
+left in a caption fails here instead of in front of a reader.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "src"))
+
+from morfeo.core.pipeline_units import PIPELINE_UNITS  # noqa: E402
+
+GUIDE = REPO / "docs" / "guia"
+PAGE = GUIDE / "index.html"
+BOARD = REPO / "src" / "morfeo" / "dashboard" / "static" / "index.html"
+
+#: Units of the SGR flow; the guide walks the base flow.
+SGR_ONLY = re.compile(r"_sgr$|^fase6_3$|^fase6_47$")
+
+
+def base_units() -> list[dict]:
+    return [u for u in PIPELINE_UNITS if not SGR_ONLY.search(u["id"])]
+
+
+def guide_data() -> dict:
+    html = PAGE.read_text(encoding="utf-8")
+    block = re.search(r'<script type="application/json" id="guia-data">(.*?)</script>', html, re.S)
+    assert block, "the page has no guia-data block"
+    return json.loads(block.group(1))
+
+
+def boxes() -> dict:
+    text = (GUIDE / "shots.js").read_text(encoding="utf-8")
+    return json.loads(text[text.index("{"):].rstrip().rstrip(";"))
+
+
+class GuidePage(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.html = PAGE.read_text(encoding="utf-8")
+        cls.data = guide_data()
+        cls.boxes = boxes()
+        cls.steps = [(c["id"], n, s) for c in cls.data["chapters"] for n, s in enumerate(c["steps"], 1)]
+
+    def test_direct_questions_carry_both_question_marks(self) -> None:
+        titles = [text for c in self.data["chapters"] for text in (c["title"], c["sub"])]
+        titles += [t["name"] for t in self.data["tabs"]] + [g["ask"] for g in self.data["gates"]]
+        titles += [s["cap"] for _, _, s in self.steps]
+        titles += re.findall(r"<h[1-3]>([^<]+)</h[1-3]>", self.html)
+        opens = re.compile(r"(?:qué|quién(?:es)?|cómo|cuál(?:es)?|cuándo|cuánt[oa]s?|dónde|por qué)\b", re.I)
+        bare = [t for t in titles if opens.match(t) or t.count("¿") != t.replace("**?**", "").count("?")]
+        self.assertEqual(bare, [])
+
+    def test_captions_use_no_dashes_as_brackets(self) -> None:
+        prose = [re.sub(r"`[^`]*`", "", s["cap"]) for _, _, s in self.steps]
+        self.assertEqual([p for p in prose if "—" in p or "--" in p], [])
+
+    def test_every_step_shows_a_screen_and_says_something(self) -> None:
+        for chapter, n, step in self.steps:
+            with self.subTest(chapter=chapter, step=n):
+                self.assertTrue(step["cap"].strip())
+                self.assertIn(step["who"], {"Tú", "Morfeo", "Agente", "Gate", "Resumen"})
+                self.assertTrue(("shot" in step) != ("term" in step), "a step is a capture or a terminal")
+
+    def test_captures_and_marks_exist(self) -> None:
+        shots = [(f"{c}:{n}", s["shot"], s.get("mark"), s.get("clip")) for c, n, s in self.steps if "shot" in s]
+        shots += [(f"tab {t['tab']}", t["shot"], None, None) for t in self.data["tabs"]]
+        for where, shot, mark, clip in shots:
+            with self.subTest(where=where, shot=shot):
+                self.assertTrue((GUIDE / "shots" / f"{shot}.webp").is_file())
+                self.assertIn(shot, self.boxes)
+                if mark:
+                    self.assertIn(mark, self.boxes[shot])
+                if clip:
+                    self.assertTrue((GUIDE / "shots" / f"{shot}.webm").is_file())
+
+    def test_no_capture_is_published_unused(self) -> None:
+        used = {s["shot"] for _, _, s in self.steps if "shot" in s} | {t["shot"] for t in self.data["tabs"]}
+        self.assertEqual({p.stem for p in (GUIDE / "shots").iterdir()} - used, set())
+        spec = json.loads((GUIDE / "shots.spec.json").read_text(encoding="utf-8"))
+        self.assertEqual({s["id"] for s in spec}, used)
+
+    def test_the_base_flow_is_walked_in_order(self) -> None:
+        walked = [p for c in self.data["chapters"] for p in c.get("phases", [])]
+        self.assertEqual(walked, [u["id"] for u in base_units()])
+
+    def test_every_gate_of_the_base_flow_is_explained(self) -> None:
+        # The board files G0.5 under fase0 and the guide under g0_5; both agree on the set.
+        real = {u["gate"] for u in base_units() if u["gate"]}
+        self.assertEqual({g["id"] for g in self.data["gates"]}, real)
+        self.assertEqual({g for c in self.data["chapters"] for g in c.get("gates", [])}, real)
+
+    def test_every_dashboard_tab_is_explained(self) -> None:
+        real = set(re.findall(r'class="tab-nav__btn[^"]*" onclick="navigateTab\(\'([a-z]+)\'\)"', BOARD.read_text(encoding="utf-8")))
+        self.assertTrue(real)
+        self.assertEqual({t["tab"] for t in self.data["tabs"]}, real)
+
+    def test_slash_commands_exist(self) -> None:
+        known = {p.stem for p in (REPO / ".claude" / "commands").glob("*.md")}
+        said = set(re.findall(r'(?<![\w/.~<:])/((?:propuesta|compilar)[a-z-]*)', json.dumps(self.data, ensure_ascii=False)))
+        self.assertTrue(said)
+        self.assertEqual(said - known, set())
+
+    def test_nothing_private_is_published(self) -> None:
+        text = self.html + (GUIDE / "shots.js").read_text(encoding="utf-8")
+        self.assertIsNone(re.search(r"/(?:home|Users)/[a-z]", text))
+        self.assertIsNone(re.search(r"token=[\w-]{8,}", text))
+        self.assertEqual(re.findall(r"[\w.+-]+@[\w-]+(?:\.[A-Za-z]{2,})+", text), [])
+
+    def test_the_readme_links_the_guide(self) -> None:
+        self.assertIn("docs/guia/index.html", (REPO / "README.md").read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía interactiva de Morfeo: de la idea a la propuesta</title>
+<meta name="description" content="Instala Morfeo, crea un proyecto y recorre las fases de una propuesta de investigación en IA, paso a paso y con pantallas reales.">
+<link rel="icon" href="morfeo.png">
+<meta property="og:title" content="Guía interactiva de Morfeo: de la idea a la propuesta">
+<meta property="og:description" content="Instala Morfeo, crea un proyecto y recorre las fases de una propuesta de investigación en IA.">
+<meta property="og:image" content="https://liaunal.github.io/propuestasmorfeo-ia/morfeo-logo.webp">
+<script>
+// The dashboard opens dark; the choice made here is remembered.
+try { if (localStorage.getItem('morfeo-guia-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch { /* storage is off */ }
+</script>
+<style>
+/* Colours, radii and fonts are the dashboard's (command_center/static/index.html).
+   Light text accents are one step darker than there, to keep 4.5:1 contrast. */
+:root {
+  --page: #0b0f19; --paper: #111827; --sunk: #1f2937;
+  --ink: #f9fafb; --ink-2: #d1d5db; --muted: #9ca3af;
+  --rule: #242f3d; --rule-2: #374151;
+  --accent: #38bdf8; --accent-ink: #0b0f19; --accent-soft: rgb(56 189 248 / .15);
+  --you: #f59e0b; --you-soft: rgb(245 158 11 / .15);
+  --ok: #10b981;
+  --term: #0b0f19; --term-2: #1f2937; --term-ink: #e5e7eb; --term-dim: #9ca3af; --term-rule: #374151;
+  --body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --page: #f8fafc; --paper: #ffffff; --sunk: #f1f5f9;
+  --ink: #0f172a; --ink-2: #334155; --muted: #586579;
+  --rule: #e2e8f0; --rule-2: #cbd5e1;
+  --accent: #0369a1; --accent-ink: #ffffff; --accent-soft: rgb(2 132 199 / .12);
+  --you: #a04808; --you-soft: rgb(217 119 6 / .12);
+  --ok: #047857;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 16px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-weight: 700; letter-spacing: -0.015em; line-height: 1.18; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--accent); }
+code, kbd { font-family: var(--mono); font-size: 0.88em; }
+code { background: var(--sunk); border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; }
+kbd { background: var(--paper); border: 1px solid var(--rule-2); border-bottom-width: 2px; border-radius: 6px; padding: 2px 8px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1360px; margin: 0 auto; padding: 16px 20px 64px; display: grid; gap: 72px; }
+.wrap > *, .stage-box, .player > * { min-width: 0; }
+
+.topbar { position: sticky; top: 0; z-index: 20; background: var(--paper); border-bottom: 1px solid var(--rule-2); }
+.topbar > div { max-width: 1360px; margin: 0 auto; padding: 8px 20px; display: flex; align-items: center; gap: 8px 24px; }
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 17px; white-space: nowrap; color: var(--ink); text-decoration: none; }
+.ring { flex: none; display: block; border-radius: 50%; padding: 2px; background: linear-gradient(135deg, #0284c7, #38bdf8); box-shadow: 0 0 12px rgb(56 189 248 / .4); }
+.ring img { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.brand .ring { width: 42px; height: 42px; }
+.jump { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; }
+.jump a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 15px; padding: 9px 12px; border-radius: 8px; white-space: nowrap; }
+.jump a:hover { color: var(--ink); background: var(--sunk); }
+.topbar .btn { min-height: 40px; padding: 0 14px; }
+.top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; }
+.top .ring { width: 76px; height: 76px; padding: 3px; }
+.top div { display: grid; gap: 8px; }
+.top h1 { font-size: clamp(26px, 3vw, 38px); }
+.top .lead { max-width: 72ch; color: var(--ink-2); font-size: 17px; }
+.intro { display: grid; gap: 16px; }
+
+/* Player */
+.player { display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 18px; align-items: start; }
+.chapters { position: relative; background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 8px; max-height: min(82vh, 860px); overflow-y: auto; }
+.chapters h3 { font: 700 13px var(--body); letter-spacing: 0; color: var(--muted); padding: 12px 10px 4px; }
+.chapters ol { list-style: none; margin: 0; padding: 0; }
+.chapters button { width: 100%; text-align: left; border: 0; background: none; border-radius: 8px; padding: 7px 10px; display: grid; grid-template-columns: 26px 1fr auto; gap: 9px; align-items: center; font-size: 14.5px; line-height: 1.25; }
+.chapters button:hover { background: var(--sunk); }
+.chapters .n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 600 12px var(--mono); background: var(--sunk); color: var(--muted); }
+.chapters .len { font-size: 12.5px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chapters small { display: block; color: var(--muted); font-size: 12.5px; }
+.chapters button.done .n { background: var(--ok); color: var(--page); }
+.chapters button[aria-current] { background: var(--accent-soft); font-weight: 600; }
+.chapters button[aria-current] .n { background: var(--accent); color: var(--accent-ink); }
+
+.stage-box { display: grid; gap: 12px; }
+/* Screen, caption and buttons fit together in one window height. */
+.player .stage-box { justify-self: center; width: 100%; max-width: max(560px, calc((100svh - 388px) * 1.6667)); }
+.viewport { position: relative; aspect-ratio: 1200 / 720; border-radius: 12px; overflow: hidden; background: var(--term); border: 1px solid var(--rule-2); }
+.stage { position: absolute; inset: 0 auto auto 0; width: 1200px; height: 720px; transform-origin: 0 0; }
+.stage.moving { transition: transform .6s cubic-bezier(.3,.7,.2,1); }
+.stage > img, .stage > video { position: absolute; inset: 0; width: 1200px; height: 720px; display: block; }
+.hot { position: absolute; border: 3px solid #f59e0b; border-radius: 10px; background: transparent; padding: 0; box-shadow: 0 0 0 2000px rgb(4 9 20 / .42); transition: left .5s, top .5s, width .5s, height .5s; }
+.hot.tap { animation: tap 1.5s ease-in-out infinite; }
+.hot.big { box-shadow: 0 0 0 2000px rgb(4 9 20 / .25); }
+@keyframes tap { 50% { border-color: #fff; } }
+.typed { position: absolute; background: #111827; color: #f9fafb; border-radius: 8px; padding: 8px 10px; font: 400 13px/1.5 var(--body); pointer-events: none; overflow: hidden; }
+.cursor { position: absolute; width: 26px; height: 26px; left: 600px; top: 380px; pointer-events: none; transition: left .7s cubic-bezier(.3,.7,.2,1), top .7s cubic-bezier(.3,.7,.2,1); filter: drop-shadow(0 2px 3px #000a); z-index: 3; }
+.screen { display: grid; min-width: 0; }
+.strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 4px 6px 4px 14px; background: var(--paper); border: 1px solid var(--rule-2); border-bottom: 0; border-radius: 12px 12px 0 0; }
+.screen .viewport { border-radius: 0 0 12px 12px; }
+.kind { font-size: 12.5px; color: var(--muted); }
+.zoom { border: 1px solid var(--rule-2); background: none; color: var(--accent); font-weight: 600; font-size: 14px; border-radius: 8px; min-height: 34px; padding: 0 12px; }
+.zoom:hover { background: var(--sunk); }
+
+/* Terminal scenes, drawn after a real herdr session */
+.tw { position: absolute; inset: 0; background: var(--term); color: var(--term-ink); font: 400 23px/1.5 var(--mono); display: grid; grid-template-columns: 1fr; }
+.tw.herdr { grid-template-columns: 262px 1fr; }
+.side { border-right: 1px solid var(--term-rule); display: grid; grid-template-rows: 1fr 1fr; font-size: 15.5px; }
+.side > div { padding: 16px; } .side > div + div { border-top: 1px solid var(--term-rule); }
+.side h4 { margin: 0 0 10px; font: 400 15px var(--mono); color: var(--term-dim); }
+.side p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--term-dim); margin-right: 8px; }
+.dot.working { background: #ffcb6b; animation: blink 1.1s infinite; } .dot.blocked { background: #ff8a7a; } .dot.idle { background: #7ee2a8; }
+@keyframes blink { 50% { opacity: .35; } }
+.right { display: grid; grid-template-rows: 44px 1fr; min-width: 0; min-height: 0; }
+.tabsbar { border-bottom: 1px solid var(--term-rule); padding: 8px 18px; color: var(--term-dim); font-size: 16px; }
+.tabsbar b { color: #fff; font-weight: 600; margin-right: 18px; }
+.panes { display: grid; gap: 8px; padding: 8px; min-height: 0; }
+.panes.two { grid-template-columns: 1.45fr 1fr; }
+.pane { padding: 16px 18px; overflow: hidden; min-width: 0; border: 1px solid transparent; border-radius: 4px; }
+.two .pane { border-color: var(--term-rule); font-size: 20px; }
+.two .pane.on { border-color: #59c2ff; }
+.tw:not(.herdr) .pane { padding: 30px 36px; font-size: 26px; }
+/* On a phone only the pane in use is drawn, with larger type. */
+.small .side, .small .tabsbar, .small .two .pane:not(.on) { display: none; }
+.small .tw.herdr, .small .panes.two { grid-template-columns: 1fr; }
+.small .right { grid-template-rows: 1fr !important; }
+.small .tw .pane, .small .tw:not(.herdr) .pane { font-size: 36px; line-height: 1.4; padding: 24px 28px; }
+.l { white-space: pre-wrap; overflow-wrap: anywhere; }
+.l.g, .l .ps { color: #7ee2a8; } .l.d { color: var(--term-dim); } .l.a { color: #8fd0ff; } .l.w { color: #ffcb6b; }
+.l .cwd { color: #8fd0ff; } .l.cmd { color: #fff; }
+.l.ask { background: var(--term-2); border-left: 3px solid #f59e0b; padding: 6px 12px; margin: 8px 0; color: #fff; }
+.caret::after { content: "▍"; color: #f59e0b; animation: blink 1s steps(1) infinite; }
+
+.caption { background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 16px 20px; min-height: 138px; display: grid; gap: 8px; align-content: start; }
+.caption .who { justify-self: start; font-weight: 700; font-size: 14px; border-radius: 6px; padding: 2px 9px; background: var(--accent-soft); color: var(--accent); }
+.caption .who.you, .by.you { background: var(--you-soft); color: var(--you); }
+.caption p { font-size: 18px; line-height: 1.5; max-width: 74ch; }
+.copy { border: 1px solid var(--rule-2); display: flex; align-items: stretch; background: var(--term); border-radius: 8px; overflow: hidden; max-width: 100%; justify-self: start; }
+.copy code { background: none; color: #eaf1ff; padding: 9px 14px; font-size: 14.5px; }
+.copy button { border: 0; border-left: 1px solid var(--term-rule); background: var(--term-2); color: #cfe6ff; font-weight: 600; font-size: 14px; padding: 0 14px; min-height: 40px; }
+.copy button:hover { background: #374151; }
+.controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--rule-2); background: var(--paper); border-radius: 8px; padding: 0 16px; min-height: 44px; font-weight: 600; font-size: 15px; }
+.btn:hover { background: var(--sunk); }
+.btn.main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.main:hover { filter: brightness(1.08); }
+.where { display: grid; line-height: 1.3; min-width: 0; } .count { font-size: 14px; font-weight: 600; }
+.time { margin-left: auto; display: grid; justify-items: end; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums; color: var(--muted); }
+.time span:first-child { color: var(--ink); font-weight: 600; }
+.speed { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.speed select { font: 600 14.5px var(--body); color: var(--ink); background: var(--paper); border: 1px solid var(--rule-2); border-radius: 8px; min-height: 44px; padding: 0 8px; }
+/* A narrow player keeps its controls on one line. */
+.stage-box { container-type: inline-size; }
+@container (max-width: 640px) { .speed { font-size: 0; gap: 0; } }
+@container (max-width: 320px) { .strip { padding-left: 10px; gap: 6px; } .count { font-size: 12.5px; } }
+.bar { height: 5px; background: var(--sunk); border-radius: 8px; overflow: hidden; }
+.bar span { display: block; height: 100%; width: 100%; transform-origin: 0 0; transform: scaleX(0); background: var(--accent); transition: transform .3s; }
+
+section { display: grid; gap: 22px; }
+section > header { display: grid; gap: 8px; max-width: 70ch; }
+section h2 { font-size: clamp(25px, 3vw, 34px); }
+section header p { color: var(--ink-2); font-size: 17px; }
+
+/* Practice terminal */
+.lab { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 18px; }
+.goals { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; align-content: start; }
+.goals li { padding: 9px 12px; border-radius: 8px; color: var(--muted); display: grid; grid-template-columns: 24px 1fr; gap: 8px; }
+.goals li::before { content: "○"; }
+.goals li.now { background: var(--you-soft); color: var(--ink); font-weight: 600; }
+.goals li.now::before { content: "▸"; color: var(--you); }
+.goals li.ok::before { content: "✓"; color: var(--ok); font-weight: 700; }
+.sim { background: var(--term); color: var(--term-ink); border-radius: 12px; font: 400 15px/1.6 var(--mono); padding: 18px; height: 400px; overflow-y: auto; border: 1px solid var(--rule-2); cursor: text; }
+.sim form { display: flex; gap: 8px; flex-wrap: wrap; }
+.sim input { flex: 1; min-width: 160px; background: none; border: 0; outline: 0; color: #fff; font: inherit; padding: 0; caret-color: #f59e0b; }
+.sim:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.labtools { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* Gates */
+.scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); }
+table { border-collapse: collapse; width: 100%; min-width: 760px; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 14px; color: var(--muted); font-weight: 600; }
+td:first-child { font: 600 14px var(--mono); white-space: nowrap; }
+td button { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.by { font-weight: 700; font-size: 14px; padding: 2px 9px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+
+/* Panels */
+.panels { display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 18px; align-items: start; }
+.tablist { display: grid; gap: 2px; background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 8px; }
+.tablist button { border: 0; background: none; text-align: left; border-radius: 8px; padding: 8px 12px; font-size: 15px; }
+.tablist button:hover { background: var(--sunk); }
+.tablist button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.panel { display: grid; gap: 14px; }
+.panel img { width: 100%; height: auto; aspect-ratio: 1200 / 720; border-radius: 12px; border: 1px solid var(--rule-2); display: block; background: var(--term); }
+.panel .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.panel p { font-size: 17px; max-width: 72ch; }
+.panel h3 { font-size: 23px; }
+
+dialog { width: min(96vw, 1800px); max-width: none; height: min(94dvh, 1120px); max-height: none; padding: 0; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--paper); color: var(--ink); overflow: hidden; }
+dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+dialog::backdrop { background: rgb(4 9 20 / .8); }
+dialog header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; font-weight: 600; }
+dialog .pan { overflow: auto; background: #0b0f19; }
+dialog img { display: block; width: max(100%, 1100px); height: auto; }
+
+.sheet { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 14px; }
+.sheet > div { background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.sheet h3 { font-size: 16px; }
+.sheet .copy { justify-self: stretch; } .sheet .copy code { flex: 1; min-width: 0; }
+footer { border-top: 1px solid var(--rule-2); padding-top: 24px; color: var(--muted); display: flex; align-items: center; gap: 20px 32px; font-size: 15px; }
+footer div { display: grid; gap: 8px; max-width: 80ch; }
+footer img { flex: none; width: 128px; height: auto; background: #fff; border-radius: 8px; }
+
+@media (min-width: 1800px) {
+  body { font-size: 18px; }
+  .wrap, .topbar > div { max-width: 1720px; }
+  .player, .panels { grid-template-columns: 320px minmax(0, 1fr); gap: 24px; }
+  .chapters { max-height: 84vh; }
+  .chapters button, .tablist button { font-size: 16.5px; } .chapters small { font-size: 14px; }
+  .caption p, .panel p, .top .lead, section header p { font-size: 20px; }
+}
+@media (max-width: 1080px) {
+  .player, .panels, .lab { grid-template-columns: minmax(0, 1fr); }
+  .player .stage-box { max-width: max(560px, calc((100svh - 434px) * 1.6667)); }
+  .chapters { max-height: none; display: flex; overflow-x: auto; padding: 6px; scrollbar-width: thin; }
+  .chapters h3, .chapters small, .chapters .len { display: none; }
+  .chapters ol { display: flex; }
+  .chapters button { width: max-content; white-space: nowrap; min-height: 44px; }
+  .tablist { display: flex; overflow-x: auto; scrollbar-width: thin; }
+  .tablist button { white-space: nowrap; min-height: 44px; }
+  .sim { height: 340px; }
+}
+@media (min-width: 621px) and (max-width: 1080px) {
+  .goals { grid-template-columns: 1fr 1fr; }
+  .caption { min-height: 120px; }
+}
+/* The gates read as cards as soon as five columns get tight. */
+@media (max-width: 860px) {
+  table { min-width: 0; } thead { display: none; } table, tbody { display: block; }
+  tr { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--rule); }
+  tr:last-child { border-bottom: 0; }
+  td { padding: 0; border: 0; } td:first-child { flex-basis: 100%; font-size: 15px; } td:nth-child(n+4) { flex-basis: 100%; }
+  td:nth-child(4) { font-weight: 600; }
+  td button { min-height: 32px; }
+  .topbar { position: static; } html { scroll-padding-top: 12px; }
+  .topbar > div { flex-wrap: wrap; justify-content: space-between; }
+  .jump { order: 3; flex-basis: 100%; margin: 0 -8px; }
+}
+@media (max-width: 620px) {
+  .wrap { padding: 16px 14px 40px; gap: 52px; } .topbar > div { padding: 8px 14px; }
+  .jump { gap: 0; } .jump a { padding: 9px 7px; font-size: 14.5px; }
+  .top { grid-template-columns: minmax(0, 1fr); } .top > .ring { display: none; }
+  .top .lead { font-size: 16px; }
+  .caption { padding: 14px 16px; min-height: 200px; } .caption p { font-size: 16.5px; }
+  .controls { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 8px; }
+  .controls .btn { padding: 0 6px; font-size: 14.5px; }
+  .speed select { min-height: 40px; } .speed { grid-column: 1 / 2; font-size: 0; gap: 0; } .speed select { width: 100%; }
+  .time { grid-column: 2 / -1; }
+  .sim { height: 300px; font-size: 14px; padding: 14px; }
+  .labtools .btn { flex: 1 1 auto; }
+  footer { flex-direction: column; align-items: flex-start; }
+}
+/* A phone on its side: screen on the left, text and buttons on the right. */
+@media (max-height: 500px) and (min-width: 621px) {
+  .topbar { position: static; } html { scroll-padding-top: 8px; }
+  .player .stage-box { max-width: none; grid-template-columns: minmax(0, calc((100svh - 144px) * 1.6667)) minmax(300px, 1fr); grid-template-rows: auto auto 1fr; gap: 8px 12px; }
+  .player .screen { grid-row: 1 / -1; align-self: start; }
+  .player .caption { min-height: 0; padding: 12px 14px; } .player .caption p { font-size: 15px; }
+  .controls { gap: 8px; } .controls .btn { min-height: 40px; padding: 0 12px; font-size: 14px; } .speed { font-size: 0; gap: 0; } .speed select { min-height: 40px; } .time { margin: 0; justify-items: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="topbar"><div>
+  <a class="brand" href="#recorrido"><span class="ring"><img src="morfeo-logo.webp" alt="" width="38" height="38"></span>Morfeo IA</a>
+  <nav class="jump" aria-label="Secciones">
+    <a href="#practica">Práctica</a><a href="#gates">Compuertas</a><a href="#paneles">Paneles</a><a href="#chuleta">Comandos</a>
+  </nav>
+  <button type="button" class="btn" id="theme"></button>
+</div></div>
+<div class="wrap">
+  <main class="intro">
+    <header class="top">
+      <span class="ring"><img src="morfeo-logo.webp" alt="Logo de Morfeo" width="98" height="98"></span>
+      <div>
+        <h1>Tu primera propuesta con Morfeo, desde la terminal</h1>
+        <p class="lead">De la instalación al PDF, con una propuesta real: un ecosistema de agentes de IA para la enseñanza de la ingeniería. No se necesita experiencia previa con la terminal.</p>
+      </div>
+    </header>
+
+    <div class="player" id="recorrido">
+      <nav class="chapters" id="chapters" aria-label="Capítulos"></nav>
+      <div class="stage-box">
+        <div class="screen">
+          <div class="strip"><div class="where"><span class="count" id="count"></span><span class="kind" id="kind"></span></div><button type="button" class="zoom" id="zoom">Ampliar</button></div>
+          <div class="viewport" id="viewport"><div class="stage" id="stage"></div></div>
+        </div>
+        <div class="bar" aria-hidden="true"><span id="bar"></span></div>
+        <div class="controls">
+          <button type="button" class="btn" id="prev">Anterior</button>
+          <button type="button" class="btn main" id="next">Siguiente</button>
+          <button type="button" class="btn" id="play" aria-pressed="false">Reproducir</button>
+          <label class="speed">Velocidad <select id="speed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>
+          <div class="time" id="time" role="timer"><span id="tstep"></span><span id="tall"></span></div>
+        </div>
+        <div class="caption" id="caption" aria-live="polite"></div>
+      </div>
+    </div>
+  </main>
+
+  <section id="practica">
+    <header>
+      <h2>Practica los primeros comandos</h2>
+      <p>Esta terminal es simulada y no modifica nada en tu computador. Completa los ocho pasos y luego repítelos en la tuya.</p>
+    </header>
+    <div class="lab">
+      <ol class="goals" id="goals"></ol>
+      <div class="stage-box">
+        <div class="sim" id="sim"><div id="simlog" aria-live="polite"></div>
+          <form id="simform" autocomplete="off"><label for="simin" id="simps"></label><input id="simin" type="text" autocapitalize="off" autocorrect="off" spellcheck="false"></form></div>
+        <div class="labtools"><button type="button" class="btn" id="simhint">Escribirlo por mí</button><button type="button" class="btn" id="simreset">Empezar de nuevo</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gates">
+    <header>
+      <h2>¿Qué abre cada compuerta?</h2>
+      <p>Mientras una compuerta siga cerrada, la fase siguiente no empieza. Donde dice «Ambos», el agente revisor da su veredicto y después apruebas tú.</p>
+    </header>
+    <div class="scroll"><table><thead><tr><th>Compuerta</th><th>Fase</th><th>Decide</th><th>Pregunta</th><th>Pasa cuando</th></tr></thead><tbody id="gaterows"></tbody></table></div>
+  </section>
+
+  <section id="paneles">
+    <header>
+      <h2>Los paneles del tablero</h2>
+      <p>Cada pestaña de <code>morfeo ui</code>, casi todas con la propuesta del ejemplo cargada.</p>
+    </header>
+    <div class="panels">
+      <div class="tablist" id="tablist" role="tablist" aria-label="Paneles de morfeo ui"></div>
+      <div class="panel" id="panel" role="tabpanel" tabindex="0"></div>
+    </div>
+  </section>
+
+  <section id="chuleta">
+    <header>
+      <h2>Comandos para copiar</h2>
+      <p>Están en el orden del recorrido. Los que empiezan por <code>/</code> se escriben dentro del agente; los demás, en la terminal.</p>
+    </header>
+    <div class="sheet" id="sheet"></div>
+  </section>
+
+  <footer>
+    <img src="logo-labia.png" alt="Laboratorio de Inteligencia Artificial, Universidad Nacional de Colombia" width="560" height="560">
+    <div>
+    <p>Los tableros son capturas de Morfeo 0.14.1 sobre una copia del proyecto, con los nombres y los montos ocultos. Las evaluaciones del juez y el panel de novedad se generaron para esta guía. Las escenas de terminal son recreaciones: el texto de tu agente será distinto.</p>
+    <p>¿Buscas el detalle de cada comando? Está en la <a href="https://github.com/LIAUNAL/propuestasmorfeo-ia/blob/main/docs/marco-cli.md">referencia de la línea de comandos</a> y en el <a href="https://github.com/LIAUNAL/propuestasmorfeo-ia">repositorio</a>.</p>
+    </div>
+  </footer>
+</div>
+<dialog id="big" aria-labelledby="bigname"><header><span id="bigname"></span><button type="button" class="btn" id="bigclose">Cerrar</button></header><div class="pan" tabindex="0"><img id="bigimg" alt=""></div></dialog>
+
+<script type="application/json" id="guia-data">
+{
+"chapters": [
+ {"id": "que-es", "group": "Preparar", "title": "¿Qué vas a construir?", "sub": "De una idea a la propuesta", "steps": [
+  {"who": "Resumen", "shot": "board", "cap": "Esta guía te lleva a formular una propuesta de investigación con Morfeo, paso a paso. El ejemplo es real: un ecosistema de agentes de IA que apoya el aprendizaje profundo en estudiantes de ingeniería. En pantalla está su tablero, ya terminado; el próximo capítulo empieza desde cero."},
+  {"who": "Resumen", "shot": "board", "mark": "track", "cap": "El trabajo se divide en **17 unidades**, de la fase 0 a la 7. Cada una se ilumina cuando sus archivos existen y su revisión quedó aprobada."},
+  {"who": "Resumen", "shot": "board", "mark": "gates", "cap": "Hay **14 compuertas**, o gates, repartidas por el camino. En cada una revisa primero un agente y después decides tú."},
+  {"who": "Resumen", "shot": "board", "mark": "pdf", "cap": "El resultado es un documento en LaTeX compilado a PDF, de 57 páginas en este caso, con su copia en Word."}
+ ]},
+ {"id": "terminal", "group": "Preparar", "title": "Terminal y herdr", "sub": "Tu mesa de trabajo", "steps": [
+  {"who": "Tú", "clear": true, "cap": "Abre la terminal y revisa dos requisitos: **Python 3.11 o superior** y **Node.js**, que usan los grafos de literatura. Si falta alguno, instálalo antes de seguir.", "cmd": "python3 --version && node --version", "term": [[0, "$", "python3 --version && node --version", "~"], [0, "o", "Python 3.12.4"], [0, "o", "v26.13.0"]]},
+  {"who": "Tú", "cap": "Para compilar el PDF hace falta una distribución de **LaTeX**, como TeX Live. La copia en Word necesita además `pandoc`.", "cmd": "latexmk --version && pandoc --version", "term": [[0, "$", "latexmk --version && pandoc --version", "~"], [0, "o", "Latexmk, John Collins"], [0, "o", "pandoc 3.1"]]},
+  {"who": "Tú", "cap": "Morfeo trabaja con Claude Code, OpenCode, Pi o Antigravity. Este recorrido usa Claude Code, que se abre con `claude` y pide iniciar sesión la primera vez.", "cmd": "curl -fsSL https://claude.ai/install.sh | bash", "term": [[0, "$", "curl -fsSL https://claude.ai/install.sh | bash", "~"], [0, "d", "… instalación de Claude Code"]]},
+  {"who": "Tú", "cap": "Instala **herdr**, que reúne varias terminales y agentes en una sola ventana. Con Homebrew también funciona `brew install herdr`.", "cmd": "curl -fsSL https://herdr.dev/install.sh | sh", "term": [[0, "$", "curl -fsSL https://herdr.dev/install.sh | sh", "~"], [0, "d", "herdr installer · herdr.dev"]]},
+  {"who": "Tú", "clear": true, "herdr": true, "cap": "Al escribir `herdr` aparecen, a la izquierda, los espacios de trabajo y el estado de cada agente. El resto de la ventana es para las terminales.", "cmd": "herdr", "term": [[0, "$", "", "~"]]},
+  {"who": "Tú", "herdr": true, "panes": 2, "cap": "Divide la pantalla: pulsa **Ctrl+B**, suelta y pulsa **V**. En un panel trabajará el agente; el otro queda para el tablero.", "keys": ["Ctrl+B", "V"], "term": [[1, "$", "", "~"]]},
+  {"who": "Tú", "herdr": true, "panes": 2, "cap": "La ayuda se abre con **Ctrl+B** y luego **?**. Para salir sin cerrar nada, usa **Ctrl+B** y **Q**; cuando vuelvas a escribir `herdr`, todo seguirá en su sitio.", "keys": ["Ctrl+B", "?"], "term": [[1, "a", "prefix+v   dividir el panel"], [1, "a", "prefix+c   pestaña nueva"], [1, "a", "prefix+h/l cambiar de panel"], [1, "a", "prefix+q   salir sin cerrar"]]}
+ ]},
+ {"id": "instalar", "group": "Preparar", "title": "Instalar Morfeo", "sub": "Con pipx, un solo comando", "steps": [
+  {"who": "Tú", "clear": true, "herdr": true, "cap": "**pipx** instala cada programa de Python en su propio entorno, separado de los demás. Este es el comando para Ubuntu y Debian; en macOS se usa `brew install pipx`.", "cmd": "sudo apt install pipx", "term": [[0, "$", "sudo apt install pipx", "~"]]},
+  {"who": "Tú", "herdr": true, "cap": "Con este paso, la terminal reconoce los programas que instala pipx. Ciérrala y vuelve a abrirla para que el cambio tenga efecto.", "cmd": "pipx ensurepath", "term": [[0, "$", "pipx ensurepath", "~"]]},
+  {"who": "Tú", "herdr": true, "cap": "Instala el paquete **propuestasmorfeo-ia**. Trae los agentes, las guías de redacción y la plantilla de LaTeX.", "cmd": "pipx install propuestasmorfeo-ia", "term": [[0, "$", "pipx install propuestasmorfeo-ia", "~"], [0, "g", "installed package propuestasmorfeo-ia"], [0, "o", "  These apps are now globally available"], [0, "o", "    - marco"], [0, "o", "    - morfeo"]]},
+  {"who": "Morfeo", "herdr": true, "cap": "El comando es `morfeo`; `marco` es su nombre anterior y todavía funciona. Si responde con la versión, la instalación quedó bien.", "cmd": "morfeo --version", "term": [[0, "$", "morfeo --version", "~"], [0, "g", "morfeo 0.14.1"]]},
+  {"who": "Tú", "herdr": true, "cap": "Cuando salga una versión nueva, actualiza primero el programa y después cada proyecto. `morfeo upgrade` renueva las plantillas y conserva tus propuestas.", "cmd": "pipx upgrade propuestasmorfeo-ia", "term": [[0, "$", "pipx upgrade propuestasmorfeo-ia", "~"], [0, "$", "morfeo upgrade ~/Documents/mi-propuesta", "~"]]}
+ ]},
+ {"id": "proyecto", "group": "Preparar", "title": "Crear el proyecto", "sub": "cd, mkdir y morfeo init", "steps": [
+  {"who": "Tú", "clear": true, "herdr": true, "cap": "`cd` cambia de carpeta. Entra a Documentos, el lugar sugerido; en un sistema en español puede llamarse `~/Documentos`.", "cmd": "cd ~/Documents", "term": [[0, "$", "cd ~/Documents", "~"]]},
+  {"who": "Tú", "herdr": true, "cap": "`mkdir` crea una carpeta. Usa un nombre corto y sin espacios.", "cmd": "mkdir ecosistema-agentes", "term": [[0, "$", "mkdir ecosistema-agentes", "~/Documents"]]},
+  {"who": "Tú", "herdr": true, "cap": "Entra a la carpeta nueva. Todos los comandos que siguen se ejecutan desde aquí.", "cmd": "cd ecosistema-agentes", "term": [[0, "$", "cd ecosistema-agentes", "~/Documents"]]},
+  {"who": "Morfeo", "herdr": true, "cap": "`morfeo init` prepara la carpeta para el **flujo base**, el de una propuesta de investigación en IA. Los proyectos de regalías y las tesis tienen su propio flujo, que aparece al final del recorrido.", "cmd": "morfeo init", "term": [[0, "$", "morfeo init", "~/Documents/ecosistema-agentes"], [0, "g", "[OK] Espacio de trabajo Morfeo creado exitosamente."], [0, "o", "Flujo: base"], [0, "o", "Idioma de redacción: es"]]},
+  {"who": "Tú", "herdr": true, "cap": "`ls` muestra el contenido. Tus propuestas quedarán en `proposals`; lo demás son guías, plantillas y programas de Morfeo.", "cmd": "ls", "term": [[0, "$", "ls", "~/Documents/ecosistema-agentes"], [0, "a", "AGENTS.md   docs        guiaProyectosIA_Agente.md"], [0, "a", "idea.md     plantilla   proposals"], [0, "a", "referencias scripts     requirements.txt"]]},
+  {"who": "Morfeo", "herdr": true, "cap": "`morfeo audit` compara los archivos del marco con los originales y avisa si alguno cambió.", "cmd": "morfeo audit", "term": [[0, "$", "morfeo audit", "~/Documents/ecosistema-agentes"], [0, "o", "Archivos auditados: 160"], [0, "g", "[OK] El kit se encuentra 100% íntegro (0 drift)."]]}
+ ]},
+ {"id": "tablero", "group": "Preparar", "title": "Abrir el tablero", "sub": "morfeo ui junto al agente", "steps": [
+  {"who": "Tú", "clear": true, "herdr": true, "panes": 2, "cap": "Ejecuta `morfeo ui` en el panel derecho y el tablero se abrirá en el navegador. Mantén ese panel abierto, pues el tablero se apaga al cerrarlo.", "cmd": "morfeo ui", "term": [[1, "$", "morfeo ui", "~/Documents/ecosistema-agentes"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"], [1, "d", "Presiona Ctrl+C para detener el servidor."]]},
+  {"who": "Tú", "herdr": true, "panes": 2, "agent": "idle", "cap": "En el panel izquierdo, abre el agente con `claude`. Como arranca dentro del proyecto, ya reconoce los comandos de Morfeo.", "cmd": "claude", "term": [[0, "$", "claude", "~/Documents/ecosistema-agentes"], [0, "a", "✻ Claude Code"], [0, "d", "  ~/Documents/ecosistema-agentes"]]},
+  {"who": "Morfeo", "shot": "e-board", "mark": "live", "cap": "Así se ve un proyecto recién creado. La etiqueta **LIVE** indica que el tablero lee la carpeta en vivo y refleja lo que hace el agente."},
+  {"who": "Morfeo", "shot": "e-board", "mark": "tabs", "cap": "Cada pestaña es un panel. Más abajo, en esta misma página, hay un explorador con todos."},
+  {"who": "Morfeo", "shot": "e-board", "mark": "next", "cap": "El recuadro de estado dice qué falta y ofrece el comando que sigue. Aquí propone crear la primera propuesta."},
+  {"who": "Morfeo", "shot": "e-phases", "mark": "f0", "cap": "Las tarjetas explican qué hace cada fase y qué agentes participan. Por ahora solo se puede ejecutar la primera; las demás se habilitan en orden."},
+  {"who": "Tú", "shot": "e-board", "mark": "fab", "click": true, "cap": "El botón **CLI** abre una terminal dentro del tablero. Desde cualquiera de los dos lados se trabaja sobre los mismos archivos."}
+ ]},
+ {"id": "convocatoria", "group": "Arrancar", "title": "Buscar convocatoria", "sub": "¿A quién se le presenta?", "steps": [
+  {"who": "Tú", "shot": "e-calls", "mark": "search", "click": true, "cap": "Si todavía no tienes convocatoria, empieza por esta pestaña. El agente consulta fuentes de Colombia, América Latina y otros países, en español y en inglés.", "cmd": "/propuesta-convocatorias"},
+  {"who": "Tú", "shot": "e-calls", "mark": "scope", "cap": "La búsqueda parte de tu proyecto o del **Banco LIA**, el archivo de artículos y proyectos del laboratorio."},
+  {"who": "Morfeo", "shot": "e-calls", "mark": "sources", "cap": "Minciencias, regalías y la UNAL están entre las fuentes obligatorias. El panel señala las que faltan por consultar, para que una lista corta no pase por completa."},
+  {"who": "Resumen", "shot": "i-board", "cap": "El ejemplo ya tenía la suya: la convocatoria de alianzas estratégicas entre actores del SIUN, el Sistema de Investigación de la Universidad Nacional. Por eso siguió directo al proyecto."}
+ ]},
+ {"id": "insumos", "group": "Arrancar", "title": "Idea e insumos", "sub": "Fase 0: lo que ya tienes", "phases": ["fase0"], "steps": [
+  {"who": "Tú", "clear": true, "herdr": true, "panes": 2, "agent": "idle", "cap": "Crea la **corrida**, que es la carpeta de una propuesta. Cada una guarda por separado sus insumos, artefactos, grafos y redacción.", "cmd": "/propuesta-init", "term": [[0, ">", "/propuesta-init Ecosistema de agentes de IA para el aprendizaje profundo en ingeniería"], [0, "g", "proposals/2026-11-hermes-agentes-ia/"], [0, "a", "  insumos/     lo que aportas tú"], [0, "a", "  artefactos/  lo que producen los agentes"], [0, "a", "  grafos/      los mapas de literatura"], [0, "a", "  redaccion/   el documento en LaTeX"], [1, "$", "morfeo ui", "~/Documents/ecosistema-agentes"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]},
+  {"who": "Tú", "clear": true, "herdr": true, "panes": 2, "agent": "idle", "cap": "Pide las zonas de depósito y copia allí tus archivos. Los términos de referencia (TDR) van en `tdr`, un borrador previo en `draft` y los papers en `background`.", "cmd": "/propuesta-insumos", "term": [[0, ">", "/propuesta-insumos"], [0, "a", "insumos/tdr/          términos de referencia"], [0, "a", "insumos/draft/        borrador previo"], [0, "a", "insumos/background/   papers y contexto"], [0, "a", "insumos/ideas/        notas sueltas"], [1, "$", "morfeo ui", "~/Documents/ecosistema-agentes"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]},
+  {"who": "Tú", "shot": "e-f0", "mark": "idea", "type": true, "cap": "**Fase 0.** Escribe la idea en pocas oraciones: qué problema ves y qué propones. También puedes dejarla en `idea.md`."},
+  {"who": "Tú", "shot": "e-f0", "mark": "agent", "cap": "Elige el agente. Con **Herdr**, la sesión se abre en tu terminal y desde allí le respondes."},
+  {"who": "Tú", "shot": "e-f0", "mark": "run", "click": true, "cap": "Pulsa **Ejecutar en terminal**, o escribe el comando en el panel del agente.", "cmd": "/propuesta-analizar"},
+  {"who": "Agente", "shot": "insumos", "mark": "doc", "cap": "El agente clasifica cada archivo y resume lo que encontró en `insumos.md`. Léelo con calma: un dato mal entendido aquí llega hasta el presupuesto."}
+ ]},
+ {"id": "guia", "group": "Arrancar", "title": "Guía ajustada al TDR", "sub": "Las reglas de tu convocatoria", "phases": ["g0_5"], "gates": ["G0.5"], "steps": [
+  {"who": "Tú", "shot": "i-g05", "mark": "run", "click": true, "cap": "**Fase 0.5.** Es opcional y aparece cuando hay un TDR en los insumos. Adapta la guía de redacción a lo que pide la convocatoria."},
+  {"who": "Morfeo", "shot": "guia", "mark": "doc", "cap": "La guía ajustada dice qué capítulos van, en qué orden y con qué límites. Cuando contradice a la guía general, prevalece el TDR."},
+  {"who": "Gate", "clear": true, "herdr": true, "panes": 2, "agent": "blocked", "cap": "**G0.5.** Aprueba la tabla de secciones antes de seguir. En el ejemplo, la lista de capítulos salió del formulario del Sistema Hermes, al que remite el TDR.", "term": [[0, "o", "Tabla de secciones según el TDR lista."], [0, "a", "¿Usamos los campos del formulario Hermes como capítulos?"], [0, ">", "Sí, en ese orden y con sus títulos."], [0, "g", "G0.5 aprobada"], [1, "$", "morfeo ui", "~/Documents/ecosistema-agentes"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]}
+ ]},
+ {"id": "subproblemas", "group": "Plantear", "title": "Tres subproblemas", "sub": "Fase 1a: acotar el tema", "phases": ["fase1a"], "gates": ["G1a"], "steps": [
+  {"who": "Tú", "clear": true, "herdr": true, "panes": 2, "agent": "working", "cap": "Con `/propuesta-continuar` avanza una sola unidad y se detiene. Es el comando que más vas a repetir.", "cmd": "/propuesta-continuar", "term": [[0, ">", "/propuesta-continuar"], [0, "a", "● bibliografo-propuesta: busca los papers de encuadre"], [0, "a", "● investigador: propone tres subproblemas"], [1, "$", "morfeo ui", "~/Documents/ecosistema-agentes"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]},
+  {"who": "Tú", "clear": true, "herdr": true, "panes": 2, "agent": "working", "cap": "Si prefieres hacerlo en una sola sesión, `/propuesta` encadena todas las unidades. Igual se detiene en cada compuerta.", "cmd": "/propuesta", "term": [[0, ">", "/propuesta"], [0, "a", "● Pipeline completo, con pausa en cada compuerta"], [1, "$", "morfeo ui", "~/Documents/ecosistema-agentes"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]},
+  {"who": "Gate", "clear": true, "herdr": true, "panes": 2, "agent": "blocked", "cap": "**G1a.** El agente presenta cinco papers y tres subproblemas que no se traslapan. En el ejemplo, la persona a cargo aprobó y pidió cambiar uno de los papers.", "term": [[0, "o", "SP1  La IA educativa no sigue la motivación de forma continua"], [0, "o", "SP2  La retroalimentación no diagnostica el argumento técnico"], [0, "o", "SP3  La tutoría se fragmenta a lo largo del curso"], [0, "a", "¿Apruebas el alcance?"], [0, ">", "Sí, pero reemplaza el paper 4 por Fan et al. (2025)."], [0, "g", "G1a aprobada"], [1, "$", "morfeo ui", "~/Documents/ecosistema-agentes"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]}
+ ]},
+ {"id": "arboles", "group": "Plantear", "title": "Árboles", "sub": "Fase 1b: problema y objetivos", "phases": ["fase1b"], "gates": ["G1b"], "steps": [
+  {"who": "Morfeo", "shot": "tree-p", "mark": "trunk", "cap": "El **árbol de problemas** se lee de abajo hacia arriba: las causas sostienen el problema central y este produce los efectos."},
+  {"who": "Morfeo", "shot": "tree-p", "mark": "sp1", "cap": "Cada subproblema es una causa directa, con sus causas indirectas debajo. El primero trata de la motivación, que la IA educativa apenas registra."},
+  {"who": "Tú", "shot": "tree-p", "mark": "send", "click": true, "cap": "¿Algo no convence? Haz clic en el nodo, escribe el cambio y envíalo al agente. Los comentarios quedan guardados por iteración."},
+  {"who": "Morfeo", "shot": "tree-o", "mark": "trunk", "cap": "El **árbol de objetivos** es el mismo árbol en positivo. Lo que era «bajo aprendizaje» pasa a ser «aumentar el aprendizaje»."},
+  {"who": "Morfeo", "shot": "tree-r", "cap": "La vista de relaciones pone cada causa frente a su objetivo. Esa correspondencia uno a uno se conserva hasta el presupuesto."},
+  {"who": "Agente", "shot": "tree-judge", "mark": "score", "cap": "El **juez de avance** puntúa la propuesta hasta este punto. Aquí dio 70 de 100 y señaló que falta un dato local que mida el problema.", "cmd": "/propuesta-juez-avance arbol"},
+  {"who": "Gate", "shot": "tree-top", "mark": "stepper", "cap": "**G1b.** Se aprueba primero el árbol de problemas y luego el de objetivos. Con ambos en verde, sigue la búsqueda amplia de literatura."}
+ ]},
+ {"id": "corpus", "group": "Plantear", "title": "Corpus de papers", "sub": "Fase 1c: la literatura en 3D", "phases": ["fase1c"], "gates": ["G1c"], "steps": [
+  {"who": "Morfeo", "shot": "atlas", "clip": true, "cap": "Esta es la **constelación** del estado del arte: 45 papers agrupados en 4 familias. Cada sistema es un artículo y cada planeta, una idea citada de su resumen."},
+  {"who": "Tú", "shot": "atlas-tab", "mark": "kinds", "cap": "En **Grafos Proyecto** puedes girarla, acercarte y abrir cualquier paper. Las otras vistas conectan las notas y las secciones del documento."},
+  {"who": "Gate", "clear": true, "herdr": true, "panes": 2, "agent": "blocked", "cap": "**G1c.** Aquí decides con qué literatura se escribe. En el ejemplo se excluyó un paper antes de aprobar el corpus.", "term": [[0, "o", "45 papers, 4 familias, publicados entre 2024 y 2026"], [0, "a", "¿Apruebas el corpus o retiras alguno?"], [0, ">", "Apruebo. Excluye Kestin (2025)."], [0, "g", "G1c aprobada"], [1, "$", "morfeo ui", "~/Documents/ecosistema-agentes"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]}
+ ]},
+ {"id": "problema", "group": "Plantear", "title": "Descripción del problema", "sub": "Fase 1: situación y magnitud", "phases": ["fase1"], "gates": ["G1"], "steps": [
+  {"who": "Morfeo", "shot": "mga", "cap": "El **Proyecto Resumido** cuenta el problema en pocas páginas: qué ocurre, por qué y qué tan grande es."},
+  {"who": "Morfeo", "shot": "pdf-tree", "mark": "page", "cap": "De ese resumen sale el capítulo del problema, que cierra con la pregunta de investigación. El árbol se dibuja como figura, sin que tengas que editar LaTeX."},
+  {"who": "Gate", "shot": "phases", "mark": "f1", "cap": "**G1.** El revisor comprueba que el capítulo diga lo mismo que el árbol. Con su PASS, la decisión pasa a ti."}
+ ]},
+ {"id": "estado-arte", "group": "Plantear", "title": "Estado del arte", "sub": "Fase 2: brecha e hipótesis", "phases": ["fase2"], "gates": ["G2"], "steps": [
+  {"who": "Morfeo", "shot": "pdf-sota", "mark": "page", "cap": "**Fase 2.** El capítulo discute los trabajos por familia y termina cada una con lo que falta resolver. La figura resume ese recorrido."},
+  {"who": "Morfeo", "shot": "pdf-bib", "mark": "page", "cap": "La guía exige al menos 39 referencias recientes de revistas Q1 o Q2 en este capítulo, y 65 en todo el documento. El ejemplo reúne 96."},
+  {"who": "Gate", "shot": "phases2", "mark": "f2", "cap": "**G2.** La hipótesis debe poder fallar: si el experimento no muestra la mejora prevista, queda refutada."}
+ ]},
+ {"id": "novedad", "group": "Plantear", "title": "Novedad e hipótesis", "sub": "¿Qué aporta tu propuesta?", "steps": [
+  {"who": "Tú", "shot": "nov", "mark": "run", "click": true, "cap": "Este panel es de apoyo y no bloquea el avance. Pídelo cuando tengas el estado del arte.", "cmd": "/propuesta-novedad"},
+  {"who": "Morfeo", "shot": "nov-p", "mark": "p1", "cap": "Los **pilares** nombran lo nuevo. El primero estima la motivación durante la clase, a partir de la interacción del estudiante con la IA."},
+  {"who": "Morfeo", "shot": "nov-h", "mark": "chips", "cap": "Cada pilar sostiene una hipótesis, y debajo están los experimentos o acciones que la pondrán a prueba."},
+  {"who": "Morfeo", "shot": "nov-m", "mark": "row", "cap": "La **matriz** lo reúne en una fila por objetivo, de la causa al impacto. Sirve para explicar el proyecto en una reunión."}
+ ]},
+ {"id": "objetivos", "group": "Escribir", "title": "Justificación y objetivos", "sub": "Fases 3 y 4", "phases": ["fase3", "fase4"], "gates": ["G3", "G4"], "steps": [
+  {"who": "Tú", "shot": "sections", "mark": "ver", "click": true, "cap": "En **Secciones** está cada capítulo con sus palabras, citas y figuras. El botón «Ver» abre las instrucciones de escritura."},
+  {"who": "Morfeo", "shot": "sec-modal", "mark": "why", "cap": "La **justificación** responde por qué financiar el proyecto ahora. La ficha muestra también de qué capítulos depende."},
+  {"who": "Gate", "shot": "phases2", "mark": "f3", "cap": "**G3.** Se revisa que la pertinencia esté conectada con los planes de desarrollo y los ODS, y que declare el nivel de madurez tecnológica (**TRL**) que se quiere alcanzar."},
+  {"who": "Gate", "shot": "phases2", "mark": "f4", "cap": "**G4.** Un objetivo general y tres específicos, uno por subproblema. Aquí no se menciona el TRL; ese dato vive en otros capítulos."}
+ ]},
+ {"id": "metodologia", "group": "Escribir", "title": "Equipo y metodología", "sub": "Fases 5 y 5.5", "phases": ["fase5", "fase5_5"], "gates": ["G5", "G5.5"], "steps": [
+  {"who": "Gate", "shot": "phases2", "mark": "f5", "cap": "**G5.** El marco conceptual define los términos y el equipo reparte las responsabilidades. Cada rol nace de un objetivo específico."},
+  {"who": "Morfeo", "shot": "pdf-met", "mark": "page", "cap": "**Fase 5.5.** La metodología organiza el trabajo en tres fases, una por objetivo, y muestra cómo sube el TRL de una a otra."},
+  {"who": "Gate", "shot": "phases2", "mark": "f55", "cap": "**G5.5.** La figura pasa por una revisión automática y otra visual antes de entrar al documento. El revisor comprueba luego que coincida con el texto."}
+ ]},
+ {"id": "presupuesto", "group": "Escribir", "title": "Resultados y presupuesto", "sub": "Fases 6 y 6.4", "phases": ["fase6", "fase6_4"], "gates": ["G6.4"], "steps": [
+  {"who": "Morfeo", "shot": "phases2", "mark": "f6", "cap": "**Fase 6.** Los resultados esperados y las consideraciones éticas se redactan juntos. No tienen compuerta propia, pero la auditoría final vuelve sobre ellos."},
+  {"who": "Morfeo", "shot": "pdf-bud", "mark": "page", "cap": "**Fase 6.4.** Cada rubro se justifica con una actividad de la metodología. En esta guía, los montos aparecen difuminados."},
+  {"who": "Gate", "shot": "phases3", "mark": "f64", "cap": "**G6.4.** Las sumas deben cuadrar y respetar el tope de la convocatoria. Los valores sin cotización quedan marcados como supuestos, y te toca confirmarlos."}
+ ]},
+ {"id": "cronograma", "group": "Escribir", "title": "Cronograma y comunidades", "sub": "Fases 6.45 a 6.5", "phases": ["fase6_45", "fase6_46", "fase6_5"], "gates": ["G6.46", "G6.5"], "steps": [
+  {"who": "Morfeo", "shot": "pdf-gantt", "mark": "page", "cap": "**Fase 6.45.** El cronograma reparte las actividades en 18 meses y ubica los entregables. De paso se completan los productos y la bibliografía."},
+  {"who": "Gate", "clear": true, "herdr": true, "panes": 2, "agent": "blocked", "cap": "**G6.46.** La articulación con comunidades quedó en FAIL la primera vez, porque un compromiso del equipo no estaba confirmado. Se corrigió y pasó.", "term": [[0, "a", "● revisor: compara el capítulo con el equipo de trabajo"], [0, "w", "FAIL  1 hallazgo que bloquea"], [0, "a", "● redactor: corrige el párrafo señalado"], [0, "g", "PASS  G6.46"], [0, "a", "¿Apruebas la compuerta?"], [0, ">", "Sí."], [1, "$", "morfeo ui", "~/Documents/ecosistema-agentes"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]},
+  {"who": "Gate", "shot": "phases3", "mark": "f65", "cap": "**G6.5.** El resumen, las palabras clave y el título se escriben al final, cuando ya se sabe qué dice el documento."}
+ ]},
+ {"id": "auditoria", "group": "Cerrar", "title": "Auditoría final", "sub": "Fase 7: todo debe coincidir", "phases": ["fase7"], "gates": ["G7"], "steps": [
+  {"who": "Agente", "clear": true, "herdr": true, "panes": 2, "agent": "working", "cap": "El revisor lee la propuesta completa y cruza capítulos. En el ejemplo encontró 4 diferencias entre el cronograma, los productos y el equipo.", "term": [[0, "a", "● revisor-redundancia: busca ideas repetidas"], [0, "a", "● revisor: cruza cronograma, productos y equipo"], [0, "w", "FAIL  4 hallazgos que bloquean"], [0, "a", "● redactor: corrige cada uno"], [0, "g", "PASS  G7"], [1, "$", "morfeo ui", "~/Documents/ecosistema-agentes"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]},
+  {"who": "Tú", "shot": "style", "mark": "audit", "click": true, "cap": "**Estilo y redundancia** señala oraciones largas, comodines e ideas repetidas. Con esa revisión, el documento pasó de 25.141 a 23.759 palabras."},
+  {"who": "Morfeo", "shot": "manuscript", "clip": true, "cap": "El grafo del manuscrito muestra qué capítulos se apoyan entre sí. Un capítulo suelto suele indicar una conexión que falta."},
+  {"who": "Gate", "shot": "phases3", "mark": "f7", "cap": "**G7.** Es la última compuerta. Con ella el documento queda ensamblado y compilado."}
+ ]},
+ {"id": "juez", "group": "Cerrar", "title": "El juez final", "sub": "¿Está lista para enviar?", "steps": [
+  {"who": "Tú", "shot": "judge", "mark": "run", "click": true, "cap": "Aprobar todas las compuertas no garantiza un buen puntaje. Pide al **juez final** que lea la propuesta como evaluador.", "cmd": "/propuesta-juez-avance final"},
+  {"who": "Agente", "shot": "judge", "mark": "score", "cap": "El ejemplo obtuvo 72 de 100, por debajo de la marca de 75 que trae la barra. Tenía las 14 compuertas en verde y, aun así, el juez no la consideró lista para radicar."},
+  {"who": "Agente", "shot": "judge2", "mark": "weak", "cap": "Cada debilidad indica dónde está la evidencia y qué hacer. La primera es estadística: el tamaño de la muestra no alcanza para la prueba principal."},
+  {"who": "Tú", "clear": true, "herdr": true, "panes": 2, "agent": "working", "cap": "El juez aconseja y tú decides. Lleva sus acciones al agente, corrige y vuelve a pedir la evaluación.", "term": [[0, ">", "Aplica la acción 1 del juez: recalcula la muestra con el efecto de diseño por curso."], [0, "a", "● investigador: revisa el cálculo en la metodología"], [0, "a", "● revisor: comprueba los capítulos que lo citan"], [1, "$", "morfeo ui", "~/Documents/ecosistema-agentes"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]}
+ ]},
+ {"id": "pdf", "group": "Cerrar", "title": "Revisar el PDF", "sub": "Comentar sobre el texto", "steps": [
+  {"who": "Tú", "shot": "pdf", "mark": "recompile", "click": true, "cap": "El visor muestra el documento compilado. Si algo cambió, **Recompilar** lo actualiza.", "cmd": "/compilar-pdf"},
+  {"who": "Tú", "shot": "pdf-mark", "mark": "comment", "click": true, "cap": "Selecciona un fragmento con el ratón y elige qué hacer con él: comentarlo, tacharlo, reemplazarlo o pedir una redacción más natural."},
+  {"who": "Tú", "shot": "pdf-comment", "mark": "input", "cap": "Escribe la instrucción como se la darías a un colega. Queda anclada a esa frase hasta que la ejecutes."},
+  {"who": "Agente", "clear": true, "herdr": true, "panes": 2, "agent": "working", "cap": "Al ejecutar los cambios, el agente edita el LaTeX y recompila. Revisa el resultado antes de dar por cerrado el comentario.", "term": [[0, ">", "Ejecuta los cambios marcados en el PDF."], [0, "a", "● redactor: edita el párrafo señalado"], [0, "a", "● grant-flow-auditor: revisa el estilo"], [0, "g", "PDF recompilado"], [1, "$", "morfeo ui", "~/Documents/ecosistema-agentes"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]}
+ ]},
+ {"id": "entregar", "group": "Cerrar", "title": "Word, diapositivas e inglés", "sub": "Las versiones que te piden", "steps": [
+  {"who": "Tú", "clear": true, "herdr": true, "cap": "Exporta a **Word** cuando la convocatoria o tus coautores lo pidan. El original sigue siendo el LaTeX, así que haz allí los cambios.", "cmd": "morfeo compile --docx", "term": [[0, "$", "morfeo compile --docx", "~/Documents/ecosistema-agentes"], [0, "g", "redaccion/main.docx"]]},
+  {"who": "Tú", "shot": "slides", "cap": "**Presentación** arma pocas diapositivas para contar la propuesta en una reunión."},
+  {"who": "Tú", "shot": "deck", "cap": "**Presentación tesis** prepara una sustentación completa. El ejemplo usa el modo automático, que copia oraciones del documento.", "cmd": "/propuesta-presentacion automatica"},
+  {"who": "Morfeo", "shot": "deck6", "cap": "Cada diapositiva cita la sección de donde salió. Sin la palabra `automatica`, el redactor las escribe y un programa rechaza las cifras que no estén en el documento.", "cmd": "/propuesta-presentacion"},
+  {"who": "Morfeo", "shot": "deck16", "cap": "El objetivo general aparece textual. Avanza con las flechas del teclado; el archivo abre sin conexión."},
+  {"who": "Tú", "shot": "translate", "mark": "fold", "cap": "La **traducción** crea una copia en inglés y deja intacto el original. El ejemplo no la usó, por eso el panel está vacío.", "cmd": "/propuesta-traducir en"}
+ ]},
+ {"id": "compartir", "group": "Cerrar", "title": "Compartir y archivar", "sub": "Llevar la propuesta a otro equipo", "steps": [
+  {"who": "Tú", "clear": true, "herdr": true, "cap": "Tus propuestas no se suben a GitHub. Para enviarlas a alguien, empaquétalas con sus insumos, grafos y PDF.", "cmd": "morfeo export -o ecosistema.zip", "term": [[0, "$", "morfeo export -o ecosistema.zip", "~/Documents/ecosistema-agentes"], [0, "g", "ecosistema.zip"]]},
+  {"who": "Tú", "clear": true, "herdr": true, "cap": "La otra persona lo abre con `morfeo import` y continúa donde quedaste. También puede descomprimirlo y leer el PDF, aunque no tenga Morfeo.", "cmd": "morfeo import ecosistema.zip ~/Documents/ecosistema", "term": [[0, "$", "morfeo import ecosistema.zip ~/Documents/ecosistema", "~"], [0, "$", "cd ~/Documents/ecosistema", "~"], [0, "$", "morfeo status", "~/Documents/ecosistema"], [0, "g", "Compuertas:     14/14 aprobadas (PASS)"]]},
+  {"who": "Tú", "clear": true, "herdr": true, "panes": 2, "agent": "idle", "cap": "Al terminar, archiva la corrida para empezar otra en el mismo proyecto. El comando no borra nada.", "cmd": "/propuesta-limpiar", "term": [[0, ">", "/propuesta-limpiar"], [0, "g", "Corrida archivada: 2026-11-hermes-agentes-ia"], [1, "$", "morfeo ui", "~/Documents/ecosistema-agentes"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]}
+ ]},
+ {"id": "otros", "group": "Cerrar", "title": "Otros caminos", "sub": "Borradores, regalías y tesis", "steps": [
+  {"who": "Tú", "shot": "rebuild", "cap": "¿Ya tienes un borrador? Déjalo en `insumos/draft` y **Reconstrucción** lo convierte en una propuesta con árbol, objetivos y plan de mejora.", "cmd": "/propuesta-reconstruir"},
+  {"who": "Tú", "clear": true, "herdr": true, "panes": 2, "agent": "working", "cap": "Si vuelve con comentarios de los jurados, la opción `carta` prepara la respuesta punto por punto y resalta los cambios en el documento.", "cmd": "/propuesta-reconstruir carta", "term": [[0, ">", "/propuesta-reconstruir carta"], [0, "a", "● Un apartado por jurado, con sus palabras textuales"], [0, "a", "● Copia del documento con los cambios resaltados"], [1, "$", "morfeo ui", "~/Documents/ecosistema-agentes"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]},
+  {"who": "Tú", "clear": true, "herdr": true, "cap": "Para el **Sistema General de Regalías**, crea el proyecto con `--sgr`. Suma los anexos de la metodología MGA, la cadena de valor y un juez con la rúbrica de la convocatoria.", "cmd": "morfeo init ~/Documents/mi-proyecto --sgr", "term": [[0, "$", "morfeo init ~/Documents/mi-proyecto --sgr", "~"], [0, "o", "Flujo: sgr"]]},
+  {"who": "Tú", "clear": true, "herdr": true, "cap": "Una **tesis** de posgrado usa otro flujo y se escribe en inglés. La modalidad `propuesta` sirve para el anteproyecto; `final` arma los capítulos desde tus papers.", "cmd": "morfeo init ~/Documents/mi-tesis --flujo tesis --modalidad propuesta", "term": [[0, "$", "morfeo init ~/Documents/mi-tesis --flujo tesis --modalidad propuesta", "~"], [0, "o", "Flujo: tesis"]]}
+ ]},
+ {"id": "apoyo", "group": "Cerrar", "title": "Paneles de apoyo", "sub": "Para no perderte", "steps": [
+  {"who": "Morfeo", "shot": "flow", "cap": "**Flujo general** es el mapa de fases, agentes y compuertas. Consúltalo cuando no sepas qué sigue."},
+  {"who": "Morfeo", "shot": "gates", "mark": "g1", "cap": "Al final de «Pipeline y Avance» está el historial de compuertas, con lo que exige cada una."},
+  {"who": "Morfeo", "shot": "d-f1b", "mark": "checks", "cap": "Un clic en cualquier tarjeta abre su verificación. Si una fase no avanza, aquí se ve qué archivo o aprobación falta."},
+  {"who": "Morfeo", "clear": true, "herdr": true, "cap": "En la terminal, `morfeo status` da el mismo resumen y nombra la unidad que sigue.", "cmd": "morfeo status", "term": [[0, "$", "morfeo status", "~/Documents/ecosistema-agentes"], [0, "g", "Compuertas:     14/14 aprobadas (PASS)"], [0, "o", "Secciones:      24 redactadas (29,253 palabras)"], [0, "o", "Bibliografía:   96 entradas (220 citas en texto)"], [0, "o", "Unidad actual:  ninguna (todas las unidades aprobadas)"]]},
+  {"who": "Morfeo", "shot": "tele", "mark": "cards", "cap": "**Telemetría y Costos** muestra el consumo por fase. La propuesta completa usó 9,2 millones de tokens."},
+  {"who": "Resumen", "shot": "board", "mark": "track", "cap": "Hasta aquí el recorrido. En la terminal de práctica, más abajo, puedes ensayar los primeros comandos antes de empezar tu propuesta."}
+ ]}
+],
+"gates": [
+ {"id": "G0.5", "phase": "0.5", "by": "Tú", "ask": "¿La estructura sigue los términos de la convocatoria?", "pass": "Apruebas la tabla de secciones. Sin TDR, se trabaja con la guía general."},
+ {"id": "G1a", "phase": "1a", "by": "Ambos", "ask": "¿El tema está bien acotado?", "pass": "Hay tres subproblemas que no se traslapan, con sus papers de encuadre."},
+ {"id": "G1b", "phase": "1b", "by": "Ambos", "ask": "¿El problema y los objetivos se corresponden?", "pass": "Los dos árboles cumplen las reglas de la MGA y la revisión automática no encuentra errores."},
+ {"id": "G1c", "phase": "1c", "by": "Ambos", "ask": "¿La literatura alcanza para sustentar la propuesta?", "pass": "El corpus tiene revistas Q1 o Q2 y sus referencias quedaron registradas."},
+ {"id": "G1", "phase": "1", "by": "Ambos", "ask": "¿El problema está descrito y medido?", "pass": "El resumen trae causas, magnitud e indicadores, y el capítulo sale de él."},
+ {"id": "G2", "phase": "2", "by": "Ambos", "ask": "¿Hay una brecha clara y una hipótesis que pueda fallar?", "pass": "Se cumple el mínimo de referencias recientes y la hipótesis es refutable."},
+ {"id": "G3", "phase": "3", "by": "Ambos", "ask": "¿Por qué financiar esto ahora?", "pass": "La justificación conecta con los ODS y los planes de desarrollo, y declara el TRL."},
+ {"id": "G4", "phase": "4", "by": "Ambos", "ask": "¿Cada objetivo resuelve un subproblema?", "pass": "Hay tres objetivos específicos para tres subproblemas, sin mencionar el TRL."},
+ {"id": "G5", "phase": "5", "by": "Ambos", "ask": "¿El equipo puede cumplir los objetivos?", "pass": "Los roles salen de los objetivos específicos y el marco define los conceptos."},
+ {"id": "G5.5", "phase": "5.5", "by": "Ambos", "ask": "¿La metodología lleva de los objetivos a los resultados?", "pass": "Hay una fase por objetivo, y la figura coincide con el texto."},
+ {"id": "G6.4", "phase": "6.4", "by": "Ambos", "ask": "¿El presupuesto cuadra?", "pass": "Las sumas son correctas, respetan el TDR y cada rubro responde a una actividad."},
+ {"id": "G6.46", "phase": "6.46", "by": "Ambos", "ask": "¿La comunidad participa de verdad?", "pass": "La articulación y la apropiación social coinciden con el equipo y las actividades."},
+ {"id": "G6.5", "phase": "6.5", "by": "Ambos", "ask": "¿El resumen dice lo mismo que el documento?", "pass": "Resumen, palabras clave y título corresponden al contenido final."},
+ {"id": "G7", "phase": "7", "by": "Ambos", "ask": "¿Todo el documento es coherente?", "pass": "La auditoría cruza los capítulos, y el PDF compila."}
+],
+"tabs": [
+ {"tab": "flow", "name": "Flujo general", "shot": "flow", "what": "El mapa de fases, agentes y compuertas.", "when": "Cuando no sepas qué sigue."},
+ {"tab": "convocatorias", "name": "Convocatorias", "shot": "e-calls", "what": "Las convocatorias afines a tu idea, con su cierre, su monto y el papel que puede tener Colombia.", "when": "Antes de empezar, si aún no tienes a quién presentarla."},
+ {"tab": "pipeline", "name": "Pipeline y Avance", "shot": "board", "what": "Las 17 unidades con sus compuertas y los botones para ejecutarlas.", "when": "Al comenzar cada sesión de trabajo."},
+ {"tab": "trees", "name": "Árbol de problemas y objetivos", "shot": "tree-p", "what": "Los dos árboles, el Proyecto Resumido y el juez de avance.", "when": "Durante las fases 1b y 1."},
+ {"tab": "novedad", "name": "Novedad e hipótesis", "shot": "nov-tree", "what": "La cadena que une causas, objetivos, pilares e hipótesis.", "when": "Después del estado del arte, para afinar el aporte."},
+ {"tab": "sections", "name": "Secciones", "shot": "sections", "what": "Los capítulos con su avance y sus instrucciones de escritura.", "when": "Desde la fase 1, cada vez que se redacta un capítulo."},
+ {"tab": "reconstruccion", "name": "Reconstrucción", "shot": "rebuild", "what": "El plan de mejora de un borrador previo y la respuesta a los jurados.", "when": "Si partes de un documento ya escrito."},
+ {"tab": "atlas", "name": "Grafos Proyecto", "shot": "atlas-tab", "what": "La literatura, las notas y el manuscrito, como redes en 3D.", "when": "En la fase 1c y al buscar una cita."},
+ {"tab": "preview", "name": "Previsualización PDF", "shot": "pdf", "what": "El documento con tus comentarios, el juez final, las presentaciones y la traducción.", "when": "Desde que exista el primer capítulo compilado."},
+ {"tab": "artifacts", "name": "Artefactos", "shot": "insumos", "what": "Los documentos intermedios, como el resumen de insumos y la guía ajustada.", "when": "Cuando quieras leer el original."},
+ {"tab": "telemetria", "name": "Telemetría y Costos", "shot": "tele", "what": "Tokens, duración y veredicto de cada fase.", "when": "Para vigilar el gasto."}
+]
+}
+</script>
+<script src="shots.js"></script>
+<script>
+const { chapters, gates, tabs } = JSON.parse(document.getElementById('guia-data').textContent);
+const $ = (id) => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+// Captions use `code` and **bold** only; everything else is escaped.
+const rich = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+async function copy(text, button) {
+  let ok = true;
+  try { await navigator.clipboard.writeText(text); } catch {
+    const t = el('textarea'); t.value = text; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove(); button.focus();
+  }
+  button.textContent = ok ? 'Copiado' : 'No se pudo';
+  setTimeout(() => { button.textContent = 'Copiar'; }, 1600);
+}
+function command(text) {
+  const box = el('div', 'copy'), b = el('button', '', 'Copiar');
+  b.type = 'button'; b.setAttribute('aria-label', `Copiar ${text}`); b.onclick = () => copy(text, b);
+  box.append(el('code', '', text), b);
+  return box;
+}
+
+// ---------- Theme and enlarged captures ----------
+function paintTheme() { $('theme').textContent = document.documentElement.dataset.theme === 'light' ? 'Tema oscuro' : 'Tema claro'; }
+$('theme').onclick = () => {
+  const root = document.documentElement;
+  if (root.dataset.theme === 'light') delete root.dataset.theme; else root.dataset.theme = 'light';
+  try { localStorage.setItem('morfeo-guia-theme', root.dataset.theme ?? 'dark'); } catch { /* storage is off */ }
+  paintTheme();
+};
+paintTheme();
+// Opens at a legible width and scrolled to what the step points at.
+function enlarge(shot, name, at) {
+  setPlaying(false);
+  const img = $('bigimg'), pan = img.parentElement;
+  img.src = `shots/${shot}.webp`; img.alt = name; $('bigname').textContent = name;
+  $('big').showModal();
+  img.decode().catch(() => {}).then(() => {
+    const k = img.clientWidth / 1200, [x, y, w, h] = at ?? [0, 0, 0, 0];
+    pan.scrollTo((x + w / 2) * k - pan.clientWidth / 2, (y + h / 2) * k - pan.clientHeight / 2);
+  });
+}
+$('bigclose').onclick = () => $('big').close();
+$('big').onclick = (e) => { if (e.target === $('big')) $('big').close(); };
+
+// ---------- Player ----------
+const stage = $('stage'), viewport = $('viewport');
+const IDEA = 'Los estudiantes de ingeniería adoptan la IA generativa con rapidez, pero su aprendizaje profundo no aumenta en la misma medida. Proponemos un ecosistema de agentes autónomos de IA que caracterice la motivación, retroalimente la argumentación técnica y dé continuidad a la tutoría durante el curso.';
+let ci = 0, si = 0, playing = false, speed = 1, spent = 0, last = 0, typing = 0, box = null, lastPos = [600, 380];
+const total = chapters.reduce((n, c) => n + c.steps.length, 0);
+// Time on screen at 1x, in ms: about 180 words a minute, plus a look at the
+// screen, plus what the scene itself has to type, print or move.
+const span = (s) => 4000 + s.cap.replace(/[*`]/g, '').length * 55 + (s.term?.length ?? 0) * 350 + (s.type ? 1500 : 0) + (s.clip ? 3000 : 0);
+let sum = 0;
+chapters.forEach((c) => { c.at = sum; c.steps.forEach((s) => { s.at = sum; s.span = span(s); sum += s.span; }); c.span = sum - c.at; });
+const clock = (ms) => { const s = Math.round(ms / speed / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const visited = new Set();
+
+let group = '', list;
+chapters.forEach((c, i) => {
+  if (c.group !== group) { group = c.group; list = el('ol'); $('chapters').append(el('h3', '', group), list); }
+  const li = el('li'), b = el('button'), t = el('span', '', c.title);
+  b.type = 'button'; t.append(el('small', '', c.sub)); c.len = el('span', 'len'); b.append(el('span', 'n', i + 1), t, c.len);
+  b.onclick = () => go(i, 0); li.append(b); list.append(li); c.button = b;
+});
+
+// On a small screen the camera closes in on the marked element, so it stays legible.
+function camera(animate) {
+  const w = viewport.clientWidth, k = w / 1200;
+  viewport.classList.toggle('small', w < 620);
+  let z = 1, x = 600, y = 360;
+  if (box) {
+    const [bx, by, bw, bh] = box, cap = w < 620 ? 2 : w < 900 ? 1.35 : 1.2;
+    z = Math.max(1, Math.min(cap, 1080 / bw, 620 / bh)); x = bx + bw / 2; y = by + bh / 2;
+    // What a button acts on sits to its left: keep it in view.
+    if (bw < 360 / z) x -= 260 / z;
+  }
+  const clamp = (v, half, size) => Math.min(Math.max(v, half), size - half);
+  x = clamp(x, 600 / z, 1200); y = clamp(y, 360 / z, 720);
+  stage.classList.toggle('moving', !!animate);
+  stage.style.transform = `scale(${k}) translate(${600 - x * z}px, ${360 - y * z}px) scale(${z})`;
+}
+new ResizeObserver(() => camera(false)).observe(viewport);
+
+function typeInto(node, text, then) {
+  clearInterval(typing);
+  if (reduce) { node.textContent = text; then?.(); return; }
+  let n = 0; const stride = Math.max(1, Math.ceil(text.length / 45));
+  node.textContent = '';
+  typing = setInterval(() => { n += stride; node.textContent = text.slice(0, n); if (n >= text.length) { clearInterval(typing); then?.(); } }, 28);
+}
+
+function line([, kind, text, cwd]) {
+  if (kind === '>') return el('div', 'l ask', text);
+  if (kind !== '$') return el('div', `l ${kind}`, text);
+  const l = el('div', 'l cmd');
+  l.append(el('span', 'ps', 'tú'), ':', el('span', 'cwd', cwd), '$ ', el('span', 'x', text));
+  return l;
+}
+
+function terminal(c, n) {
+  const step = c.steps[n];
+  let from = n;
+  while (from > 0 && !c.steps[from].clear) from -= 1;
+  const w = el('div', `tw${step.herdr ? ' herdr' : ''}`), right = el('div', 'right');
+  if (step.herdr) {
+    const side = el('div', 'side'), spaces = el('div'), agents = el('div');
+    const project = [...c.steps.slice(from, n + 1)].some((s) => s.term?.some((l) => l[3]?.includes('ecosistema')));
+    spaces.append(el('h4', '', 'spaces'), el('p', '', project ? '· ecosistema-agentes' : '· ~'));
+    agents.append(el('h4', '', 'agents'));
+    const state = c.id !== 'terminal' && (step.agent || c.steps.slice(from, n).reverse().find((s) => s.agent)?.agent);
+    if (state) { const p = el('p'); p.append(el('span', `dot ${state}`), 'claude'); agents.append(p, el('p', '', { idle: 'libre', working: 'trabajando', blocked: 'espera tu respuesta' }[state])); }
+    side.append(spaces, agents); w.append(side);
+    const bar = el('div', 'tabsbar'); bar.append(el('b', '', '1'), '+'); right.append(bar);
+  } else right.style.gridTemplateRows = '1fr';
+  const panes = el('div', `panes${step.panes === 2 ? ' two' : ''}`), p = [el('div', 'pane')];
+  if (step.panes === 2) p.push(el('div', 'pane'));
+  const active = step.term[0][0];
+  p[active].classList.add('on');
+  let typed = null;
+  for (let i = from; i <= n; i += 1) {
+    for (const l of c.steps[i].term ?? []) {
+      const node = line(l); (p[l[0]] ?? p[0]).append(node);
+      // Only what the person writes now is typed; what was already running stays still.
+      if (i === n && l === step.term[0] && '$>'.includes(l[1]) && l[2]) typed = [node.querySelector('.x') ?? node, l[2], node];
+    }
+  }
+  panes.append(...p); right.append(panes); w.append(right);
+  if (typed) {
+    const after = []; for (let q = typed[2].nextSibling; q; q = q.nextSibling) after.push(q);
+    after.forEach((q) => { q.hidden = true; });
+    typed[0].classList.add('caret');
+    typeInto(typed[0], typed[1], () => { after.forEach((q) => { q.hidden = false; }); p[active].scrollTop = p[active].scrollHeight; });
+  } else if (step.term.at(-1)[2] === '') p[active].lastChild.querySelector('.x')?.classList.add('caret');
+  return w;
+}
+
+function show(focus) {
+  clearInterval(typing); spent = 0;
+  const c = chapters[ci], step = c.steps[si], swap = [];
+  box = null;
+  if (step.term) swap.push(terminal(c, si));
+  else {
+    const src = `shots/${step.shot}`;
+    if (step.clip && !reduce) {
+      const v = el('video'); Object.assign(v, { muted: true, loop: true, autoplay: true, playsInline: true, poster: `${src}.webp`, src: `${src}.webm` });
+      v.setAttribute('aria-label', step.cap.replace(/[*`]/g, '')); swap.push(v);
+    } else {
+      const img = el('img'); img.src = `${src}.webp`; img.alt = `Tablero de Morfeo: ${c.title}`; swap.push(img);
+    }
+    box = step.mark ? SHOTS[step.shot][step.mark] : null;
+    if (box) {
+      const [x, y, w, h] = box, hot = el('button', `hot${step.click ? ' tap' : ''}${w * h > 180000 ? ' big' : ''}`);
+      hot.type = 'button'; hot.setAttribute('aria-label', step.click ? 'Hacer clic aquí y seguir' : 'Seguir');
+      Object.assign(hot.style, { left: `${x - 5}px`, top: `${y - 5}px`, width: `${w + 10}px`, height: `${h + 10}px` });
+      hot.onclick = next; swap.push(hot);
+      if (step.type) {
+        const t = el('div', 'typed'); Object.assign(t.style, { left: `${x + 1}px`, top: `${y + 1}px`, width: `${w - 2}px`, height: `${h - 4}px` });
+        swap.push(t); typeInto(t, IDEA);
+      }
+      if (step.click) {
+        const cur = el('div', 'cursor'); cur.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 2l15 11-6.6 1.1L16 21l-3 1.4-3.5-7L4 20z" fill="#fff" stroke="#0b1220" stroke-width="1.5"/></svg>';
+        [cur.style.left, cur.style.top] = lastPos.map((v) => `${v}px`);
+        swap.push(cur); lastPos = [x + w * 0.6, y + h * 0.6];
+        requestAnimationFrame(() => requestAnimationFrame(() => { [cur.style.left, cur.style.top] = lastPos.map((v) => `${v}px`); }));
+      }
+    }
+  }
+  stage.replaceChildren(...swap);
+  camera(true);
+  stage.querySelectorAll('.pane').forEach((x) => { x.scrollTop = x.scrollHeight; });
+  $('kind').textContent = step.term ? 'Recreación' : 'Captura real';
+  $('zoom').hidden = !!step.term; $('zoom').onclick = () => enlarge(step.shot, c.title, step.mark && SHOTS[step.shot][step.mark]);
+
+  const who = el('span', `who${step.who === 'Tú' ? ' you' : ''}`, step.who === 'Gate' ? 'Compuerta' : step.who), p = el('p');
+  p.innerHTML = rich(step.cap);
+  $('caption').replaceChildren(who, p);
+  if (step.keys) { const k = el('p'); step.keys.forEach((x, i) => { if (i) k.append(' luego '); k.append(el('kbd', '', x)); }); $('caption').append(k); }
+  if (step.cmd) $('caption').append(command(step.cmd));
+
+  visited.add(ci);
+  chapters.forEach((x, i) => { x.button.classList.toggle('done', visited.has(i) && i !== ci); if (i === ci) x.button.setAttribute('aria-current', 'step'); else x.button.removeAttribute('aria-current'); });
+  const nav = $('chapters'), b = c.button.getBoundingClientRect(), r = nav.getBoundingClientRect();
+  if (b.top < r.top || b.bottom > r.bottom) nav.scrollTop += b.top - r.top - r.height / 2;
+  if (b.left < r.left || b.right > r.right) nav.scrollLeft += b.left - r.left - 12;
+  const done = chapters.slice(0, ci).reduce((n, x) => n + x.steps.length, 0) + si + 1;
+  paintTime();
+  $('count').textContent = `Capítulo ${ci + 1} de ${chapters.length}, paso ${si + 1} de ${c.steps.length}`;
+  $('prev').disabled = done === 1; $('next').textContent = done === total ? 'Volver al inicio' : 'Siguiente';
+  try { history.replaceState(null, '', `#${c.id}-${si + 1}`); } catch { /* a sandboxed frame keeps its address */ }
+  const after = c.steps[si + 1] ?? chapters[ci + 1]?.steps[0];
+  if (after?.shot) new Image().src = `shots/${after.shot}.webp`;
+  if (focus) $('recorrido').scrollIntoView({ block: 'start' });
+}
+function go(c, s, focus) { ci = c; si = s; show(focus); }
+function next() {
+  if (si < chapters[ci].steps.length - 1) go(ci, si + 1);
+  else if (ci < chapters.length - 1) go(ci + 1, 0);
+  else go(0, 0);
+}
+function prev() { if (si) go(ci, si - 1); else if (ci) go(ci - 1, chapters[ci - 1].steps.length - 1); }
+// ---------- Playback clock ----------
+function paintTime() {
+  const s = chapters[ci].steps[si];
+  $('bar').style.transform = `scaleX(${(s.at + spent) / sum})`;
+  $('tstep').textContent = `Paso ${clock(spent)} de ${clock(s.span)}`;
+  $('tall').textContent = `Guía ${clock(s.at + spent)} de ${clock(sum)}`;
+}
+function paintLengths() { chapters.forEach((c) => { c.len.textContent = clock(c.span); }); paintTime(); }
+// Pausing keeps the second it was on; a hidden page does not run ahead.
+setInterval(() => {
+  const now = performance.now(), gone = now - last;
+  last = now;
+  if (!playing || document.hidden) return;
+  spent += Math.min(gone, 1000) * speed;
+  if (spent < chapters[ci].steps[si].span) paintTime();
+  else if (ci === chapters.length - 1 && si === chapters[ci].steps.length - 1) { spent = chapters[ci].steps[si].span; setPlaying(false); }
+  else next();
+}, 200);
+function setPlaying(on) {
+  if (on && spent >= chapters[ci].steps[si].span) go(0, 0);
+  playing = on; last = performance.now();
+  $('play').textContent = on ? 'Pausar' : 'Reproducir'; $('play').setAttribute('aria-pressed', on); paintTime();
+}
+$('speed').onchange = () => { speed = +$('speed').value; paintLengths(); try { localStorage.setItem('morfeo-guia-speed', speed); } catch { /* storage is off */ } };
+try { const kept = localStorage.getItem('morfeo-guia-speed'); if ([...$('speed').options].some((o) => o.value === kept)) { $('speed').value = kept; speed = +kept; } } catch { /* storage is off */ }
+paintLengths();
+$('next').onclick = next; $('prev').onclick = prev; $('play').onclick = () => setPlaying(!playing);
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('input, textarea, select, [role=tablist], .scroll, dialog') || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'ArrowRight') next(); else if (e.key === 'ArrowLeft') prev();
+});
+function fromHash() {
+  const m = location.hash.match(/^#([a-z0-9-]+)-(\d+)$/), i = m ? chapters.findIndex((c) => c.id === m[1]) : -1;
+  if (i < 0) return false;
+  go(i, Math.min(Math.max(+m[2], 1), chapters[i].steps.length) - 1); return true;
+}
+addEventListener('hashchange', fromHash);
+
+// ---------- Practice terminal ----------
+const HOME = '~', DOCS = '~/Documents', PROJ = `${DOCS}/mi-propuesta`;
+const KIT = 'AGENTS.md  docs  guiaProyectosIA_Agente.md  idea.md  plantilla  proposals  referencias  scripts';
+const GOALS = [
+  ['Instala Morfeo con pipx', 'pipx install propuestasmorfeo-ia', (s) => s.morfeo],
+  ['Comprueba la versión', 'morfeo --version', (s) => s.version],
+  ['Entra a Documentos', 'cd ~/Documents', (s) => s.cwd.startsWith(DOCS)],
+  ['Crea la carpeta mi-propuesta', 'mkdir mi-propuesta', (s) => s.dirs.has(PROJ)],
+  ['Entra a la carpeta nueva', 'cd mi-propuesta', (s) => s.cwd === PROJ],
+  ['Prepara el proyecto', 'morfeo init', (s) => s.init.has(PROJ)],
+  ['Mira lo que se creó', 'ls', (s) => s.listed],
+  ['Abre el tablero', 'morfeo ui', (s) => s.ui],
+];
+let sim, reached;
+function resolve(path) {
+  const parts = (path.startsWith('~') || path.startsWith('/') ? path : `${sim.cwd}/${path}`).split('/').filter((x) => x && x !== '.'), out = [];
+  for (const x of parts) { if (x === '..') { if (out.length > 1) out.pop(); } else out.push(x); }
+  return out.join('/');
+}
+function run(raw) {
+  const [cmd, ...args] = raw.trim().split(/\s+/), rest = args.join(' ');
+  if (!cmd) return [];
+  if (cmd === 'pwd') return [sim.cwd];
+  if (cmd === 'clear') { $('simlog').replaceChildren(); return []; }
+  if (cmd === 'help' || cmd === 'ayuda') return ['Aquí funcionan: pipx, morfeo, cd, mkdir, ls, pwd y clear.'];
+  if (cmd === 'cd') { const to = args[0] ? resolve(args[0]) : HOME; if (!sim.dirs.has(to)) return [`cd: no existe la carpeta: ${args[0]}`, 'Revisa el nombre con ls, o créala con mkdir.']; sim.cwd = to; return []; }
+  if (cmd === 'mkdir') { if (!args[0]) return ['mkdir: falta el nombre de la carpeta']; const to = resolve(args[0]); if (sim.dirs.has(to)) return [`mkdir: la carpeta ya existe: ${args[0]}`]; if (!sim.dirs.has(to.slice(0, to.lastIndexOf('/')))) return [`mkdir: no existe la carpeta que la contiene: ${args[0]}`]; sim.dirs.add(to); return []; }
+  if (cmd === 'ls') { if (sim.init.has(sim.cwd)) { if (sim.cwd === PROJ) sim.listed = true; return [KIT]; } return [[...sim.dirs].filter((d) => d.startsWith(`${sim.cwd}/`) && !d.slice(sim.cwd.length + 1).includes('/')).map((d) => d.slice(sim.cwd.length + 1)).join('  ') || '(carpeta vacía)']; }
+  if (cmd === 'pipx') {
+    if (rest !== 'install propuestasmorfeo-ia') return ['Prueba con: pipx install propuestasmorfeo-ia'];
+    sim.morfeo = true; return ['installed package propuestasmorfeo-ia', '  These apps are now globally available', '    - morfeo'];
+  }
+  if (cmd === 'morfeo') {
+    if (!sim.morfeo) return ['morfeo: orden no encontrada', 'Primero instálalo: pipx install propuestasmorfeo-ia'];
+    if (rest === '--version') { sim.version = true; return ['morfeo 0.14.1']; }
+    if (args[0] === 'init') { const at = args[1] && !args[1].startsWith('-') ? resolve(args[1]) : sim.cwd; if ([HOME, DOCS].includes(at)) return ['En esta práctica, crea antes una carpeta para la propuesta y entra en ella.']; sim.dirs.add(at); sim.init.add(at); return ['[OK] Espacio de trabajo Morfeo creado exitosamente.', 'Flujo: base', 'Idioma de redacción: es']; }
+    if (args[0] === 'ui') { if (!sim.init.has(sim.cwd)) return ['Esta carpeta no es un proyecto de Morfeo. Ejecuta antes morfeo init.']; sim.ui = true; return ['Abre el tablero: http://127.0.0.1:8080/', 'En tu computador, aquí se abriría el tablero en el navegador.']; }
+    return ['En esta práctica funcionan: morfeo --version, morfeo init y morfeo ui.'];
+  }
+  return [`${cmd}: orden no encontrada`, 'Escribe help para ver lo que funciona en esta práctica.'];
+}
+function paint() {
+  $('simps').textContent = `tú:${sim.cwd}$`;
+  while (reached < GOALS.length && GOALS[reached][2](sim)) reached += 1;
+  $('goals').replaceChildren(...GOALS.map(([t, c], i) => { const li = el('li', i < reached ? 'ok' : i === reached ? 'now' : ''), s = el('span', '', t); if (i === reached) { s.append(el('br'), el('code', '', c)); } li.append(s); return li; }));
+  $('simhint').disabled = reached === GOALS.length;
+}
+function submit(raw) {
+  const l = el('div', 'l cmd', `tú:${sim.cwd}$ ${raw}`), before = reached;
+  $('simlog').append(l);
+  run(raw).forEach((t) => $('simlog').append(el('div', 'l', t)));
+  paint();
+  if (reached === GOALS.length && before < reached) $('simlog').append(el('div', 'l g', 'Práctica completa. Repite estos pasos en tu terminal para crear el proyecto.'));
+  $('sim').scrollTop = $('sim').scrollHeight;
+}
+function reset() { sim = { cwd: HOME, dirs: new Set([HOME, DOCS]), init: new Set() }; reached = 0; $('simlog').replaceChildren(); paint(); }
+$('simform').onsubmit = (e) => { e.preventDefault(); const v = $('simin').value; $('simin').value = ''; submit(v); };
+$('sim').onclick = () => { if (!String(getSelection())) $('simin').focus({ preventScroll: true }); };
+$('simhint').onclick = () => { if (reached < GOALS.length) submit(GOALS[reached][1]); };
+$('simreset').onclick = reset;
+reset();
+
+// ---------- Gates, panels and commands ----------
+gates.forEach((g) => {
+  const tr = el('tr'), at = chapters.findIndex((c) => c.gates?.includes(g.id)), b = el('button', '', `Fase ${g.phase}`), by = el('td'), ask = el('td'), pass = el('td'), f = el('td');
+  b.type = 'button'; b.setAttribute('aria-label', `Ver la fase ${g.phase} en el recorrido`); b.onclick = () => go(at, 0, true); f.append(b);
+  by.append(el('span', `by${g.by === 'Tú' ? ' you' : ''}`, g.by)); ask.innerHTML = rich(g.ask); pass.innerHTML = rich(g.pass);
+  tr.append(el('td', '', g.id), f, by, ask, pass); $('gaterows').append(tr);
+});
+
+function openTab(i, focus) {
+  [...$('tablist').children].forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; });
+  const t = tabs[i], img = el('img'), when = el('p'), b = $('tablist').children[i];
+  img.src = `shots/${t.shot}.webp`; img.alt = `Panel ${t.name} de morfeo ui`; img.width = 1200; img.height = 720; img.loading = 'lazy';
+  when.append(el('strong', '', 'Úsalo: '), t.when[0].toLowerCase() + t.when.slice(1));
+  const head = el('div', 'head'), z = el('button', 'zoom', 'Ampliar'); z.type = 'button'; z.onclick = () => enlarge(t.shot, t.name); head.append(el('h3', '', t.name), z);
+  $('panel').replaceChildren(head, el('p', '', t.what), when, img);
+  $('panel').setAttribute('aria-labelledby', b.id);
+  if (focus) b.focus();
+}
+tabs.forEach((t, i) => {
+  const b = el('button', '', t.name); b.type = 'button'; b.id = `tab-${t.tab}`; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'panel'); b.onclick = () => openTab(i); $('tablist').append(b);
+});
+$('tablist').onkeydown = (e) => {
+  const i = [...$('tablist').children].indexOf(document.activeElement), d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+  if (d) { e.preventDefault(); openTab((i + d + tabs.length) % tabs.length, true); }
+};
+openTab(0);
+
+const seen = new Set();
+chapters.forEach((c) => {
+  const fresh = c.steps.filter((s) => s.cmd && !seen.has(s.cmd) && seen.add(s.cmd));
+  if (!fresh.length) return;
+  const d = el('div'); d.append(el('h3', '', c.title), ...fresh.map((s) => command(s.cmd))); $('sheet').append(d);
+});
+
+if (!fromHash()) {
+  const target = location.hash;
+  show();
+  if (target.length > 1) { history.replaceState(null, '', target); document.querySelector(target)?.scrollIntoView(); }
+}
+</script>
+</body>
+</html>
