@@ -109,6 +109,26 @@ class GuidePage(unittest.TestCase):
         self.assertTrue(said)
         self.assertEqual(said - known, set())
 
+    def test_github_is_connected_right_after_the_installation(self) -> None:
+        order = [c["id"] for c in self.data["chapters"]]
+        self.assertEqual(order[order.index("instalar") + 1], "github")
+        steps = next(c["steps"] for c in self.data["chapters"] if c["id"] == "github")
+        said = json.dumps(steps, ensure_ascii=False)
+        for scope in ("repo", "workflow", "read:org", "gist"):
+            self.assertIn(f"`{scope}`", said)
+        self.assertIn("gh auth login", [s.get("cmd") for s in steps])
+
+    def test_drawn_screens_are_labelled_as_recreations(self) -> None:
+        for chapter, n, step in self.steps:
+            with self.subTest(chapter=chapter, step=n):
+                self.assertEqual(step.get("shot") in {"gh-form", "gh-scopes", "gh-token"}, step.get("drawn", False))
+        self.assertIn("step.term || step.drawn ? 'Recreación' : 'Captura real'", self.html)
+
+    def test_no_github_token_is_published(self) -> None:
+        for path in [*GUIDE.glob("*.*"), REPO / "docs" / "github-token.md"]:
+            if path.suffix in {".html", ".js", ".mjs", ".json", ".md"}:
+                self.assertIsNone(re.search(r"(?:gh[a-z]_|github_pat_)\w{8,}", path.read_text(encoding="utf-8")), path.name)
+
     def test_nothing_private_is_published(self) -> None:
         text = self.html + (GUIDE / "shots.js").read_text(encoding="utf-8")
         self.assertIsNone(re.search(r"/(?:home|Users)/[a-z]", text))

@@ -12,6 +12,7 @@ Objective: one interactive Spanish page, the Morfeo counterpart of `papersmith-a
 - Assumption A3: names, identity numbers, e-mail addresses and home paths are hidden in the captures.
 - S4. "dejala en main, mergea y borra ramas. revisa responsive para disintas resoluciones y oara moviles. usa playwrith para verificar"
 - S5. "revisa bien, hicimos una ofina interactiva y la lanzamos como github pages en smith. mira en engram y en ese proyecto papersmth, los rwquisitos, herramientas, estilos etc"
+- S6. "puedes incluir como uno de los pasos con pantallazos de mi github, como y en donde se pide el token access clasico, que permisos se sugiere activar y como se conecta con codigo de temeinal, todo de forma interactiva como un paso justo despues de instalar lo que se requiere para trabajar cob morfeo"
 
 ## Tasks
 
@@ -20,6 +21,7 @@ Objective: one interactive Spanish page, the Morfeo counterpart of `papersmith-a
 - [x] T3 (S1) Page test and README link. Route: inline. Risk: none (the deploy workflow is T5).
 - [x] T4 (S1, S2) Style pass, Playwright walk on desktop and phone. Route: inline.
 - [x] T5 (S4, S5) Responsive check, Pages workflow and publication. Route: inline. Risk: item 5 (deploy workflow).
+- [x] T6 (S6) Chapter "Conectar GitHub" after "Instalar Morfeo": classic token, scopes and `gh auth login`. Route: inline. Risk: none.
 
 ## Log
 
@@ -31,3 +33,7 @@ Objective: one interactive Spanish page, the Morfeo counterpart of `papersmith-a
 - L2 (2026-12-30), user, verbatim: S4 and then S5. Asked whether to publish the example proposal as a web page as well, the user chose "Main y GitHub Pages". This replaces the earlier decision of no Pages workflow; the file is the one of papersmith-ai, unchanged.
 - 2026-12-30, responsive: the 109 steps and the 11 panels at twelve sizes from 320x568 to 2560x1440, with touch emulation up to 1024 px: no horizontal overflow, console error, broken image or external request. Fixed: options such as `--sgr` broken between their hyphens on phones, the section menu cut at 320 px, and the last line of the idea typed over the capture (step `insumos-3`), hidden at every size.
 - 2026-12-30, privacy: all the captures and frames of both clips were inspected; no team name, amount, e-mail or path is legible.
+- L3 (2026-12-30), user, verbatim: S6. No connected browser was signed in as amalvarezme, so the user was asked and chose "Usa pantallas recreadas": the screens are drawn by `docs/guia/github-screens.mjs`, carry the word "Recreación", and no account was opened and no token created.
+- 2026-12-30, evidence: the prompts come from a real `gh auth login` in an isolated configuration, which asks for `repo`, `read:org` and `workflow`; the click path and the scope meanings come from GitHub's documentation. RED: 3 failures before the chapter existed; GREEN: 16 tests.
+- L4 (2026-12-30), user, verbatim except for the account name: "prueba mejir generando las capturas reales y el proceso de configuracin del token con la cuenta que tienes configurada de [account name removed]" and then "las páginas que no permita, recrealas ,asegurate de incluir donde se pide y se configura el token clásico y que permisos se sugiere incluir para trabajar xon agentes". This replaces the all-recreated screens of L3.
+- 2026-12-30, evidence: five real captures (menu, Settings, token list, "Generate new token" menu, "Confirm access") with the photo, name and user of the account covered. The form, the scopes and the new token stay recreated: they sit behind "Confirm access", which only the owner can pass. No token was generated.

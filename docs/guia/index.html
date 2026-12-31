@@ -362,8 +362,8 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   <footer>
     <img src="logo-labia.png" alt="Laboratorio de Inteligencia Artificial, Universidad Nacional de Colombia" width="560" height="560">
     <div>
-    <p>Los tableros son capturas de Morfeo 0.14.1 sobre una copia del proyecto, con los nombres y los montos ocultos. Las evaluaciones del juez y el panel de novedad se generaron para esta guía. Las escenas de terminal son recreaciones: el texto de tu agente será distinto.</p>
-    <p>¿Buscas el detalle de cada comando? Está en la <a href="https://github.com/LIAUNAL/propuestasmorfeo-ia/blob/main/docs/marco-cli.md">referencia de la línea de comandos</a> y en el <a href="https://github.com/LIAUNAL/propuestasmorfeo-ia">repositorio</a>. Si vas a subir cambios al marco, aprende a <a href="https://github.com/LIAUNAL/propuestasmorfeo-ia/blob/main/docs/github-token.md">generar y usar un token de GitHub</a>.</p>
+    <p>Los tableros son capturas de Morfeo 0.14.1 sobre una copia del proyecto, con los nombres y los montos ocultos. Las evaluaciones del juez y el panel de novedad se generaron para esta guía. Las escenas de terminal y algunas pantallas de GitHub son recreaciones, y así están rotuladas: el texto de tu agente será distinto y GitHub puede cambiar sus páginas.</p>
+    <p>¿Buscas el detalle de cada comando? Está en la <a href="https://github.com/LIAUNAL/propuestasmorfeo-ia/blob/main/docs/marco-cli.md">referencia de la línea de comandos</a> y en el <a href="https://github.com/LIAUNAL/propuestasmorfeo-ia">repositorio</a>. Los tokens limitados a un solo repositorio se explican en <a href="https://github.com/LIAUNAL/propuestasmorfeo-ia/blob/main/docs/github-token.md">Configurar el acceso a GitHub</a>.</p>
     </div>
   </footer>
 </div>
@@ -393,6 +393,25 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   {"who": "Tú", "herdr": true, "cap": "Instala el paquete **propuestasmorfeo-ia**. Trae los agentes, las guías de redacción y la plantilla de LaTeX.", "cmd": "pipx install propuestasmorfeo-ia", "term": [[0, "$", "pipx install propuestasmorfeo-ia", "~"], [0, "g", "installed package propuestasmorfeo-ia"], [0, "o", "  These apps are now globally available"], [0, "o", "    - marco"], [0, "o", "    - morfeo"]]},
   {"who": "Morfeo", "herdr": true, "cap": "El comando es `morfeo`; `marco` es su nombre anterior y todavía funciona. Si responde con la versión, la instalación quedó bien.", "cmd": "morfeo --version", "term": [[0, "$", "morfeo --version", "~"], [0, "g", "morfeo 0.14.1"]]},
   {"who": "Tú", "herdr": true, "cap": "Cuando salga una versión nueva, actualiza primero el programa y después cada proyecto. `morfeo upgrade` renueva las plantillas y conserva tus propuestas.", "cmd": "pipx upgrade propuestasmorfeo-ia", "term": [[0, "$", "pipx upgrade propuestasmorfeo-ia", "~"], [0, "$", "morfeo upgrade ~/Documents/mi-propuesta", "~"]]}
+ ]},
+ {"id": "github", "group": "Preparar", "title": "Conectar GitHub", "sub": "Token, permisos y terminal", "steps": [
+  {"who": "Tú", "clear": true, "herdr": true, "cap": "Morfeo funciona sin GitHub. Conéctalo si quieres guardar tu trabajo en un repositorio o proponer cambios al marco. Instala **git** y **gh**, la herramienta oficial de GitHub; en macOS se usa `brew install git gh`.", "cmd": "sudo apt install git gh", "term": [[0, "$", "sudo apt install git gh", "~"]]},
+  {"who": "Tú", "shot": "gh-menu", "mark": "settings", "click": true, "cap": "La terminal y los agentes se conectan con un **token**, una clave que reemplaza a tu contraseña. Entra a `github.com` con tu cuenta, abre el menú de tu foto y elige **Settings**."},
+  {"who": "Tú", "shot": "gh-settings", "mark": "dev", "click": true, "cap": "Baja hasta el final del menú izquierdo y entra a **Developer settings**."},
+  {"who": "Tú", "shot": "gh-list", "mark": "side", "click": true, "cap": "Abre **Personal access tokens** y elige **Tokens (classic)**. También puedes ir directo a `github.com/settings/tokens`."},
+  {"who": "Tú", "shot": "gh-tokens", "mark": "classic", "click": true, "cap": "Pulsa **Generate new token** y luego **Generate new token (classic)**. Este es el token clásico, cuyos permisos se marcan con casillas."},
+  {"who": "Tú", "shot": "gh-confirm", "mark": "confirm", "click": true, "cap": "GitHub confirma que eres tú antes de mostrar el formulario. Usa tu passkey, tu aplicación de autenticación o tu contraseña, y hazlo tú: nunca le des esos datos al agente."},
+  {"who": "Tú", "shot": "gh-form", "drawn": true, "mark": "note", "type": "morfeo", "cap": "En **Note** escribe para qué lo usarás. Ese nombre te servirá después para reconocerlo y borrarlo."},
+  {"who": "Tú", "shot": "gh-form", "drawn": true, "mark": "exp", "cap": "En **Expiration** ponle una fecha de vencimiento; 90 días es un plazo razonable. Cuando venza, generas otro y repites la conexión."},
+  {"who": "Tú", "shot": "gh-scopes", "drawn": true, "mark": "repo", "cap": "Ahora, los permisos para trabajar con agentes. Marca `repo`: con él, el agente puede clonar, subir cambios y abrir pull requests. Alcanza **todos** los repositorios de tu cuenta, también los privados."},
+  {"who": "Tú", "shot": "gh-scopes", "drawn": true, "mark": "workflow", "cap": "Marca `workflow`. Sin este permiso, GitHub rechaza los cambios del agente en las automatizaciones del repositorio, que viven en `.github/workflows`."},
+  {"who": "Tú", "shot": "gh-scopes", "drawn": true, "mark": "org", "cap": "Marca `read:org`, que `gh` exige para iniciar sesión y solo lee a qué organizaciones perteneces. Si quieres compartir fragmentos de código, agrega `gist`; es opcional."},
+  {"who": "Tú", "shot": "gh-scopes", "drawn": true, "mark": "go", "click": true, "cap": "Deja lo demás sin marcar, sobre todo `delete_repo` y `admin:org`: el agente podrá hacer en GitHub todo lo que el token permita, y Morfeo no los necesita. Pulsa **Generate token**."},
+  {"who": "Tú", "shot": "gh-token", "drawn": true, "mark": "copy", "click": true, "cap": "Copia el token, que empieza por `ghp_`. GitHub lo muestra **una sola vez**. No lo pegues en un archivo, en un chat ni en la conversación con el agente."},
+  {"who": "Tú", "clear": true, "herdr": true, "cap": "Vuelve a la terminal y ejecuta `gh auth login`. Muévete con las flechas, confirma con Enter y, cuando pregunte cómo autenticarte, elige **Paste an authentication token**.", "cmd": "gh auth login", "term": [[0, "$", "gh auth login", "~"], [0, "o", "? Where do you use GitHub? GitHub.com"], [0, "o", "? How would you like to authenticate GitHub CLI? Paste an authentication token"], [0, "o", "? What is your preferred protocol for Git operations on this host? HTTPS"], [0, "o", "? Authenticate Git with your GitHub credentials? Yes"]]},
+  {"who": "Tú", "herdr": true, "cap": "Pega el token y pulsa Enter; en pantalla solo se ven asteriscos. Desde ahora `git`, `gh` y los agentes que abras en esta terminal usan esa sesión, sin que les pases el token. La cuenta de ejemplo es `amalvarezme`.", "term": [[0, "o", "? Paste your authentication token: ****************************************"], [0, "g", "✓ Logged in as amalvarezme"]]},
+  {"who": "Tú", "herdr": true, "cap": "Comprueba la conexión. Deben aparecer tu usuario y los permisos que marcaste; el token sale oculto.", "cmd": "gh auth status", "term": [[0, "$", "gh auth status", "~"], [0, "o", "github.com"], [0, "g", "  ✓ Logged in to github.com account amalvarezme"], [0, "o", "  - Active account: true"], [0, "o", "  - Git operations protocol: https"], [0, "o", "  - Token: ghp_************************************"], [0, "o", "  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'"]]},
+  {"who": "Resumen", "shot": "gh-token", "drawn": true, "mark": "delete", "cap": "Si el token se filtra, vuelve a esta página, pulsa **Delete** y genera otro. Si una organización responde con el error 403, es posible que no admita tokens clásicos: pregúntale a quien la administra."}
  ]},
  {"id": "proyecto", "group": "Preparar", "title": "Crear el proyecto", "sub": "cd, mkdir y morfeo init", "steps": [
   {"who": "Tú", "clear": true, "herdr": true, "cap": "`cd` cambia de carpeta. Entra a Documentos, el lugar sugerido; en un sistema en español puede llamarse `~/Documentos`.", "cmd": "cd ~/Documents", "term": [[0, "$", "cd ~/Documents", "~"]]},
@@ -716,7 +735,7 @@ function show(focus) {
       const v = el('video'); Object.assign(v, { muted: true, loop: true, autoplay: true, playsInline: true, poster: `${src}.webp`, src: `${src}.webm` });
       v.setAttribute('aria-label', step.cap.replace(/[*`]/g, '')); swap.push(v);
     } else {
-      const img = el('img'); img.src = `${src}.webp`; img.alt = `Tablero de Morfeo: ${c.title}`; swap.push(img);
+      const img = el('img'); img.src = `${src}.webp`; img.alt = `${step.drawn ? 'Pantalla de GitHub, recreada' : step.shot.startsWith('gh-') ? 'Pantalla de GitHub' : 'Tablero de Morfeo'}: ${c.title}`; swap.push(img);
     }
     box = step.mark ? SHOTS[step.shot][step.mark] : null;
     if (box) {
@@ -726,7 +745,7 @@ function show(focus) {
       hot.onclick = next; swap.push(hot);
       if (step.type) {
         const t = el('div', 'typed'); Object.assign(t.style, { left: `${x + 1}px`, top: `${y + 1}px`, width: `${w - 2}px`, height: `${h - 4}px` });
-        swap.push(t); typeInto(t, IDEA);
+        swap.push(t); typeInto(t, step.type === true ? IDEA : step.type);
       }
       if (step.click) {
         const cur = el('div', 'cursor'); cur.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 2l15 11-6.6 1.1L16 21l-3 1.4-3.5-7L4 20z" fill="#fff" stroke="#0b1220" stroke-width="1.5"/></svg>';
@@ -739,7 +758,7 @@ function show(focus) {
   stage.replaceChildren(...swap);
   camera(true);
   stage.querySelectorAll('.pane').forEach((x) => { x.scrollTop = x.scrollHeight; });
-  $('kind').textContent = step.term ? 'Recreación' : 'Captura real';
+  $('kind').textContent = step.term || step.drawn ? 'Recreación' : 'Captura real';
   $('zoom').hidden = !!step.term; $('zoom').onclick = () => enlarge(step.shot, c.title, step.mark && SHOTS[step.shot][step.mark]);
 
   const who = el('span', `who${step.who === 'Tú' ? ' you' : ''}`, step.who === 'Gate' ? 'Compuerta' : step.who), p = el('p');
