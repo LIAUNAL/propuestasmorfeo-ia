@@ -44,10 +44,19 @@
     .ts-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
     .ts-table th, .ts-table td { text-align: left; vertical-align: top; padding: 0.5rem; border-bottom: 1px solid var(--border); }
     .ts-table ul { margin: 0; padding-left: 1rem; }
-    .ts-step { min-width: 15rem; }
+    .ts-table .badge { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+    .ts-plan td:first-child { width: 34%; }
+    .ts-step { overflow-wrap: anywhere; }
     .ts-step code { display: block; margin: 0.25rem 0; font-size: 0.78rem; overflow-wrap: anywhere; }
     .ts-muted { color: var(--text-muted); font-size: 0.82rem; }
-    .ts-finding { padding: 0.4rem 0; border-bottom: 1px solid var(--border-subtle); font-size: 0.85rem; overflow-wrap: anywhere; }`;
+    .ts-finding { padding: 0.4rem 0; border-bottom: 1px solid var(--border-subtle); font-size: 0.85rem; overflow-wrap: anywhere; }
+    @media (max-width: 720px) {
+      .ts-plan thead { display: none; }
+      .ts-plan, .ts-plan tbody, .ts-plan tr, .ts-plan td { display: block; width: auto !important; }
+      .ts-plan tr { padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+      .ts-plan td { padding: 0.25rem 0; border-bottom: 0; }
+      .ts-plan td[data-label]::before { content: attr(data-label) ': '; color: var(--text-muted); }
+    }`;
 
   function items(values) {
     const filled = values.filter(Boolean);
@@ -104,16 +113,16 @@
 
   function plan(values) {
     if (!values.length) return `<p class="ts-muted">${tr('noPlan')}</p>`;
-    return `<div class="ts-scroll"><table class="ts-table"><thead><tr><th>${tr('paper')}</th><th>${tr('objectives')}</th>
+    return `<div class="ts-scroll"><table class="ts-table ts-plan"><thead><tr><th>${tr('paper')}</th><th>${tr('objectives')}</th>
       <th>${tr('kind')}</th><th>${tr('state')}</th><th>${tr('nextStep')}</th></tr></thead><tbody>${values.map((p) => {
       const [tone, key] = PLAN_STATES[p.estado] || ['', ''];
       const command = p.comando ? `<code>${esc(p.comando)}</code>
         <button type="button" class="btn" data-copy="${esc(p.comando)}">${tr('copy')}</button>` : '';
       return `<tr data-plan="${esc(p.id)}"><td><b>${esc(p.id)}</b> ${esc(p.titulo)}<div class="ts-muted">${esc(p.idea)}</div>${
         p.datos ? `<div class="ts-muted">${tr('data', { data: esc(p.datos) })}</div>` : ''}</td>
-        <td>${ids(p.objetivos).map(esc).join(', ')}<div class="ts-muted">${ids(p.hipotesis).map(esc).join(', ')}</div></td>
-        <td>${esc(p.tipo)}</td>
-        <td><span class="badge ${tone}">${key ? tr(`plan${key}`) : esc(p.estado)}</span></td>
+        <td data-label="${tr('objectives')}">${ids(p.objetivos).map(esc).join(', ')}<div class="ts-muted">${ids(p.hipotesis).map(esc).join(', ')}</div></td>
+        <td data-label="${tr('kind')}">${esc(p.tipo)}</td>
+        <td data-label="${tr('state')}"><span class="badge ${tone}">${key ? tr(`plan${key}`) : esc(p.estado)}</span></td>
         <td class="ts-step">${key ? tr(`step${key}`, { paper: esc(p.paper) }) : ''}${command}${
         p.carpeta && !p.comando ? `<div class="ts-muted">${esc(p.carpeta)}</div>` : ''}</td></tr>`;
     }).join('')}</tbody></table></div>`;

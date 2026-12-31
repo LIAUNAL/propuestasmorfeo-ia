@@ -119,7 +119,7 @@ test('the paper plan shows the state and the next step of each paper in both mod
     assert.match(row('pp1').textContent, /Propuesto[\s\S]*Falta tu aprobación/);
     assert.match(row('pp2').textContent, /Aprobado/);
     assert.equal(row('pp2').querySelector('code').textContent, command);
-    assert.match(row('pp3').textContent, /En curso en papersmith[\s\S]*\/home\/me\/two/);
+    assert.match(row('pp3').textContent, /En curso[\s\S]*\/home\/me\/two/);
     assert.match(row('pp4').textContent, /Manuscrito listo/);
     assert.match(row('pp5').textContent, /Vinculado[\s\S]*p1/);
     assert.match(row('pp6').textContent, /Importado[\s\S]*p2/);

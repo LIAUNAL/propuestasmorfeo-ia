@@ -10,7 +10,7 @@
       "url": "https://github.com/LIAUNAL/propuestasmorfeo-ia",
       "provider": "github",
       "link_mode": "web",
-      "revision": "bc643a9ef7bbb3292a327fcf5747cd676d46e8ae"
+      "revision": "7e284efdeae8e87049817b9cda492ed3fb818815"
     },
     "legend": {
       "mode": "auto",
@@ -173,7 +173,7 @@
         {
           "path": ".claude/agents/insumos-observador.md",
           "line": 1,
-          "end_line": 572
+          "end_line": 574
         }
       ],
       "row": 1,
@@ -230,7 +230,7 @@
         {
           "path": ".claude/agents/bibliografo-propuesta.md",
           "line": 1,
-          "end_line": 584
+          "end_line": 587
         }
       ],
       "row": 2,
@@ -249,7 +249,7 @@
         {
           "path": ".claude/agents/investigador.md",
           "line": 1,
-          "end_line": 609
+          "end_line": 612
         }
       ],
       "row": 2,
@@ -287,7 +287,7 @@
         {
           "path": ".claude/agents/investigador.md",
           "line": 1,
-          "end_line": 609
+          "end_line": 612
         }
       ],
       "row": 3,
@@ -382,7 +382,7 @@
         {
           "path": ".claude/agents/bibliografo-propuesta.md",
           "line": 1,
-          "end_line": 584
+          "end_line": 587
         }
       ],
       "row": 4,
@@ -420,7 +420,7 @@
         {
           "path": ".claude/agents/investigador.md",
           "line": 1,
-          "end_line": 609
+          "end_line": 612
         }
       ],
       "row": 4,
@@ -458,7 +458,7 @@
         {
           "path": ".claude/agents/bibliografo-propuesta.md",
           "line": 1,
-          "end_line": 584
+          "end_line": 587
         }
       ],
       "row": 5,
@@ -477,7 +477,7 @@
         {
           "path": ".claude/agents/investigador.md",
           "line": 1,
-          "end_line": 609
+          "end_line": 612
         }
       ],
       "row": 5,
@@ -591,7 +591,7 @@
         {
           "path": ".claude/agents/investigador.md",
           "line": 1,
-          "end_line": 609
+          "end_line": 612
         }
       ],
       "row": 6,
@@ -629,7 +629,7 @@
         {
           "path": ".claude/agents/investigador.md",
           "line": 1,
-          "end_line": 609
+          "end_line": 612
         }
       ],
       "row": 7,
@@ -838,7 +838,7 @@
         {
           "path": ".claude/agents/bibliografo-propuesta.md",
           "line": 1,
-          "end_line": 584
+          "end_line": 587
         }
       ],
       "row": 9,
@@ -933,7 +933,7 @@
         {
           "path": ".claude/agents/revisor.md",
           "line": 1,
-          "end_line": 311
+          "end_line": 313
         }
       ],
       "row": 11,

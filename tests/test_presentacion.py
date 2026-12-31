@@ -202,6 +202,16 @@ class ThesisTest(unittest.TestCase):
         self.assertEqual([slides["conclusiones"]["titulo"], slides["conclusiones-2"]["titulo"]], ["Conclusions", "Future Work"])
         self.assertNotIn("resultados", {s["modulo"] for s in deck["diapositivas"]})
 
+    def test_chapters_find_their_paper_whatever_the_order_they_were_linked_in(self) -> None:
+        self.structure["papers"] = [{"id": "p1", "capitulo": "76_chapter", "objetivos": ["OE3"]},
+                                    {"id": "p2", "capitulo": "70_chapter", "objetivos": ["OE1"]}]
+        (self.run_root / "artefactos" / "tesis" / "estructura.json").write_text(json.dumps(self.structure), encoding="utf-8")
+        sections = self.run_root / "redaccion" / "sections"
+        (sections / "76_chapter.tex").write_text(
+            (sections / "70_chapter.tex").read_text(encoding="utf-8").replace("Portable inference", "Calibration"), encoding="utf-8")
+        slides = {s["id"]: s for s in presentacion.draft_deck(presentacion.Manuscript(self.run_root))["diapositivas"]}
+        self.assertEqual([slides["oe1-marco"]["titulo"], slides["oe3-marco"]["titulo"]], ["Portable inference", "Calibration"])
+
     def test_the_deck_is_in_english_with_the_final_label(self) -> None:
         presentacion.build(self.run_root)
         page = (self.run_root / presentacion.HTML_FILE).read_text(encoding="utf-8")
