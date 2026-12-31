@@ -10,11 +10,16 @@ reales: [desde la idea](https://liaunal.github.io/propuestasmorfeo-ia/#insumos-1
 
 ## Flujo del pipeline (interactivo, con gates)
 
+El flujo base tiene 17 unidades y 14 compuertas; el SGR, 25 y 22. La tabla
+autoritativa, con lo que escribe cada unidad, es `.claude/commands/_propuesta-steps.md`.
+
 ```
 Paso previo  `/propuesta-init <idea>` → crea y activa `proposals/<run-id>/`
         (`RUN_ROOT`) con sus cuatro subcarpetas: insumos/ artefactos/ grafos/
         redaccion/. El usuario deja sus insumos en `insumos/`.
 Fase 0  Insumos-Observador → ingerir insumos
+Fase 0.5 Solo con TDR: Investigador → `artefactos/guia_ajustada_TDR.md`
+        ──→ GATE G0.5 ──→ user (aprueba la tabla de secciones, o sigue con la guía base)
 Fase 1a Bibliografo-Propuesta (MODE=scope) + Investigador → 3 subproblemas
         ──→ GATE G1a ──→ user
 Fase 1a SGR Solo flujo SGR: GCausas. El operador elige modo plantilla de IA
@@ -36,6 +41,8 @@ Fase 1b Investigador → contenido del árbol de problemas
             → en PASS, continúa
         → Investigador → árbol de objetivos (`artefactos/arboles/arbol_objetivos.json`)
         ──→ GATE G1b ──→ user (aprueba los dos árboles en la pestaña de árboles)
+Fase 1b SGR Solo flujo SGR: alianza y demandas territoriales como datos
+          (`artefactos/sgr/`) ──→ GATE GTerritorio ──→ user
 Fase 1c Bibliografo-Propuesta (MODE=sota) → corpus SOTA + WRITE-REFS
         ──→ GATE G1c ──→ user
 Fase 1  Investigador → MGA resumido (`artefactos/mga_resumido.md`) → §3
@@ -53,16 +60,20 @@ Fase 3  Redactor → §2 justificación y pertinencia
 Fase 4  Investigador → §6 objetivo general + §7 objetivos específicos
         → Grant-Flow-Auditor (pule §6 y §7 con estilo-natural-es)
         ──→ GATE Revisor (subproblema↔objetivo específico; valida también hipótesis↔objetivo general) ──→ user
+Fase 4 SGR Solo flujo SGR: cadena de valor como datos ──→ GATE G4.cv ──→ user
 Fase 5  Investigador → §8 marco conceptual (paralelo)
         Redactor → §9 equipo de trabajo (deriva roles de §7, nunca de Metodología)
         → Grant-Flow-Auditor (pule §8 y §9 con estilo-natural-es)
         ──→ GATE Revisor ──→ user
+Fase 5 SGR Solo flujo SGR: productos, talento e indicadores ──→ GATE GProductos ──→ user
 Fase 5.5 Redactor → §10 metodología
         → Grant-Flow-Auditor (pule §10 con estilo-natural-es)
         → Bucle de figura `<name>` = `metodologico`
         ──→ GATE Revisor ──→ user
+Fase 5.5 SGR Solo flujo SGR: TRL y componentes transversales ──→ GATE GComponentes ──→ user
 Fase 6  Redactor → §11 resultados esperados; §12 consideraciones éticas
         → Grant-Flow-Auditor (pule §11 y §12 con estilo-natural-es) (sin gate propio)
+Fase 6.3 Solo flujo SGR: anexos 20, 21, 22 y 24 ──→ GATE G6.3 ──→ user
 Fase 6.4  Presupuestador → §13 presupuesto (interactivo) ──→ GATE Revisor ──→ user
 Fase 6.45 Redactor → §14 cronograma de actividades (Gantt); §15 productos esperados (xltabular)
           Bibliografo-Propuesta → §16 bibliografía (BibTeX, con \renewcommand{\bibsection}{})
@@ -85,6 +96,8 @@ Fase 6.5  Redactor → front-matter (Resumen, Resumen ejecutivo, Palabras clave)
           el título e identificación van exclusivamente en el encabezado de `main.tex` (sin sección de cuerpo §1)
           → Grant-Flow-Auditor (pule front-matter con estilo-natural-es)
           ──→ GATE Revisor ──→ user
+Fase 6.9 SGR Solo flujo SGR: requisitos habilitantes, licencias y anexos
+          ──→ GATE GRequisitos ──→ user
 Fase 7  Revisor → auditoría final integral ──→ user;
         Coordinador-Propuesta → ensambla main.tex (con \setcounter{section}{1}, xltabular y bibliografía limpia)
 ```
@@ -192,6 +205,12 @@ flujo stepped `/propuesta-analizar` + `/propuesta-continuar`.
 | `bibliografo-propuesta` | Construir o actualizar la bibliografía (§4, §16) |
 | `insumos-observador` | Ingerir y estructurar insumos del usuario (PDFs, papers) |
 | `presupuestador` | Construir o ajustar el presupuesto (§13): rubros, montos, cofinanciación |
+| `revisor-redundancia` | Buscar repeticiones de ideas entre secciones (solo lectura) |
+| `revisor-estilo-sgr` | Pulir la prosa de una corrida SGR, en lugar de `grant-flow-auditor` |
+
+Los jueces, el traductor y su revisor, y el explorador de convocatorias se
+despachan con su comando (`/propuesta-juez`, `/propuesta-juez-avance`,
+`/propuesta-traducir`, `/propuesta-convocatorias`), que valida lo que escriben.
 
 Cuando despaches un agente de propuesta directamente, incluye en el prompt
 todo el contexto necesario (sección asignada, artefactos clave, dependencias
@@ -230,6 +249,8 @@ por su cuenta, salvo la auditoría final de Fase 7. Resumen de asignación:
 | §14 Cronograma de actividades | Redactor |
 | §15 Productos esperados | Redactor |
 | §16 Bibliografía | Bibliografo-Propuesta |
+| §17 Articulación con comunidades | Redactor |
+| §18 Apropiación social | Redactor |
 | Front-matter (Resumen, Resumen ejecutivo, Palabras clave) | Redactor |
 | Revisión de coherencia y calidad | Revisor |
 | Coordinación del pipeline de propuesta | Coordinador-Propuesta |
@@ -314,8 +335,8 @@ que no está en su paper es un error.
 ## Puntaje de estilo y redundancia
 
 `scripts/estilo_es.py` da un índice de 0 a 100 (mayor es mejor) por sección y
-por documento, en ambos flujos, y el tablero lo muestra en la pestaña Estilo y
-redundancia. Mide legibilidad, no autoría: el marco no habla de detección de
+por documento, en ambos flujos, y el tablero lo muestra en el cajón «Estilo y
+redundancia» de la previsualización PDF. Mide legibilidad, no autoría: el marco no habla de detección de
 IA. Sus umbrales son provisionales y nunca reprueban una unidad; solo
 `verificar` bloquea, cuando el pulido movió una cifra, una cita, una etiqueta o
 un párrafo. Una lista de términos protegidos, armada en cada corrida, evita

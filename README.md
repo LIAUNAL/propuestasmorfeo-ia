@@ -18,9 +18,11 @@
 
 ---
 
-**Morfeo IA** (`propuestasmorfeo-ia`) es un entorno de trabajo agéntico y determinista diseñado para investigar, redactar, estructurar y auditar propuestas completas de investigación científica y desarrollo tecnológico en Inteligencia Artificial. Produce documentos formales en **español** bajo formato LaTeX nativo (con exportación determinista a Word/DOCX), articulados rigurosamente en 18 secciones metodológicas con coherencia matemática, lógica, presupuestal y de impacto social (TRL 6 o 7).
+**Morfeo IA** (`propuestasmorfeo-ia`) es un entorno de trabajo agéntico y determinista diseñado para investigar, redactar, estructurar y auditar propuestas completas de investigación científica y desarrollo tecnológico en Inteligencia Artificial. Produce documentos formales en **español o inglés**, en LaTeX y con exportación a Word. Una propuesta tiene 18 secciones articuladas entre sí y declara un nivel TRL 6 o 7.
 
-El sistema coordina un equipo de **16 subagentes especializados** guiados por compuertas de revisión (*gates* G0.5 a G7), auditoría cruzada de coherencia, generación determinista de diagramas TikZ, un **tablero de control interactivo en tiempo real con visor PDF y herramientas de anotación editorial**, y una capa de grafos de conocimiento dual conectada mediante el servidor MCP `codebase-memory`.
+Trabaja con tres flujos: **base** (investigación aplicada en IA), **SGR** (proyectos del Sistema General de Regalías, con la metodología MGA) y **tesis** (posgrado, en inglés, como propuesta o como documento final).
+
+El sistema coordina un equipo de **18 agentes especializados** guiados por compuertas de revisión (*gates*), auditoría cruzada de coherencia, generación determinista de diagramas TikZ, un **tablero de control interactivo en tiempo real con visor PDF y herramientas de anotación editorial**, y una capa de grafos de conocimiento dual conectada mediante el servidor MCP `codebase-memory`.
 
 ---
 
@@ -81,7 +83,14 @@ pipx install propuestasmorfeo-ia
 pip install propuestasmorfeo-ia
 ```
 
-El tablero (`morfeo ui`) corre sobre el servidor multihilo de la biblioteca estándar de Python, así que no necesita paquetes adicionales.
+Requiere Python 3.11 o posterior. El tablero (`morfeo ui`) corre sobre la biblioteca estándar, así que no necesita paquetes adicionales. Para compilar el PDF hace falta LaTeX, y Pandoc para exportar a Word; la lista completa está en [`REQUIREMENTS.md`](REQUIREMENTS.md).
+
+Para actualizar Morfeo y un proyecto existente:
+
+```bash
+pipx upgrade propuestasmorfeo-ia
+morfeo upgrade ~/propuestas/mi-propuesta
+```
 
 Para usar Morfeo no hace falta una cuenta de GitHub. Si vas a subir cambios al marco o a clonar repositorios privados, sigue [Configurar el acceso a GitHub](docs/github-token.md): muestra dónde se genera el token y cómo usarlo sin exponerlo.
 
@@ -134,7 +143,7 @@ morfeo init ~/tesis/mi-tesis --title "Mi tesis" --flujo tesis --modalidad propue
 
 El manuscrito de la tesis va siempre en inglés y las dos modalidades comparten los capítulos 1 a 4: preliminares (motivación, problema con tres subproblemas y estado del arte), hipótesis y objetivos, aportes, y materiales y métodos. La modalidad `propuesta` sigue con la metodología de cada objetivo, los resultados esperados y el cronograma. La modalidad `final` pide conectar un proyecto papersmith por objetivo (un paper puede cubrir dos), arma un capítulo desde cada paper, lo cierra con un Summary y termina con los productos académicos y las conclusiones. La estructura vive en `artefactos/tesis/estructura.json`, `scripts/tesis.py` la verifica y genera sus tablas, y la pestaña «Tesis» del tablero la muestra en solo lectura. Detalle en [`docs/operacion-pipeline.md`](docs/operacion-pipeline.md), sección «Flujo tesis».
 
-Dentro del directorio inicializado puedes ejecutar los comandos del asistente en Claude Code (`/propuesta-init`, `/propuesta-analizar`, `/propuesta-continuar`) o el pipeline de tu runtime preferido.
+Dentro del proyecto, abre tu asistente (`claude`, por ejemplo) y sigue `/propuesta-init`, `/propuesta-insumos`, `/propuesta-analizar` y `/propuesta-continuar`. Los modos de uso, los insumos y cómo partir de un borrador están en [`docs/usage-modes.md`](docs/usage-modes.md).
 
 ---
 
@@ -142,17 +151,17 @@ Dentro del directorio inicializado puedes ejecutar los comandos del asistente en
 
 | Comando | Descripción |
 |---|---|
-| `morfeo init [dir] [--title] [--preset] [--tools] [--lang es\|en] [--sgr] [--flujo base\|sgr\|tesis] [--modalidad propuesta\|final] [--force]` | `--lang` fija el idioma de redacción (por defecto `es`). Sin `dir`, usa el directorio actual (debe estar vacío salvo con `--force`; si ya es un proyecto Morfeo, sugiere `morfeo upgrade`). Inicializa un workspace autocontenido con los 113 activos base del marco. |
+| `morfeo init [dir] [--title] [--tools] [--lang es\|en] [--sgr] [--flujo base\|sgr\|tesis] [--modalidad propuesta\|final] [--force]` | `--lang` fija el idioma de redacción (por defecto `es`). Sin `dir`, usa el directorio actual (debe estar vacío salvo con `--force`; si ya es un proyecto Morfeo, sugiere `morfeo upgrade`). Inicializa un workspace autocontenido con los 160 archivos del marco. |
 | `morfeo config lang [es\|en] [--dir dir]` | Lee o cambia el idioma de redacción del proyecto (artefactos, fases y manuscrito). Las corridas nuevas lo toman al crearse y las existentes conservan el suyo; el flujo SGR solo admite `es` y el flujo tesis solo `en`. Ver `docs/marco-cli.md` §2.7. |
 | `morfeo status [dir] [--json]` | Inspecciona la corrida activa, fases completadas, compuertas aprobadas y estado del PDF; imprime la unidad actual, lo que le falta y el siguiente comando. |
 | `morfeo ui [dir] [--port 8080] [--no-open] [--no-refresh] [--no-terminal] [--allowed-host HOST]` | Despliega el Command Center web interactivo en `127.0.0.1` (puerto 8080 por defecto, o el siguiente libre), imprime la dirección del tablero y el enlace «Activa el CLI» y abre ese enlace en el navegador (en WSL y en Linux sin pantalla, ver `docs/marco-cli.md` §2.6). `--no-refresh` omite la actualización al iniciar, `--no-terminal` desactiva el CLI embebido y `--allowed-host` acepta otro encabezado `Host`. |
 | `morfeo compile [dir] [--docx] [--run <id>]` | Compila el proyecto LaTeX a PDF (`build.sh`) o exporta a Word (`--docx`). |
-| `morfeo export [dir] [-o <archivo>] [--run <id>]` | Empaqueta y exporta la propuesta con todos sus artefactos en `.tar.gz` o `.zip`. |
+| `morfeo export [dir] [-o <archivo>] [--run <id>] [--all-runs] [--format tar.gz\|zip]` | Empaqueta la corrida activa, otra corrida o todas, con sus artefactos. |
 | `morfeo import <archivo> [dir] [--force]` | Importa y desempaca un proyecto o corrida compartida en una nueva carpeta o existente. |
-| `morfeo upgrade [dir] [--force]` | Actualiza plantillas y scripts del marco preservando insumos y propuestas existentes. |
+| `morfeo upgrade [dir]` | Lleva los archivos del marco a la versión instalada. No toca `proposals/`, `DECISIONS.md`, `journal/` ni la configuración. |
 | `morfeo audit [dir] [--json]` | Verifica la integridad criptográfica (SHA-256) de los archivos frente al manifiesto. |
 
-> **Nota de compatibilidad:** El comando `marco` se mantiene disponible como alias idéntico de `morfeo`.
+Cada opción está explicada en [`docs/marco-cli.md`](docs/marco-cli.md). El comando `marco` es un alias de `morfeo`.
 
 ---
 
@@ -191,10 +200,28 @@ El comando `morfeo ui` despliega un Command Center web interactivo en `http://lo
   <img src="docs/assets/logo_labIA.png" alt="Logo LIA UNAL" width="72">
 </p>
 
+### Pestañas
+
+| Pestaña | Contenido |
+|---|---|
+| Flujo general | Diagrama del pipeline, según el flujo del proyecto |
+| Convocatorias | Convocatorias afines y su mapa de afinidad |
+| Pipeline y Avance | Fases, compuertas y botón «Ejecutar» |
+| Árbol de problemas y objetivos | Los dos árboles, su aprobación y el Proyecto Resumido |
+| Novedad e hipótesis | Pilares, hipótesis y matriz del proyecto |
+| Secciones | Estado de cada sección y lo que pide la guía |
+| Reconstrucción | Borrador rearmado, plan de mejora y carta a jurados |
+| Grafos Proyecto | Constelación de papers y mapa del vault |
+| Previsualización PDF | Visor, anotaciones, estilo, juez final, traducción y presentaciones |
+| Artefactos | Archivos que generó el pipeline |
+| Telemetría y Costos | Tokens, llamadas y duración por fase |
+
+Un proyecto SGR agrega las pestañas de alianza y territorio, cadena de valor, presupuesto y cronograma, productos e indicadores, TRL y componentes, requisitos y anexos, y Anexo 2. Uno de tesis agrega la pestaña «Tesis» y oculta las de convocatorias, árboles y novedad. El botón **CLI** abre una terminal del proyecto dentro del tablero, y la interfaz está en español e inglés.
+
 ### Características Principales:
 
 1. **Flujograma de Fases con Iluminación Dinámica:**
-   - Visualización gráfica de las 16 unidades del pipeline (intake, guía ajustada al TDR y las 14 unidades de redacción) y de sus 13 compuertas.
+   - Visualización gráfica de las 17 unidades del pipeline base (intake, guía ajustada al TDR y 15 unidades de redacción) y de sus 14 compuertas. El SGR tiene 25 unidades y 22 compuertas; la tesis, entre 10 y 11 unidades.
    - Las fases completadas y aprobadas se iluminan con borde activo, resplandor esmeralda/cian y badge de verificación.
    - Las fases pendientes permanecen en reposo visual sutil, evitando sobrecarga cognitiva.
    - Cada caja de fase trae un botón **«Ejecutar»**. Solo queda activo en la unidad que el flujo va a correr (`next_step` del control de ejecución) o en el intake mientras siga abierto, y envía `/propuesta-continuar` o `/propuesta-analizar` a la terminal del asistente. En cualquier otra fase explica qué etapas, compuertas y secciones faltan para habilitarla. La caja «Intake y enrutamiento de insumos» queda activa incluso antes de crear la corrida: abre un campo con la idea inicial, precargada desde `idea.md` (o `insumos/ideas/idea.md` de la corrida), y lanza `/propuesta-analizar <idea>`, que crea la corrida y hace el intake. Un clic en cualquier caja abre ese mismo recuadro: la unidad habilitada trae un campo con la guía de lo que se puede pedir en esa fase (términos de búsqueda, región y fuentes de cifras, equipo, tope del presupuesto…) y lo envía como `/propuesta-continuar <indicaciones>`; las fases con panel propio ofrecen ir a él (árboles en 1b y 4, Proyecto Resumido en 1, Secciones en las que redactan, Previsualización en la 7).
@@ -263,7 +290,7 @@ El comando `morfeo ui` despliega un Command Center web interactivo en `http://lo
 
 ## Ecosistema de Agentes Especializados
 
-El marco cuenta con **16 subagentes especializados** con roles no solapados:
+El marco cuenta con **18 agentes especializados**. El asistente primario despacha 17; `coordinador-propuesta` es la referencia del pipeline y no se despacha:
 
 | Agente | Modelo sugerido | Responsabilidad |
 |---|---|---|
@@ -290,7 +317,7 @@ El marco cuenta con **16 subagentes especializados** con roles no solapados:
 
 ## Skills de Redacción Científica y Humanización
 
-Toda la prosa en español generada por el marco pasa obligatoriamente por dos metodologías modulares instaladas en `.claude/skills/`, más una tercera que las ajusta en el flujo SGR:
+La prosa que genera el marco pasa por las skills de `.claude/skills/`: dos para el español, dos para el inglés y una que ajusta las primeras en el flujo SGR. Otra skill construye la constelación de papers.
 
 ### 1. `estilo-natural-es` (Humanización y Prosa Académica Culta)
 Catálogo de **35 patrones de prosa mecánica** (cotejado con *humanizer-mit* y contextualizado en la norma académica culta de Colombia):
@@ -316,6 +343,9 @@ Un proyecto con `lang: en` (`morfeo init --lang en` o `morfeo config lang en`) r
 - Ajusta las dos skills anteriores a un proyecto de inversión del Sistema General de Regalías: tercera persona («El proyecto…», «Este proyecto busca…», «La presente propuesta se enmarca…»), sin primera persona, y la impersonal con «se».
 - Patrones de redacción por capítulo del Anexo 2 y léxico prohibido, desaconsejado y favorecido por sección en `scripts/sgr/lexico_sgr.json`, verificado por `scripts/estilo_sgr.py`.
 - Respeta los textos que deben repetirse literal (título, objetivos, productos, actividades) y aplica el veto de verbos de la MGA solo a los nombres de actividad. Evidencia en `docs/sgr/patrones_redaccion_sgr.md`.
+
+### 6. `constelacion-sota` (grafo de papers)
+Construye la constelación del estado del arte: un sistema por paper, con planetas que citan textualmente su resumen. `scripts/check_atlas.py` la valida y `scripts/render_atlas.py` la dibuja en `grafos/papers-graph.html`. La usa `bibliografo-propuesta` en las Fases 1a y 1c.
 
 ---
 
@@ -343,7 +373,7 @@ El documento LaTeX final cumple con especificaciones tipográficas e institucion
 
 ## Flujo del Pipeline y Compuertas de Revisión
 
-El ciclo de formulación se divide en unidades metodológicas estrictas:
+Este es el recorrido del flujo base. El SGR le suma ocho unidades (causas directas, territorio, cadena de valor, productos, componentes, anexos y requisitos) y la tesis sigue sus propias fases; ambos se describen en [`docs/operacion-pipeline.md`](docs/operacion-pipeline.md).
 
 ```text
 Fase 0    Ingesta de insumos y clasificación TDR / borrador
@@ -470,6 +500,9 @@ morfeo export
 morfeo export -o mi-propuesta.tar.gz
 morfeo export -o mi-propuesta.zip --format zip
 
+# Todas las corridas del proyecto
+morfeo export --all-runs
+
 # O desde el asistente IA
 /propuesta-exportar
 ```
@@ -490,8 +523,9 @@ Si el destinatario tiene instalado Morfeo (`pip install propuestasmorfeo-ia`):
 # 1. Importar y desempacar en la carpeta deseada
 morfeo import mi-propuesta.tar.gz ~/propuestas/salud-mental
 
-# 2. Entrar al proyecto importado
+# 2. Entrar al proyecto y completar los archivos del marco
 cd ~/propuestas/salud-mental
+morfeo upgrade
 
 # 3. Lanzar el Command Center interactivo
 morfeo ui
@@ -499,7 +533,7 @@ morfeo ui
 # 4. Inspeccionar el estado de avance y compuertas
 morfeo status
 
-# 5. O continuar redactando con el asistente de IA (Claude Code, Pi, Antigravity)
+# 5. O continuar redactando con el asistente de IA (Claude Code, OpenCode, Pi o Antigravity)
 /propuesta-continuar
 ```
 
@@ -528,7 +562,7 @@ Dentro encontrará:
 
 El repositorio publica una propuesta completa y terminada para que se pueda estudiar sin ejecutar el pipeline desde cero. Es la corrida `2026-09-tept-depresion-ia-portable`: un sistema de inteligencia artificial portable para identificar patrones de depresión asociados a estrés postraumático en estudiantes universitarios. Cada fase del marco dejó su rastro en disco, y ahí está lo que conviene mirar.
 
-El paquete se descarga desde la página de [Releases](https://github.com/LIAUNAL/propuestasmorfeo-ia/releases). El activo se llama `RedaccionPropuestas-2026-09-tept-depresion-ia-portable.zip` (68 MB) y la variante `.tar.gz` trae el mismo contenido.
+El paquete se descarga desde el [release v0.5.2](https://github.com/LIAUNAL/propuestasmorfeo-ia/releases/tag/v0.5.2). El activo se llama `RedaccionPropuestas-2026-09-tept-depresion-ia-portable.zip` (68 MB) y la variante `.tar.gz` trae el mismo contenido.
 
 ### Qué contiene
 
