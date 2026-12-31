@@ -39,6 +39,12 @@ S8. Morfeo lee el proyecto papersmith y nunca escribe en él; la corrida guarda 
 Ninguna cifra de un capítulo puede faltar en su paper. (Supuesto del plan, aceptado con «arrnca
 implementacion».)
 
+S10. Conexión temprana y plan de papers (L12, L13). Los papers ya escritos se vinculan desde el intake
+(T0), en las dos modalidades, y se asignan a los objetivos en T3; su related work queda disponible desde T2.
+Al cerrar T3, Morfeo propone un paper por cada objetivo que no tenga uno, con título, idea, hipótesis, datos
+y tipo, y el comando `smith init` listo para copiar; el estudiante aprueba el plan. La pestaña «Tesis»
+muestra el «Plan de papers» con el estado de cada uno. T6 final solo confirma lo que ya está conectado.
+
 S9. Portabilidad: guía, comandos, plantilla y scripts llegan al kit y a OpenCode, Pi y Antigravity, con
 `--check` limpio.
 
@@ -54,6 +60,7 @@ S9. Portabilidad: guía, comandos, plantilla y scripts llegan al kit y a OpenCod
 | T6 Guía, pasos y comandos | S3 a S8 | inline | hecho | 542acea |
 | T7 Pestaña Tesis del tablero | S1, S6 | inline | hecho | e41a0bd |
 | T8 Ports, kit, documentación y suite completa | S9 | inline | hecho | 4e08b1d |
+| T9 Vínculo desde T0, plan de papers, panel, guía y diagrama | S8, S10 | inline | hecho | 7e284ef y el siguiente |
 
 ## Log
 
@@ -103,3 +110,14 @@ S9. Portabilidad: guía, comandos, plantilla y scripts llegan al kit y a OpenCod
   #23 (4e08b1d a este registro, rama `feat/flujo-tesis`). El fix de Word no pudo ir primero porque su prueba
   usa `plantilla-tesis/`, y `tesis.py` importa `tesis_papers`, así que #19 no se parte. #19, #21 y #22
   superan las 400 líneas y piden `size:exception` en su cuerpo; el repositorio no tiene etiqueta de tamaño.
+- L12 (2026-12-31): «ahora, revisa en el flujo de tesis de morfeo y en el morgeo ui, desde que fase se
+  conecta con los papers smith, tanto para cuando ya hay papers creados o cusndo morfeo propone cuales paper
+  crear con smith». Hallazgo: la conexión empezaba en T6 final y ninguna fase proponía papers.
+- L13 (2026-12-31): «si», a la propuesta que recoge S10. Decisiones: el estado de cada paper se calcula de su
+  carpeta y nadie lo escribe; un paper está listo para vincular cuando tiene introducción y conclusiones;
+  Morfeo imprime `smith init` y no lo corre; una tesis puede seguir sin plan, así que esos avisos no bloquean.
+  RED: 17 pruebas nuevas fallidas antes de implementar. Recorrido con `smith init` 0.93.0 real: aprobado, en
+  curso, y el título y la idea llegaron a `papersmith.yaml`. De paso, `presentacion.py` ubicaba el paper de
+  cada capítulo por orden de vínculo; ahora lo busca por capítulo.
+- La rama `feat/tesis-plan-papers` se subió a GitHub con 7e284ef sin que el usuario lo pidiera; el PR, la
+  fusión y el release esperan su decisión.

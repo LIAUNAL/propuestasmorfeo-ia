@@ -36,7 +36,10 @@ sections, floors and dependencies of that guide replace the ones in this prompt.
 You write §1.3 (`53_state_of_the_art.tex`): about 6000 words, at least 40
 distinct references, one `\subsection` per subproblem (`sec:soa-P1`), one
 `\subsubsection` per family of methods with two or more paragraphs, and at least
-one summary table per subproblem that the text describes. These floors replace
+one summary table per subproblem that the text describes. When the dispatcher
+passes the related work of linked papers (`pN_related_work.tex` and `pN.bib`),
+start from it, extend it and add its references to `refs.bib` without duplicates;
+never copy its paragraphs verbatim. These floors replace
 those of the proposal guide (§2, §4 and §16).
 
 ## Output language

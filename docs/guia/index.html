@@ -391,7 +391,7 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   {"who": "Tú", "clear": true, "herdr": true, "cap": "**pipx** instala cada programa de Python en su propio entorno, separado de los demás. Este es el comando para Ubuntu y Debian; en macOS se usa `brew install pipx`.", "cmd": "sudo apt install pipx", "term": [[0, "$", "sudo apt install pipx", "~"]]},
   {"who": "Tú", "herdr": true, "cap": "Con este paso, la terminal reconoce los programas que instala pipx. Ciérrala y vuelve a abrirla para que el cambio tenga efecto.", "cmd": "pipx ensurepath", "term": [[0, "$", "pipx ensurepath", "~"]]},
   {"who": "Tú", "herdr": true, "cap": "Instala el paquete **propuestasmorfeo-ia**. Trae los agentes, las guías de redacción y la plantilla de LaTeX.", "cmd": "pipx install propuestasmorfeo-ia", "term": [[0, "$", "pipx install propuestasmorfeo-ia", "~"], [0, "g", "installed package propuestasmorfeo-ia"], [0, "o", "  These apps are now globally available"], [0, "o", "    - marco"], [0, "o", "    - morfeo"]]},
-  {"who": "Morfeo", "herdr": true, "cap": "El comando es `morfeo`; `marco` es su nombre anterior y todavía funciona. Si responde con la versión, la instalación quedó bien.", "cmd": "morfeo --version", "term": [[0, "$", "morfeo --version", "~"], [0, "g", "morfeo 0.14.3"]]},
+  {"who": "Morfeo", "herdr": true, "cap": "El comando es `morfeo`; `marco` es su nombre anterior y todavía funciona. Si responde con la versión, la instalación quedó bien.", "cmd": "morfeo --version", "term": [[0, "$", "morfeo --version", "~"], [0, "g", "morfeo 0.15.0"]]},
   {"who": "Tú", "herdr": true, "cap": "Cuando salga una versión nueva, actualiza primero el programa y después cada proyecto. `morfeo upgrade` renueva las plantillas y conserva tus propuestas.", "cmd": "pipx upgrade propuestasmorfeo-ia", "term": [[0, "$", "pipx upgrade propuestasmorfeo-ia", "~"], [0, "$", "morfeo upgrade ~/Documents/mi-propuesta", "~"]]}
  ]},
  {"id": "github", "group": "Preparar", "title": "Conectar GitHub", "sub": "Token, permisos y terminal", "steps": [
@@ -860,7 +860,7 @@ function run(raw) {
   }
   if (cmd === 'morfeo') {
     if (!sim.morfeo) return ['morfeo: orden no encontrada', 'Primero instálalo: pipx install propuestasmorfeo-ia'];
-    if (rest === '--version') { sim.version = true; return ['morfeo 0.14.3']; }
+    if (rest === '--version') { sim.version = true; return ['morfeo 0.15.0']; }
     if (args[0] === 'init') { const at = args[1] && !args[1].startsWith('-') ? resolve(args[1]) : sim.cwd; if ([HOME, DOCS].includes(at)) return ['En esta práctica, crea antes una carpeta para la propuesta y entra en ella.']; sim.dirs.add(at); sim.init.add(at); return ['[OK] Espacio de trabajo Morfeo creado exitosamente.', 'Flujo: base', 'Idioma de redacción: es']; }
     if (args[0] === 'ui') { if (!sim.init.has(sim.cwd)) return ['Esta carpeta no es un proyecto de Morfeo. Ejecuta antes morfeo init.']; sim.ui = true; return ['Abre el tablero: http://127.0.0.1:8080/', 'En tu computador, aquí se abriría el tablero en el navegador.']; }
     return ['En esta práctica funcionan: morfeo --version, morfeo init y morfeo ui.'];

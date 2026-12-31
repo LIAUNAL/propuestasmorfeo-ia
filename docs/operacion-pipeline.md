@@ -308,7 +308,7 @@ control de ejecución, las reglas de compuerta, el bucle de figuras y los grafos
 |---|---|
 | Idioma | Siempre inglés (`LANG=en`) |
 | Plantilla | `plantilla-tesis/` (clase `book`, formato de la plantilla de tesis UNAL con escudo, portadas y declaración), en lugar de `plantilla/` |
-| Datos | `artefactos/tesis/estructura.json`: subproblemas, objetivos, hipótesis, aportes, datos, actividades o papers, productos |
+| Datos | `artefactos/tesis/estructura.json`: subproblemas, objetivos, hipótesis, aportes, datos, actividades, papers vinculados y planeados, productos |
 | Compuertas | GT1 a GT12; las de una modalidad no existen en la otra |
 | Verificador | `scripts/tesis.py check <RUN_ROOT> [--final]`, que también corre dentro de `scripts/check_run.py` |
 | Tablas | `scripts/tesis.py render <RUN_ROOT>` genera las `tab_*.tex`; nadie las edita a mano |
@@ -317,16 +317,35 @@ control de ejecución, las reglas de compuerta, el bucle de figuras y los grafos
 Estado del arte: cerca de 6000 palabras por familias de métodos, al menos una
 tabla por subproblema y 40 referencias distintas o más.
 
-En la modalidad `final`, los capítulos salen de proyectos papersmith, que Morfeo
-solo lee:
+### Papers de la tesis y papersmith
+
+La tesis se conecta con [papersmith](https://liaunal.github.io/papersmith-ai/) en
+tres momentos. Morfeo lee esos proyectos y nunca los crea ni los edita.
+
+| Momento | Modalidad | Qué ocurre |
+|---|---|---|
+| Fase T0 (o cualquiera posterior) | Las dos | Los papers ya escritos se vinculan, y su related work queda listo para el estado del arte (T2) |
+| Cierre de T3 | Las dos | Los papers vinculados se asignan a sus objetivos y Morfeo propone uno por cada objetivo que no tenga; el estudiante aprueba el plan y crea cada proyecto con `smith init` |
+| T6 y T7 final | `final` | GT8 comprueba que cada objetivo tenga su paper, y cada paper se importa como capítulo |
 
 ```bash
-python3 scripts/tesis.py vincular <RUN_ROOT> <carpeta-papersmith> --objetivos OE1,OE2
+# Un paper ya escrito
+python3 scripts/tesis.py vincular <RUN_ROOT> <carpeta-papersmith>
 python3 scripts/tesis.py confirmar <RUN_ROOT> p1
+python3 scripts/tesis.py asignar <RUN_ROOT> p1 --objetivos OE1,OE2
+# Los papers por escribir
+python3 scripts/tesis.py plan <RUN_ROOT>
+python3 scripts/tesis.py plan <RUN_ROOT> --aprobar todos
+# El capítulo, en la modalidad final
 python3 scripts/tesis.py importar <RUN_ROOT> p1
 ```
 
-`vincular` propone la correspondencia de secciones y el usuario la confirma. Un
+El panel «Plan de papers» de la pestaña «Tesis» muestra cada paper con su estado,
+que sale de leer su carpeta: propuesto, aprobado, en curso, manuscrito listo,
+vinculado o importado. Una tesis puede seguir sin plan.
+
+`vincular` acepta `--objetivos` cuando la tesis ya los tiene, y los toma del plan
+si la carpeta está en él. También propone la correspondencia de secciones y el usuario la confirma. Un
 paper cubre como máximo dos objetivos. `importar` guarda una copia con su huella
 en `artefactos/tesis/papers/`, trae figuras y referencias y deja el borrador del
 capítulo. Si el paper cambia después, `check` lo avisa; una cifra del capítulo

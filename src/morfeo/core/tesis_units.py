@@ -34,7 +34,7 @@ GATE_INFO: dict[str, dict[str, str]] = {
         "name": "Hipótesis, objetivos y aportes",
         "phase": "Fase T3",
         "reviewer": "Revisor & Usuario",
-        "criteria": "Un objetivo específico por subproblema, cada hipótesis con su forma de comprobación y cada aporte ligado a sus objetivos en la matriz de trazabilidad.",
+        "criteria": "Un objetivo específico por subproblema, cada hipótesis con su forma de comprobación y cada aporte ligado a sus objetivos en la matriz de trazabilidad. El plan de papers, si lo hay, aprobado por el estudiante.",
     },
     "GT4": {
         "name": "Motivación",
@@ -95,7 +95,7 @@ GATE_INFO: dict[str, dict[str, str]] = {
 UNITS: list[dict[str, Any]] = [
     {
         "id": "fase0", "kind": "pre", "name": "Intake de la tesis",
-        "desc": "Inventario de los insumos del estudiante (proyecto aprobado, papers, datos, reglamento del programa) y de la estructura inicial de la tesis en `artefactos/tesis/estructura.json`.",
+        "desc": "Inventario de los insumos del estudiante (proyecto aprobado, papers, datos, reglamento del programa) y de la estructura inicial de la tesis en `artefactos/tesis/estructura.json`. Aquí se vinculan los papers que ya están escritos.",
         "gate": None, "sections": [], "artifacts": ["artefactos/insumos.md", STRUCTURE],
         "agents": ["insumos-observador"], "skills": [], "next": "fase_t1",
     },
@@ -108,14 +108,14 @@ UNITS: list[dict[str, Any]] = [
     },
     {
         "id": "fase_t2", "kind": "step", "name": "Estado del arte por familias",
-        "desc": "Corpus ampliado y estado del arte (sección 1.3) organizado por familias de métodos dentro de cada subproblema, con una tabla comparativa por subproblema.",
+        "desc": "Corpus ampliado y estado del arte (sección 1.3) organizado por familias de métodos dentro de cada subproblema, con una tabla comparativa por subproblema. Parte del related work de los papers ya vinculados.",
         "gate": "GT2", "sections": ["53"], "artifacts": ["redaccion/refs.bib"],
         "agents": ["bibliografo-propuesta", "grant-flow-auditor", "revisor"],
         "skills": ["estilo-natural-en", "constelacion-sota"], "next": "fase_t3",
     },
     {
         "id": "fase_t3", "kind": "step", "name": "Hipótesis, objetivos y aportes",
-        "desc": "Hipótesis comprobables, objetivo general, tres objetivos específicos y aportes de la tesis (capítulos 2 y 3), con la matriz de trazabilidad generada desde los datos.",
+        "desc": "Hipótesis comprobables, objetivo general, tres objetivos específicos y aportes de la tesis (capítulos 2 y 3), con la matriz de trazabilidad generada desde los datos. Al cerrar, un plan de papers para los objetivos que aún no tienen uno, con el comando de papersmith para crearlos.",
         "gate": "GT3", "sections": ["54", "55", "56"], "artifacts": [STRUCTURE],
         "agents": ["investigador", "grant-flow-auditor", "revisor"],
         "skills": ["estilo-natural-en"], "next": "fase_t4",
@@ -150,7 +150,7 @@ UNITS: list[dict[str, Any]] = [
     },
     {
         "id": "fase_t6_final", "kind": "step", "modalidad": "final", "name": "Conexión con papersmith",
-        "desc": "Solo modalidad final: el usuario vincula un proyecto papersmith por objetivo (un paper cubre máximo dos) con `scripts/tesis.py vincular` y confirma la correspondencia de secciones.",
+        "desc": "Solo modalidad final: comprueba que cada objetivo tenga su proyecto papersmith (un paper cubre máximo dos), vincula con `scripts/tesis.py vincular` los del plan que ya están escritos y confirma la correspondencia de secciones.",
         "gate": "GT8", "sections": [], "artifacts": ["artefactos/tesis/papers/*"],
         "agents": [], "skills": [], "next": "fase_t7_final",
     },

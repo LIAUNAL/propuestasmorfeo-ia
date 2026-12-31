@@ -87,10 +87,10 @@ reemplaza a `grant-flow-auditor` antes de cada `revisor`.
 Tesis de posgrado, **siempre en inglés**. Guía: `guiaTesis_Agente.md`; fases y
 recetas: `.claude/commands/_tesis-steps.md`; plantilla: `plantilla-tesis/`; datos:
 `artefactos/tesis/estructura.json`, que `scripts/tesis.py` verifica. En la
-modalidad `final`, cada objetivo toma un paper de papersmith, proyecto que Morfeo
-solo lee. No rigen aquí las 18 secciones ni el TRL (reglas 3 a 5, salvo el mapeo
-1:1 entre subproblemas y objetivos), ni los pisos de la regla 6: manda la guía de
-la tesis. Detalle en `docs/operacion-pipeline.md`.
+modalidad `final`, cada objetivo toma un paper de papersmith, que Morfeo solo lee;
+los que faltan se planean en T3. No rigen las 18 secciones ni el TRL (reglas 3 a 5,
+salvo el mapeo 1:1 entre subproblemas y objetivos), ni los pisos de la regla 6:
+manda su guía. Detalle en `docs/operacion-pipeline.md`.
 
 ## Reglas globales
 

@@ -432,9 +432,12 @@ class Drafter:
             chapters = [n for n in self.ms.sections if re.fullmatch(r"7\d_chapter", n)]
             papers = [p for p in self.ms.thesis.get("papers") or [] if isinstance(p, dict)]
             ids = [o.get("id") for o in self.ms.thesis.get("objetivos") or [] if isinstance(o, dict)]
+            by_chapter = {p.get("capitulo"): p for p in papers}
             blocks = []
             for n, name in enumerate(chapters):
-                linked = (papers[n].get("objetivos") if n < len(papers) else None) or []
+                # The papers keep the order they were linked in, not that of the chapters.
+                paper = by_chapter.get(name) or (papers[n] if n < len(papers) else {})
+                linked = paper.get("objetivos") or []
                 active = next((ids.index(o) + 1 for o in linked if o in ids), min(n + 1, len(ids) or n + 1))
                 tex = self.ms.sections[name]
                 title = next((html.plain(m.group(2)).strip() for m in HEADING_RE.finditer(tex) if m.group(1) == "chapter"), "")

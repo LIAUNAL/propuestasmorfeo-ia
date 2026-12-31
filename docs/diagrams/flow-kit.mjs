@@ -14,7 +14,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 export const REPO = fileURLToPath(new URL('../../', import.meta.url)).replace(/\/$/, '');
-export const REVISION = 'bc643a9ef7bbb3292a327fcf5747cd676d46e8ae';
+export const REVISION = '7e284efdeae8e87049817b9cda492ed3fb818815';
 
 const git = (...args) => execFileSync('git', ['-C', REPO, ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
 const cache = new Map();

@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import io
+import shlex
 import sys
 import tempfile
 import unittest
@@ -10,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from tesis_fixtures import BIB, PAPER, codes, filled, load_script, make_project, make_run  # noqa: E402
+from tesis_fixtures import BIB, PAPER, REPO, codes, filled, load_script, make_project, make_run  # noqa: E402
 
 tesis = load_script("tesis")
 papers = load_script("tesis_papers")
@@ -60,11 +63,48 @@ class LinkTest(Base):
         self.assertEqual(self.cli("vincular", self.project, "--objetivos", "OE1"), 0)
         self.assertEqual(self.cli("vincular", self.project, "--objetivos", "OE2"), 2)
 
-    def test_linking_needs_the_final_modality_and_a_written_paper(self) -> None:
+    def test_a_paper_linked_without_objectives_is_assigned_not_unlinked(self) -> None:
+        self.assertEqual(self.cli("vincular", self.project), 0)
+        errors = io.StringIO()
+        with contextlib.redirect_stderr(errors):
+            self.assertEqual(self.cli("vincular", self.project, "--objetivos", "OE1"), 2)
+        self.assertIn("tesis.py asignar RUN_ROOT p1 --objetivos OE1", errors.getvalue())
+
+    def test_linking_needs_a_written_paper(self) -> None:
         empty = make_project(self.root, "paperB", source="")
         self.assertEqual(self.cli("vincular", empty, "--objetivos", "OE1"), 2)
+
+    def test_the_proposal_links_papers_but_imports_no_chapter(self) -> None:
         self.assertEqual(self.cli("modalidad", "propuesta"), 0)
-        self.assertEqual(self.cli("vincular", self.project, "--objetivos", "OE1"), 2)
+        self.assertEqual(self.cli("vincular", self.project, "--objetivos", "OE1"), 0)
+        self.assertEqual(self.cli("confirmar", "p1"), 0)
+        self.assertEqual(self.cli("importar"), 2)
+        self.assertFalse(self.chapter().exists())
+        found = codes(tesis.findings(self.run))
+        self.assertNotIn("tesis-paper-sin-importar", found)
+        self.assertNotIn("tesis-paper-sin-referencia", found)
+
+    def test_a_paper_can_be_linked_before_the_objectives_exist(self) -> None:
+        self.assertEqual(self.cli("vincular", self.project), 0)
+        record = tesis.load(self.run)["papers"][0]
+        self.assertEqual((record["objetivos"], record["capitulo"]), ([], ""))
+        self.assertIn("tesis-paper-sin-objetivo", codes(tesis.findings(self.run), "warning"))
+        self.assertIn("tesis-paper-sin-objetivo", codes(tesis.findings(self.run, final=True), "error"))
+        self.assertEqual(self.cli("confirmar", "p1"), 0)
+        self.assertEqual(self.cli("importar"), 2)
+        self.assertEqual(self.cli("asignar", "p1", "--objetivos", "OE1,OE2,OE3"), 2)
+        self.assertEqual(self.cli("asignar", "p1", "--objetivos", "OE2"), 0)
+        record = tesis.load(self.run)["papers"][0]
+        self.assertEqual((record["objetivos"], record["capitulo"]), (["OE2"], "73_chapter"))
+        self.assertEqual(self.cli("importar"), 0)
+        self.assertEqual(self.cli("asignar", "p1", "--objetivos", "OE1"), 2)  # its chapter is already written
+
+    def test_confirming_leaves_the_related_work_for_the_state_of_the_art(self) -> None:
+        self.cli("vincular", self.project)
+        self.assertEqual(self.cli("confirmar", "p1"), 0)
+        store = self.run / "artefactos" / "tesis" / "papers"
+        self.assertIn("77.7", (store / "p1_related_work.tex").read_text())
+        self.assertIn("gamma2020", (store / "p1.bib").read_text())
 
     def test_nothing_is_imported_before_the_map_is_confirmed(self) -> None:
         self.cli("vincular", self.project, "--objetivos", "OE1")
@@ -81,6 +121,106 @@ class LinkTest(Base):
         (self.root / "secret.tex").write_text("secret")
         project = make_project(self.root, "paperB", source=PAPER.replace("{methods}", "{../../secret}"))
         self.assertEqual(self.cli("vincular", project, "--objetivos", "OE1"), 2)
+
+
+class PlanTest(Base):
+    """Papers the thesis plans to write with papersmith."""
+
+    ITEM = {"id": "pp1", "objetivos": ["OE1"], "titulo": "Gated Fusion: What's Next?", "tipo": "experimental",
+            "idea": "Views fail in the field. A gate may keep accuracy.", "hipotesis": ["H1"], "datos": "Field_set"}
+
+    def plan(self, **changes: object) -> dict:
+        data = tesis.load(self.run)
+        data["plan_papers"] = [{**self.ITEM, **changes}]
+        tesis.save(self.run, data)
+        return data
+
+    def item(self) -> dict:
+        return tesis.state(self.run)["plan_papers"][0]
+
+    def test_an_old_structure_has_an_empty_plan(self) -> None:
+        data = tesis.load(self.run)
+        del data["plan_papers"]
+        tesis.save(self.run, data)
+        self.assertEqual(tesis.state(self.run)["plan_papers"], [])
+        self.assertEqual(self.cli("plan"), 0)
+
+    def test_the_plan_goes_from_proposed_to_imported(self) -> None:
+        self.plan()
+        self.assertEqual((self.item()["estado"], self.item()["comando"]), ("propuesto", ""))
+        self.assertIn("tesis-plan-sin-aprobar", codes(tesis.findings(self.run), "warning"))
+        self.assertEqual(self.cli("plan", "--aprobar", "pp1"), 0)
+        item = self.item()
+        self.assertEqual(item["estado"], "aprobado")
+        self.assertEqual(Path(item["carpeta"]).parent, self.root.resolve().parent)
+        words = shlex.split(item["comando"])
+        self.assertEqual(words[:5], ["smith", "init", item["carpeta"], "--kind", "experimental"])
+        self.assertEqual(words[6], self.ITEM["titulo"])
+        self.assertEqual(words[8], self.ITEM["idea"])
+        self.assertFalse(Path(item["carpeta"]).exists(), "Morfeo never creates the project")
+
+        self.assertEqual(self.cli("plan", "--carpeta", f"pp1={self.root / 'new'}"), 0)
+        (self.root / "new").mkdir()
+        (self.root / "new" / "papersmith.yaml").write_text("version: 1\n")
+        self.assertEqual(self.item()["estado"], "en curso")
+        project = make_project(self.root, "new2", source=PAPER.replace("{Conclusions}", "{Draft}"))
+        self.cli("plan", "--carpeta", f"pp1={project}")
+        self.assertEqual(self.item()["estado"], "en curso", "a manuscript without conclusions is not finished")
+        self.cli("plan", "--carpeta", f"pp1={self.project}")
+        self.assertEqual(self.item()["estado"], "manuscrito")
+
+        self.assertEqual(self.cli("vincular", self.project), 0)  # its objectives come from the plan
+        self.assertEqual(tesis.load(self.run)["papers"][0]["objetivos"], ["OE1"])
+        self.assertEqual((self.item()["estado"], self.item()["paper"]), ("vinculado", "p1"))
+        self.assertEqual(self.cli("plan", "--carpeta", "pp1=/elsewhere"), 2)
+        self.cli("confirmar", "p1")
+        self.assertEqual(self.cli("importar"), 0)
+        self.assertEqual(self.item()["estado"], "importado")
+
+    def test_a_paper_in_another_folder_is_linked_to_its_plan(self) -> None:
+        self.plan()
+        self.assertEqual(self.cli("vincular", self.project, "--plan", "pp9"), 2)
+        self.assertEqual(self.cli("vincular", self.project, "--plan", "pp1"), 0)
+        self.assertEqual((self.item()["estado"], self.item()["aprobado"]), ("vinculado", True))
+        self.assertEqual(self.cli("desvincular", "p1"), 0)
+        self.assertEqual(self.item()["estado"], "manuscrito")
+
+    def test_broken_plans_are_errors_and_cannot_be_approved(self) -> None:
+        for changes, code in (({"titulo": ""}, "tesis-campo-vacio"), ({"idea": " "}, "tesis-campo-vacio"),
+                              ({"tipo": "poem"}, "tesis-plan-tipo"), ({"hipotesis": ["H9"]}, "tesis-plan-hipotesis"),
+                              ({"objetivos": ["OE9"]}, "tesis-objetivo-inexistente"),
+                              ({"objetivos": []}, "tesis-sin-objetivo"),
+                              ({"objetivos": ["OE1", "OE2", "OE3"]}, "tesis-paper-objetivos")):
+            with self.subTest(changes=changes):
+                self.plan(**changes)
+                self.assertIn(code, codes(tesis.findings(self.run), "error"))
+                self.assertEqual(self.cli("plan", "--aprobar", "todos"), 2)
+                self.assertFalse(tesis.load(self.run)["plan_papers"][0].get("aprobado"))
+        self.assertEqual(self.cli("plan", "--aprobar", "pp7"), 2)
+
+    def test_the_proposal_warns_about_objectives_without_a_paper(self) -> None:
+        self.cli("modalidad", "propuesta")
+        self.plan(objetivos=["OE1", "OE2"])
+        found = [f for f in tesis.findings(self.run, final=True) if f["code"] == "tesis-objetivo-sin-plan"]
+        self.assertEqual([(f["severity"], f["message"][:3]) for f in found], [("warning", "OE3")])
+        data = tesis.load(self.run)
+        data["plan_papers"] = []
+        tesis.save(self.run, data)
+        self.assertNotIn("tesis-objetivo-sin-plan", codes(tesis.findings(self.run)), "papers are optional")
+
+    def test_two_papers_never_share_a_folder(self) -> None:
+        data = self.plan()
+        data["plan_papers"].append({**self.ITEM, "id": "pp2", "objetivos": ["OE2"]})
+        tesis.save(self.run, data)
+        self.assertEqual(self.cli("plan", "--aprobar", "todos"), 0)
+        folders = {p["carpeta"] for p in tesis.load(self.run)["plan_papers"]}
+        self.assertEqual(len(folders), 2)
+        self.assertEqual(self.cli("plan", "--carpeta", f"pp2={sorted(folders)[0]}", "--carpeta",
+                                  f"pp1={sorted(folders)[0]}"), 2)
+
+    def test_the_paper_kinds_are_those_of_papersmith(self) -> None:
+        guide = (REPO / "guiaTesis_Agente.md").read_text(encoding="utf-8")
+        self.assertEqual([k for k in papers.SMITH_KINDS if f"`{k}`" not in guide], [])
 
 
 class ImportTest(Base):
