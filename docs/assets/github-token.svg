@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 640" width="1040" height="640" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">
+  <title id="t">Dónde se genera el token en GitHub</title>
+  <desc id="d">Esquema de la ruta Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token, y del formulario con los valores de ejemplo de la cuenta amalvarezme.</desc>
+  <rect width="1040" height="640" fill="#ffffff"/>
+  <text x="24" y="34" font-size="18" font-weight="600">1. Llegar a la página</text>
+  <text x="404" y="34" font-size="18" font-weight="600">2. Llenar el formulario</text>
+
+  <g>
+    <rect x="24" y="52" width="340" height="540" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+    <circle cx="52" cy="82" r="14" fill="#0969da"/><text x="52" y="87" text-anchor="middle" fill="#ffffff" font-weight="600">A</text>
+    <text x="76" y="87" font-weight="600">amalvarezme</text>
+    <line x1="24" y1="110" x2="364" y2="110" stroke="#d1d9e0"/>
+    <g fill="#ffffff" stroke="#d1d9e0">
+      <rect x="44" y="130" width="300" height="60" rx="6"/>
+      <rect x="44" y="214" width="300" height="60" rx="6"/>
+      <rect x="44" y="298" width="300" height="60" rx="6"/>
+      <rect x="44" y="382" width="300" height="60" rx="6"/>
+    </g>
+    <rect x="44" y="466" width="300" height="60" rx="6" fill="#1f883d"/>
+    <g font-weight="600">
+      <text x="60" y="156">Settings</text>
+      <text x="60" y="240">Developer settings</text>
+      <text x="60" y="324">Personal access tokens</text>
+      <text x="60" y="408">Fine-grained tokens</text>
+      <text x="60" y="492" fill="#ffffff">Generate new token</text>
+    </g>
+    <g font-size="12" fill="#59636e">
+      <text x="60" y="176">en el menú de la foto de perfil</text>
+      <text x="60" y="260">al final del menú izquierdo</text>
+      <text x="60" y="344">se despliega en el menú izquierdo</text>
+      <text x="60" y="428">la opción recomendada</text>
+      <text x="60" y="512" fill="#ffffff">abre el formulario</text>
+      <text x="44" y="562">Enlace directo:</text>
+      <text x="44" y="580" fill="#0969da">github.com/settings/personal-access-tokens/new</text>
+    </g>
+    <g stroke="#59636e" stroke-width="2" fill="none">
+      <path d="M194 192v18m-5-6 5 6 5-6M194 276v18m-5-6 5 6 5-6M194 360v18m-5-6 5 6 5-6M194 444v18m-5-6 5 6 5-6"/>
+    </g>
+  </g>
+
+  <g>
+    <rect x="404" y="52" width="612" height="540" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+    <g font-weight="600">
+      <text x="428" y="86">Token name</text>
+      <text x="428" y="154">Expiration</text>
+      <text x="728" y="154">Resource owner</text>
+      <text x="428" y="222">Repository access</text>
+      <text x="428" y="322">Permissions</text>
+    </g>
+    <g fill="#ffffff" stroke="#d1d9e0">
+      <rect x="428" y="96" width="564" height="32" rx="6"/>
+      <rect x="428" y="164" width="264" height="32" rx="6"/>
+      <rect x="728" y="164" width="264" height="32" rx="6"/>
+      <rect x="428" y="260" width="564" height="32" rx="6"/>
+      <rect x="428" y="334" width="564" height="112" rx="6"/>
+    </g>
+    <text x="440" y="117">morfeo-amalvarezme</text>
+    <text x="440" y="185">90 days</text>
+    <text x="740" y="185">LIAUNAL</text>
+    <circle cx="436" cy="240" r="6" fill="#ffffff" stroke="#0969da" stroke-width="4"/>
+    <text x="452" y="245">Only select repositories</text>
+    <text x="440" y="281">LIAUNAL/propuestasmorfeo-ia</text>
+    <g>
+      <text x="440" y="359">Contents</text><text x="980" y="359" text-anchor="end">Read and write</text>
+      <line x1="428" y1="371" x2="992" y2="371" stroke="#d1d9e0"/>
+      <text x="440" y="396">Pull requests</text><text x="980" y="396" text-anchor="end">Read and write</text>
+      <line x1="428" y1="408" x2="992" y2="408" stroke="#d1d9e0"/>
+      <text x="440" y="433">Metadata</text><text x="980" y="433" text-anchor="end">Read-only (obligatorio)</text>
+    </g>
+    <rect x="428" y="464" width="132" height="32" rx="6" fill="#1f883d"/>
+    <text x="494" y="485" text-anchor="middle" fill="#ffffff" font-weight="600">Generate token</text>
+    <rect x="428" y="514" width="564" height="60" rx="6" fill="#dafbe1" stroke="#1f883d"/>
+    <text x="440" y="539" font-family="ui-monospace, Consolas, monospace">github_pat_••••••••••••••••••••••••</text>
+    <text x="440" y="561" font-size="12">GitHub lo muestra una sola vez: cópialo en ese momento.</text>
+  </g>
+  <text x="24" y="622" font-size="12" fill="#59636e">Esquema ilustrativo, no es una captura de pantalla. El token está oculto y no existe.</text>
+</svg>

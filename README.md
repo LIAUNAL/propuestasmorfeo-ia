@@ -59,6 +59,8 @@ pip install propuestasmorfeo-ia
 
 El tablero (`morfeo ui`) corre sobre el servidor multihilo de la biblioteca estándar de Python, así que no necesita paquetes adicionales.
 
+Para usar Morfeo no hace falta una cuenta de GitHub. Si vas a subir cambios al marco o a clonar repositorios privados, sigue [Configurar el acceso a GitHub](docs/github-token.md): muestra dónde se genera el token y cómo usarlo sin exponerlo.
+
 ---
 
 ## Inicio Rápido
