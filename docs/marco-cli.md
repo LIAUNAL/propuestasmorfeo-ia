@@ -3,6 +3,9 @@
 CLI de proyecto portable para el framework `marco-propuestas-ia`.
 Comandos: `init`, `guide`, `status`, `upgrade`.
 
+La guía interactiva muestra estos comandos en uso: [instalar Morfeo](https://liaunal.github.io/propuestasmorfeo-ia/#instalar-1),
+[crear el proyecto](https://liaunal.github.io/propuestasmorfeo-ia/#proyecto-1) y [practicar en una terminal simulada](https://liaunal.github.io/propuestasmorfeo-ia/#practica).
+
 ---
 
 ## 1. Instalación

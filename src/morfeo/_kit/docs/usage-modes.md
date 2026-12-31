@@ -27,6 +27,9 @@ vía `python3 scripts/gen-pi.py`), y **Google Antigravity** (secundario generado
 
 Diagrama de fases: [`pipeline-flow.md`](./pipeline-flow.md).
 
+Recorrido con una propuesta real: [guía interactiva](https://liaunal.github.io/propuestasmorfeo-ia/). Los borradores,
+el flujo de regalías y la tesis están en [Otros caminos](https://liaunal.github.io/propuestasmorfeo-ia/#otros-1).
+
 ---
 
 ## 0. Flujo recomendado (stepped)

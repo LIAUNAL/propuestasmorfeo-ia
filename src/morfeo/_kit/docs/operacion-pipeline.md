@@ -5,6 +5,9 @@ o el runtime que haga ese papel). Salió de `AGENTS.md` porque ese archivo se
 carga en cada llamada a un subagente, y este contenido no le sirve a ninguno.
 Las reglas globales, el roster y las skills siguen en `AGENTS.md`.
 
+Para quien usa Morfeo, la guía interactiva explica las mismas fases con pantallas
+reales: [desde la idea](https://liaunal.github.io/propuestasmorfeo-ia/#insumos-1) y [qué revisa cada compuerta](https://liaunal.github.io/propuestasmorfeo-ia/#gates).
+
 ## Flujo del pipeline (interactivo, con gates)
 
 ```

@@ -13,6 +13,7 @@ Objective: one interactive Spanish page, the Morfeo counterpart of `papersmith-a
 - S4. "dejala en main, mergea y borra ramas. revisa responsive para disintas resoluciones y oara moviles. usa playwrith para verificar"
 - S5. "revisa bien, hicimos una ofina interactiva y la lanzamos como github pages en smith. mira en engram y en ese proyecto papersmth, los rwquisitos, herramientas, estilos etc"
 - S6. "puedes incluir como uno de los pasos con pantallazos de mi github, como y en donde se pide el token access clasico, que permisos se sugiere activar y como se conecta con codigo de temeinal, todo de forma interactiva como un paso justo despues de instalar lo que se requiere para trabajar cob morfeo"
+- S7. "uego actualiza readme y docuementacion del proyecto y github para incluir el link y relacin con la pagina explicativa de github pages"
 
 ## Tasks
 
@@ -22,6 +23,7 @@ Objective: one interactive Spanish page, the Morfeo counterpart of `papersmith-a
 - [x] T4 (S1, S2) Style pass, Playwright walk on desktop and phone. Route: inline.
 - [x] T5 (S4, S5) Responsive check, Pages workflow and publication. Route: inline. Risk: item 5 (deploy workflow).
 - [x] T6 (S6) Chapter "Conectar GitHub" after "Instalar Morfeo": classic token, scopes and `gh auth login`. Route: inline. Risk: none.
+- [x] T7 (S7) README section, links in `docs/`, package metadata and repository website. Route: inline. Risk: none.
 
 ## Log
 
@@ -37,3 +39,5 @@ Objective: one interactive Spanish page, the Morfeo counterpart of `papersmith-a
 - 2026-12-30, evidence: the prompts come from a real `gh auth login` in an isolated configuration, which asks for `repo`, `read:org` and `workflow`; the click path and the scope meanings come from GitHub's documentation. RED: 3 failures before the chapter existed; GREEN: 16 tests.
 - L4 (2026-12-30), user, verbatim except for the account name: "prueba mejir generando las capturas reales y el proceso de configuracin del token con la cuenta que tienes configurada de [account name removed]" and then "las páginas que no permita, recrealas ,asegurate de incluir donde se pide y se configura el token clásico y que permisos se sugiere incluir para trabajar xon agentes". This replaces the all-recreated screens of L3.
 - 2026-12-30, evidence: five real captures (menu, Settings, token list, "Generate new token" menu, "Confirm access") with the photo, name and user of the account covered. The form, the scopes and the new token stay recreated: they sit behind "Confirm access", which only the owner can pass. No token was generated.
+- L5 (2026-12-30), user, verbatim: S7. In the same message the user declined an "AI history" panel for Morfeo: "no lo crees".
+- 2026-12-30, evidence: RED 6 failures before the links, GREEN 17 tests; the anchors used by the documents were opened on the live page.

@@ -140,6 +140,21 @@ class GuidePage(unittest.TestCase):
         self.assertIn("https://liaunal.github.io/propuestasmorfeo-ia/", readme)
         self.assertIn("docs/guia/index.html", readme)
 
+    def test_the_documentation_links_parts_of_the_guide_that_exist(self) -> None:
+        site = "https://liaunal.github.io/propuestasmorfeo-ia/"
+        docs = [REPO / "README.md", *(REPO / "docs").glob("*.md"), REPO / "docs" / "diagrams" / "README.md"]
+        chapters = {c["id"]: len(c["steps"]) for c in self.data["chapters"]}
+        sections = set(re.findall(r'<section id="([\w-]+)"', self.html))
+        for path in docs:
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(doc=path.name):
+                self.assertIn(site, text)
+                for anchor in re.findall(re.escape(site) + r"#([\w-]+)", text):
+                    chapter, _, step = anchor.rpartition("-")
+                    known = anchor in sections or (step.isdigit() and 1 <= int(step) <= chapters.get(chapter, 0))
+                    self.assertTrue(known, anchor)
+        self.assertIn(f'Documentation = "{site}"', (REPO / "pyproject.toml").read_text(encoding="utf-8"))
+
     def test_pages_publishes_only_the_guide(self) -> None:
         workflow = (REPO / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
         self.assertEqual(re.findall(r"^\s+path: (.+)$", workflow, re.M), ["docs/guia"])

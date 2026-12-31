@@ -11,6 +11,7 @@
 <p align="center">
   <a href="https://pypi.org/project/propuestasmorfeo-ia/"><img src="https://img.shields.io/pypi/v/propuestasmorfeo-ia.svg?color=blue" alt="PyPI version"></a>
   <a href="https://pypi.org/project/propuestasmorfeo-ia/"><img src="https://img.shields.io/pypi/pyversions/propuestasmorfeo-ia.svg" alt="Python versions"></a>
+  <a href="https://liaunal.github.io/propuestasmorfeo-ia/"><img src="https://img.shields.io/badge/Gu%C3%ADa-interactiva-38bdf8.svg" alt="Guía interactiva"></a>
   <a href="https://github.com/LIAUNAL/propuestasmorfeo-ia/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-green.svg" alt="License: Apache 2.0"></a>
   <a href="https://github.com/LIAUNAL/propuestasmorfeo-ia"><img src="https://img.shields.io/badge/LIA-UNAL_Manizales-black.svg" alt="LIA UNAL"></a>
 </p>
@@ -27,23 +28,44 @@ El sistema coordina un equipo de **16 subagentes especializados** guiados por co
 
 ## Índice
 
-1. [Instalación](#instalación)
-2. [Inicio Rápido](#inicio-rápido)
-3. [Comandos del CLI (`morfeo`)](#comandos-del-cli-morfeo)
-4. [Slash Commands del Marco](#slash-commands-del-marco)
-5. [Tablero de Control Web y Visor PDF (`morfeo ui`)](#tablero-de-control-web-y-visor-pdf-morfeo-ui)
-6. [Ecosistema de Agentes Especializados](#ecosistema-de-agentes-especializados)
-7. [Skills de Redacción Científica y Humanización](#skills-de-redacción-científica-y-humanización)
-8. [Invariantes de Formato y Estilo Editorial](#invariantes-de-formato-y-estilo-editorial)
-9. [Flujo del Pipeline y Compuertas de Revisión](#flujo-del-pipeline-y-compuertas-de-revisión)
-10. [Capa de Grafos de Conocimiento (Codebase-Memory)](#capa-de-grafos-de-conocimiento-codebase-memory)
-11. [Bucle Determinista de Diagramas TikZ](#bucle-determinista-de-diagramas-tikz)
-12. [Estructura de la Corrida y Privacidad de Datos](#estructura-de-la-corrida-y-privacidad-de-datos)
-13. [Exportar, Compartir y Continuar en Otro Computador](#exportar-compartir-y-continuar-en-otro-computador)
-14. [Proyecto Guía Descargable](#proyecto-guía-descargable)
-15. [Runtimes Soportados](#runtimes-soportados)
-16. [Pruebas Automatizadas](#pruebas-automatizadas)
-17. [Licencia](#licencia)
+1. [Guía Interactiva](#guía-interactiva)
+2. [Instalación](#instalación)
+3. [Inicio Rápido](#inicio-rápido)
+4. [Comandos del CLI (`morfeo`)](#comandos-del-cli-morfeo)
+5. [Slash Commands del Marco](#slash-commands-del-marco)
+6. [Tablero de Control Web y Visor PDF (`morfeo ui`)](#tablero-de-control-web-y-visor-pdf-morfeo-ui)
+7. [Ecosistema de Agentes Especializados](#ecosistema-de-agentes-especializados)
+8. [Skills de Redacción Científica y Humanización](#skills-de-redacción-científica-y-humanización)
+9. [Invariantes de Formato y Estilo Editorial](#invariantes-de-formato-y-estilo-editorial)
+10. [Flujo del Pipeline y Compuertas de Revisión](#flujo-del-pipeline-y-compuertas-de-revisión)
+11. [Capa de Grafos de Conocimiento (Codebase-Memory)](#capa-de-grafos-de-conocimiento-codebase-memory)
+12. [Bucle Determinista de Diagramas TikZ](#bucle-determinista-de-diagramas-tikz)
+13. [Estructura de la Corrida y Privacidad de Datos](#estructura-de-la-corrida-y-privacidad-de-datos)
+14. [Exportar, Compartir y Continuar en Otro Computador](#exportar-compartir-y-continuar-en-otro-computador)
+15. [Proyecto Guía Descargable](#proyecto-guía-descargable)
+16. [Runtimes Soportados](#runtimes-soportados)
+17. [Pruebas Automatizadas](#pruebas-automatizadas)
+18. [Licencia](#licencia)
+
+---
+
+## Guía Interactiva
+
+La página **[liaunal.github.io/propuestasmorfeo-ia](https://liaunal.github.io/propuestasmorfeo-ia/)** explica Morfeo paso a paso con una propuesta real. Este README es la referencia de comandos y opciones; la guía muestra cómo se usan, en orden y con la pantalla a la vista. Cada parte se puede abrir directamente:
+
+| Parte de la guía | Qué explica | Sección de este README |
+|---|---|---|
+| [Preparar](https://liaunal.github.io/propuestasmorfeo-ia/#que-es-1) | Terminal, [instalación](https://liaunal.github.io/propuestasmorfeo-ia/#instalar-1), [acceso a GitHub](https://liaunal.github.io/propuestasmorfeo-ia/#github-1), [proyecto nuevo](https://liaunal.github.io/propuestasmorfeo-ia/#proyecto-1) y [tablero](https://liaunal.github.io/propuestasmorfeo-ia/#tablero-1) | [Instalación](#instalación), [Inicio Rápido](#inicio-rápido) |
+| [Arrancar](https://liaunal.github.io/propuestasmorfeo-ia/#convocatoria-1) | Convocatoria, idea, insumos y guía ajustada al TDR | [Slash Commands del Marco](#slash-commands-del-marco) |
+| [Plantear](https://liaunal.github.io/propuestasmorfeo-ia/#subproblemas-1) | Subproblemas, árboles, corpus de papers, estado del arte e hipótesis | [Flujo del Pipeline](#flujo-del-pipeline-y-compuertas-de-revisión) |
+| [Escribir](https://liaunal.github.io/propuestasmorfeo-ia/#objetivos-1) | Objetivos, metodología, presupuesto y cronograma | [Flujo del Pipeline](#flujo-del-pipeline-y-compuertas-de-revisión) |
+| [Cerrar](https://liaunal.github.io/propuestasmorfeo-ia/#auditoria-1) | Auditoría, juez final, revisión del PDF, entrega y archivo | [Tablero y Visor PDF](#tablero-de-control-web-y-visor-pdf-morfeo-ui) |
+| [Práctica](https://liaunal.github.io/propuestasmorfeo-ia/#practica) | Una terminal simulada para ensayar los comandos | [Comandos del CLI](#comandos-del-cli-morfeo) |
+| [Compuertas](https://liaunal.github.io/propuestasmorfeo-ia/#gates), [paneles](https://liaunal.github.io/propuestasmorfeo-ia/#paneles) y [comandos](https://liaunal.github.io/propuestasmorfeo-ia/#chuleta) | Consulta rápida | [Flujo del Pipeline](#flujo-del-pipeline-y-compuertas-de-revisión) |
+
+La página se publica con GitHub Pages desde [`docs/guia/`](docs/guia/) cada vez que esa carpeta cambia en `main`.
+
+Papersmith, el proyecto del laboratorio para escribir artículos científicos, tiene [su propia guía](https://liaunal.github.io/papersmith-ai/).
 
 ---
 

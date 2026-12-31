@@ -41,6 +41,7 @@ ui = [
 
 [project.urls]
 Homepage = "https://github.com/LIAUNAL/propuestasmorfeo-ia"
+Documentation = "https://liaunal.github.io/propuestasmorfeo-ia/"
 Repository = "https://github.com/LIAUNAL/propuestasmorfeo-ia"
 Issues = "https://github.com/LIAUNAL/propuestasmorfeo-ia/issues"
 
