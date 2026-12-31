@@ -29,7 +29,8 @@ const W = 1200, H = 720, SCALE = 1.6, LANES = 5;
 // [selector, enclosing selector].
 const SHOTS = JSON.parse(readFileSync(join(HERE, 'shots.spec.json'), 'utf8'));
 const wanted = process.argv.slice(2);
-const todo = SHOTS.filter((s) => !wanted.length || wanted.includes(s.id));
+// The GitHub screens and their boxes belong to github-screens.mjs.
+const todo = SHOTS.filter((s) => s.ws !== 'github' && (!wanted.length || wanted.includes(s.id)));
 const boxesFile = join(HERE, 'shots.js');
 const boxes = existsSync(boxesFile) ? JSON.parse(readFileSync(boxesFile, 'utf8').replace(/^[^{]*/, '').replace(/;\s*$/, '')) : {};
 const URLS = { full: process.env.FULL, ini: process.env.INI, empty: process.env.EMPTY };

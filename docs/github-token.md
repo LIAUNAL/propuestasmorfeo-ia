@@ -4,6 +4,8 @@ Morfeo se instala y funciona sin una cuenta de GitHub: el paquete está en PyPI 
 
 Los ejemplos usan la cuenta `amalvarezme` y el repositorio `LIAUNAL/propuestasmorfeo-ia`. Cámbialos por los tuyos.
 
+El capítulo [Conectar GitHub](https://liaunal.github.io/propuestasmorfeo-ia/#github-1) de la guía interactiva muestra paso a paso la ruta del token clásico. Este documento cubre además el inicio de sesión en el navegador y los tokens *fine-grained*, limitados a los repositorios que elijas.
+
 ## La vía corta: iniciar sesión en el navegador
 
 Si tienes [GitHub CLI](https://cli.github.com/), no necesitas crear el token a mano:
@@ -38,7 +40,7 @@ Este [enlace con el formulario prellenado](https://github.com/settings/personal-
 
 Si la organización exige aprobación, el token queda pendiente hasta que un administrador lo acepte y, mientras tanto, solo lee recursos públicos.
 
-**Cuándo usar un token clásico.** Los tokens *fine-grained* no sirven si colaboras en un repositorio sin ser miembro de la organización. En ese caso entra a **Tokens (classic)** y marca `repo`, `read:org` y `gist`. Ese token alcanza todos los repositorios a los que llega tu cuenta, así que conviene darle una vigencia corta.
+**Cuándo usar un token clásico.** Los tokens *fine-grained* no sirven si colaboras en un repositorio sin ser miembro de la organización. En ese caso entra a **Tokens (classic)** y marca `repo`, `workflow`, `read:org` y `gist`. Ese token alcanza todos los repositorios a los que llega tu cuenta, así que conviene darle una vigencia corta.
 
 ## 2. Usar el token en el computador
 

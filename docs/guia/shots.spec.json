@@ -48,5 +48,13 @@
  {"id":"deck16","ws":"full","open":"/presentacion/tesis","keys":["ArrowRight","ArrowRight","ArrowRight","ArrowRight","ArrowRight","ArrowRight","ArrowRight","ArrowRight","ArrowRight","ArrowRight","ArrowRight","ArrowRight","ArrowRight","ArrowRight","ArrowRight","ArrowRight"]},
  {"id":"slides","ws":"full","open":"/presentacion"},
  {"id":"rebuild","ws":"full","tab":"reconstruccion","marks":{}},
- {"id":"tele","ws":"full","tab":"telemetria","marks":{"cards":["#teleTotalTokens",".metrics-grid"]}}
+ {"id":"tele","ws":"full","tab":"telemetria","marks":{"cards":["#teleTotalTokens",".metrics-grid"]}},
+ {"id":"gh-menu","ws":"github"},
+ {"id":"gh-settings","ws":"github"},
+ {"id":"gh-list","ws":"github"},
+ {"id":"gh-tokens","ws":"github"},
+ {"id":"gh-confirm","ws":"github"},
+ {"id":"gh-form","ws":"github"},
+ {"id":"gh-scopes","ws":"github"},
+ {"id":"gh-token","ws":"github"}
 ]
