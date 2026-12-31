@@ -1,7 +1,9 @@
-# Referencia del CLI `marco`
+# Referencia de la línea de comandos `morfeo`
 
-CLI de proyecto portable para el framework `marco-propuestas-ia`.
-Comandos: `init`, `guide`, `status`, `upgrade`.
+`morfeo` crea, actualiza, revisa, compila, muestra y comparte proyectos de
+propuestas. `marco` es un alias: ejecuta el mismo programa con los mismos
+comandos y opciones. La redacción no ocurre aquí, sino en los comandos
+`/propuesta-*` del asistente (ver [`usage-modes.md`](usage-modes.md)).
 
 La guía interactiva muestra estos comandos en uso: [instalar Morfeo](https://liaunal.github.io/propuestasmorfeo-ia/#instalar-1),
 [crear el proyecto](https://liaunal.github.io/propuestasmorfeo-ia/#proyecto-1) y [practicar en una terminal simulada](https://liaunal.github.io/propuestasmorfeo-ia/#practica).
@@ -10,111 +12,95 @@ La guía interactiva muestra estos comandos en uso: [instalar Morfeo](https://li
 
 ## 1. Instalación
 
-El CLI `marco` se instala con **pipx** desde la raíz del repositorio
-`marco-propuestas-ia/`:
+Morfeo necesita Python 3.11 o posterior y no tiene dependencias obligatorias.
 
 ```bash
-# Editable (recomendado)
+pipx install propuestasmorfeo-ia      # recomendado: entorno aislado
+pip install propuestasmorfeo-ia       # alternativa
+
+morfeo --version
+```
+
+Para actualizarlo, ejecuta `pipx upgrade propuestasmorfeo-ia` (o `pip install -U
+propuestasmorfeo-ia`) y luego `morfeo upgrade` dentro de cada proyecto. Si la
+terminal no encuentra `morfeo`, corre `pipx ensurepath` y ábrela de nuevo.
+
+LaTeX, Pandoc y los servidores MCP se instalan aparte; la lista está en
+[`REQUIREMENTS.md`](../REQUIREMENTS.md).
+
+Quien desarrolla el marco instala el repositorio clonado en modo editable:
+
+```bash
 pipx install -e .
 ```
-
-```bash
-# No editable (requiere MARCO_KIT_ROOT — ver §6)
-pipx install .
-```
-
-**¿Por qué editable es lo recomendado?** `marco_cli.py` resuelve la
-ubicación del kit (agentes, comandos, guía, generadores) mediante
-`Path(__file__).resolve().parent.parent`. Con `pipx install -e .`, el
-archivo `marco_cli.py` se queda en el repositorio clonado y esa
-resolución encuentra el kit sin configuración adicional. Con `pipx install .`,
-el archivo se copia dentro del venv de pipx y la resolución falla a menos
-que se defina `MARCO_KIT_ROOT`.
-
-Verificar la instalación:
-
-```bash
-which marco          # → ~/.local/bin/marco
-marco --help         # lista comandos y flags
-```
-
-Si `marco` no se encuentra después de la instalación, ejecutar
-`pipx ensurepath` y reiniciar la terminal.
 
 ---
 
 ## 2. Comandos
 
-### 2.1 `marco init` — Crear un proyecto portable
+| Comando | Para qué sirve |
+|---|---|
+| `init` | Crear un proyecto |
+| `upgrade` | Llevar un proyecto a la versión instalada |
+| `status` | Ver la corrida activa, lo que falta y el siguiente comando |
+| `audit` | Comprobar que los archivos del marco no cambiaron |
+| `compile` | Compilar la corrida a PDF o Word |
+| `ui` | Abrir el tablero |
+| `config` | Leer o cambiar el idioma de redacción |
+| `export` | Empaquetar una corrida o el proyecto |
+| `import` | Abrir un paquete en otro computador |
+
+Salvo `import`, todos toman el directorio actual si no se indica otro.
+
+**Códigos de salida:**
+
+| Código | Significado |
+|--------|-------------|
+| 0 | Terminó bien |
+| 1 | `audit` encontró diferencias, o la ejecución se interrumpió |
+| 2 | Argumento inválido, o el directorio no es un proyecto Morfeo |
+| 4 | No se encontró el kit del paquete |
+
+`compile` devuelve el código de `build.sh`.
+
+### 2.1 `morfeo init` — Crear un proyecto
 
 ```
-marco init <dir> [--title TITLE] [--tools TOOLS] [--lang CODE] [--model-preset NAME] [--sgr]
-           [--flujo base|sgr|tesis] [--modalidad propuesta|final]
+morfeo init [dir] [--title TITLE] [--flujo base|sgr|tesis] [--sgr]
+            [--modalidad propuesta|final] [--lang es|en] [--tools TOOLS]
+            [--preset claude|gpt|opencode-go] [--force]
 ```
 
-Crea una carpeta de proyecto autocontenida en `<dir>` con el kit completo
-de agentes, comandos, guía, esqueleto LaTeX en `plantilla/`, mirror
-`artefactos/vault/`, `DECISIONS.md`, `journal/`, `.marco/` (version + manifest + config)
-y la configuración de idioma y modelo.
+| Opción | Valor por defecto | Efecto |
+|--------|-------------------|--------|
+| `--title` | ninguno | Título inicial; aparece en el `README.md` del proyecto. |
+| `--flujo` | `base` | `base` (investigación aplicada), `sgr` (Sistema General de Regalías) o `tesis` (posgrado, en inglés). |
+| `--sgr` | apagado | Igual que `--flujo sgr`. Con otro valor de `--flujo`, termina con error. |
+| `--modalidad` | `propuesta` | Solo con `--flujo tesis`: `propuesta` (metodología, resultados esperados y cronograma) o `final` (un capítulo por cada paper de papersmith). |
+| `--lang` | `es` (`en` en tesis) | Idioma de redacción. El flujo SGR solo admite `es` y el flujo tesis solo `en`. |
+| `--tools` | `claude,opencode,pi,antigravity` | Runtimes que se preparan (ver §5). |
+| `--preset` | `claude` | Se guarda en la configuración, pero todavía no cambia el modelo de ningún agente (ver §9). |
+| `--force` | apagado | Permite inicializar en un directorio con archivos o en un proyecto existente. |
 
-| Flag | Valor por defecto | Descripción |
-|------|-------------------|-------------|
-| `<dir>` | (obligatorio) | Ruta del directorio destino (se crea si no existe) |
-| `--title` | `None` | Título opcional de la propuesta; se escribe en el `README.md` del proyecto |
-| `--tools` | `claude,opencode,pi,antigravity` | Lista separada por comas de los runtimes a instalar (ver §5) |
-| `--lang` | `es` (o prompt interactivo) | Código BCP-47 del idioma de la propuesta. En TTY sin flag, muestra un menú interactivo |
-| `--model-preset` | `claude` (o prompt interactivo) | Nombre del preset de modelos. En TTY sin flag, muestra un menú interactivo. Presets válidos: `claude`, `gpt`, `opencode-go` |
-| `--sgr` | apagado | El proyecto sigue el flujo del Sistema General de Regalías (metodología MGA). Guarda `"flujo": "sgr"` en la configuración; sin la bandera queda `"flujo": "base"` |
-| `--flujo` | `base` | Flujo del proyecto: `base`, `sgr` (igual que `--sgr`) o `tesis` (tesis de posgrado, siempre en inglés). Con `--sgr` y otro valor, error |
-| `--modalidad` | `propuesta` | Solo con `--flujo tesis`: `propuesta` (metodología, resultados esperados y cronograma) o `final` (un capítulo por objetivo desde un paper de papersmith) |
+**Qué hace:**
 
-**Comportamiento:**
+1. Exige un directorio vacío o nuevo. Si ya es un proyecto Morfeo, sugiere
+   `morfeo upgrade`.
+2. Copia los archivos del marco que enumera el manifiesto del kit.
+3. Escribe `.morfeo/` y `.marco/` con la versión, el manifiesto de sumas SHA-256
+   y la configuración. `.marco/` se conserva por compatibilidad.
+4. Genera las carpetas de los runtimes elegidos.
+5. Siembra `idea.md`, `DECISIONS.md` y `journal/README.md` si faltan, y crea
+   `proposals/` vacía.
 
-1. Crea `<dir>` si no existe.
-2. Resuelve `--lang` y `--model-preset`: si el flag está presente lo usa;
-   si no y el stdin es una TTY, presenta un menú interactivo numerado; en
-   non-TTY sin flag usa los valores por defecto.
-3. Valida el preset antes de toda escritura a disco; si es inválido, sale
-   con error listando los presets válidos.
-4. Copia los archivos del kit listados en `kit-manifest.json` desde la fuente
-   (monorepo o `MARCO_KIT_ROOT`).
-5. Escribe `.marco/version`, `.marco/manifest.json` con checksums SHA-256,
-   y `.marco/config.json` con `language`, `model_preset`, `flujo`, `agent_models`,
-   `created_at` y `updated_at`. `morfeo init` escribe además `.morfeo/config.json`
-   con `version`, `lang`, `preset`, `tools`, `title` y `flujo`.
-6. **No** crea contenido de corrida en la raíz del proyecto: las corridas las
-   crea `scripts/init-run.sh` (vía `/propuesta-init`) en `proposals/<run-id>/`
-   con sus cuatro subcarpetas, y las zonas de depósito las siembra
-   `/propuesta-insumos` dentro del `insumos/` de esa corrida. `drop_zones` y
-   `vault_subdirs` siguen en el manifest porque esos comandos los consumen.
-7. Si no existe, siembra `idea.md` en la raíz del proyecto con la plantilla de idea
-   en el idioma configurado.
-10. Si no existe, siembra `DECISIONS.md` con la plantilla de registro de
-    decisiones en el idioma configurado.
-11. Crea `journal/` con un `README.md` en el idioma configurado.
-12. Escribe un `README.md` descriptivo del proyecto con la línea de
-    configuración (idioma + preset).
-13. Aplica el preset de modelos a los archivos `.claude/agents/*.md` (reescribe
-    la línea `model:` en el frontmatter) y a `AGENTS.md` (regla #1 de idioma).
-14. Si `--tools` incluye `opencode`, ejecuta `gen-opencode.py --root <dir>`.
-15. Si `--tools` incluye `pi`, ejecuta `gen-pi.py --root <dir>`.
-
-**Idempotencia:** si `<dir>` ya existe y contiene `DECISIONS.md` o
-`idea.md`, esos archivos **no se sobrescriben** (solo se
-siembran si faltan). Los archivos del kit se refrescan siempre.
-
-**Ejemplos:**
+No crea ninguna corrida: eso lo hace `/propuesta-init`.
 
 ```bash
-marco init ~/propuestas/mi-propuesta
-marco init ~/propuestas/mi-propuesta --title "IA para salud global"
-marco init /tmp/p1 --tools claude
-marco init /tmp/p2 --tools claude,opencode
-marco init /tmp/p3 --title "Demo" --tools claude,pi
-marco init /tmp/p4 --lang en --model-preset gpt
-marco init /tmp/p5 --lang en --model-preset opencode-go --tools claude
-marco init /tmp/p6 --title "Regalías" --sgr
-marco init /tmp/p7 --title "Mi tesis" --flujo tesis --modalidad final
+morfeo init ~/propuestas/salud --title "IA para salud global"
+morfeo init ~/propuestas/regalias --title "IA para el agro" --sgr
+morfeo init ~/tesis/mi-tesis --title "Mi tesis" --flujo tesis --modalidad propuesta
+morfeo init ~/propuestas/en --lang en --tools claude
+mkdir nueva && cd nueva && morfeo init
 ```
 
 **Clave `flujo`:** vale `base` (pipeline de siempre), `sgr` (Sistema General
@@ -140,146 +126,71 @@ que se creó: `scripts/init-run.sh` escribe la fila `| idioma | en |` en el
 un cambio posterior del proyecto no mezcla dos idiomas en la misma corrida.
 `python3 scripts/language.py run <RUN_ROOT>` imprime el idioma de una corrida.
 
-**Códigos de salida:**
-
-| Código | Significado |
-|--------|-------------|
-| 0 | Proyecto creado correctamente |
-| 1 | Error: manifest no encontrado, argumento inválido, etc. |
-
----
-
-### 2.2 `marco upgrade` — Refrescar el kit y reconfigurar herramientas
+### 2.2 `morfeo upgrade` — Actualizar un proyecto
 
 ```
-marco upgrade [<dir>] [--tools TOOLS]
+morfeo upgrade [dir] [--force]
 ```
 
-Refresca los archivos del kit en un proyecto portable existente y permite actualizar opcionalmente la lista de herramientas/runtimes instalados.
-Nunca toca el contenido del operador.
+| Opción | Efecto |
+|--------|--------|
+| `--force` | Aceptada, pero hoy no cambia el resultado. |
 
-| Flag | Valor por defecto | Descripción |
-|------|-------------------|-------------|
-| `<dir>` | `.` (directorio actual) | Ruta del directorio del proyecto portable |
-| `--tools` | `None` (conserva configuradas) | Lista separada por comas de runtimes a habilitar (`claude`, `opencode`, `pi`, `antigravity`) |
+Reemplaza los archivos del marco por los de la versión instalada, regenera los
+runtimes de la clave `tools` y escribe el manifiesto nuevo. Un archivo del marco
+que hayas editado a mano se sobrescribe; `morfeo audit` lo señala antes.
 
-**Comportamiento:**
+Nunca toca `proposals/`, `DECISIONS.md`, `journal/` ni la configuración
+(`.morfeo/config.json` y `.marco/config.json`), y tampoco `idea.md` ni el
+`README.md` del proyecto, porque no hacen parte del kit.
 
-1. Verifica la existencia del proyecto leyendo `.marco/manifest.json` en `<dir>` (sale con error si no es un proyecto válido).
-2. Lee `kit-manifest.json` de la fuente del kit.
-3. Para cada ruta en `kit_paths`, si **no** coincide con algún patrón de `preserve_paths`, copia el archivo desde la fuente al proyecto.
-4. Si se especifica `--tools`, actualiza la lista de herramientas en `.marco/config.json`.
-5. Re-ejecuta los generadores para todas las herramientas activas configuradas (`gen-opencode.py`, `gen-pi.py`, `gen-antigravity.py`).
-6. Actualiza `.marco/version` y `.marco/manifest.json` con los nuevos checksums y la versión anterior.
+Para sumar o quitar un runtime, edita la lista `tools` de `.morfeo/config.json`
+y corre `morfeo upgrade`. La carpeta de un runtime que quites no se borra.
 
-**Preserve-list** (nunca se modifican): `insumos/**`,
-`redaccion/sections/**`, `redaccion/main.tex`, `redaccion/refs.bib`,
-`proposals/**` (corridas, registro local y puntero),
-`vault/**`, `DECISIONS.md`, `journal/**`.
-
-La configuración del proyecto tampoco se pierde: `upgrade` conserva la clave
-`flujo` y el resto de `config.json` tal como estaban.
-
-**Idempotente:** ejecutar `upgrade` dos veces seguidas sin cambios en el
-kit deja el árbol exactamente igual y termina com código 0.
-
-**Ejemplos:**
-
-```bash
-marco upgrade
-marco upgrade ~/propuestas/mi-propuesta
-marco upgrade --tools claude,antigravity,opencode
-```
-
-**Códigos de salida:**
-
-| Código | Significado |
-|--------|-------------|
-| 0 | Kit actualizado correctamente |
-| 1 | Error: proyecto no encontrado, manifest faltante, etc. |
-
----
-
-### 2.3 `marco status` — Estado del proyecto
+### 2.3 `morfeo status` — Ver el estado
 
 ```
-marco status [<dir>]
+morfeo status [dir] [--json]
 ```
 
-Imprime un resumen del estado actual de un proyecto portable.
+| Opción | Efecto |
+|--------|--------|
+| `--json` | Imprime el mismo reporte en JSON. |
 
-**Comportamiento:**
+Muestra la versión, el flujo, el idioma y la corrida activa. De la corrida da
+los conteos, la unidad actual (la primera sin verificación aprobada), lo que le
+falta (`Pendiente:`) y el siguiente comando (`Siguiente:`). El tablero muestra
+el mismo reporte en su panel de estado.
 
-1. Lee `.marco/version` y muestra la versión del kit.
-2. Si existe `artefactos/estado_propuesta.md`, extrae e imprime los campos
-   del bloque de control (`mode`, `next_step`, `next_command`,
-   `last_completed`, `intake_complete`).
-3. Muestra las últimas 30 líneas de `DECISIONS.md`.
-4. Muestra las primeras 20 líneas de la entrada más reciente de `journal/`.
-5. Si no existe `.marco/version`, imprime una advertencia clara y termina
-   con código 1 — no intenta leer los archivos de estado.
-
-**`morfeo status` y el tablero:** el CLI del paquete (`morfeo status`) imprime,
-además de los conteos de la corrida activa, la unidad actual (la primera cuya
-verificación no está aprobada), lo que le falta (`Pendiente:`) y el siguiente
-comando (`Siguiente:`). El botón **«⟳ Actualizar tablero»** de `morfeo ui`
-muestra el mismo reporte en el panel de estado; ver la sección del tablero en
-el README.
-
-**Ejemplos:**
-
-```bash
-marco status ~/propuestas/mi-propuesta
-marco status .
-```
-
-```bash
-# Fuera de un proyecto portable:
-$ marco status /tmp/no-marco
-warning: /tmp/no-marco is not a portable marco project (no .marco/version)
-```
-
-**Códigos de salida:**
-
-| Código | Significado |
-|--------|-------------|
-| 0 | Estado leído correctamente |
-| 1 | El directorio no es un proyecto portable (sin `.marco/version`) |
-
----
-
-### 2.4 `marco guide` — Guía interactiva de onboarding
+### 2.4 `morfeo audit` — Verificar la integridad
 
 ```
-marco guide [<dir>]
+morfeo audit [dir] [--json]
 ```
 
-Muestra una guía interactiva y el estado paso a paso del proyecto, junto con la recomendación del próximo comando a ejecutar según `artefactos/estado_propuesta.md`.
+| Opción | Efecto |
+|--------|--------|
+| `--json` | Imprime el reporte en JSON, con el estado de cada archivo. |
 
-**Comportamiento:**
+Compara cada archivo del marco con la suma SHA-256 registrada al instalarlo y
+enumera los modificados y los faltantes. No revisa el contenido de las corridas.
 
-1. Verifica la existencia de `.marco/version` en `<dir>`.
-2. Muestra un resumen del estado del proyecto (`estado_propuesta.md`, las últimas entradas de `DECISIONS.md` y `journal/`).
-3. Recomienda explícitamente la acción o slash command a ejecutar a continuación (`/propuesta-analizar`, `/propuesta-continuar`, etc.).
-
-**Ejemplos:**
-
-```bash
-marco guide ~/propuestas/mi-propuesta
-marco guide .
-```
-
----
-
-### 2.5 `marco --list-presets` — Listar presets de modelos
+### 2.5 `morfeo compile` — Compilar la propuesta
 
 ```
-marco --list-presets
+morfeo compile [dir] [--docx] [--run RUN]
 ```
 
-Lista en consola todos los presets de modelos incorporados (`claude`, `gpt`, `opencode-go`) y su alineación de modelos por cada uno de los 10 agentes.
+| Opción | Efecto |
+|--------|--------|
+| `--docx` | Exporta a Word en lugar de PDF. |
+| `--run RUN` | Compila esa corrida en lugar de la activa. |
 
-### 2.6 `morfeo ui` — Activar el CLI del tablero
+Ejecuta el `build.sh` de `proposals/<run-id>/redaccion/` y deja ahí `main.pdf` o
+`main.docx`. `/compilar-pdf` y `/compilar-docx` hacen lo mismo desde el asistente.
+Las demás opciones de `build.sh` están en §11.
+
+### 2.6 `morfeo ui` — Abrir el tablero
 
 ```
 morfeo ui [<dir>] [--port PUERTO] [--no-open] [--no-refresh] [--no-terminal]
@@ -372,6 +283,10 @@ valor, lo escribe en `.morfeo/config.json`, y también en `.marco/config.json`
 si existe, sin tocar las demás claves. El cambio rige para las corridas que se
 creen después: las existentes conservan el idioma registrado en su `_run.md`.
 
+| Opción | Efecto |
+|--------|--------|
+| `--dir DIR` | Directorio del proyecto (por defecto, el actual). |
+
 | Caso | Resultado |
 |------|-----------|
 | `morfeo config lang` | Imprime `es` o `en` |
@@ -387,448 +302,257 @@ En inglés, los agentes redactan con la skill `estilo-natural-en` y
 `scripts/check_run.py` aplica sus reglas en ese idioma. El idioma del tablero
 es otro ajuste, propio de cada persona que lo mira.
 
+### 2.8 `morfeo export` — Empaquetar para compartir
+
+```
+morfeo export [dir] [-o OUTPUT] [--run RUN] [--all-runs] [--format tar.gz|zip]
+```
+
+| Opción | Efecto |
+|--------|--------|
+| `-o`, `--output` | Ruta del archivo de salida. |
+| `--run RUN` | Exporta esa corrida en lugar de la activa. |
+| `--all-runs` | Exporta todas las corridas de `proposals/`. |
+| `--format` | `tar.gz` (por defecto) o `zip`. |
+
+El paquete trae la corrida completa (insumos, artefactos, grafos, fuentes LaTeX
+y PDF) y lo necesario para abrirla, sin los temporales de compilación. No lleva
+`plantilla-tesis/`, `guiaTesis_Agente.md`, `referencias/` ni `.mcp.json`: quien lo
+reciba los recupera con `morfeo upgrade`. Contiene los insumos originales, así
+que revisa a quién se lo envías.
+
+### 2.9 `morfeo import` — Abrir un paquete
+
+```
+morfeo import <archivo> [dir] [--force]
+```
+
+| Opción | Efecto |
+|--------|--------|
+| `--force` | Permite escribir en un directorio que ya existe. |
+
+Acepta `.tar.gz` y `.zip`. Sin `dir`, usa el nombre del proyecto exportado.
+Rechaza un archivo con rutas que salgan del directorio de destino. Después de
+importar, corre `morfeo upgrade` para completar los archivos del marco.
+
 ---
 
-## 3. Layout producido por `marco init`
+## 3. Qué contiene un proyecto
 
 ```
 <dir>/
-├── .marco/
-│   ├── version                      # Versión del kit (ej. 0.1.0)
-│   ├── manifest.json                # Manifiesto: versión, checksums SHA-256, fecha
-│   └── config.json                  # Configuración: idioma, preset de modelos, agent_models
-├── .claude/
-│   ├── agents/                      # 10 agentes (canónicos, editables a mano)
-│   └── commands/                    # 7 comandos /propuesta-*
-├── .opencode/                       # SÓLO si --tools incluye opencode (generado)
-│   ├── agents/
-│   └── commands/
-├── .pi/                             # SÓLO si --tools incluye pi (generado)
-│   ├── prompts/
-│   ├── references/agents/
-│   └── skills/marco-propuestas/
-├── insumos/
-│   ├── tdr/                         # Drop zone: términos de referencia
-│   ├── draft/                       # Drop zone: borradores previos
-├── plantilla/                       # Esqueleto LaTeX versionado (copiado a redaccion/)
-│   ├── build.sh                     # Script de compilación LaTeX/DOCX
-│   ├── scripts/
-│   │   ├── compile_tikz.py          # Compilación de diagramas TikZ
-│   │   ├── prep_docx.py             # Preparación para exportar a DOCX
-│   │   └── split_latex_section.py   # Shim del splitter (skill de usuario)
-│   ├── logos/                       # Logos institucionales (LabIA, UNAL, GCPDS)
-│   └── templates/
-│       ├── README.md
-│       └── reference.docx           # Plantilla pandoc para DOCX
-├── scripts/
-│   ├── init-run.sh                  # Crea proposals/<run-id>/ (4 subcarpetas)
-│   ├── marco_cli.py                 # Este CLI
-│   └── apa.csl                      # Estilo APA para el export a Word
-├── proposals/                       # Corridas — lo crea init-run.sh, nada versionado
-│   ├── registry.md                  #   Registro local de corridas
+├── .morfeo/                         # Versión, manifiesto SHA-256 y configuración
+├── .marco/                          # Copia de lo anterior, por compatibilidad
+├── .claude/                         # Agentes, comandos y skills (fuente de verdad)
+├── .opencode/  .pi/  .agent/        # Runtimes generados, según --tools
+├── .mcp.json                        # Servidores MCP
+├── AGENTS.md                        # Playbook del marco
+├── guiaProyectosIA_Agente.md        # Guía del flujo base
+├── guiaProyectosIA_Agente_Regalias.md  # Complemento del flujo SGR
+├── guiaTesis_Agente.md              # Guía del flujo tesis
+├── plantilla/  plantilla-tesis/     # Esqueletos LaTeX
+├── referencias/  scripts/  docs/    # Material y herramientas del marco
+├── proposals/                       # Las corridas
 │   ├── .current-run                 #   Puntero a la corrida activa
+│   ├── registry.md                  #   Registro local
 │   └── <run-id>/                    #   insumos/ artefactos/ grafos/ redaccion/
-├── idea.md                          # Nota de idea (sembrada si no existe)
-├── DECISIONS.md                     # Registro en vivo de decisiones
-├── journal/
-│   └── README.md                    # Convención de entradas append-only
-├── AGENTS.md                        # Playbook del marco multi-agente
-├── guiaProyectosIA_Agente.md        # Guía autoritativa sección por sección
-├── README.md                        # README del proyecto portable
-├── requirements.txt                 # Dependencias Python
-├── .gitignore
-└── .mcp.json                        # Configuración de MCP servers
+├── idea.md                          # Nota de la idea
+├── DECISIONS.md                     # Decisiones del proyecto
+├── journal/                         # Bitácora
+├── README.md                        # README del proyecto
+└── REQUIREMENTS.md  requirements.txt
 ```
 
-**No se pre-pueblan:** `redaccion/main.tex`, `redaccion/refs.bib`,
-`redaccion/sections/*.tex` — esos los genera el pipeline `/propuesta-*`
-durante la corrida.
+El registro y el puntero aparecen con la primera corrida. Dentro de cada una hay
+cuatro carpetas, y todas las rutas que usan los agentes se resuelven ahí:
 
-> **Nota sobre estructura y desambiguación:**
-> - **`plantilla/` vs `proposals/`**: `plantilla/` es el esqueleto LaTeX versionado, y es lo único que `init-run.sh` copia al `redaccion/` de cada corrida. `proposals/` contiene las corridas en sí (`proposals/<run-id>/` con `insumos/`, `artefactos/`, `grafos/`, `redaccion/`), el registro local y el puntero de corrida activa; nada de eso se versiona.
-> - **`scripts/` vs `redaccion/scripts/`**: `scripts/` (en la raíz) contiene el tooling del repositorio/CLI (`marco_cli.py`, `init-run.sh`, y los generadores de runtime `gen-opencode.py`, `gen-pi.py` y `gen-antigravity.py`); `redaccion/scripts/` contiene scripts exclusivos de compilación y post-procesamiento LaTeX/TikZ/DOCX (`compile_tikz.py`, `prep_docx.py`).
+| Carpeta | Contenido |
+|---|---|
+| `insumos/` | Lo que aportas: TDR, borradores, papers, ideas y evaluaciones |
+| `artefactos/` | Lo que genera el pipeline y no es LaTeX |
+| `grafos/` | Reportes y páginas de los grafos de conocimiento |
+| `redaccion/` | El proyecto LaTeX, `main.pdf` y `main.docx` |
 
----
-
-## 4. Manifest y contrato de instalación
-
-El archivo `scripts/kit-manifest.json` es la fuente de verdad del kit.
-Usa formato JSON (no YAML) para mantener `marco_cli.py` libre de
-dependencias externas.
-
-### Estructura del manifest
-
-| Campo | Tipo | Descripción |
-|-------|------|-------------|
-| `version` | string | Versión del kit (actual: `0.2.0`). Se incrementa independientemente del framework de propuestas. |
-| `kit_paths` | string[] | Lista plana de archivos que constituyen el kit (incluye scripts del CLI `scripts/marco_cli.py` y estilo CSL APA `scripts/apa.csl`). Cada entrada es una ruta relativa desde la raíz de la fuente del kit. |
-| `preserve_paths` | string[] | 10 patrones glob que `marco upgrade` NUNCA debe tocar. |
-| `drop_zones` | string[] | 6 subdirectorios que se crean bajo `insumos/`: `tdr`, `draft`, `background`, `doc-secciones`, `ideas`, `evaluaciones`. |
-| `vault_subdirs` | string[] | 2 subdirectorios que se crean bajo `artefactos/vault/`: `insumos`, `secciones`. |
-
-### Regla de instalación
-
-**Un archivo no listado en `kit_paths` NO DEBE aparecer en el destino.**
-Si un mantenedor agrega un archivo al repositorio pero olvida listarlo en
-`kit-manifest.json`, ni `marco init` ni `marco upgrade` lo instalarán.
-Esta restricción es deliberada: el manifest es la lista autoritativa.
-
-### Checksums
-
-`marco init` calcula un hash SHA-256 por cada archivo copiado y lo
-registra en `.marco/manifest.json` bajo la clave `files`, como una lista
-de objetos `{"path": "...", "sha256": "..."}`.
-
-`marco upgrade` recalcula los checksums de los archivos del kit
-actualizados y escribe un nuevo `.marco/manifest.json` con los valores
-frescos, la versión anterior (`previous_version`) y la marca de tiempo
-(`updated_at`).
+`proposals/` está en `.gitignore`: ninguna propuesta se versiona.
 
 ---
 
-## 5. `--tools` flag
+## 4. Manifiesto del kit
 
-El flag `--tools` acepta una lista separada por comas de runtimes a
-instalar en el proyecto portable.
+`scripts/kit-manifest.json` es la lista autoritativa de lo que se instala. Un
+archivo que no esté en `kit_paths` no llega a ningún proyecto.
+
+| Campo | Descripción |
+|-------|-------------|
+| `version` | Versión del marco, igual a la del paquete |
+| `kit_paths` | Archivos que se instalan |
+| `preserve_paths` | Rutas que `upgrade` nunca toca |
+| `drop_zones` | Zonas de `insumos/`: `tdr`, `draft`, `background`, `doc-secciones`, `ideas`, `evaluaciones` |
+| `vault_subdirs` | Carpetas de `artefactos/vault/`: `insumos`, `secciones` |
+
+`init` y `upgrade` guardan la suma de cada archivo en `.morfeo/manifest.json`, y
+`audit` la compara.
+
+El paquete lleva su propia copia del kit en `src/morfeo/_kit/`. Quien modifica
+el marco la regenera con `python3 scripts/build-kit.py`; con `--check`, el script
+solo avisa si quedó desfasada.
+
+---
+
+## 5. Runtimes (`--tools`)
 
 | Valor | Efecto |
 |-------|--------|
-| `claude` | El directorio `.claude/` (agentes + comandos) **siempre se copia**, pues es la fuente de verdad (SSOT). No ejecuta ningún generador. |
-| `opencode` | Además de `.claude/`, ejecuta `python3 scripts/gen-opencode.py --root <dir>` para generar `.opencode/`. |
-| `pi` | Además de `.claude/`, ejecuta `python3 scripts/gen-pi.py --root <dir>` para generar `.pi/`. |
-| `antigravity` | Además de `.claude/`, ejecuta `python3 scripts/gen-antigravity.py --root <dir>` para generar `.agent/`. |
-
-**Valor por defecto (al momento de esta escritura):** `claude,opencode,pi,antigravity`.
-
-**Cómo omitir un runtime:**
+| `claude` | Usa `.claude/`, que se copia siempre porque es la fuente de verdad |
+| `opencode` | Genera `.opencode/` con `scripts/gen-opencode.py` |
+| `pi` | Genera `.pi/` con `scripts/gen-pi.py` |
+| `antigravity` | Genera `.agent/` con `scripts/gen-antigravity.py` |
 
 ```bash
-marco init /tmp/p1 --tools claude              # solo kit, sin generated runtimes
-marco init /tmp/p2 --tools claude,opencode     # skip pi y antigravity
-marco init /tmp/p3 --tools claude,pi           # skip opencode y antigravity
-marco init /tmp/p4 --tools claude,antigravity  # solo claude y antigravity
+morfeo init ~/propuestas/demo --tools claude            # solo Claude Code
+morfeo init ~/propuestas/demo --tools claude,opencode   # Claude Code y OpenCode
 ```
-
-`marco upgrade` detecta automáticamente qué runtimes están presentes en el
-proyecto (por la existencia de `.opencode/`, `.pi/` y `.agent/`) y regenera los
-que existen — no requiere `--tools` en `upgrade` salvo que se deseen habilitar nuevos runtimes.
 
 ---
 
 ## 6. Variables de entorno
 
-### `MARCO_KIT_ROOT`
+| Variable | Uso |
+|---|---|
+| `MORFEO_KIT_ROOT` | Carpeta del kit cuando el paquete no trae la suya. `MARCO_KIT_ROOT` se acepta como nombre anterior |
 
-Valor por defecto: `Path(__file__).resolve().parent.parent` — es decir,
-el directorio que contiene `scripts/marco_cli.py` es `scripts/` y su padre
-es la raíz del repositorio `marco-propuestas-ia/`.
-
-Cuándo definir `MARCO_KIT_ROOT`:
-
-- **Instalación no editable** (`pipx install .`): el CLI se copia al venv
-  de pipx y `__file__` ya no apunta al repositorio. Hay que exportar la
-  variable para que encuentre el kit.
-- **Fuente de kit personalizada**: si se quiere usar un directorio distinto
-  como origen del kit (por ejemplo, una rama clonada en otra ruta).
-- **CI / automatización**: cuando el script se ejecuta desde un contexto
-  donde la resolución relativa no funciona.
-
-Ejemplo:
-
-```bash
-export MARCO_KIT_ROOT=/home/usuario/marco-propuestas-ia
-marco init /tmp/p1 --title "Mi propuesta"
-```
+Morfeo busca el kit primero dentro del paquete, luego en esa variable y por
+último en el repositorio clonado. En una instalación normal no hace falta.
 
 ---
 
-## 7. Flujo operativo completo
-
-### Creación y primer uso
+## 7. Recorrido completo
 
 ```bash
-# 1. Crear el proyecto portable
-marco init ~/propuestas/mi-propuesta --title "Título del proyecto"
-
-# 2. Copiar insumos (TDR, borradores, papers)
-cp /ruta/TDR.pdf ~/propuestas/mi-propuesta/insumos/tdr/
-$EDITOR ~/propuestas/mi-propuesta/idea.md
-
-# 3. Abrir el runtime con CWD = la carpeta del proyecto
+# 1. Crear el proyecto y abrir el tablero
+morfeo init ~/propuestas/mi-propuesta --title "Título del proyecto"
 cd ~/propuestas/mi-propuesta
-#   Claude Code: claude
-#   OpenCode:    opencode .
-#   pi:          pi .
+morfeo ui
 
-# 4. Usar los slash commands del pipeline
-# /propuesta-init    → crea y activa proposals/<run-id>/ (4 subcarpetas)
-# /propuesta-insumos  → zonas de depósito dentro del insumos/ de la corrida
-# /propuesta-analizar → intake + clasificación
-# /propuesta-continuar → una unidad del pipeline (stepped, recomendado)
-# /propuesta    → pipeline completo en una sesión
+# 2. En otra terminal, abrir el asistente en la misma carpeta
+claude          # también: opencode, pi o agy
 ```
 
-### Copia y reubicación
+Dentro del asistente:
+
+```text
+/propuesta-init <idea>     crea y activa proposals/<run-id>/
+/propuesta-insumos         prepara las zonas de insumos/
+/propuesta-analizar        clasifica los insumos y ajusta la guía al TDR
+/propuesta-continuar       avanza una unidad; se repite hasta terminar
+```
+
+Y al final, desde la terminal:
 
 ```bash
-# Copiar el proyecto completo a otra máquina
-cp -a ~/propuestas/mi-propuesta /otra/maquina/
-
-# En la otra máquina, abrir el runtime con CWD = la nueva ubicación
-cd /otra/maquina/mi-propuesta
-#  → mismo redaccion/sections/, DECISIONS.md, journal/, estado_propuesta
-#  → sin reescritura de rutas ni reinstalación del kit
+morfeo compile             # PDF
+morfeo compile --docx      # Word
+morfeo export -o mi-propuesta.zip --format zip
 ```
 
-### Actualización del kit
-
-```bash
-# Después de cambios en el monorepo (agentes, comandos, guía)
-cd /ruta/al/monorepo
-git pull
-
-# Refrescar el kit en el proyecto portable (sin tocar contenido del operador)
-marco upgrade ~/propuestas/mi-propuesta
-```
+La carpeta es portable: se puede copiar a otro computador y seguir desde el
+mismo punto, sin reinstalar el kit ni corregir rutas.
 
 ---
 
-## 8. Generadores
+## 8. Generadores de runtimes
 
-Los generadores `gen-opencode.py`, `gen-pi.py` y `gen-antigravity.py` transforman la fuente de
-verdad (`.claude/`) en los runtimes secundarios.
-
-### Uso manual (para mantenedores del kit)
+`init` y `upgrade` los corren solos. A mano solo hacen falta después de editar
+`.claude/`:
 
 ```bash
-# Desde la raíz del monorepo
-python3 scripts/gen-opencode.py              # escribe .opencode/
-python3 scripts/gen-opencode.py --check      # drift lint, no escribe
-python3 scripts/gen-opencode.py --root <dir> # genera en un directorio distinto
-
-python3 scripts/gen-pi.py                    # escribe .pi/
-python3 scripts/gen-pi.py --check            # drift lint, no escribe
-python3 scripts/gen-pi.py --root <dir>       # genera en un directorio distinto
-
-python3 scripts/gen-antigravity.py           # escribe .agent/ (workflows + skills)
-python3 scripts/gen-antigravity.py --check   # drift lint, no escribe
-python3 scripts/gen-antigravity.py --root <dir> # genera en un directorio distinto
+python3 scripts/gen-opencode.py       # escribe .opencode/
+python3 scripts/gen-pi.py             # escribe .pi/
+python3 scripts/gen-antigravity.py    # escribe .agent/
 ```
 
-### Flag `--root`
-
-El flag `--root <dir>` indica al generador que use `<dir>` como raíz
-(tanto para leer `.claude/` como para escribir `.opencode/`, `.pi/` o `.agent/`).
-Es **retrocompatible**: sin `--root`, el generador usa
-`Path(__file__).resolve().parent.parent` (comportamiento histórico).
-
-`marco init` y `marco upgrade` invocan estos generadores automáticamente
-con `--root <dir>` cuando el runtime correspondiente está incluido en
-`--tools`. El uso manual es necesario solo cuando se editan los archivos
-fuente de `.claude/` directamente.
-
-### `--check` (drift lint)
-
-El modo `--check` ejecuta todo el proceso de generación en memoria y
-compara con los archivos existentes en disco. Si el output generado
-difiere del actual, o si encuentra patrones de Claude que no están
-mapeados en las reglas de sustitución, termina con código 3 sin escribir
-nada en disco.
-
-**Códigos de salida de los generadores:**
+Con `--check` no escriben nada y avisan si la copia quedó desfasada; con
+`--root <dir>` trabajan sobre otro proyecto.
 
 | Código | Significado |
 |--------|-------------|
-| 0 | OK |
+| 0 | Sin novedades |
 | 1 | Uso incorrecto |
-| 2 | Fuente/rules faltante |
-| 3 | Drift encontrado (`--check`) |
+| 2 | Falta la fuente o el archivo de reglas |
+| 3 | La copia está desfasada (`--check`) |
 
 ---
 
-## 9. Notas de implementación
+## 9. Configuración y modelos
 
-- **Librería estándar solamente:** `marco_cli.py` usa exclusivamente
-  módulos de la stdlib de Python (`argparse`, `hashlib`, `json`, `os`,
-  `shutil`, `subprocess`, `pathlib`, `fnmatch`). No requiere dependencias
-  externas.
-- **Formato JSON (no YAML):** el manifest es JSON para mantener el CLI
-  libre de dependencias. La pregunta de diseño YAML vs JSON se resolvió a
-  favor de JSON.
-- **Flag `--root` retrocompatible:** los generadores `gen-opencode.py` y
-  `gen-pi.py` aceptan `--root <dir>`. Sin el flag, usan el directorio
-  del script (comportamiento histórico). Esto permite que `marco init` y
-  `marco upgrade` apunten los generadores al proyecto portable sin romper
-  el uso directo desde el monorepo.
-- **`init` idempotente:** si el directorio destino ya existe, `init` no
-  sobrescribe `DECISIONS.md` ni `idea.md`. Los archivos del
-  kit se refrescan siempre.
-- **`upgrade` idempotente:** ejecutar `upgrade` dos veces seguidas sin
-  cambios en el kit deja el árbol exactamente igual y termina con código 0.
-
----
-
-## 11. Idioma y preset de modelos
-
-`marco init` acepta los flags `--lang` y `--model-preset` para configurar
-el idioma de la propuesta y el lineup de modelos por agente. Ambos se
-almacenan en `.marco/config.json` y persisten a través de `marco upgrade`.
-
-### `--lang <code>`
-
-Código BCP-47 del idioma en que los agentes deben redactar la propuesta.
-Valor por defecto: `es` (español).
-
-- La tabla de traducción incorporada cubre `es` y `en` para las plantillas
-  de operador (`insumos/ideas/idea.md`, `DECISIONS.md`, `journal/README.md`).
-- Códigos no cubiertos (p. ej. `fr`, `de`, `pt-BR`) se almacenan
-  **literalmente** en `.marco/config.json` y se usan en la regla #1 de
-  `AGENTS.md`, pero las plantillas se renderizan en español (fallback).
-- El código se inyecta en la regla #1 de `AGENTS.md` reemplazando
-  "español" por el código configurado. Para `es` es un no-op.
-
-### `--model-preset <name>`
-
-Nombre del preset de modelos por agente. Define qué modelo usa cada uno
-de los 10 agentes del marco. Tres presets incorporados:
-
-| Agente | `claude` (default) | `gpt` | `opencode-go` |
-|--------|-------------------|-------|---------------|
-| `investigador` | `opus` | `gpt-5.6-sol` | `opencode-go/glm-5.2` |
-| `redactor` | `opus` | `gpt-5.6-sol` | `opencode-go/glm-5.2` |
-| `bibliografo-propuesta` | `sonnet` | `gpt-5.6-terra` | `opencode-go/glm-5.2` |
-| `revisor` | `sonnet` | `gpt-5.6-terra` | `opencode-go/glm-5.2` |
-| `presupuestador` | `sonnet` | `gpt-5.6-terra` | `opencode-go/glm-5.2` |
-| `insumos-observador` | `sonnet` | `gpt-5.6-terra` | `opencode-go/glm-5.2` |
-| `disenador-tikz` | `sonnet` | `gpt-5.6-terra` | `opencode-go/glm-5.2` |
-| `tikz-optimizer` | `sonnet` | `gpt-5.6-terra` | `opencode-go/glm-5.2` |
-| `revisor-figuras` | `sonnet` | `gpt-5.6-terra` | `opencode-go/glm-5.2` |
-| `coordinador-propuesta` | `sonnet` | `gpt-5.6-terra` | `opencode-go/glm-5.2` |
-
-Ver la lista completa desde el CLI:
-
-```bash
-marco --list-presets
-```
-
-### Prompt interactivo en TTY
-
-Cuando se omite `--lang` o `--model-preset` y el stdin es una terminal
-(TTY), `marco init` presenta un menú numerado y lee una línea:
-
-```text
-Select proposal language:
-  1. es (default)
-  2. en
-Enter number (or press Enter for default):
-```
-
-- Enter vacío → se aplica el valor por defecto.
-- Número inválido → se vuelve a mostrar el menú.
-- En non-TTY (CI, `</dev/null`, flag presente) el prompt se omite y se
-  usan los valores por defecto o los flags. Nunca bloquea.
-
-### Esquema de `.marco/config.json`
+`.morfeo/config.json` guarda lo que se eligió al crear el proyecto:
 
 ```json
 {
-  "language": "es",
-  "model_preset": "claude",
-  "agent_models": {
-    "investigador": "opus",
-    "redactor": "opus",
-    "bibliografo-propuesta": "sonnet",
-    "revisor": "sonnet",
-    "presupuestador": "sonnet",
-    "insumos-observador": "sonnet",
-    "disenador-tikz": "sonnet",
-    "tikz-optimizer": "sonnet",
-    "revisor-figuras": "sonnet",
-    "coordinador-propuesta": "sonnet"
-  },
-  "created_at": "2026-07-19T12:00:00+00:00",
-  "updated_at": "2026-07-19T12:00:00+00:00"
+  "version": "x.y.z",
+  "lang": "es",
+  "preset": "claude",
+  "tools": ["antigravity", "claude", "opencode", "pi"],
+  "title": "Título del proyecto",
+  "flujo": "base"
 }
 ```
 
-| Campo | Tipo | Descripción |
-|-------|------|-------------|
-| `language` | string | Código BCP-47 del idioma de la propuesta. Se almacena literalmente. |
-| `model_preset` | string | Nombre del preset base (`claude`, `gpt`, o `opencode-go`). Se conserva para auditoría. |
-| `agent_models` | dict | Mapa resuelto de 10 agentes a modelo. Es lo que los generadores consumen realmente. |
-| `created_at` | string (ISO-8601) | Marca de tiempo de creación del proyecto. |
-| `updated_at` | string (ISO-8601) | Marca de tiempo de la última modificación (igual a `created_at` en init). |
+Un proyecto de tesis agrega `"modalidad"`. `version` es la versión con la que se
+creó; la versión vigente está en `.morfeo/version`.
 
-`agent_models` es el campo autoritativo: los operadores avanzados pueden
-editar un modelo específico directamente en este archivo (sin crear un
-nuevo preset) y luego ejecutar `marco upgrade` para propagar el cambio a
-los tres runtimes (`.claude/`, `.opencode/`, `.pi/`).
-
-### Comportamiento en `marco upgrade`
-
-`marco upgrade` lee `.marco/config.json` si existe. Después de refrescar
-los archivos del kit:
-
-1. Re-aplica `agent_models` a los archivos `.claude/agents/*.md` (copia
-   local, no el SSOT del monorepo).
-2. Re-escribe la regla #1 de `AGENTS.md` con el código de idioma.
-3. Si hay agentes en el kit que no están en `agent_models`, los agrega
-   desde el preset con una advertencia.
-4. Vuelve a ejecutar `gen-opencode.py` y `gen-pi.py` para que los runtimes
-   generados reflejen la configuración.
-
-Si `.marco/config.json` no existe, `upgrade` se comporta como antes
-(retrocompatibilidad).
+**Modelos.** Cada agente declara el suyo en la línea `model:` de
+`.claude/agents/<agente>.md`, y la tabla está en el README. `--preset` queda
+registrado, pero los generadores no lo leen: con `gpt` u `opencode-go` los
+agentes conservan los modelos por defecto. Si editas `model:` en un proyecto,
+corre el generador de tu runtime; `morfeo upgrade` restaura el valor original.
 
 ---
 
-## 12. Troubleshooting
+## 10. Problemas frecuentes
 
-| Síntoma | Causa probable | Solución |
-|---------|----------------|----------|
-| `marco: command not found` | pipx no está en el PATH, o no se instaló el CLI | Ejecutar `pipx install -e .` desde la raíz de `marco-propuestas-ia/`; luego `pipx ensurepath` y reiniciar la terminal. |
-| `module not found: marco_cli` | pipx se ejecutó desde un subdirectorio; `package-dir = {"" = "scripts"}` de `pyproject.toml` no se aplicó | Ejecutar `pipx install -e .` desde la raíz del repositorio (`marco-propuestas-ia/`), no desde `scripts/` ni otro subdirectorio. |
-| `kit source missing: <path>` | `MARCO_KIT_ROOT` no está definido y la instalación no es editable (el CLI no puede resolver la ruta del kit) | Usar `pipx install -e .` (recomendado), o exportar `MARCO_KIT_ROOT=/ruta/a/marco-propuestas-ia`. |
-| `error: kit manifest not found: ...` | El manifest `scripts/kit-manifest.json` no existe en la fuente del kit | Verificar que la fuente del kit (monorepo o `MARCO_KIT_ROOT`) contenga `scripts/kit-manifest.json`. |
-| `warning: ... is not a portable marco project (no .marco/version)` | `marco status` se ejecutó en un directorio que no es un proyecto portable | Ejecutar primero `marco init <dir>` para crear el proyecto. |
-| `error: unknown model preset '<name>'` | El preset indicado en `--model-preset` no es válido | Usar uno de: `claude`, `gpt`, `opencode-go`. Ver `marco --list-presets`. |
-| `DRIFT: ... unmapped pattern ".claude/"` en generadores | Un archivo de comando contiene una referencia a `.claude/` que no está cubierta por las reglas de sustitución | Agregar una regla en `gen-opencode.rules.json` / `gen-pi.rules.json` con `applies_to: [<archivo>.md]`. |
-
----
-
-## 13. Pruebas Automatizadas
-
-El framework incluye una suite de pruebas end-to-end (`tests/test_e2e_framework.py`) escrita con `unittest`. Verifica la integridad del manifest, la creación y actualización de proyectos portables, el funcionamiento de los generadores y las opciones de compilación del `build.sh`:
+| Mensaje o síntoma | Solución |
+|---------|----------|
+| `morfeo: command not found` | Instala el paquete con pipx, corre `pipx ensurepath` y abre otra terminal |
+| `Directorio de destino no está vacío` | Usa una carpeta nueva, o `--force` si quieres conservar lo que hay |
+| `ya es un proyecto Morfeo` | Usa `morfeo upgrade` |
+| `El directorio no es un proyecto Morfeo válido` | Entra a la carpeta del proyecto o indica su ruta |
+| `No hay una corrida activa para compilar` | Crea una con `/propuesta-init` o pasa `--run <id>` |
+| `Se detectó drift respecto al manifiesto instalado` | Alguien editó archivos del marco; `morfeo upgrade` los restaura |
+| «El CLI del tablero no está activado» | Pulsa «Activar CLI» o abre el enlace que imprimió `morfeo ui` (§2.6) |
+| `DRIFT: ... unmapped pattern` en un generador | Agrega la regla que falta en `scripts/gen-<runtime>.rules.json` |
 
 ---
 
-## 14. Herramientas de Compilación y Conversión a Word
+## 11. Herramientas de compilación
 
-El framework incluye scripts dedicados para la compilación LaTeX/DOCX y conversión de formato:
-
-### `redaccion/build.sh`
-
-Script principal de compilación del documento PDF / DOCX de la propuesta.
+`redaccion/build.sh`, dentro de cada corrida:
 
 ```bash
-cd proposal
-./build.sh [pdf|docx|all]
+cd proposals/<run-id>/redaccion
+./build.sh              # PDF con latexmk
+./build.sh --clean      # borra los auxiliares y recompila
+./build.sh --clean-only # solo borra los auxiliares
+./build.sh --manual     # pdflatex, bibtex y pdflatex dos veces
+./build.sh --watch      # recompila con cada cambio
+./build.sh --docx       # Word con Pandoc; acepta --csl <archivo>
 ```
 
-### `redaccion/scripts/compile_tikz.py`
+| Script | Función |
+|---|---|
+| `redaccion/scripts/figura.py` | Dibuja, compila y audita un diagrama desde su spec JSON |
+| `redaccion/scripts/prep_docx.py` | Prepara el LaTeX para Pandoc; lo llama `build.sh --docx` |
+| `redaccion/scripts/anexos_a_pdf.sh` | Convierte a PDF los anexos administrativos |
+| `scripts/convert_to_word.py` | Convierte la propuesta a DOCX fuera de una corrida |
 
-Compila autónomamente los diagramas TikZ a PDF/PNG y realiza detección determinista de desbordamiento horizontal (`Overfull \hbox`), reportando el conteo exacto de ocurrencias para el optimizador visual.
+`scripts/marco_cli.py` es la línea de comandos anterior a `morfeo`. Se conserva
+para las pruebas del marco; los proyectos nuevos se crean con `morfeo init`.
 
-### `redaccion/scripts/prep_docx.py`
+---
 
-Prepara las secciones LaTeX para conversión a Microsoft Word mediante Pandoc, aplicando transformaciones de citas, tablas e imágenes.
-
-### `scripts/convert_to_word.py`
-
-Script CLI independiente para convertir directamente la propuesta LaTeX completa a formato DOCX.
+## 12. Pruebas del marco
 
 ```bash
-python3 scripts/convert_to_word.py [--root <dir>] [--output <file.docx>]
+python3 -m unittest discover -s tests -p "test_*.py"   # Python
+npm install && npm test                                # tablero
 ```
-
-
