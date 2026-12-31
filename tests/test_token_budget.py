@@ -27,7 +27,7 @@ class TokenBudgetTest(unittest.TestCase):
         self.assertLessEqual(size, AGENTS_MD_BUDGET, f"AGENTS.md is {size} chars; dispatcher-only material "
                              "belongs in docs/operacion-pipeline.md")
         self.assertIn("docs/operacion-pipeline.md", read("AGENTS.md"))
-        for heading in ("## Flujo del pipeline", "## Bucle de figuras", "## Dispatch directo"):
+        for heading in ("## Pipeline flow", "## Figure loop", "## Direct dispatch"):
             self.assertIn(heading, read("docs/operacion-pipeline.md"))
 
     def test_bibliographer_has_a_search_budget(self) -> None:

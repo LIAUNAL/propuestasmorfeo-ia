@@ -2,7 +2,7 @@
   "name": "propuestasmorfeo-ia-dashboard",
   "version": "0.0.0",
   "private": true,
-  "description": "Arnés DOM para el visor PDF continuo del tablero (src/morfeo/dashboard/static/index.html). No es un paquete publicable: existe para poder ejecutar el JavaScript en línea del visor bajo jsdom y observar su comportamiento asíncrono.",
+  "description": "DOM harness for the dashboard's continuous PDF viewer (src/morfeo/dashboard/static/index.html). Not a publishable package: it runs the viewer's inline JavaScript under jsdom so the tests can observe its asynchronous behaviour.",
   "type": "module",
   "engines": {
     "node": ">=18"

@@ -1,633 +1,633 @@
-# Morfeo IA — Marco Multi-Agente de Formulación de Propuestas de Investigación
+# Morfeo IA: Multi-Agent Framework for Writing Research Proposals
 
 <p align="center">
-  <img src="docs/assets/morfeo-anime.jpg" alt="Morfeo en estilo anime con propuesta holográfica y subagentes de IA orbitando" width="560">
+  <img src="docs/assets/morfeo-anime.jpg" alt="Morfeo in anime style with a holographic proposal and AI subagents orbiting" width="560">
   <br>
-  <strong>Laboratorio de Inteligencia Artificial · Universidad Nacional de Colombia Sede Manizales</strong>
+  <strong>Artificial Intelligence Laboratory · Universidad Nacional de Colombia Sede Manizales</strong>
   <br>
-  <em>Orquestación agéntica, formulación metodológica rigurosa y generación de propuestas científicas en LaTeX y Word</em>
+  <em>Agentic orchestration, rigorous methodological formulation and generation of scientific proposals in LaTeX and Word</em>
 </p>
 
 <p align="center">
   <a href="https://pypi.org/project/propuestasmorfeo-ia/"><img src="https://img.shields.io/pypi/v/propuestasmorfeo-ia.svg?color=blue" alt="PyPI version"></a>
   <a href="https://pypi.org/project/propuestasmorfeo-ia/"><img src="https://img.shields.io/pypi/pyversions/propuestasmorfeo-ia.svg" alt="Python versions"></a>
-  <a href="https://liaunal.github.io/propuestasmorfeo-ia/"><img src="https://img.shields.io/badge/Gu%C3%ADa-interactiva-38bdf8.svg" alt="Guía interactiva"></a>
+  <a href="https://liaunal.github.io/propuestasmorfeo-ia/"><img src="https://img.shields.io/badge/Interactive-guide-38bdf8.svg" alt="Interactive guide"></a>
   <a href="https://github.com/LIAUNAL/propuestasmorfeo-ia/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-green.svg" alt="License: Apache 2.0"></a>
   <a href="https://github.com/LIAUNAL/propuestasmorfeo-ia"><img src="https://img.shields.io/badge/LIA-UNAL_Manizales-black.svg" alt="LIA UNAL"></a>
 </p>
 
 ---
 
-**Morfeo IA** (`propuestasmorfeo-ia`) es un entorno de trabajo agéntico y determinista diseñado para investigar, redactar, estructurar y auditar propuestas completas de investigación científica y desarrollo tecnológico en Inteligencia Artificial. Produce documentos formales en **español o inglés**, en LaTeX y con exportación a Word. Una propuesta tiene 18 secciones articuladas entre sí y declara un nivel TRL 6 o 7.
+**Morfeo IA** (`propuestasmorfeo-ia`) is an agentic, deterministic workspace designed to research, write, structure and audit complete proposals for scientific research and technological development in Artificial Intelligence. It produces formal documents in **Spanish or English**, in LaTeX and with export to Word. A proposal has 18 interlinked sections and declares a TRL of 6 or 7.
 
-Trabaja con tres flujos: **base** (investigación aplicada en IA), **SGR** (proyectos del Sistema General de Regalías, con la metodología MGA) y **tesis** (posgrado, en inglés, como propuesta o como documento final).
+It works with three flows: **base** (applied AI research), **SGR** (projects of Colombia's General Royalties System (SGR), with the MGA methodology) and **thesis** (graduate, in English, as a thesis proposal or as a final document).
 
-El sistema coordina un equipo de **18 agentes especializados** guiados por compuertas de revisión (*gates*), auditoría cruzada de coherencia, generación determinista de diagramas TikZ, un **tablero de control interactivo en tiempo real con visor PDF y herramientas de anotación editorial**, y una capa de grafos de conocimiento dual conectada mediante el servidor MCP `codebase-memory`.
-
----
-
-> **¿Primera vez con Morfeo?** Abre la [guía interactiva](https://liaunal.github.io/propuestasmorfeo-ia/): recorre una propuesta real, de la instalación al PDF, con una terminal para practicar. Funciona en el computador y en el celular; su fuente está en [`docs/guia/index.html`](docs/guia/index.html).
-
-## Índice
-
-1. [Guía Interactiva](#guía-interactiva)
-2. [Instalación](#instalación)
-3. [Inicio Rápido](#inicio-rápido)
-4. [Comandos del CLI (`morfeo`)](#comandos-del-cli-morfeo)
-5. [Slash Commands del Marco](#slash-commands-del-marco)
-6. [Tablero de Control Web y Visor PDF (`morfeo ui`)](#tablero-de-control-web-y-visor-pdf-morfeo-ui)
-7. [Ecosistema de Agentes Especializados](#ecosistema-de-agentes-especializados)
-8. [Skills de Redacción Científica y Humanización](#skills-de-redacción-científica-y-humanización)
-9. [Invariantes de Formato y Estilo Editorial](#invariantes-de-formato-y-estilo-editorial)
-10. [Flujo del Pipeline y Compuertas de Revisión](#flujo-del-pipeline-y-compuertas-de-revisión)
-11. [Capa de Grafos de Conocimiento (Codebase-Memory)](#capa-de-grafos-de-conocimiento-codebase-memory)
-12. [Bucle Determinista de Diagramas TikZ](#bucle-determinista-de-diagramas-tikz)
-13. [Estructura de la Corrida y Privacidad de Datos](#estructura-de-la-corrida-y-privacidad-de-datos)
-14. [Exportar, Compartir y Continuar en Otro Computador](#exportar-compartir-y-continuar-en-otro-computador)
-15. [Proyecto Guía Descargable](#proyecto-guía-descargable)
-16. [Runtimes Soportados](#runtimes-soportados)
-17. [Pruebas Automatizadas](#pruebas-automatizadas)
-18. [Licencia](#licencia)
+The system coordinates a team of **18 specialized agents** guided by review gates, cross-checks for coherence, deterministic generation of TikZ diagrams, an **interactive real-time control board with a PDF viewer and editorial annotation tools**, and a dual knowledge-graph layer connected through the `codebase-memory` MCP server.
 
 ---
 
-## Guía Interactiva
+> **First time with Morfeo?** Open the [interactive guide](https://liaunal.github.io/propuestasmorfeo-ia/): it walks through a real proposal, from installation to the PDF, with a terminal to practice in. It opens in English and has a selector for Spanish. It works on a computer and on a phone; its source is in [`docs/guia/index.html`](docs/guia/index.html).
 
-La página **[liaunal.github.io/propuestasmorfeo-ia](https://liaunal.github.io/propuestasmorfeo-ia/)** explica Morfeo paso a paso con una propuesta real. Este README es la referencia de comandos y opciones; la guía muestra cómo se usan, en orden y con la pantalla a la vista. Cada parte se puede abrir directamente:
+## Table of contents
 
-| Parte de la guía | Qué explica | Sección de este README |
+1. [Interactive Guide](#interactive-guide)
+2. [Installation](#installation)
+3. [Quick Start](#quick-start)
+4. [CLI Commands (`morfeo`)](#cli-commands-morfeo)
+5. [Framework Slash Commands](#framework-slash-commands)
+6. [Web Control Board and PDF Viewer (`morfeo ui`)](#web-control-board-and-pdf-viewer-morfeo-ui)
+7. [Specialized Agent Ecosystem](#specialized-agent-ecosystem)
+8. [Scientific Writing and Humanization Skills](#scientific-writing-and-humanization-skills)
+9. [Formatting and Editorial Style Invariants](#formatting-and-editorial-style-invariants)
+10. [Pipeline Flow and Review Gates](#pipeline-flow-and-review-gates)
+11. [Knowledge Graph Layer (Codebase-Memory)](#knowledge-graph-layer-codebase-memory)
+12. [Deterministic TikZ Diagram Loop](#deterministic-tikz-diagram-loop)
+13. [Run Structure and Data Privacy](#run-structure-and-data-privacy)
+14. [Export, Share and Continue on Another Computer](#export-share-and-continue-on-another-computer)
+15. [Downloadable Sample Project](#downloadable-sample-project)
+16. [Supported Runtimes](#supported-runtimes)
+17. [Automated Tests](#automated-tests)
+18. [License](#license)
+
+---
+
+## Interactive Guide
+
+The page **[liaunal.github.io/propuestasmorfeo-ia](https://liaunal.github.io/propuestasmorfeo-ia/)** explains Morfeo step by step with a real proposal. It opens in English and has a selector for Spanish. This README is the reference for commands and options; the guide shows how to use them, in order and with the screen in view. Each part can be opened directly:
+
+| Part of the guide | What it explains | Section of this README |
 |---|---|---|
-| [Preparar](https://liaunal.github.io/propuestasmorfeo-ia/#que-es-1) | Terminal, [instalación](https://liaunal.github.io/propuestasmorfeo-ia/#instalar-1), [acceso a GitHub](https://liaunal.github.io/propuestasmorfeo-ia/#github-1), [proyecto nuevo](https://liaunal.github.io/propuestasmorfeo-ia/#proyecto-1) y [tablero](https://liaunal.github.io/propuestasmorfeo-ia/#tablero-1) | [Instalación](#instalación), [Inicio Rápido](#inicio-rápido) |
-| [Arrancar](https://liaunal.github.io/propuestasmorfeo-ia/#convocatoria-1) | Convocatoria, idea, insumos y guía ajustada al TDR | [Slash Commands del Marco](#slash-commands-del-marco) |
-| [Plantear](https://liaunal.github.io/propuestasmorfeo-ia/#subproblemas-1) | Subproblemas, árboles, corpus de papers, estado del arte e hipótesis | [Flujo del Pipeline](#flujo-del-pipeline-y-compuertas-de-revisión) |
-| [Escribir](https://liaunal.github.io/propuestasmorfeo-ia/#objetivos-1) | Objetivos, metodología, presupuesto y cronograma | [Flujo del Pipeline](#flujo-del-pipeline-y-compuertas-de-revisión) |
-| [Cerrar](https://liaunal.github.io/propuestasmorfeo-ia/#auditoria-1) | Auditoría, juez final, revisión del PDF, entrega y archivo | [Tablero y Visor PDF](#tablero-de-control-web-y-visor-pdf-morfeo-ui) |
-| [Práctica](https://liaunal.github.io/propuestasmorfeo-ia/#practica) | Una terminal simulada para ensayar los comandos | [Comandos del CLI](#comandos-del-cli-morfeo) |
-| [Compuertas](https://liaunal.github.io/propuestasmorfeo-ia/#gates), [paneles](https://liaunal.github.io/propuestasmorfeo-ia/#paneles) y [comandos](https://liaunal.github.io/propuestasmorfeo-ia/#chuleta) | Consulta rápida | [Flujo del Pipeline](#flujo-del-pipeline-y-compuertas-de-revisión) |
+| [Prepare](https://liaunal.github.io/propuestasmorfeo-ia/#que-es-1) | Terminal, [installation](https://liaunal.github.io/propuestasmorfeo-ia/#instalar-1), [GitHub access](https://liaunal.github.io/propuestasmorfeo-ia/#github-1), [new project](https://liaunal.github.io/propuestasmorfeo-ia/#proyecto-1) and [board](https://liaunal.github.io/propuestasmorfeo-ia/#tablero-1) | [Installation](#installation), [Quick Start](#quick-start) |
+| [Start](https://liaunal.github.io/propuestasmorfeo-ia/#convocatoria-1) | Funding call, idea, inputs and guide adjusted to the TDR | [Framework Slash Commands](#framework-slash-commands) |
+| [Frame](https://liaunal.github.io/propuestasmorfeo-ia/#subproblemas-1) | Subproblems, trees, paper corpus, state of the art and hypothesis | [Pipeline Flow](#pipeline-flow-and-review-gates) |
+| [Write](https://liaunal.github.io/propuestasmorfeo-ia/#objetivos-1) | Objectives, methodology, budget and schedule | [Pipeline Flow](#pipeline-flow-and-review-gates) |
+| [Close](https://liaunal.github.io/propuestasmorfeo-ia/#auditoria-1) | Audit, final judge, PDF review, delivery and archive | [Board and PDF Viewer](#web-control-board-and-pdf-viewer-morfeo-ui) |
+| [Practice](https://liaunal.github.io/propuestasmorfeo-ia/#practica) | A simulated terminal to rehearse the commands | [CLI Commands](#cli-commands-morfeo) |
+| [Gates](https://liaunal.github.io/propuestasmorfeo-ia/#gates), [panels](https://liaunal.github.io/propuestasmorfeo-ia/#paneles) and [commands](https://liaunal.github.io/propuestasmorfeo-ia/#chuleta) | Quick reference | [Pipeline Flow](#pipeline-flow-and-review-gates) |
 
-La página se publica con GitHub Pages desde [`docs/guia/`](docs/guia/) cada vez que esa carpeta cambia en `main`.
+The page is published with GitHub Pages from [`docs/guia/`](docs/guia/) every time that folder changes on `main`.
 
-Papersmith, el proyecto del laboratorio para escribir artículos científicos, tiene [su propia guía](https://liaunal.github.io/papersmith-ai/).
+Papersmith, the laboratory's project for writing scientific papers, has [its own guide](https://liaunal.github.io/papersmith-ai/).
 
 ---
 
-## Instalación
+## Installation
 
-Morfeo se distribuye como paquete de Python instalable vía `pip` o `pipx`. El CLI base no impone dependencias externas obligatorias para mantener una huella ligera (~2 MB).
+Morfeo is distributed as a Python package installable with `pip` or `pipx`. The base CLI imposes no mandatory external dependencies, to keep a light footprint (~2 MB).
 
 ```bash
-# Instalación recomendada en entorno aislado
+# Recommended installation in an isolated environment
 pipx install propuestasmorfeo-ia
 
-# O instalación directa con pip
+# Or direct installation with pip
 pip install propuestasmorfeo-ia
 ```
 
-Requiere Python 3.11 o posterior. El tablero (`morfeo ui`) corre sobre la biblioteca estándar, así que no necesita paquetes adicionales. Para compilar el PDF hace falta LaTeX, y Pandoc para exportar a Word; la lista completa está en [`REQUIREMENTS.md`](REQUIREMENTS.md).
+It requires Python 3.11 or later. The board (`morfeo ui`) runs on the standard library, so it needs no extra packages. Compiling the PDF requires LaTeX, and Pandoc is needed to export to Word; the full list is in [`REQUIREMENTS.md`](REQUIREMENTS.md).
 
-Para actualizar Morfeo y un proyecto existente:
+To update Morfeo and an existing project:
 
 ```bash
 pipx upgrade propuestasmorfeo-ia
 morfeo upgrade ~/propuestas/mi-propuesta
 ```
 
-Para usar Morfeo no hace falta una cuenta de GitHub. Si vas a subir cambios al marco o a clonar repositorios privados, sigue [Configurar el acceso a GitHub](docs/github-token.md): muestra dónde se genera el token y cómo usarlo sin exponerlo.
+You do not need a GitHub account to use Morfeo. If you are going to push changes to the framework or clone private repositories, follow [Set up GitHub access](docs/github-token.md): it shows where the token is generated and how to use it without exposing it.
 
 ---
 
-## Inicio Rápido
+## Quick Start
 
-Para iniciar un nuevo proyecto de propuesta en una carpeta independiente:
+To start a new proposal project in an independent folder:
 
 ```bash
-# 1. Crear el espacio de trabajo de la propuesta
+# 1. Create the proposal workspace
 morfeo init ~/propuestas/salud-mental-ia --title "Sistema de Alertas Tempranas en Salud Mental"
 
-# 2. Entrar al proyecto creado
+# 2. Enter the new project
 cd ~/propuestas/salud-mental-ia
 
-# Alternativa: crear el proyecto en la carpeta actual (vacía), sin indicar ruta
+# Alternative: create the project in the current (empty) folder, without giving a path
 # mkdir ~/propuestas/salud-mental-ia && cd ~/propuestas/salud-mental-ia && morfeo init
 
-# 3. Lanzar el panel de seguimiento visual en el navegador
+# 3. Launch the visual tracking panel in the browser
 morfeo ui
 
-# 4. Inspeccionar el estado del proyecto desde la terminal
+# 4. Inspect the project status from the terminal
 morfeo status
 ```
 
-Si la propuesta va al Sistema General de Regalías, agrega la bandera `--sgr`:
+If the proposal goes to the General Royalties System (SGR), add the `--sgr` flag:
 
 ```bash
 morfeo init ~/propuestas/regalias-ia --title "Plataforma de IA para el agro" --sgr
 ```
 
-La bandera guarda `"flujo": "sgr"` en `.morfeo/config.json` y `.marco/config.json`, y el pipeline suma lo que pide la metodología MGA sin reemplazar el flujo base. Sin ella el proyecto queda en `"flujo": "base"`. `morfeo upgrade` conserva el valor, y cada corrida lo registra en su `_run.md`.
+The flag saves `"flujo": "sgr"` in `.morfeo/config.json` and `.marco/config.json`, and the pipeline adds what the MGA methodology asks for without replacing the base flow. Without it the project stays at `"flujo": "base"`. `morfeo upgrade` keeps the value, and each run records it in its `_run.md`.
 
-En el flujo SGR, después de los árboles (Fase 1b), la unidad `fase1b_sgr` «Alianza y territorio» (compuerta `GTerritorio`) guarda las entidades de la alianza y las demandas territoriales copiadas del TdR en `artefactos/sgr/alianza.json` y `artefactos/sgr/territorio.json`; el operador las revisa y aprueba en la pestaña del tablero del mismo nombre.
+In the SGR flow, after the trees (Phase 1b), the `fase1b_sgr` unit "Alliance and territory" (gate `GTerritorio`) saves the alliance entities and the territorial demands copied from the TDR in `artefactos/sgr/alianza.json` and `artefactos/sgr/territorio.json`; the operator reviews and approves them in the board tab of the same name.
 
-El presupuesto SGR también es un dato: `artefactos/sgr/presupuesto.json` (rubros de Minciencias e insumos MGA por entidad y fuente) genera §13 y el anexo de fuentes de financiación con `scripts/presupuesto_sgr.py`, y `scripts/cronograma_sgr.py` genera el Gantt de §14 desde la cadena de valor y `artefactos/sgr/hitos.json`; el operador los revisa y aprueba en la pestaña «Presupuesto y cronograma».
+The SGR budget is also data: `artefactos/sgr/presupuesto.json` (Minciencias budget items and MGA inputs by entity and source) generates §13 and the funding-sources annex with `scripts/presupuesto_sgr.py`, and `scripts/cronograma_sgr.py` generates the §14 Gantt chart from the value chain and `artefactos/sgr/hitos.json`; the operator reviews and approves them in the "Budget and schedule" tab.
 
-Tras el marco y el equipo (Fase 5), la unidad SGR `fase5_sgr` «Productos, talento e indicadores» (compuerta `GProductos`) guarda en `artefactos/sgr/productos.json` los productos CTeI por encima del mínimo de la convocatoria, la estrategia de divulgación, el talento humano con los mínimos de la convocatoria y los indicadores de gestión; `scripts/productos_sgr.py` genera §15, §36 y §37, y el operador los aprueba en la pestaña «Productos e indicadores».
+After the framework and the team (Phase 5), the SGR unit `fase5_sgr` "Products, talent and indicators" (gate `GProductos`) saves in `artefactos/sgr/productos.json` the CTeI products above the call's minimum, the outreach strategy, the human talent with the call's minimums and the management indicators; `scripts/productos_sgr.py` generates §15, §36 and §37, and the operator approves them in the "Products and indicators" tab.
 
-Tras la metodología (Fase 5.5), la unidad SGR `fase5_5_sgr` «TRL y componentes transversales» (compuerta `GComponentes`) guarda en `artefactos/sgr/componentes.json` la ruta y la verificación del TRL, la transferencia, los siete elementos de la apropiación social, la sostenibilidad, el uso posterior y las medidas diferenciales; `scripts/componentes_sgr.py` genera §31 a §35 y §18, y el operador los aprueba en la pestaña «TRL y componentes».
+After the methodology (Phase 5.5), the SGR unit `fase5_5_sgr` "TRL and cross-cutting components" (gate `GComponentes`) saves in `artefactos/sgr/componentes.json` the TRL path and its verification, the transfer, the seven elements of social appropriation, sustainability, later use and differential measures; `scripts/componentes_sgr.py` generates §31 to §35 and §18, and the operator approves them in the "TRL and components" tab.
 
-Antes de la auditoría final (Fase 7), la unidad SGR `fase6_9_sgr` «Requisitos y anexos» (compuerta `GRequisitos`) guarda en `artefactos/sgr/requisitos.json` el estado de cada requisito habilitante de la convocatoria (copiados del TdR en la rúbrica), los documentos del aval institucional, las cifras declaradas en el SIGP, el Anexo 1, el Anexo 3 y la MGA Web y las licencias y permisos; `scripts/requisitos_sgr.py` verifica la coherencia de esas cifras con el presupuesto y la alianza y genera §38 (licencias y permisos) y §39 (anexos), y el operador marca los requisitos y los aprueba en la pestaña «Requisitos y anexos».
+Before the final audit (Phase 7), the SGR unit `fase6_9_sgr` "Requirements and annexes" (gate `GRequisitos`) saves in `artefactos/sgr/requisitos.json` the status of each eligibility requirement of the call (copied from the TDR into the rubric), the documents of the institutional endorsement, the figures declared in the SIGP, Annex 1, Annex 3 and the MGA Web, and the licenses and permits; `scripts/requisitos_sgr.py` checks that those figures are consistent with the budget and the alliance and generates §38 (licenses and permits) and §39 (annexes), and the operator marks the requirements and approves them in the "Requirements and annexes" tab.
 
-Para una tesis de posgrado (maestría o doctorado) usa `--flujo tesis` y elige la modalidad:
+For a graduate thesis (master's or doctorate) use `--flujo tesis` and choose the modality:
 
 ```bash
 morfeo init ~/tesis/mi-tesis --title "Mi tesis" --flujo tesis --modalidad propuesta
 ```
 
-El manuscrito de la tesis va siempre en inglés y las dos modalidades comparten los capítulos 1 a 4: preliminares (motivación, problema con tres subproblemas y estado del arte), hipótesis y objetivos, aportes, y materiales y métodos. La modalidad `propuesta` sigue con la metodología de cada objetivo, los resultados esperados y el cronograma. En las dos se vinculan desde el inicio los papers que ya escribiste en papersmith y, al aprobar los objetivos, Morfeo propone qué papers escribir para los que faltan. La modalidad `final` pide un proyecto papersmith por objetivo (un paper puede cubrir dos), arma un capítulo desde cada paper, lo cierra con un Summary y termina con los productos académicos y las conclusiones. La estructura vive en `artefactos/tesis/estructura.json`, `scripts/tesis.py` la verifica y genera sus tablas, y la pestaña «Tesis» del tablero la muestra en solo lectura. Detalle en [`docs/operacion-pipeline.md`](docs/operacion-pipeline.md), sección «Flujo tesis».
+The thesis manuscript is always in English, and both modalities share chapters 1 to 4: preliminaries (motivation, problem with three subproblems and state of the art), hypothesis and objectives, contributions, and materials and methods. The `propuesta` modality continues with the methodology of each objective, the expected results and the schedule. In both, the papers you already wrote in papersmith are linked from the start and, when the objectives are approved, Morfeo suggests which papers to write for the ones that are missing. The `final` modality asks for one papersmith project per objective (one paper can cover two), builds a chapter from each paper, closes it with a Summary and ends with the academic products and the conclusions. The structure lives in `artefactos/tesis/estructura.json`, `scripts/tesis.py` verifies it and generates its tables, and the "Thesis" tab of the board shows it read-only. Details in [`docs/operacion-pipeline.md`](docs/operacion-pipeline.md), section "Thesis flow".
 
-Dentro del proyecto, abre tu asistente (`claude`, por ejemplo) y sigue `/propuesta-init`, `/propuesta-insumos`, `/propuesta-analizar` y `/propuesta-continuar`. Los modos de uso, los insumos y cómo partir de un borrador están en [`docs/usage-modes.md`](docs/usage-modes.md).
+Inside the project, open your assistant (`claude`, for example) and follow `/propuesta-init`, `/propuesta-insumos`, `/propuesta-analizar` and `/propuesta-continuar`. The usage modes, the inputs and how to start from a draft are in [`docs/usage-modes.md`](docs/usage-modes.md).
 
 ---
 
-## Comandos del CLI (`morfeo`)
+## CLI Commands (`morfeo`)
 
-| Comando | Descripción |
+| Command | Description |
 |---|---|
-| `morfeo init [dir] [--title] [--tools] [--preset] [--lang es\|en] [--sgr] [--flujo base\|sgr\|tesis] [--modalidad propuesta\|final] [--force]` | `--preset` elige los modelos de OpenCode. `--lang` fija el idioma de redacción (por defecto `es`). Sin `dir`, usa el directorio actual (debe estar vacío salvo con `--force`; si ya es un proyecto Morfeo, sugiere `morfeo upgrade`). Inicializa un workspace autocontenido con los 160 archivos del marco. |
-| `morfeo config lang [es\|en] [--dir dir]` | Lee o cambia el idioma de redacción del proyecto (artefactos, fases y manuscrito). Las corridas nuevas lo toman al crearse y las existentes conservan el suyo; el flujo SGR solo admite `es` y el flujo tesis solo `en`. Ver `docs/marco-cli.md` §2.7. |
-| `morfeo status [dir] [--json]` | Inspecciona la corrida activa, fases completadas, compuertas aprobadas y estado del PDF; imprime la unidad actual, lo que le falta y el siguiente comando. |
-| `morfeo ui [dir] [--port 8080] [--no-open] [--no-refresh] [--no-terminal] [--allowed-host HOST]` | Despliega el Command Center web interactivo en `127.0.0.1` (puerto 8080 por defecto, o el siguiente libre), imprime la dirección del tablero y el enlace «Activa el CLI» y abre ese enlace en el navegador (en WSL y en Linux sin pantalla, ver `docs/marco-cli.md` §2.6). `--no-refresh` omite la actualización al iniciar, `--no-terminal` desactiva el CLI embebido y `--allowed-host` acepta otro encabezado `Host`. |
-| `morfeo compile [dir] [--docx] [--run <id>]` | Compila el proyecto LaTeX a PDF (`build.sh`) o exporta a Word (`--docx`). |
-| `morfeo export [dir] [-o <archivo>] [--run <id>] [--all-runs] [--format tar.gz\|zip]` | Empaqueta la corrida activa, otra corrida o todas, con sus artefactos. |
-| `morfeo import <archivo> [dir] [--force]` | Importa y desempaca un proyecto o corrida compartida en una nueva carpeta o existente. |
-| `morfeo upgrade [dir]` | Lleva los archivos del marco a la versión instalada. No toca `proposals/`, `DECISIONS.md`, `journal/` ni la configuración. |
-| `morfeo audit [dir] [--json]` | Verifica la integridad criptográfica (SHA-256) de los archivos frente al manifiesto. |
+| `morfeo init [dir] [--title] [--tools] [--preset] [--lang es\|en] [--sgr] [--flujo base\|sgr\|tesis] [--modalidad propuesta\|final] [--force]` | `--preset` chooses the OpenCode models. `--lang` sets the writing language (default `es`). Without `dir`, it uses the current directory (which must be empty unless `--force` is given; if it is already a Morfeo project, it suggests `morfeo upgrade`). It initializes a self-contained workspace with the 160 files of the framework. |
+| `morfeo config lang [es\|en] [--dir dir]` | Reads or changes the project's writing language (artifacts, phases and manuscript). New runs take it when they are created and existing ones keep their own; the SGR flow only accepts `es` and the thesis flow only `en`. See `docs/marco-cli.md` §2.7. |
+| `morfeo status [dir] [--json]` | Inspects the active run, completed phases, approved gates and PDF status; prints the current unit, what it is missing and the next command. |
+| `morfeo ui [dir] [--port 8080] [--no-open] [--no-refresh] [--no-terminal] [--allowed-host HOST]` | Starts the interactive web Command Center on `127.0.0.1` (port 8080 by default, or the next free one), prints the board address and the «Activa el CLI» (enable the CLI) link and opens that link in the browser (on WSL and on headless Linux, see `docs/marco-cli.md` §2.6). `--no-refresh` skips the update at startup, `--no-terminal` disables the embedded CLI and `--allowed-host` accepts another `Host` header. |
+| `morfeo compile [dir] [--docx] [--run <id>]` | Compiles the LaTeX project to PDF (`build.sh`) or exports to Word (`--docx`). |
+| `morfeo export [dir] [-o <archivo>] [--run <id>] [--all-runs] [--format tar.gz\|zip]` | Packages the active run, another run or all of them, with their artifacts. |
+| `morfeo import <archivo> [dir] [--force]` | Imports and unpacks a shared project or run into a new or existing folder. |
+| `morfeo upgrade [dir]` | Brings the framework files to the installed version. It does not touch `proposals/`, `DECISIONS.md`, `journal/` or the configuration. |
+| `morfeo audit [dir] [--json]` | Checks the cryptographic integrity (SHA-256) of the files against the manifest. |
 
-Cada opción está explicada en [`docs/marco-cli.md`](docs/marco-cli.md). El comando `marco` es un alias de `morfeo`.
+Each option is explained in [`docs/marco-cli.md`](docs/marco-cli.md). The `marco` command is an alias of `morfeo`.
 
 ---
 
-## Slash Commands del Marco
+## Framework Slash Commands
 
-En entornos asistidos (Claude Code, OpenCode, Antigravity, Pi), el framework ofrece una suite de comandos interactivos para gestionar el ciclo de vida de la propuesta:
+In assisted environments (Claude Code, OpenCode, Antigravity, Pi), the framework offers a suite of interactive commands to manage the proposal life cycle:
 
-| Comando | Función y Momento de Uso |
+| Command | Function and When to Use It |
 |---|---|
-| `/propuesta-init <idea>` | Crea y activa la carpeta de proyecto de la corrida (`proposals/<run-id>/`) con sus cuatro subdirectorios aislados. |
-| `/propuesta-insumos` | Prepara y siembra las zonas de depósito estructuradas bajo `insumos/` (`tdr/`, `draft/`, `background/`, `doc-secciones/`, `ideas/`, `evaluaciones/`). |
-| `/propuesta-analizar` | Ejecuta la Fase 0 de intake (clasificación TDR/borrador, checklist y compuerta G0.5 opcional) antes de iniciar el scoping de literatura. |
-| `/propuesta-continuar` | Avanza exactamente una unidad metodológica del pipeline según el puntero `next_step` en `estado_propuesta.md`. |
-| `/propuesta` | Ejecuta el pipeline completo de formulación de extremo a extremo, deteniéndose interactivamente en cada compuerta de revisión (*gate*). |
-| `/propuesta-exportar` | Empaqueta y exporta la propuesta activa con todos sus artefactos, insumos y PDF listo para compartir con un colaborador. |
-| `/propuesta-limpiar` | Cierra y archiva la corrida activa en `_run.md` y `registry.md`, dejando el entorno listo para una nueva formulación sin borrar datos. |
-| `/propuesta-juez` | Juez final (flujo SGR): estima el puntaje de la evaluación por pares con la rúbrica de la convocatoria, señala inconsistencias y propone acciones para cada agente. Aparece en el desplegable «Juez final» de «Previsualización PDF». Es asesor y se puede correr en cualquier momento. |
-| `/propuesta-juez-avance <arbol\|novedad\|final\|borrador>` | Juez de avance, en ambos flujos: puntúa de 0 a 100 la propuesta hasta esa etapa (`final` es la propuesta completa y hace de juez final del flujo base; `borrador` juzga un borrador base reconstruido, con cita textual de cada fortaleza) y registra el resumen de la idea, los puntos fuertes, los puntos débiles y las alertas en `artefactos/juez/avance_<etapa>.json`. Se lanza desde las pestañas «Árbol de problemas y objetivos» y «Novedad e hipótesis» y, con `final` en el flujo base, desde el desplegable «Juez final» de «Previsualización PDF». Es asesor. |
-| `/propuesta-traducir <en\|es> [plan\|status]` | Traduce el manuscrito al otro idioma (español a inglés o inglés a español) como versión derivada en `redaccion/traducciones/<lang>/`. `scripts/traducir.py` lo parte en bloques (párrafos, tablas, listas) y fragmentos (títulos, captions, portada), guarda cada traducción atada al digest de su texto fuente y la rechaza si cambia una cita, una etiqueta, una fórmula, un número o el número de párrafos. El `traductor` escribe con las skills de estilo y redundancia del idioma de destino, el `revisor-traduccion` revisa la auditoría de estilo y el comando compila `main.pdf` de la traducción. Nunca edita el manuscrito canónico. |
-| `/propuesta-novedad` | El `investigador` propone los pilares de novedad y las hipótesis, cada una con sus experimentos, acciones, implementaciones, intervenciones o transferencias, ligados a las causas y objetivos de los árboles. `scripts/novedad.py` los valida y los registra en `artefactos/novedad/novedad.json`. Es asesor y no reescribe secciones. |
-| `/propuesta-presentacion [automatica] [indicaciones]` | Presentación de sustentación con la estructura de una tesis de posgrado, en los tres flujos. El `redactor` escribe las diapositivas desde el manuscrito; `scripts/presentacion.py` rechaza citas, ecuaciones y cifras que no estén en él y construye `redaccion/presentacion/presentacion.html`, un solo archivo con figuras y MathJax que abre sin conexión. Con `automatica` arma un borrador con oraciones literales, sin agente. No edita secciones. |
-| `/propuesta-reconstruir` | Rearma una propuesta desde un borrador base de `insumos/draft/`. Estima el tipo (investigación aplicada en IA, regalías o tesis de posgrado) y lo acuerda con el operador sin cambiar el flujo del proyecto; el `investigador` reconstruye árbol, objetivos, hipótesis y mapa de secciones con cita textual del borrador (`scripts/reconstruccion.py`); `juez-avance` lo puntúa en la etapa `borrador`, las evaluaciones de jurados externos (`insumos/evaluaciones/ronda-N/<jurado>/`) se parten en observaciones citadas (`scripts/evaluaciones.py`) y el plan de mejora junta todo con las secciones que faltan, para que el operador lo apruebe (compuerta GPlan). Con `aplicar`, ejecuta el plan unidad por unidad, con auditoría de estilo y `revisor` por lote, y vuelve a juzgar la propuesta. Con `carta`, arma la carta de respuesta a los jurados (`scripts/carta_respuesta.py`): por jurado, cada punto con sus palabras textuales, la respuesta y el texto nuevo en azul, más una copia del manuscrito con los cambios resaltados. |
-| `/propuesta-convocatorias` | Busca convocatorias de Colombia, América Latina e internacionales, en español e inglés, afines a la idea y al banco LIA; marca el rol que un solicitante colombiano puede tener en cada una y las muestra en la pestaña «Convocatorias». En Colombia consulta siempre Minciencias, la Asignación para la CTeI del SGR, OCAD Paz, iNNpulsa, la Vicerrectoría de Investigación de la UNAL, MinEducación y la Agencia Atenea, y suma los retos empresariales y las fuentes regionales y locales de la sede del perfil; cada convocatoria lleva su nivel (nacional, regional, local o institucional), y `check` falla si falta una fuente obligatoria o si las búsquedas registradas no cubren cada categoría de las plantillas colombianas y la búsqueda local de cada sede del perfil. Con `iniciar <id>` baja el TdR a la corrida activa. Mientras busca, el agente marca cada fase en `convocatorias/progreso.json` y la pestaña muestra una barra con el porcentaje estimado y el tiempo que falta. La vista «Constelación de afinidad» dibuja las convocatorias, el perfil de búsqueda y las líneas del banco LIA con el mismo visor 3D de la constelación SOTA. Un clic sobre un nodo abre su ficha (financiador, ámbito, monto, cierre, rol de Colombia, elegibilidad, temas, evidencia y enlace) y, en una convocatoria, el botón «Iniciar propuesta con esta». |
-| `/compilar-pdf` | Compila de forma determinista la propuesta activa a PDF ejecutando `build.sh` en `redaccion/`. |
-| `/compilar-docx` | Exporta la propuesta activa a formato Word DOCX mediante `build.sh --docx` en `redaccion/` vía Pandoc y CSL APA. |
+| `/propuesta-init <idea>` | Creates and activates the run's project folder (`proposals/<run-id>/`) with its four isolated subdirectories. |
+| `/propuesta-insumos` | Prepares and seeds the structured drop zones under `insumos/` (`tdr/`, `draft/`, `background/`, `doc-secciones/`, `ideas/`, `evaluaciones/`). |
+| `/propuesta-analizar` | Runs Phase 0 intake (TDR/draft classification, checklist and optional gate G0.5) before literature scoping starts. |
+| `/propuesta-continuar` | Advances exactly one methodological unit of the pipeline according to the `next_step` pointer in `estado_propuesta.md`. |
+| `/propuesta` | Runs the full writing pipeline end to end, stopping interactively at each review gate. |
+| `/propuesta-exportar` | Packages and exports the active proposal with all its artifacts, inputs and PDF, ready to share with a collaborator. |
+| `/propuesta-limpiar` | Closes and archives the active run in `_run.md` and `registry.md`, leaving the environment ready for a new proposal without deleting data. |
+| `/propuesta-juez` | Final judge (SGR flow): estimates the peer-review score with the call's rubric, points out inconsistencies and proposes actions for each agent. It appears in the "Final judge" dropdown of "PDF preview". It is advisory and can be run at any time. |
+| `/propuesta-juez-avance <arbol\|novedad\|final\|borrador>` | Progress judge, in both flows: scores the proposal from 0 to 100 up to that stage (`final` is the complete proposal and acts as the final judge of the base flow; `borrador` judges a reconstructed base draft, with a verbatim quote for each strength) and records the idea summary, strengths, weaknesses and alerts in `artefactos/juez/avance_<etapa>.json`. It is launched from the "Problem and objective trees" and "Novelty and hypothesis" tabs and, with `final` in the base flow, from the "Final judge" dropdown of "PDF preview". It is advisory. |
+| `/propuesta-traducir <en\|es> [plan\|status]` | Translates the manuscript to the other language (Spanish to English or English to Spanish) as a derived version in `redaccion/traducciones/<lang>/`. `scripts/traducir.py` splits it into blocks (paragraphs, tables, lists) and fragments (titles, captions, cover page), saves each translation tied to the digest of its source text and rejects it if a citation, a label, a formula, a number or the paragraph count changes. The `traductor` writes with the style and redundancy skills of the target language, the `revisor-traduccion` reviews the style audit and the command compiles the translation's `main.pdf`. It never edits the canonical manuscript. |
+| `/propuesta-novedad` | The `investigador` proposes the novelty pillars and the hypotheses, each with its experiments, actions, implementations, interventions or transfers, linked to the causes and objectives of the trees. `scripts/novedad.py` validates them and records them in `artefactos/novedad/novedad.json`. It is advisory and does not rewrite sections. |
+| `/propuesta-presentacion [automatica] [indicaciones]` | Defense presentation with the structure of a graduate thesis, in all three flows. The `redactor` writes the slides from the manuscript; `scripts/presentacion.py` rejects citations, equations and figures that are not in it and builds `redaccion/presentacion/presentacion.html`, a single file with figures and MathJax that opens offline. With `automatica` it assembles a draft from verbatim sentences, without an agent. It does not edit sections. |
+| `/propuesta-reconstruir` | Rebuilds a proposal from a base draft in `insumos/draft/`. It estimates the type (applied AI research, royalties or graduate thesis) and agrees on it with the operator without changing the project's flow; the `investigador` reconstructs the tree, objectives, hypothesis and section map with a verbatim quote from the draft (`scripts/reconstruccion.py`); `juez-avance` scores it at the `borrador` stage, the evaluations from external reviewers (`insumos/evaluaciones/ronda-N/<jurado>/`) are split into cited observations (`scripts/evaluaciones.py`) and the improvement plan brings everything together with the missing sections, for the operator to approve (gate GPlan). With `aplicar`, it executes the plan unit by unit, with a style audit and `revisor` per batch, and judges the proposal again. With `carta`, it assembles the response letter to the reviewers (`scripts/carta_respuesta.py`): for each reviewer, each point in their verbatim words, the response and the new text in blue, plus a copy of the manuscript with the changes highlighted. |
+| `/propuesta-convocatorias` | Searches funding calls from Colombia, Latin America and international sources, in Spanish and English, related to the idea and the LIA bank; it marks the role a Colombian applicant can have in each one and shows them in the "Funding calls" tab. In Colombia it always checks Minciencias, the SGR's CTeI allocation, OCAD Paz, iNNpulsa, the Vice-Rectorate for Research of UNAL, MinEducación and Agencia Atenea, and adds business challenges and the regional and local sources of the profile's campus; each call carries its level (national, regional, local or institutional), and `check` fails if a mandatory source is missing or if the recorded searches do not cover each category of the Colombian templates and the local search for each campus in the profile. With `iniciar <id>` it downloads the TDR into the active run. While it searches, the agent marks each phase in `convocatorias/progreso.json` and the tab shows a bar with the estimated percentage and time remaining. The "Affinity constellation" view draws the calls, the search profile and the lines of the LIA bank with the same 3D viewer as the SOTA constellation. A click on a node opens its card (funder, scope, amount, deadline, Colombia's role, eligibility, topics, evidence and link) and, on a call, the "Start a proposal with this one" button. |
+| `/compilar-pdf` | Deterministically compiles the active proposal to PDF by running `build.sh` in `redaccion/`. |
+| `/compilar-docx` | Exports the active proposal to Word DOCX format with `build.sh --docx` in `redaccion/` via Pandoc and APA CSL. |
 
 ---
 
-## Tablero de Control Web y Visor PDF (`morfeo ui`)
+## Web Control Board and PDF Viewer (`morfeo ui`)
 
-El comando `morfeo ui` despliega un Command Center web interactivo en `http://localhost:8080` (o el siguiente puerto libre) diseñado para supervisión visual y edición colaborativa:
+The `morfeo ui` command starts an interactive web Command Center at `http://localhost:8080` (or the next free port), designed for visual supervision and collaborative editing:
 
 <p align="center">
-  <img src="docs/assets/morfeo-avatar.png" alt="Avatar anime de Morfeo" width="72">
+  <img src="docs/assets/morfeo-avatar.png" alt="Anime avatar of Morfeo" width="72">
   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/assets/logo_labIA.png" alt="Logo LIA UNAL" width="72">
+  <img src="docs/assets/logo_labIA.png" alt="LIA UNAL logo" width="72">
 </p>
 
-### Pestañas
+### Tabs
 
-| Pestaña | Contenido |
+| Tab | Content |
 |---|---|
-| Flujo general | Diagrama del pipeline, según el flujo del proyecto |
-| Convocatorias | Convocatorias afines y su mapa de afinidad |
-| Pipeline y Avance | Fases, compuertas y botón «Ejecutar» |
-| Árbol de problemas y objetivos | Los dos árboles, su aprobación y el Proyecto Resumido |
-| Novedad e hipótesis | Pilares, hipótesis y matriz del proyecto |
-| Secciones | Estado de cada sección y lo que pide la guía |
-| Reconstrucción | Borrador rearmado, plan de mejora y carta a jurados |
-| Grafos Proyecto | Constelación de papers y mapa del vault |
-| Previsualización PDF | Visor, anotaciones, estilo, juez final, traducción y presentaciones |
-| Artefactos | Archivos que generó el pipeline |
-| Telemetría y Costos | Tokens, llamadas y duración por fase |
+| Overview | Pipeline diagram, according to the project's flow |
+| Funding calls | Related funding calls and their affinity map |
+| Pipeline and progress | Phases, gates and the "Run" button |
+| Problem and objective trees | The two trees, their approval and the Summarized Project |
+| Novelty and hypothesis | Pillars, hypotheses and project matrix |
+| Sections | Status of each section and what the guide asks for |
+| Reconstruction | Rebuilt draft, improvement plan and letter to reviewers |
+| Project graphs | Paper constellation and vault map |
+| PDF preview | Viewer, annotations, style, final judge, translation and presentations |
+| Artifacts | Files generated by the pipeline |
+| Telemetry and costs | Tokens, calls and duration per phase |
 
-Un proyecto SGR agrega las pestañas de alianza y territorio, cadena de valor, presupuesto y cronograma, productos e indicadores, TRL y componentes, requisitos y anexos, y Anexo 2. Uno de tesis agrega la pestaña «Tesis» y oculta las de convocatorias, árboles y novedad. El botón **CLI** abre una terminal del proyecto dentro del tablero, y la interfaz está en español e inglés.
+An SGR project adds the tabs for alliance and territory, value chain, budget and schedule, products and indicators, TRL and components, requirements and annexes, and Annex 2. A thesis project adds the "Thesis" tab and hides the funding calls, trees and novelty tabs. The **CLI** button opens a project terminal inside the board, and the interface is available in Spanish and English.
 
-### Características Principales:
+### Main Features:
 
-1. **Flujograma de Fases con Iluminación Dinámica:**
-   - Visualización gráfica de las 17 unidades del pipeline base (intake, guía ajustada al TDR y 15 unidades de redacción) y de sus 14 compuertas. El SGR tiene 25 unidades y 22 compuertas; la tesis, entre 10 y 11 unidades.
-   - Las fases completadas y aprobadas se iluminan con borde activo, resplandor esmeralda/cian y badge de verificación.
-   - Las fases pendientes permanecen en reposo visual sutil, evitando sobrecarga cognitiva.
-   - Cada caja de fase trae un botón **«Ejecutar»**. Solo queda activo en la unidad que el flujo va a correr (`next_step` del control de ejecución) o en el intake mientras siga abierto, y envía `/propuesta-continuar` o `/propuesta-analizar` a la terminal del asistente. En cualquier otra fase explica qué etapas, compuertas y secciones faltan para habilitarla. La caja «Intake y enrutamiento de insumos» queda activa incluso antes de crear la corrida: abre un campo con la idea inicial, precargada desde `idea.md` (o `insumos/ideas/idea.md` de la corrida), y lanza `/propuesta-analizar <idea>`, que crea la corrida y hace el intake. Un clic en cualquier caja abre ese mismo recuadro: la unidad habilitada trae un campo con la guía de lo que se puede pedir en esa fase (términos de búsqueda, región y fuentes de cifras, equipo, tope del presupuesto…) y lo envía como `/propuesta-continuar <indicaciones>`; las fases con panel propio ofrecen ir a él (árboles en 1b y 4, Proyecto Resumido en 1, Secciones en las que redactan, Previsualización en la 7).
+1. **Phase Flowchart with Dynamic Highlighting:**
+   - Graphic view of the 17 units of the base pipeline (intake, guide adjusted to the TDR and 15 writing units) and of its 14 gates. SGR has 25 units and 22 gates; thesis, between 10 and 11 units.
+   - Completed and approved phases light up with an active border, an emerald/cyan glow and a verification badge.
+   - Pending phases stay in a subtle visual rest, avoiding cognitive overload.
+   - Each phase box has a **"Run"** button. It is active only on the unit the flow is going to run (`next_step` of the execution control) or on the intake while it is still open, and it sends `/propuesta-continuar` or `/propuesta-analizar` to the assistant's terminal. On any other phase it explains which stages, gates and sections are missing to enable it. The "Intake and routing of inputs" box is active even before the run is created: it opens a field with the initial idea, preloaded from `idea.md` (or the run's `insumos/ideas/idea.md`), and launches `/propuesta-analizar <idea>`, which creates the run and does the intake. A click on any box opens that same panel: the enabled unit has a field with a guide to what can be asked in that phase (search terms, region and sources of figures, team, budget cap…) and sends it as `/propuesta-continuar <indicaciones>`; phases with their own panel offer to go to it (trees in 1b and 4, Summarized Project in 1, Sections for the writing ones, Preview in 7).
 
-   - Botón **«⟳ Actualizar tablero»** (barra superior): regenera los grafos de la corrida activa y relee el estado (`POST /api/board/refresh`; solo generadores locales, sin llamadas a modelos; uno a la vez, 409 si ya hay otro en curso, 403 desde otro origen). El panel de estado sobre las pestañas dice dónde está el proyecto: la unidad actual, hasta seis «Pasos que aún faltan», las compuertas pendientes o fallidas, lo que no se pudo regenerar y un botón **«Siguiente: <comando>»** que envía el comando a la terminal integrada. `morfeo ui` corre la misma actualización al iniciar y el tablero la reporta una vez por arranque (`GET /api/board/summary`). Si se instala otra versión de Morfeo mientras el servidor corre, el pie de página avisa «El servidor corre una versión anterior: reinicia `morfeo ui`».
+   - **"⟳ Refresh board"** button (top bar): regenerates the graphs of the active run and rereads the status (`POST /api/board/refresh`; only local generators, no model calls; one at a time, 409 if another is already in progress, 403 from another origin). The status panel above the tabs says where the project is: the current unit, up to six "Steps still missing", the pending or failed gates, what could not be regenerated and a **"Next: <command>"** button that sends the command to the built-in terminal. `morfeo ui` runs the same update at startup and the board reports it once per boot (`GET /api/board/summary`). If another version of Morfeo is installed while the server is running, the footer warns "The server runs an older version: restart `morfeo ui`".
 
-2. **Visor PDF Integrado de Alto Rendimiento:**
-   - Motor de previsualización basado en PDF.js con renderizado asíncrono no bloqueante.
-   - Cola de renderizado con cancelación de tareas obsoletas, prefetch de páginas contiguas y streaming HTTP por rangos.
-   - Navegación fluida mediante teclado (`J`/`K`, flechas, `+`/`-`, `0`).
-   - Botón **«⟳ Recompilar»**: corre `build.sh` de la corrida activa (`POST /api/pdf/compile`) y recarga la previsualización. Si la compilación falla, muestra la cola del registro de LaTeX. Solo corre una compilación a la vez.
-   - Botón **«🎞 Presentación»**: abre `/presentacion` en otra pestaña. Es una presentación de la corrida activa con el estilo de [LIAUNAL/AgentPt](https://github.com/LIAUNAL/AgentPt), con cinco diapositivas:
-     1. Convocatoria, título y línea temática.
-     2. Entidad proponente y aliados, con los escudos de `redaccion/logos/` que la portada usa con `\LogoAliado{…}`.
-     3. Árbol de problemas.
-     4. Árbol de objetivos.
-     5. Metodología: se arma con las fases de `10_metodologia.tex`; mientras ese archivo no exista, es preliminar y sale del árbol de objetivos.
+2. **High-Performance Built-in PDF Viewer:**
+   - Preview engine based on PDF.js with non-blocking asynchronous rendering.
+   - Rendering queue with cancellation of stale tasks, prefetch of adjacent pages and HTTP range streaming.
+   - Smooth keyboard navigation (`J`/`K`, arrows, `+`/`-`, `0`).
+   - **"⟳ Rebuild"** button: runs the active run's `build.sh` (`POST /api/pdf/compile`) and reloads the preview. If compilation fails, it shows the tail of the LaTeX log. Only one compilation runs at a time.
+   - **"🎞 Presentation"** button: opens `/presentacion` in another tab. It is a presentation of the active run in the style of [LIAUNAL/AgentPt](https://github.com/LIAUNAL/AgentPt), with five slides:
+     1. Funding call, title and thematic line.
+     2. Proposing entity and partners, with the crests from `redaccion/logos/` that the cover page uses with `\LogoAliado{…}`.
+     3. Problem tree.
+     4. Objective tree.
+     5. Methodology: built from the phases of `10_metodologia.tex`; while that file does not exist, it is preliminary and comes from the objective tree.
 
-     Los datos que faltan se muestran como pendientes. Las imágenes salen por `/api/presentation/asset`, que solo da acceso a `redaccion/logos` y `redaccion/sections/figuras`.
-   - Botón **«🎓 Presentación tesis»**: construye `redaccion/presentacion/presentacion.html` (`POST /api/presentation/thesis/build`) y lo abre en `/presentacion/tesis`. Sigue la estructura de una sustentación de posgrado y el estilo de [LIAUNAL/presentacion-piml](https://github.com/LIAUNAL/presentacion-piml), con ecuaciones LaTeX compuestas por MathJax sin conexión. Sin redacción previa muestra un borrador con oraciones literales del manuscrito y lo avisa en el pie; `/propuesta-presentacion` escribe las diapositivas.
-   - El desplegable **«Juez final»**, abierto por defecto sobre el visor, sirve a los dos flujos. En el SGR muestra el juez de rúbrica de la convocatoria (`/propuesta-juez`): puntaje por criterio, alertas, acciones de mejora e historial. En el base monta el juez de avance con la etapa `final` (`/propuesta-juez-avance final`), que lee la propuesta completa y deja el puntaje, el resumen de la idea, los puntos fuertes, los puntos débiles y las alertas; «Evaluar la propuesta» pide una ronda nueva. Se lee al abrir el desplegable y se actualiza cada 5 s solo mientras la previsualización y el desplegable están abiertos. Los enlaces viejos a `#judge` llegan aquí con el desplegable abierto.
-   - El desplegable **«Versión del documento»**, debajo de «Juez final», muestra la traducción del manuscrito al otro idioma (`/propuesta-traducir`): bloques y fragmentos pendientes, al día o desactualizados, si la versión está construida y compilada y el índice de la última auditoría de estilo. «Traducir / actualizar» envía `/propuesta-traducir <lang>` a la terminal, «Compilar traducción» compila `redaccion/traducciones/<lang>/main.pdf` (`POST /api/traduccion/compilar?traduccion=<lang>`) y «Ver original / Ver traducción» cambia el visor entre `main.pdf` y `GET /api/pdf?traduccion=<lang>`. Mientras se ve la traducción, las herramientas de anotación se ocultan: los cambios se hacen siempre sobre el original.
-   - Botón **«Estilo y redundancia»** (barra del visor): abre un cajón lateral con el índice de legibilidad, las secciones y todos los hallazgos de `scripts/estilo_es.py` (los primeros 12 a la vista y el resto tras «Ver los N hallazgos»), además de «Auditar el documento». «Ubicar» busca la oración del hallazgo en el visor principal, salta a su página y la resalta unos segundos; si el texto cambió desde la última compilación, lo avisa. El cajón no es modal: el visor sigue activo y el control de cambios vuelve a la vista al cerrarlo con ✕ o Esc. En pantallas angostas pasa a ser una hoja inferior que se aparta al ubicar un hallazgo. Con el visor nativo del navegador no se puede buscar, y el cajón lo dice. Los enlaces viejos a `#estilo` abren la previsualización con el cajón abierto.
-   - Al volver a la pestaña, el visor consulta `GET /api/pdf/version` y recarga solo si `main.pdf` cambió en disco, por ejemplo cuando lo recompiló un agente o la terminal. El PDF se sirve con `Cache-Control: no-cache` y un ETag que distingue reescrituras dentro del mismo segundo.
+     Missing data is shown as pending. Images are served by `/api/presentation/asset`, which only gives access to `redaccion/logos` and `redaccion/sections/figuras`.
+   - **"🎓 Thesis slides"** button: builds `redaccion/presentacion/presentacion.html` (`POST /api/presentation/thesis/build`) and opens it at `/presentacion/tesis`. It follows the structure of a graduate defense and the style of [LIAUNAL/presentacion-piml](https://github.com/LIAUNAL/presentacion-piml), with LaTeX equations typeset by MathJax offline. Without prior writing it shows a draft with verbatim sentences from the manuscript and says so in the footer; `/propuesta-presentacion` writes the slides.
+   - The **"Final judge"** dropdown, open by default above the viewer, serves both flows. In SGR it shows the call's rubric judge (`/propuesta-juez`): score per criterion, alerts, improvement actions and history. In base it mounts the progress judge with the `final` stage (`/propuesta-juez-avance final`), which reads the complete proposal and leaves the score, the idea summary, strengths, weaknesses and alerts; "Evaluate the proposal" requests a new round. It is read when the dropdown opens and updates every 5 s only while the preview and the dropdown are open. Old links to `#judge` arrive here with the dropdown open.
+   - The **"Document version"** dropdown, below "Final judge", shows the manuscript translation into the other language (`/propuesta-traducir`): pending, up-to-date or outdated blocks and fragments, whether the version is built and compiled and the index of the latest style audit. "Translate / update" sends `/propuesta-traducir <lang>` to the terminal, "Compile translation" compiles `redaccion/traducciones/<lang>/main.pdf` (`POST /api/traduccion/compilar?traduccion=<lang>`) and "Show original / Show translation" switches the viewer between `main.pdf` and `GET /api/pdf?traduccion=<lang>`. While the translation is shown, the annotation tools are hidden: changes are always made on the original.
+   - **"Style and redundancy"** button (viewer bar): opens a side drawer with the readability index, the sections and all the findings from `scripts/estilo_es.py` (the first 12 in view and the rest behind "Show all N findings"), plus "Audit the document". "Locate" searches for the finding's sentence in the main viewer, jumps to its page and highlights it for a few seconds; if the text changed since the last compilation, it says so. The drawer is not modal: the viewer stays active and change control comes back into view when you close it with ✕ or Esc. On narrow screens it becomes a bottom sheet that moves aside when a finding is located. With the browser's native viewer it is not possible to search, and the drawer says so. Old links to `#estilo` open the preview with the drawer open.
+   - When you return to the tab, the viewer queries `GET /api/pdf/version` and reloads only if `main.pdf` changed on disk, for example when an agent or the terminal recompiled it. The PDF is served with `Cache-Control: no-cache` and an ETag that distinguishes rewrites within the same second.
 
-3. **Herramientas de Anotación y Marcado Editorial sobre el PDF:**
-   - Selección de texto en cualquier página del PDF con menú contextual emergente:
-     - **Comentar:** Subrayado cian (`#38bdf8`) con realce suave para observaciones generales.
-     - **Humanizar:** Subrayado verde esmeralda (`#10b981`) para marcar fragmentos que requieren mayor cadencia y naturalidad académica.
-     - **Tachar:** Línea roja horizontal centrada (`#ef4444`) que cruza visiblemente el texto seleccionado para solicitar su eliminación.
-   - Persistencia de coordenadas normalizadas en `anotaciones_pdf.json` asociadas a la corrida activa.
+3. **Annotation and Editorial Markup Tools on the PDF:**
+   - Text selection on any page of the PDF with a popup context menu:
+     - **Comment:** cyan underline (`#38bdf8`) with a soft highlight for general observations.
+     - **Humanize:** emerald green underline (`#10b981`) to mark fragments that need more cadence and academic naturalness.
+     - **Strike:** centered red horizontal line (`#ef4444`) that visibly crosses the selected text to request its removal.
+   - Normalized coordinates persisted in `anotaciones_pdf.json` tied to the active run.
 
-4. **Panel Lateral de Control de Cambios:**
-   - Columna lateral derecha dedicada junto al documento PDF con tarjetas interactivas de anotaciones.
-   - Sincronización bidireccional: al hacer clic en una tarjeta se navega a la página y se destaca el subrayado; al hacer clic en un subrayado del PDF se enfoca la tarjeta correspondiente.
-   - Botón **"Ejecutar"** por anotación: aplica el cambio solicitado directamente sobre los archivos fuente LaTeX (`redaccion/sections/`), actualiza el estado de la anotación y recompila el PDF en caliente.
+4. **Change Control Side Panel:**
+   - A dedicated right-hand column next to the PDF document with interactive annotation cards.
+   - Two-way sync: clicking a card navigates to the page and highlights the underline; clicking an underline in the PDF focuses the matching card.
+   - A **"Run"** button per annotation: applies the requested change directly to the LaTeX source files (`redaccion/sections/`), updates the annotation status and recompiles the PDF on the fly.
 
-5. **Telemetría y Grafos de Conocimiento:**
-   - Monitor de consumo acumulado de tokens, tool-uses y duración por fase.
-   - Visores interactivos embebidos para explorar el grafo de literatura científica (`papers-graph`) y el mapa conceptual del vault Obsidian (`vault-graph`).
-   - En la constelación SOTA, un clic sobre cualquier planeta de un paper abre el panel lateral de resumen: título, autores, año, revista, cuartil, DOI y clave BibTeX tomados de `artefactos/scoping/papers/paper-N.md`, el planeta seleccionado con su cita textual, las secciones tipadas del paper y los papers enlazados. Los demás sistemas se atenúan hasta cerrar el panel con ✕ o Esc.
+5. **Telemetry and Knowledge Graphs:**
+   - Monitor of accumulated token use, tool-uses and duration per phase.
+   - Embedded interactive viewers to explore the scientific literature graph (`papers-graph`) and the concept map of the Obsidian vault (`vault-graph`).
+   - In the SOTA constellation, a click on any planet of a paper opens the summary side panel: title, authors, year, journal, quartile, DOI and BibTeX key taken from `artefactos/scoping/papers/paper-N.md`, the selected planet with its verbatim quote, the typed sections of the paper and the linked papers. The other systems are dimmed until the panel is closed with ✕ or Esc.
 
-6. **Árbol de problemas y objetivos:**
-   - Pestaña propia, entre «Pipeline y Avance» y «Novedad e hipótesis». Los dos árboles se construyen en la Fase 1b. Dibuja el árbol de problemas a partir de `redaccion/specs/arbol_problemas.spec.json` (copa, efectos, problema central y causas agrupadas por subproblema).
-   - Propone el árbol de objetivos como espejo del anterior: cada causa da un medio, cada subproblema su objetivo específico, el problema central el objetivo general y cada efecto un fin. Toma §6 y §7 cuando ya existen y deja en línea punteada lo que el agente aún debe redactar. Si el agente escribe `artefactos/arboles/arbol_objetivos.json`, esa versión reemplaza la derivada.
-   - Se itera nodo por nodo: un clic selecciona el nodo, se escribe el comentario y **«Enviar ajuste al agente»** guarda la solicitud en `artefactos/arboles/ajuste_<árbol>_NN.md` y se la pasa a la terminal (`disenador-tikz` para el de problemas, `investigador` para el de objetivos). La pestaña se refresca sola y avisa cuando llega una versión nueva.
-   - La aprobación queda en `artefactos/arboles/revision.json`, atada al contenido aprobado: si el árbol cambia después, la aprobación caduca. El de objetivos solo se itera y se aprueba con el de problemas aprobado y sin textos pendientes.
-   - El tercer botón, **«Relaciones entre las causas y objetivos»**, muestra una tabla de dos columnas (causa relacionada y objetivos específicos): cada causa directa con su objetivo específico y cada causa indirecta con el medio que sale de ella. Es de solo lectura, se arma con los dos árboles y marca como «Pendiente» lo que el árbol de objetivos aún no redacta.
+6. **Problem and objective trees:**
+   - A tab of its own, between "Pipeline and progress" and "Novelty and hypothesis". Both trees are built in Phase 1b. It draws the problem tree from `redaccion/specs/arbol_problemas.spec.json` (crown, effects, central problem and causes grouped by subproblem).
+   - It proposes the objective tree as a mirror of the previous one: each cause gives a means, each subproblem its specific objective, the central problem the general objective and each effect an end. It takes §6 and §7 when they already exist and leaves in dotted lines what the agent still has to write. If the agent writes `artefactos/arboles/arbol_objetivos.json`, that version replaces the derived one.
+   - It is iterated node by node: a click selects the node, you write the comment and **"Send the adjustment to the agent"** saves the request in `artefactos/arboles/ajuste_<árbol>_NN.md` and passes it to the terminal (`disenador-tikz` for the problem tree, `investigador` for the objective tree). The tab refreshes itself and tells you when a new version arrives.
+   - Approval is recorded in `artefactos/arboles/revision.json`, tied to the approved content: if the tree changes afterwards, the approval expires. The objective tree can only be iterated and approved once the problem tree is approved and it has no pending texts.
+   - The third button, **"Links between causes and objectives"**, shows a two-column table (related cause and specific objectives): each direct cause with its specific objective and each indirect cause with the means that comes from it. It is read-only, built from the two trees, and marks as "Pending" what the objective tree has not written yet.
 
-   - El desplegable **«Proyecto Resumido»** muestra `artefactos/mga_resumido.md`, que la Fase 1 escribe antes de §3: el problema central copiado del árbol, la descripción de la situación existente, un párrafo por cada causa directa, la magnitud del problema y la tabla de indicadores con la línea base del proyecto resaltada. §3 se deriva de este documento. Sus reglas de trabajo quedan en el desplegable interno. Los enlaces antiguos a `#mga` abren esta pestaña con el desplegable abierto.
-   - El desplegable **«Juez de avance»** lanza `/propuesta-juez-avance arbol` con «Evaluar hasta aquí» y muestra el puntaje, el resumen de la idea, los puntos fuertes, los puntos débiles con su acción sugerida y las alertas por nivel; las rondas anteriores quedan plegadas. Los desplegables recuerdan si estaban abiertos.
+   - The **"Summarized Project"** dropdown shows `artefactos/mga_resumido.md`, which Phase 1 writes before §3: the central problem copied from the tree, the description of the existing situation, one paragraph for each direct cause, the magnitude of the problem and the indicator table with the project's baseline highlighted. §3 is derived from this document. Its working rules are in the inner dropdown. Old links to `#mga` open this tab with the dropdown open.
+   - The **"Progress judge"** dropdown launches `/propuesta-juez-avance arbol` with "Evaluate up to here" and shows the score, the idea summary, strengths, weaknesses with their suggested action and alerts by level; previous rounds stay collapsed. The dropdowns remember whether they were open.
 
-7. **Novedad e hipótesis:**
-   - Pestaña justo después del árbol. «Generar / actualizar» envía `/propuesta-novedad` y la pestaña espera `artefactos/novedad/novedad.json`.
-   - El desplegable «Pilares e hipótesis» encadena cada causa directa con su objetivo específico y dibuja los pilares de novedad sobre las hipótesis, unidos por flechas; cada hipótesis lleva sus experimentos, acciones, implementaciones, intervenciones o transferencias. Al pasar el cursor sobre una caja se resaltan sus relaciones, y en pantallas angostas las flechas se cambian por líneas de texto.
-   - El desplegable «Matriz del proyecto» resume la propuesta con la lógica de la cadena de valor: una fila por objetivo específico con su causa directa, pilares, hipótesis, experimentos o acciones, productos, resultado esperado con su indicador y los efectos del árbol de problemas. Trae buscador y filtro por tipo de acción.
-   - El desplegable «Juez de avance» repite la evaluación del árbol en la etapa `novedad`.
+7. **Novelty and hypothesis:**
+   - Tab right after the tree. "Generate / update" sends `/propuesta-novedad` and the tab waits for `artefactos/novedad/novedad.json`.
+   - The "Pillars and hypotheses" dropdown chains each direct cause with its specific objective and draws the novelty pillars over the hypotheses, joined by arrows; each hypothesis carries its experiments, actions, implementations, interventions or transfers. Hovering over a box highlights its relations, and on narrow screens the arrows are replaced by lines of text.
+   - The "Project matrix" dropdown summarizes the proposal with value-chain logic: one row per specific objective with its direct cause, pillars, hypotheses, experiments or actions, products, expected result with its indicator and the effects of the problem tree. It has a search box and a filter by type of action.
+   - The "Progress judge" dropdown repeats the tree evaluation at the `novedad` stage.
 
-8. **Reconstrucción:**
-   - Pestaña de solo lectura, después de «Secciones», para lo que arma `/propuesta-reconstruir` desde un borrador de `insumos/draft/`. Sin reconstrucción, indica el comando.
-   - Muestra el borrador con su tipo sugerido, su confianza y el tipo acordado; el puntaje del juez de avance en la etapa `borrador`; el árbol reconstruido con la cita del borrador en cada elemento, las áreas que no quedaron claras y el estado de cada sección; y el plan de mejora con la fuente, la prioridad, el estado y la respuesta de cada ítem.
-   - Si hubo jurados externos, muestra las observaciones de la última ronda por jurado, cada una con el ítem del plan que la responde, y la carta de respuesta con su PDF, si ya se compiló, y el manuscrito con los cambios en azul.
-   - Avisa cuando el borrador cambió después de la reconstrucción.
+8. **Reconstruction:**
+   - Read-only tab, after "Sections", for what `/propuesta-reconstruir` builds from a draft in `insumos/draft/`. Without a reconstruction, it shows the command.
+   - It shows the draft with its suggested type, its confidence and the agreed type; the progress judge's score at the `borrador` stage; the reconstructed tree with the draft quote on each element, the areas that were not clear and the status of each section; and the improvement plan with the source, priority, status and response of each item.
+   - If there were external reviewers, it shows the observations of the last round per reviewer, each with the plan item that answers it, and the response letter with its PDF, if it was already compiled, and the manuscript with the changes in blue.
+   - It warns when the draft changed after the reconstruction.
 
 ---
 
-## Ecosistema de Agentes Especializados
+## Specialized Agent Ecosystem
 
-El marco cuenta con **18 agentes especializados**. El asistente primario despacha 17; `coordinador-propuesta` es la referencia del pipeline y no se despacha:
+The framework has **18 specialized agents**. The primary assistant dispatches 17; `coordinador-propuesta` is the pipeline reference and is not dispatched:
 
-| Agente | Modelo sugerido | Responsabilidad |
+| Agent | Suggested model | Responsibility |
 |---|---|---|
-| `coordinador-propuesta` | Sonnet | Referencia canónica del pipeline, despacho y ensamble final de `main.tex`. |
-| `investigador` | Opus | Subproblemas y pregunta de investigación (§3), hipótesis (§5), objetivos (§6, §7), marco conceptual (§8), árbol de objetivos y, en modo novedad, pilares e hipótesis. |
-| `redactor` | Opus | Prosa narrativa (§2, §9 a §12, §14, §15, §17, §18 y front-matter). |
-| `grant-flow-auditor` | Sonnet | Auditoría micro-estilística de cadencia, voz activa y eliminación de fricción léxica. |
-| `insumos-observador` | Sonnet | Ingesta y estructuración de insumos del usuario (PDFs, papers, TDRs, convocatorias). |
-| `bibliografo-propuesta` | Sonnet | Construcción del estado del arte (§4) y bibliografía en BibTeX (§16, ≥65 refs APA). |
-| `revisor` | Sonnet | Validación formal en cada puerta de revisión (*gate* PASS/FAIL). |
-| `presupuestador` | Sonnet | Desglose financiero (§13): tabla de rubros, cofinanciación y aritmética exacta. |
-| `disenador-tikz` | Sonnet | Autoría de la especificación JSON de los diagramas (nunca escribe LaTeX directo). |
-| `revisor-figuras` | Haiku | Juicio visual (escala, legibilidad, armonía) sobre el render PNG de las figuras. |
-| `revisor-redundancia` | Sonnet | Redundancia entre secciones, de solo lectura, sobre el reporte de `scripts/estilo_es.py` (Fase 7 y, en SGR, cierre de la Fase 6.47). |
-| `tikz-optimizer` | Haiku | Corrección asistida de especificaciones JSON cuando falla la compilación o la auditoría. |
-| `juez-sgr` | Opus | Juez final del flujo SGR: puntaje estimado con la rúbrica oficial, alertas de inconsistencia y acciones de mejora (asesor, no cambia el veredicto del `revisor`). |
-| `juez-avance` | Opus | Juez de avance en ambos flujos: puntúa la propuesta hasta el árbol, la novedad o completa (etapa `final`, el juez final del flujo base), o un borrador base reconstruido (etapa `borrador`), y registra resumen, puntos fuertes, puntos débiles y alertas (asesor). |
-| `traductor` | Opus | Fuera del pipeline: traduce los bloques y fragmentos pendientes del manuscrito al otro idioma con las skills del idioma de destino y los guarda con `scripts/traducir.py store`, que juzga su fidelidad. |
-| `revisor-traduccion` | Sonnet | Fuera del pipeline: lee la auditoría de estilo de la traducción (`auditoria.json`) y devuelve correcciones por bloque; solo lee y rechaza una auditoría más vieja que el último guardado. |
-| `revisor-estilo-sgr` | Sonnet | Solo en el flujo SGR: audita y pule estilo, voz en tercera persona, léxico por sección y redundancia según la MGA del DNP (skill `estilo-sgr`); ocupa el lugar de `grant-flow-auditor` antes de cada `revisor`. |
-| `explorador-convocatorias` | Sonnet | Fuera del pipeline: busca convocatorias afines (banco LIA, fuentes fijas y web), aplica las reglas de elegibilidad para Colombia y escribe `convocatorias/oportunidades.json`. |
+| `coordinador-propuesta` | Sonnet | Canonical reference for the pipeline, dispatch and final assembly of `main.tex`. |
+| `investigador` | Opus | Subproblems and research question (§3), hypothesis (§5), objectives (§6, §7), conceptual framework (§8), objective tree and, in novelty mode, pillars and hypotheses. |
+| `redactor` | Opus | Narrative prose (§2, §9 to §12, §14, §15, §17, §18 and front matter). |
+| `grant-flow-auditor` | Sonnet | Micro-stylistic audit of cadence, active voice and removal of lexical friction. |
+| `insumos-observador` | Sonnet | Intake and structuring of user inputs (PDFs, papers, TDRs, funding calls). |
+| `bibliografo-propuesta` | Sonnet | Building the state of the art (§4) and the BibTeX bibliography (§16, ≥65 APA refs). |
+| `revisor` | Sonnet | Formal validation at each review gate (PASS/FAIL). |
+| `presupuestador` | Sonnet | Financial breakdown (§13): table of budget items, co-funding and exact arithmetic. |
+| `disenador-tikz` | Sonnet | Authoring the JSON specification of the diagrams (never writes LaTeX directly). |
+| `revisor-figuras` | Haiku | Visual judgment (scale, legibility, harmony) on the PNG render of the figures. |
+| `revisor-redundancia` | Sonnet | Redundancy across sections, read-only, on the report from `scripts/estilo_es.py` (Phase 7 and, in SGR, the end of Phase 6.47). |
+| `tikz-optimizer` | Haiku | Assisted correction of JSON specifications when compilation or the audit fails. |
+| `juez-sgr` | Opus | Final judge of the SGR flow: estimated score with the official rubric, inconsistency alerts and improvement actions (advisory, does not change the `revisor` verdict). |
+| `juez-avance` | Opus | Progress judge in both flows: scores the proposal up to the tree, the novelty or complete (`final` stage, the final judge of the base flow), or a reconstructed base draft (`borrador` stage), and records summary, strengths, weaknesses and alerts (advisory). |
+| `traductor` | Opus | Outside the pipeline: translates the pending blocks and fragments of the manuscript into the other language with the target language's skills and saves them with `scripts/traducir.py store`, which judges their fidelity. |
+| `revisor-traduccion` | Sonnet | Outside the pipeline: reads the translation's style audit (`auditoria.json`) and returns corrections per block; it only reads, and rejects an audit older than the last save. |
+| `revisor-estilo-sgr` | Sonnet | SGR flow only: audits and polishes style, third-person voice, per-section lexicon and redundancy according to the DNP's MGA (`estilo-sgr` skill); takes the place of `grant-flow-auditor` before each `revisor`. |
+| `explorador-convocatorias` | Sonnet | Outside the pipeline: searches related funding calls (LIA bank, fixed sources and web), applies the eligibility rules for Colombia and writes `convocatorias/oportunidades.json`. |
 
 ---
 
-## Skills de Redacción Científica y Humanización
+## Scientific Writing and Humanization Skills
 
-La prosa que genera el marco pasa por las skills de `.claude/skills/`: dos para el español, dos para el inglés y una que ajusta las primeras en el flujo SGR. Otra skill construye la constelación de papers.
+The prose the framework generates goes through the skills in `.claude/skills/`: two for Spanish, two for English and one that adjusts the first ones in the SGR flow. Another skill builds the paper constellation.
 
-### 1. `estilo-natural-es` (Humanización y Prosa Académica Culta)
-Catálogo de **35 patrones de prosa mecánica** (cotejado con *humanizer-mit* y contextualizado en la norma académica culta de Colombia):
+### 1. `estilo-natural-es` (Humanization and Educated Academic Prose)
+A catalog of **35 patterns of mechanical prose** (checked against *humanizer-mit* and grounded in the educated academic standard of Colombian Spanish):
 
-- **Erradicación de Fórmulas Vacías:** Elimina aperturas cósmicas (*"En el vasto horizonte..."*), gerundios de cierre artificiales (*"garantizando así...", "logrando un impacto..."*), inflación de trascendencia (*"un hito fundamental", "un paso crucial"*), falsos rangos (*"desde X hasta Y pasando por Z"*) y la regla de tres adjetival sistemática.
-- **Prohibición Estricta de Rayas Anglosajonas:** Queda terminantemente prohibido el uso de rayas em (` — `) o dobles guiones (`--`) en la prosa narrativa. Los incisos se resuelven de forma natural mediante comas, punto y coma o paréntesis.
-- **Burstiness y Variación de Cadencia:** Combina oraciones breves y directas (10–15 palabras) con oraciones complejas bien articuladas (25–35 palabras), erradicando la monotonía métrica sintética.
-- **Regla 70/30 de Léxico:** 70% vocabulario técnico preciso y directo; 30% términos analíticos con riqueza conceptual formal.
-- **Fidelidad Factual Absoluta:** Preserva al 100% cifras numéricas, valores monetarios, porcentajes, fechas, presupuestos, comandos LaTeX y claves de citación BibTeX APA.
+- **Removal of Empty Formulas:** Removes cosmic openings (*"En el vasto horizonte..."*, "In the vast horizon..."), artificial closing gerunds (*"garantizando así...", "logrando un impacto..."*, "thus guaranteeing...", "achieving an impact..."), inflated significance (*"un hito fundamental", "un paso crucial"*, "a fundamental milestone", "a crucial step"), false ranges (*"desde X hasta Y pasando por Z"*, "from X to Y by way of Z") and the systematic rule of three adjectives.
+- **Strict Ban on Anglo-Saxon Dashes:** The use of em dashes (` — `) or double hyphens (`--`) in narrative prose is strictly forbidden. Asides are resolved naturally with commas, semicolons or parentheses.
+- **Burstiness and Cadence Variation:** Combines short, direct sentences (10–15 words) with well-built complex sentences (25–35 words), removing synthetic metric monotony.
+- **70/30 Vocabulary Rule:** 70% precise and direct technical vocabulary; 30% analytical terms with formal conceptual richness.
+- **Absolute Factual Fidelity:** Preserves 100% of numeric figures, monetary values, percentages, dates, budgets, LaTeX commands and APA BibTeX citation keys.
 
-### 2. `depuracion-redundancias-es` (Coherencia Argumentativa Intra-Sección)
-- Audita que cada párrafo introduzca un avance argumentativo genuino.
-- Erradica la repetición de ideas con distinta vestidura verbal dentro de una misma sección.
-- Garantiza que la articulación entre subproblemas, objetivos y metodología sea limpia y sin redundancias.
+### 2. `depuracion-redundancias-es` (Argumentative Coherence Within a Section)
+- Checks that each paragraph introduces a genuine argumentative advance.
+- Eradicates the repetition of ideas in different verbal dress within one section.
+- Ensures that the link between subproblems, objectives and methodology is clean and free of redundancy.
 
-### 3. Puntaje de estilo y redundancia (`scripts/estilo_es.py`)
-Da un índice de legibilidad de 0 a 100 por sección y por documento, visible en el cajón **Estilo y redundancia** de la previsualización PDF del tablero. Mide oraciones largas, variedad léxica, fórmulas repetidas y frases duplicadas entre secciones. Una lista de términos protegidos respeta el vocabulario MGA y las copias literales exigidas. El índice no reprueba una sección; lo que bloquea es `verificar`, si el pulido cambió una cifra, una cita o una etiqueta. El agente `revisor-redundancia` revisa, en modo de solo lectura, las repeticiones de idea entre secciones. El cajón se abre sobre el `main.pdf` compilado: «Ubicar» busca la oración del hallazgo en el visor principal, salta a su página y la resalta.
+### 3. Style and redundancy score (`scripts/estilo_es.py`)
+Gives a readability index from 0 to 100 per section and per document, visible in the **Style and redundancy** drawer of the board's PDF preview. It measures long sentences, lexical variety, repeated formulas and duplicated sentences across sections. A list of protected terms respects the MGA vocabulary and the required verbatim copies. The index does not fail a section; what blocks is `verificar`, if the polishing changed a figure, a citation or a label. The `revisor-redundancia` agent reviews, read-only, the repetition of ideas across sections. The drawer opens over the compiled `main.pdf`: "Locate" searches for the finding's sentence in the main viewer, jumps to its page and highlights it.
 
-### 4. `estilo-natural-en` y `depuracion-redundancias-en` (corridas en inglés)
-Un proyecto con `lang: en` (`morfeo init --lang en` o `morfeo config lang en`) redacta su prosa en inglés y la pule con estas dos contrapartes de las skills anteriores. Conservan las mismas líneas rojas: cifras, fechas, montos, claves de cita, etiquetas y número de párrafos intactos, sin rayas ni dobles guiones. Su catálogo cubre los patrones del inglés académico de propuestas: vocabulario gastado (*delve*, *tapestry*, *pivotal*, *leverage*), fórmulas de trascendencia, colas en gerundio, tríadas reflejas, paralelismos negativos, matizaciones apiladas y los calcos que un autor hispanohablante suele trasladar (*investigation group*, *realize a study*, *actual situation*). `scripts/estilo_en.py` da el puntaje con el mismo motor y el mismo esquema de reporte que `estilo_es.py`, y acepta también sus nombres de comando (`auditar`, `verificar`).
+### 4. `estilo-natural-en` and `depuracion-redundancias-en` (English runs)
+A project with `lang: en` (`morfeo init --lang en` or `morfeo config lang en`) writes its prose in English and polishes it with these two counterparts of the skills above. They keep the same red lines: figures, dates, amounts, citation keys, labels and paragraph count intact, with no em dashes or double hyphens. Their catalog covers the patterns of academic English in proposals: worn vocabulary (*delve*, *tapestry*, *pivotal*, *leverage*), significance formulas, trailing gerunds, reflexive triads, negative parallelisms, stacked hedging and the calques a Spanish-speaking author tends to carry over (*investigation group*, *realize a study*, *actual situation*). `scripts/estilo_en.py` gives the score with the same engine and the same report schema as `estilo_es.py`, and also accepts its command names (`auditar`, `verificar`).
 
-### 5. `estilo-sgr` (solo flujo SGR)
-- Ajusta las dos skills anteriores a un proyecto de inversión del Sistema General de Regalías: tercera persona («El proyecto…», «Este proyecto busca…», «La presente propuesta se enmarca…»), sin primera persona, y la impersonal con «se».
-- Patrones de redacción por capítulo del Anexo 2 y léxico prohibido, desaconsejado y favorecido por sección en `scripts/sgr/lexico_sgr.json`, verificado por `scripts/estilo_sgr.py`.
-- Respeta los textos que deben repetirse literal (título, objetivos, productos, actividades) y aplica el veto de verbos de la MGA solo a los nombres de actividad. Evidencia en `docs/sgr/patrones_redaccion_sgr.md`.
+### 5. `estilo-sgr` (SGR flow only)
+- Adjusts the two skills above to an investment project of the General Royalties System: third person («El proyecto…», «Este proyecto busca…», «La presente propuesta se enmarca…», that is, "The project…", "This project seeks…", "This proposal falls within…"), no first person, and the Spanish impersonal with «se».
+- Writing patterns per chapter of Annex 2 and forbidden, discouraged and favored lexicon per section in `scripts/sgr/lexico_sgr.json`, verified by `scripts/estilo_sgr.py`.
+- Respects the texts that must be repeated verbatim (title, objectives, products, activities) and applies the MGA verb veto only to activity names. Evidence in `docs/sgr/patrones_redaccion_sgr.md`.
 
-### 6. `constelacion-sota` (grafo de papers)
-Construye la constelación del estado del arte: un sistema por paper, con planetas que citan textualmente su resumen. `scripts/check_atlas.py` la valida y `scripts/render_atlas.py` la dibuja en `grafos/papers-graph.html`. La usa `bibliografo-propuesta` en las Fases 1a y 1c.
-
----
-
-## Invariantes de Formato y Estilo Editorial
-
-El documento LaTeX final cumple con especificaciones tipográficas e institucionales estrictas:
-
-- **Tipografía y Jerarquía de Tamaños (-2 tamaños):**
-  - Documento base compilado en `11pt` (`\documentclass[11pt,a4paper]{article}`), un tamaño menor que el estándar de 12pt.
-  - Título principal del proyecto en portada/encabezado: `\Large\bfseries` (reducido dos tamaños frente a `\LARGE`).
-  - Secciones de cuerpo (`\section`): `\large\bfseries` (12pt, dos tamaños menos frente a `\Large`) configurado con `\usepackage{sectsty}`.
-  - Subsecciones (`\subsection`) y subsubsecciones (`\subsubsection`): `\normalsize\bfseries`.
-- **Encabezado y Pie de Página Institucional:**
-  - Configurado mediante `fancyhdr` con los logos institucionales oficiales del Laboratorio de Inteligencia Artificial (LabIA), la Universidad Nacional de Colombia (UNAL) y el Grupo de Control y Procesamiento Digital de Señales (GCPDS).
-- **Regla de Front-Matter de §1:**
-  - El título e identificación institucional se compilan exclusivamente en el bloque de encabezado de `main.tex`. No se incluye una sección numerada de cuerpo ni archivo `01_titulo_identificacion.tex`; el cuerpo numerado inicia en §2 Justificación y pertinencia (`\setcounter{section}{1}`).
-- **Captions Concretos y Humanizados:**
-  - Todo caption (`\caption{...}`) de tablas y figuras debe ser concreto, informativo y humanizado aplicando `estilo-natural-es`.
-  - Se prohíben descripciones mecánicas vacías (*"las barras azules representan..."* o *"las raíces agrupan causas..."*); deben enunciar el contenido científico, metodológico o los grupos de estudio reales.
-  - Prohibición estricta de rayas `--` o ` — ` en captions.
-- **Independencia de Engram:**
-  - El framework, sus flujos, scripts y agentes son **100% autónomos y portables en disco**. No dependen obligatoriamente de Engram. Si Engram está disponible, actúa como caché pasivo; si no está instalado, el marco opera con idéntica fidelidad en cualquier sistema operativo o agente CLI.
+### 6. `constelacion-sota` (paper graph)
+Builds the state-of-the-art constellation: one system per paper, with planets that quote its abstract verbatim. `scripts/check_atlas.py` validates it and `scripts/render_atlas.py` draws it in `grafos/papers-graph.html`. `bibliografo-propuesta` uses it in Phases 1a and 1c.
 
 ---
 
-## Flujo del Pipeline y Compuertas de Revisión
+## Formatting and Editorial Style Invariants
 
-Este es el recorrido del flujo base. El SGR le suma ocho unidades (causas directas, territorio, cadena de valor, productos, componentes, anexos y requisitos) y la tesis sigue sus propias fases; ambos se describen en [`docs/operacion-pipeline.md`](docs/operacion-pipeline.md).
+The final LaTeX document meets strict typographic and institutional specifications:
+
+- **Typography and Size Hierarchy (-2 sizes):**
+  - Base document compiled at `11pt` (`\documentclass[11pt,a4paper]{article}`), one size smaller than the 12pt standard.
+  - Main project title on the cover/header: `\Large\bfseries` (two sizes down from `\LARGE`).
+  - Body sections (`\section`): `\large\bfseries` (12pt, two sizes down from `\Large`), set with `\usepackage{sectsty}`.
+  - Subsections (`\subsection`) and subsubsections (`\subsubsection`): `\normalsize\bfseries`.
+- **Institutional Header and Footer:**
+  - Set up with `fancyhdr` with the official institutional logos of the Artificial Intelligence Laboratory (LabIA), Universidad Nacional de Colombia (UNAL) and the Control and Digital Signal Processing Group (GCPDS).
+- **§1 Front-Matter Rule:**
+  - The title and institutional identification are compiled exclusively in the header block of `main.tex`. No numbered body section or `01_titulo_identificacion.tex` file is included; the numbered body starts at §2 Justification and relevance (`\setcounter{section}{1}`).
+- **Concrete, Humanized Captions:**
+  - Every table and figure caption (`\caption{...}`) must be concrete, informative and humanized by applying `estilo-natural-es`.
+  - Empty mechanical descriptions are forbidden (*"las barras azules representan..."* or *"las raíces agrupan causas..."*, "the blue bars represent...", "the roots group causes..."); captions must state the actual scientific or methodological content, or the study groups.
+  - Strict ban on `--` or ` — ` dashes in captions.
+- **Independence from Engram:**
+  - The framework, its flows, scripts and agents are **100% autonomous and portable on disk**. They do not require Engram. If Engram is available, it acts as a passive cache; if it is not installed, the framework works with identical fidelity on any operating system or CLI agent.
+
+---
+
+## Pipeline Flow and Review Gates
+
+This is the path of the base flow. SGR adds eight units to it (direct causes, territory, value chain, products, components, annexes and requirements) and the thesis follows its own phases; both are described in [`docs/operacion-pipeline.md`](docs/operacion-pipeline.md).
 
 ```text
-Fase 0    Ingesta de insumos y clasificación TDR / borrador
+Phase 0    Input intake and TDR / draft classification
   │
-  ├── [GATE G0.5] Aprobación de tabla de secciones ajustada al TDR
+  ├── [GATE G0.5] Approval of the section table adjusted to the TDR
   │
-Fase 1a   Scoping temprano y subproblemas preliminares
-  └── [GATE G1a] Veredicto Revisor
+Phase 1a   Early scoping and preliminary subproblems
+  └── [GATE G1a] Reviewer verdict
   │
-Fase 1b   Árbol de problemas y árbol de objetivos (reglas MGA, ambos flujos)
-  ├── Bucle TikZ: figura arbol_problemas (render determinista)
-  └── [GATE G1b] Veredicto Revisor y aprobación en la pestaña de árboles
+Phase 1b   Problem tree and objective tree (MGA rules, both flows)
+  ├── TikZ loop: arbol_problemas figure (deterministic render)
+  └── [GATE G1b] Reviewer verdict and approval in the trees tab
   │
-Fase 1c   Corpus SOTA Q1/Q2 y semilla bibliográfica
-  └── [GATE G1c] Veredicto Revisor
+Phase 1c   Q1/Q2 SOTA corpus and bibliography seed
+  └── [GATE G1c] Reviewer verdict
   │
-Fase 1    MGA resumido y descripción del problema (§3) con la pregunta
-  └── [GATE G1] Veredicto Revisor
+Phase 1    Summarized MGA and problem description (§3) with the question
+  └── [GATE G1] Reviewer verdict
   │
-Fase 2    Estado del arte (§4, ≥39 refs Q1/Q2) e hipótesis (§5)
-  ├── Bucle TikZ: figura estado_arte
-  └── [GATE G2] Veredicto Revisor
+Phase 2    State of the art (§4, ≥39 Q1/Q2 refs) and hypothesis (§5)
+  ├── TikZ loop: estado_arte figure
+  └── [GATE G2] Reviewer verdict
   │
-Fase 3    Justificación y pertinencia (§2, TRL 6/7 explícito)
-  └── [GATE G3] Veredicto Revisor
+Phase 3    Justification and relevance (§2, explicit TRL 6/7)
+  └── [GATE G3] Reviewer verdict
   │
-Fase 4    Objetivo general (§6) y 3 específicos (§7), con mapeo 1:1 a los subproblemas
-  └── [GATE G4] Veredicto Revisor
+Phase 4    General objective (§6) and 3 specific ones (§7), mapped 1:1 to the subproblems
+  └── [GATE G4] Reviewer verdict
   │
-Fase 5    Marco conceptual (§8) y equipo de trabajo (§9, roles derivados de §7)
-  └── [GATE G5] Veredicto Revisor
+Phase 5    Conceptual framework (§8) and work team (§9, roles derived from §7)
+  └── [GATE G5] Reviewer verdict
   │
-Fase 5.5  Metodología articulada (§10)
-  ├── Bucle TikZ: figura metodologico
-  └── [GATE G5.5] Veredicto Revisor
+Phase 5.5  Articulated methodology (§10)
+  ├── TikZ loop: metodologico figure
+  └── [GATE G5.5] Reviewer verdict
   │
-Fase 6    Resultados esperados (§11) y consideraciones éticas (§12)
-Fase 6.4  Presupuesto financiero (§13)
-  └── [GATE G6.4] Veredicto Revisor
+Phase 6    Expected results (§11) and ethical considerations (§12)
+Phase 6.4  Financial budget (§13)
+  └── [GATE G6.4] Reviewer verdict
   │
-Fase 6.45 Cronograma (§14, Gantt), productos esperados (§15, xltabular) y bibliografía (§16)
-Fase 6.46 Articulación comunitaria (§17) y apropiación social del conocimiento (§18)
-  └── [GATE G6.46] Veredicto Revisor
+Phase 6.45 Schedule (§14, Gantt), expected products (§15, xltabular) and bibliography (§16)
+Phase 6.46 Community engagement (§17) and social appropriation of knowledge (§18)
+  └── [GATE G6.46] Reviewer verdict
   │
-Fase 6.5  Front-matter (Resumen, Resumen ejecutivo, Palabras clave)
-  └── [GATE G6.5] Veredicto Revisor
+Phase 6.5  Front matter (Abstract, Executive summary, Keywords)
+  └── [GATE G6.5] Reviewer verdict
   │
-Fase 7    Auditoría cruzada final y ensamble de main.tex
-  └── [GATE G7] Aprobación final y compilación PDF/DOCX
+Phase 7    Final cross-audit and assembly of main.tex
+  └── [GATE G7] Final approval and PDF/DOCX compilation
 ```
 
-### El flujo completo, en diagrama
+### The full flow, as a diagram
 
-El diagrama muestra cada etapa en este orden con su comando, sus agentes especializados, sus compuertas de revisión (*gates*) humanas y lo que deja en disco. La versión interactiva, con enlaces al código fuente de cada nodo y navegación visual offline, se encuentra en:
+The diagram shows each stage in this order with its command, its specialized agents, its human review gates and what it leaves on disk. The interactive version, with links to the source code of each node and offline visual navigation, is at:
 
-👉 [`docs/diagrams/morfeo-pipeline-flow.html`](docs/diagrams/morfeo-pipeline-flow.html) *(abre en cualquier navegador web; generado con [Archify](https://github.com/tt-a1i/archify) y validado con `archify check`). Su fuente y especificación viven en [`docs/diagrams/`](docs/diagrams/README.md).*
+👉 [`docs/diagrams/morfeo-pipeline-flow.en.html`](docs/diagrams/morfeo-pipeline-flow.en.html) *(opens in any web browser; generated with [Archify](https://github.com/tt-a1i/archify) and validated with `archify check`). Its source and specification live in [`docs/diagrams/`](docs/diagrams/README.md).*
 
-Una tesis sigue otro recorrido, con fases T0 a T10 y dos modalidades: [`docs/diagrams/morfeo-tesis-flow.html`](docs/diagrams/morfeo-tesis-flow.html). La pestaña «Flujo general» del tablero muestra el diagrama que corresponde al flujo del proyecto.
+A thesis follows a different path, with phases T0 to T10 and two modalities: [`docs/diagrams/morfeo-tesis-flow.en.html`](docs/diagrams/morfeo-tesis-flow.en.html). The "Overview" tab of the board shows the diagram that matches the project's flow.
 
-[![Morfeo IA: arquitectura, pipeline y compuertas de revisión](docs/diagrams/morfeo-pipeline-flow.png)](docs/diagrams/morfeo-pipeline-flow.html)
+[![Morfeo IA: architecture, pipeline and review gates](docs/diagrams/morfeo-pipeline-flow.en.png)](docs/diagrams/morfeo-pipeline-flow.en.html)
 
-- **Diagrama de Flujo (Mermaid/SVG):** Visualiza también la secuencia BPMN en [`docs/pipeline-flow.svg`](docs/pipeline-flow.svg) o revisa las notas de diseño en [`docs/pipeline-flow.md`](docs/pipeline-flow.md).
-
----
-
-## Capa de Grafos de Conocimiento (Codebase-Memory)
-
-Morfeo integra la capa de grafo mediante el servidor MCP `codebase-memory` (paquete npm `codebase-memory-mcp`, con versión fijada en `.mcp.json`), que indexa cada archivo Markdown como documento con un nodo por encabezado. Gestiona dos corpus por corrida:
-
-1. **`<run-id>-papers`:** Indexa el repositorio de literatura científica recolectada en `artefactos/scoping/papers/`, extrayendo clusters conceptuales y relaciones temáticas en `grafos/papers-graph-report.md`.
-2. **`<run-id>-vault`:** Indexa el espejo Markdown compatible con Obsidian en `artefactos/vault/`, evaluando la conectividad de ideas entre secciones e insumos en `grafos/vault-graph-report.md`.
-
-El script `scripts/graph_html.py` genera un gemelo visual interactivo en HTML para cada grafo (`grafos/<corpus>-graph.html`), permitiendo inspeccionar la red conceptual tanto en local como desde el visor del panel de control web.
+- **Flow Diagram (Mermaid/SVG):** Also view the BPMN sequence in [`docs/pipeline-flow.svg`](docs/pipeline-flow.svg) or review the design notes in [`docs/pipeline-flow.md`](docs/pipeline-flow.md).
 
 ---
 
-## Bucle Determinista de Diagramas TikZ
+## Knowledge Graph Layer (Codebase-Memory)
 
-Los diagramas (árbol de problemas, mapa del estado del arte y diagrama metodológico) no se codifican a mano en LaTeX. La geometría se genera mediante un compilador determinista:
+Morfeo integrates the graph layer through the `codebase-memory` MCP server (npm package `codebase-memory-mcp`, with the version pinned in `.mcp.json`), which indexes each Markdown file as a document with one node per heading. It manages two corpora per run:
+
+1. **`<run-id>-papers`:** Indexes the repository of scientific literature collected in `artefactos/scoping/papers/`, extracting concept clusters and topic relations into `grafos/papers-graph-report.md`.
+2. **`<run-id>-vault`:** Indexes the Obsidian-compatible Markdown mirror in `artefactos/vault/`, evaluating the connectivity of ideas between sections and inputs in `grafos/vault-graph-report.md`.
+
+The `scripts/graph_html.py` script generates an interactive HTML visual twin for each graph (`grafos/<corpus>-graph.html`), which lets you inspect the concept network both locally and from the viewer of the web control panel.
+
+---
+
+## Deterministic TikZ Diagram Loop
+
+The diagrams (problem tree, state-of-the-art map and methodology diagram) are not hand-coded in LaTeX. The geometry is generated by a deterministic compiler:
 
 ```bash
 python3 scripts/figura.py <name> --spec specs/<name>.spec.json
 ```
 
-1. **Diseñador-TikZ** redacta únicamente la especificación en formato JSON (`specs/<name>.spec.json`).
-2. `render_tikz.py` calcula anchos óptimos, equiespaciado de columnas, anclas y aplica la paleta institucional (UNAL, LabIA, GCPDS).
-3. `compile_tikz.py` compila la figura y ejecuta el autofix determinista ante advertencias de `Overfull \hbox`.
-4. `audit_tikz.py` valida mecánicamente 17 criterios técnicos (incluyendo legibilidad y dimensiones físicas).
-5. **Revisor-Figuras** emite juicio visual exclusivamente sobre escala, armonía y centrado a partir del render PNG pregenerado.
-6. En caso de error, **Tikz-Optimizer** ajusta la especificación JSON (nunca el LaTeX).
+1. **Diseñador-TikZ** writes only the specification in JSON format (`specs/<name>.spec.json`).
+2. `render_tikz.py` computes optimal widths, evenly spaced columns and anchors, and applies the institutional palette (UNAL, LabIA, GCPDS).
+3. `compile_tikz.py` compiles the figure and runs the deterministic autofix on `Overfull \hbox` warnings.
+4. `audit_tikz.py` mechanically validates 17 technical criteria (including legibility and physical dimensions).
+5. **Revisor-Figuras** gives a visual judgment only on scale, harmony and centering from the pre-generated PNG render.
+6. In case of error, **Tikz-Optimizer** adjusts the JSON specification (never the LaTeX).
 
 ---
 
-## Estructura de la Corrida y Privacidad de Datos
+## Run Structure and Data Privacy
 
-Cada propuesta formulada vive en un directorio autocontenido bajo `proposals/<run-id>/` con exactamente cuatro subdirectorios:
+Each written proposal lives in a self-contained directory under `proposals/<run-id>/` with exactly four subdirectories:
 
-| Subcarpeta | Propósito | Responsable |
+| Subfolder | Purpose | Owner |
 |---|---|---|
-| `insumos/` | Insumos del usuario: convocatorias, TDR, papers, propuestas base, notas de ideas. | El usuario |
-| `artefactos/` | Productos intermedios: `estado_propuesta.md`, `insumos.md`, `pipeline/`, scoping y vault Obsidian. | El pipeline |
-| `grafos/` | Reportes analíticos de grafo (`codebase-memory`) y gemelos interactivos HTML. | El dispatcher |
-| `redaccion/` | Proyecto LaTeX compilable: `main.tex`, `sections/`, `refs.bib`, `main.pdf`, `main.docx`, scripts y logos. | Los agentes |
+| `insumos/` | User inputs: funding calls, TDR, papers, base proposals, idea notes. | The user |
+| `artefactos/` | Intermediate products: `estado_propuesta.md`, `insumos.md`, `pipeline/`, scoping and Obsidian vault. | The pipeline |
+| `grafos/` | Graph analysis reports (`codebase-memory`) and interactive HTML twins. | The dispatcher |
+| `redaccion/` | Compilable LaTeX project: `main.tex`, `sections/`, `refs.bib`, `main.pdf`, `main.docx`, scripts and logos. | The agents |
 
 > [!IMPORTANT]
-> **Privacidad y Protección Intelectual Garantizada:**
-> La carpeta `proposals/` al completo (incluyendo corridas activas, archivadas, punteros y registros) está estrictamente excluida en `.gitignore`. **Ningún dato, borrador, cifra, archivo LaTeX o PDF de tus propuestas se sincroniza jamás a GitHub**. El repositorio aloja únicamente el marco de trabajo, los agentes, las plantillas y las herramientas de orquestación.
+> **Guaranteed Privacy and Intellectual Property Protection:**
+> The whole `proposals/` folder (including active and archived runs, pointers and registries) is strictly excluded in `.gitignore`. **No data, draft, figure, LaTeX file or PDF of your proposals is ever synced to GitHub**. The repository hosts only the framework, the agents, the templates and the orchestration tools.
 
 ---
 
-## Exportar, Compartir y Continuar en Otro Computador
+## Export, Share and Continue on Another Computer
 
-Dado que la carpeta `proposals/` está protegida por `.gitignore` y nunca se sube a GitHub para salvaguardar la propiedad intelectual de las propuestas, Morfeo incluye comandos nativos para empaquetar, transferir e importar proyectos completos con todos sus artefactos.
+Because the `proposals/` folder is protected by `.gitignore` and is never pushed to GitHub, to safeguard the intellectual property of the proposals, Morfeo includes native commands to package, transfer and import complete projects with all their artifacts.
 
-### 1. En el computador de origen (Exportar)
+### 1. On the source computer (Export)
 
-Para empaquetar la propuesta activa junto con sus insumos, artefactos generados, grafos, marcas editoriales, fuentes LaTeX y PDF compilado:
+To package the active proposal together with its inputs, generated artifacts, graphs, editorial marks, LaTeX sources and compiled PDF:
 
 ```bash
-# Exportar la corrida activa (genera <proyecto>-<corrida>.tar.gz)
+# Export the active run (generates <proyecto>-<corrida>.tar.gz)
 morfeo export
 
-# O especificar nombre de archivo o formato ZIP
+# Or specify a file name or the ZIP format
 morfeo export -o mi-propuesta.tar.gz
 morfeo export -o mi-propuesta.zip --format zip
 
-# Todas las corridas del proyecto
+# All runs of the project
 morfeo export --all-runs
 
-# O desde el asistente IA
+# Or from the AI assistant
 /propuesta-exportar
 ```
 
-El empaquetado excluye automáticamente archivos temporales de compilación (`.aux`, `.log`, `.synctex.gz`, `__pycache__`) pero preserva intactos `main.pdf`, `main.docx` y todos los datos metodológicos.
+The packaging automatically excludes temporary build files (`.aux`, `.log`, `.synctex.gz`, `__pycache__`) but keeps `main.pdf`, `main.docx` and all the methodological data intact.
 
 ---
 
-### 2. En el computador de destino (Continuar o Revisar)
+### 2. On the destination computer (Continue or Review)
 
-El archivo comprimido generado es **completamente autocontenido**. La persona que lo recibe tiene dos modalidades para continuar:
+The generated archive is **completely self-contained**. The person who receives it has two ways to continue:
 
-#### Modalidad A: Usando el CLI de Morfeo (Recomendado)
+#### Option A: Using the Morfeo CLI (Recommended)
 
-Si el destinatario tiene instalado Morfeo (`pip install propuestasmorfeo-ia`):
+If the recipient has Morfeo installed (`pip install propuestasmorfeo-ia`):
 
 ```bash
-# 1. Importar y desempacar en la carpeta deseada
+# 1. Import and unpack into the desired folder
 morfeo import mi-propuesta.tar.gz ~/propuestas/salud-mental
 
-# 2. Entrar al proyecto y llevarlo a la versión instalada
+# 2. Enter the project and bring it to the installed version
 cd ~/propuestas/salud-mental
 morfeo upgrade
 
-# 3. Lanzar el Command Center interactivo
+# 3. Launch the interactive Command Center
 morfeo ui
 
-# 4. Inspeccionar el estado de avance y compuertas
+# 4. Inspect progress and gates
 morfeo status
 
-# 5. O continuar redactando con el asistente de IA (Claude Code, OpenCode, Pi o Antigravity)
+# 5. Or continue writing with the AI assistant (Claude Code, OpenCode, Pi or Antigravity)
 /propuesta-continuar
 ```
 
-#### Modalidad B: Sin tener Morfeo instalado (Portabilidad pura)
+#### Option B: Without Morfeo installed (Pure portability)
 
-Si el destinatario aún no tiene Morfeo instalado o solo desea auditar los entregables:
+If the recipient does not have Morfeo installed yet, or only wants to audit the deliverables:
 
 ```bash
-# Descomprimir con herramientas estándar del sistema operativo
+# Unpack with standard operating-system tools
 tar -xzf mi-propuesta.tar.gz
-# O si es ZIP: unzip mi-propuesta.zip
+# Or if it is a ZIP: unzip mi-propuesta.zip
 
 cd <carpeta-descomprimida>
 ```
 
-Dentro encontrará:
-- `proposals/<run-id>/redaccion/main.pdf`: el documento científico compilado listo para leer.
-- `proposals/<run-id>/redaccion/sections/`: todas las secciones en LaTeX editables.
-- `proposals/<run-id>/grafos/*.html`: los gemelos interactivos de los grafos de literatura y vault (se abren en cualquier navegador).
-- `proposals/<run-id>/insumos/`: todos los TDR, papers y notas aportados por el autor original.
-- Para compilar el PDF de forma local: `./scripts/compilar-pdf.sh` o `cd proposals/<run-id>/redaccion && ./build.sh`.
+Inside they will find:
+- `proposals/<run-id>/redaccion/main.pdf`: the compiled scientific document, ready to read.
+- `proposals/<run-id>/redaccion/sections/`: all the sections in editable LaTeX.
+- `proposals/<run-id>/grafos/*.html`: the interactive twins of the literature and vault graphs (they open in any browser).
+- `proposals/<run-id>/insumos/`: all the TDRs, papers and notes contributed by the original author.
+- To compile the PDF locally: `./scripts/compilar-pdf.sh` or `cd proposals/<run-id>/redaccion && ./build.sh`.
 
 ---
 
-## Proyecto Guía Descargable
+## Downloadable Sample Project
 
-El repositorio publica una propuesta completa y terminada para que se pueda estudiar sin ejecutar el pipeline desde cero. Es la corrida `2026-09-tept-depresion-ia-portable`: un sistema de inteligencia artificial portable para identificar patrones de depresión asociados a estrés postraumático en estudiantes universitarios. Cada fase del marco dejó su rastro en disco, y ahí está lo que conviene mirar.
+The repository publishes a complete, finished proposal so that it can be studied without running the pipeline from scratch. It is the run `2026-09-tept-depresion-ia-portable`: a portable artificial intelligence system to identify patterns of depression associated with post-traumatic stress in university students. Every phase of the framework left its trace on disk, and that is what is worth looking at.
 
-El paquete se descarga desde el [release v0.5.2](https://github.com/LIAUNAL/propuestasmorfeo-ia/releases/tag/v0.5.2). El activo se llama `RedaccionPropuestas-2026-09-tept-depresion-ia-portable.zip` (68 MB) y la variante `.tar.gz` trae el mismo contenido.
+The package is downloaded from the [v0.5.2 release](https://github.com/LIAUNAL/propuestasmorfeo-ia/releases/tag/v0.5.2). The asset is called `RedaccionPropuestas-2026-09-tept-depresion-ia-portable.zip` (68 MB) and the `.tar.gz` variant has the same content.
 
-### Qué contiene
+### What it contains
 
-| Métrica | Valor |
+| Metric | Value |
 |---|---|
-| Secciones del documento | 19 |
-| Palabras del cuerpo | 29.687 |
-| Citas en el texto | 220 |
-| Entradas BibTeX | 108 |
-| Compuertas aprobadas | 13 de 13 |
-| Páginas del PDF compilado | 59 |
-| Archivos empaquetados, sin el manifiesto | 691 |
+| Document sections | 19 |
+| Body words | 29,687 |
+| In-text citations | 220 |
+| BibTeX entries | 108 |
+| Approved gates | 13 of 13 |
+| Pages of the compiled PDF | 59 |
+| Packaged files, without the manifest | 691 |
 
-### Cómo abrirlo
+### How to open it
 
 ```bash
-# Con Morfeo instalado: importar y entrar
+# With Morfeo installed: import and enter
 morfeo import RedaccionPropuestas-2026-09-tept-depresion-ia-portable.zip ~/propuestas/ejemplo-salud-mental
 cd ~/propuestas/ejemplo-salud-mental
 
-# Estado de la corrida y tablero interactivo
+# Run status and interactive board
 morfeo status
 morfeo ui
 ```
 
-Sin Morfeo instalado, basta descomprimir con la herramienta del sistema (`unzip` o `tar -xzf`) y abrir los archivos directamente. El PDF y los gemelos HTML de los grafos se leen en cualquier navegador.
+Without Morfeo installed, just unpack it with your system's tool (`unzip` or `tar -xzf`) and open the files directly. The PDF and the HTML twins of the graphs can be read in any browser.
 
-### Recorrido sugerido
+### Suggested tour
 
-1. **El documento terminado.** `proposals/2026-09-tept-depresion-ia-portable/redaccion/main.pdf` es el entregable de 59 páginas. También hay versión Word en `main.docx`.
-2. **Las fuentes LaTeX.** `redaccion/sections/` guarda las 19 secciones, una por archivo, y `redaccion/specs/` las especificaciones JSON de los tres diagramas TikZ (árbol de problemas, mapa de estado del arte y diagrama metodológico).
-3. **La bibliografía.** `redaccion/refs.bib` reúne 108 entradas en formato APA autor-año; `redaccion/etiquetas.json` resuelve las referencias cruzadas.
-4. **El tablero de la corrida.** `artefactos/estado_propuesta.md` registra el puntero `next_step`, las compuertas aprobadas y la telemetría acumulada.
-5. **La bitácora por fase.** `artefactos/pipeline/` tiene un archivo por unidad del pipeline, de la Fase 0 al cierre de la Fase 7, con lo que decidió cada agente y qué evidencia dejó.
-6. **El corpus de literatura.** `artefactos/scoping/` guarda las fichas de los papers y `artefactos/vault/` su espejo Markdown compatible con Obsidian.
-7. **Los grafos de conocimiento.** `grafos/` trae los reportes de `codebase-memory` en Markdown y sus gemelos navegables `papers-graph.html` y `vault-graph.html`.
-8. **Los insumos de entrada.** `insumos/` conserva el TDR de la convocatoria, los anexos oficiales y las notas de idea que alimentaron la corrida.
-9. **El diligenciamiento administrativo.** `artefactos/kit/` reúne los campos del formulario listos para pegar y `artefactos/anexos/` las nueve cartas en Markdown, DOCX y PDF.
+1. **The finished document.** `proposals/2026-09-tept-depresion-ia-portable/redaccion/main.pdf` is the 59-page deliverable. There is also a Word version in `main.docx`.
+2. **The LaTeX sources.** `redaccion/sections/` holds the 19 sections, one per file, and `redaccion/specs/` the JSON specifications of the three TikZ diagrams (problem tree, state-of-the-art map and methodology diagram).
+3. **The bibliography.** `redaccion/refs.bib` gathers 108 entries in APA author-year format; `redaccion/etiquetas.json` resolves the cross-references.
+4. **The run board.** `artefactos/estado_propuesta.md` records the `next_step` pointer, the approved gates and the accumulated telemetry.
+5. **The phase log.** `artefactos/pipeline/` has one file per pipeline unit, from Phase 0 to the close of Phase 7, with what each agent decided and what evidence it left.
+6. **The literature corpus.** `artefactos/scoping/` holds the paper records and `artefactos/vault/` their Obsidian-compatible Markdown mirror.
+7. **The knowledge graphs.** `grafos/` carries the `codebase-memory` reports in Markdown and their navigable twins `papers-graph.html` and `vault-graph.html`.
+8. **The entry inputs.** `insumos/` keeps the call's TDR, the official annexes and the idea notes that fed the run.
+9. **The administrative paperwork.** `artefactos/kit/` gathers the form fields ready to paste and `artefactos/anexos/` the nine letters in Markdown, DOCX and PDF.
 
-### El tablero sobre el ejemplo
+### The board on the sample
 
-`morfeo ui` levanta el Command Center sobre la corrida importada. El flujograma muestra las 13 compuertas aprobadas, el visor abre el PDF de 59 páginas con las herramientas de anotación editorial, y el panel de telemetría reporta los 55,1 millones de tokens y los 908 tool-uses que consumió la formulación.
+`morfeo ui` starts the Command Center on the imported run. The flowchart shows the 13 approved gates, the viewer opens the 59-page PDF with the editorial annotation tools, and the telemetry panel reports the 55.1 million tokens and the 908 tool-uses the writing consumed.
 
-### Antes de reutilizarlo
+### Before reusing it
 
-El paquete es una propuesta real, no un corpus sintético. Incluye los datos de identificación del equipo docente y estudiantil y los documentos de la convocatoria. Conviene tratarlo como material de referencia del Laboratorio y citar su origen cuando alguna parte se reutilice.
+The package is a real proposal, not a synthetic corpus. It includes the identification data of the teaching and student team and the documents of the call. It is best treated as reference material of the Laboratory, citing its origin when any part is reused.
 
 ---
 
-## Runtimes Soportados
+## Supported Runtimes
 
-El marco admite ejecución multi-runtime a partir de una única fuente de verdad:
+The framework supports multi-runtime execution from a single source of truth:
 
-- **Claude Code (Canónico):** Definición principal en `.claude/agents/` y `.claude/commands/`.
-- **Google Antigravity:** Port generado en `.agent/workflows/` y `.agent/skills/`.
-- **OpenCode:** Port generado en `.opencode/agents/` y `.opencode/commands/`.
-- **Pi:** Port generado en `.pi/agents/` y `.pi/prompts/`.
+- **Claude Code (Canonical):** Main definition in `.claude/agents/` and `.claude/commands/`.
+- **Google Antigravity:** Port generated in `.agent/workflows/` and `.agent/skills/`.
+- **OpenCode:** Port generated in `.opencode/agents/` and `.opencode/commands/`.
+- **Pi:** Port generated in `.pi/agents/` and `.pi/prompts/`.
 
-Para sincronizar y validar los puertos secundarios ante cualquier modificación de los archivos base:
+To synchronize and validate the secondary ports after any change to the base files:
 
 ```bash
-# Regenerar los puertos tras editar .claude/
+# Regenerate the ports after editing .claude/
 python3 scripts/gen-opencode.py && python3 scripts/gen-pi.py && python3 scripts/gen-antigravity.py
 
-# Verificar que no haya deriva (sale con código distinto de cero si la hay)
+# Check that there is no drift (exits with a non-zero code if there is)
 python3 scripts/gen-opencode.py --check
 python3 scripts/gen-pi.py --check
 python3 scripts/gen-antigravity.py --check
@@ -635,15 +635,15 @@ python3 scripts/gen-antigravity.py --check
 
 ---
 
-## Pruebas Automatizadas
+## Automated Tests
 
-El proyecto cuenta con una suite integral de pruebas unitarias y de integración que verifican la integridad del CLI, el servidor web del tablero, la compilación de diagramas y la coherencia del manifiesto:
+The project has a full suite of unit and integration tests that check the integrity of the CLI, the board's web server, diagram compilation and the consistency of the manifest:
 
 ```bash
 python3 -m unittest discover -s tests -p "test_*.py"
 ```
 
-El JavaScript del tablero (visor PDF, botón «Ejecutar», pestaña de árboles) se prueba ejecutando el archivo real bajo jsdom:
+The board's JavaScript (PDF viewer, "Run" button, trees tab) is tested by running the real file under jsdom:
 
 ```bash
 npm install
@@ -652,6 +652,6 @@ npm test
 
 ---
 
-## Licencia
+## License
 
-Distribuido bajo la licencia [Apache 2.0](LICENSE). Desarrollado por el **Laboratorio de Inteligencia Artificial de la Universidad Nacional de Colombia Sede Manizales**.
+Distributed under the [Apache 2.0](LICENSE) license. Developed by the **Artificial Intelligence Laboratory of Universidad Nacional de Colombia Sede Manizales**.

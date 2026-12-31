@@ -1,50 +1,50 @@
-# Cómo usar el marco
+# How to use the framework
 
-Guía de operador: qué flujo elegir, cómo arrancar una propuesta y cómo avanzar
-hasta el PDF. Los comandos de terminal están en [`marco-cli.md`](marco-cli.md) y
-el detalle interno del pipeline en [`operacion-pipeline.md`](operacion-pipeline.md).
+Operator guide: which flow to choose, how to start a proposal and how to move
+forward to the PDF. The terminal commands are in [`marco-cli.md`](marco-cli.md)
+and the internal details of the pipeline in [`operacion-pipeline.md`](operacion-pipeline.md).
 
-Recorrido con una propuesta real: [guía interactiva](https://liaunal.github.io/propuestasmorfeo-ia/). Los borradores,
-el flujo de regalías y la tesis están en [Otros caminos](https://liaunal.github.io/propuestasmorfeo-ia/#otros-1).
+Walkthrough with a real proposal: [interactive guide](https://liaunal.github.io/propuestasmorfeo-ia/). Drafts,
+the royalties flow and the thesis are in [Other paths](https://liaunal.github.io/propuestasmorfeo-ia/#otros-1).
 
 ---
 
-## 1. Elegir el flujo
+## 1. Choose the flow
 
-El flujo se fija al crear el proyecto y no cambia después.
+The flow is set when the project is created and does not change afterwards.
 
-| Flujo | Para qué | Cómo se crea | Unidades | Compuertas |
+| Flow | What it is for | How to create it | Units | Gates |
 |---|---|---|---|---|
-| `base` | Propuesta de investigación aplicada en IA | `morfeo init <dir>` | 17 | 14 |
-| `sgr` | Proyecto del Sistema General de Regalías, con la metodología MGA | `morfeo init <dir> --sgr` | 25 | 22 |
-| `propuesta` | Propuesta de tesis de posgrado | `morfeo init <dir> --flujo tesis --modalidad propuesta` | 10 | 9 |
-| `final` | Tesis terminada, con un capítulo por paper | `morfeo init <dir> --flujo tesis --modalidad final` | 11 | 10 |
+| `base` | Applied research proposal in AI | `morfeo init <dir>` | 17 | 14 |
+| `sgr` | Project for Colombia's General Royalties System (SGR), with the MGA methodology | `morfeo init <dir> --sgr` | 25 | 22 |
+| `propuesta` | Graduate thesis proposal | `morfeo init <dir> --flujo tesis --modalidad propuesta` | 10 | 9 |
+| `final` | Finished thesis, with one chapter per paper | `morfeo init <dir> --flujo tesis --modalidad final` | 11 | 10 |
 
-`propuesta` y `final` son las dos modalidades del flujo `tesis`. El flujo base se
-escribe en español o en inglés (`--lang`), el SGR solo en español y la tesis solo
-en inglés.
+`propuesta` and `final` are the two modes of the `tesis` flow. The base flow is
+written in Spanish or in English (`--lang`), the SGR flow only in Spanish and
+the thesis only in English.
 
-Una **unidad** es un paso del pipeline. Una **compuerta** es el punto donde el
-`revisor` da su veredicto y tú apruebas antes de seguir. La compuerta G0.5 solo
-corre si hay términos de referencia (TDR).
+A **unit** is one step of the pipeline. A **gate** is the point where the
+`revisor` (reviewer) gives its verdict and you approve before moving on. Gate
+G0.5 runs only if there are terms of reference (TDR).
 
 ---
 
-## 2. De la idea al PDF
+## 2. From the idea to the PDF
 
 ```bash
-morfeo init ~/propuestas/mi-propuesta --title "Título"
+morfeo init ~/propuestas/mi-propuesta --title "Title"
 cd ~/propuestas/mi-propuesta
-morfeo ui           # tablero, en una terminal
-claude              # asistente, en otra terminal
+morfeo ui           # board, in one terminal
+claude              # assistant, in another terminal
 ```
 
 ```text
-/propuesta-init <idea>     crea y activa proposals/<run-id>/
-/propuesta-insumos         prepara las zonas de insumos/
-                           (copia aquí el TDR, los papers y el borrador)
-/propuesta-analizar        clasifica los insumos y resuelve la compuerta G0.5
-/propuesta-continuar       avanza una unidad; repítelo hasta que termine
+/propuesta-init <idea>     creates and activates proposals/<run-id>/
+/propuesta-insumos         prepares the zones of insumos/
+                           (copy the TDR, the papers and the draft here)
+/propuesta-analizar        classifies the inputs and resolves gate G0.5
+/propuesta-continuar       advances one unit; repeat until it finishes
 ```
 
 ```bash
@@ -52,150 +52,152 @@ morfeo compile             # main.pdf
 morfeo compile --docx      # main.docx
 ```
 
-Cada comando termina diciendo cuál sigue. El tablero ofrece lo mismo con el botón
-«Siguiente», y `morfeo status` lo muestra en la terminal.
+Each command ends by saying which one comes next. The board offers the same with
+the "Next" button, and `morfeo status` shows it in the terminal. The CLI prints
+its messages in Spanish.
 
-**En una sola sesión:** `/propuesta <idea>` recorre el mismo pipeline sin parar
-entre unidades. Se detiene igual en cada compuerta.
+**In a single session:** `/propuesta <idea>` goes through the same pipeline
+without stopping between units. It still stops at each gate.
 
 ---
 
-## 3. Preparar los insumos
+## 3. Prepare the inputs
 
-Los insumos viven dentro de la corrida, en `proposals/<run-id>/insumos/`. Ninguno
-se comparte con otra corrida ni se versiona en git.
+The inputs live inside the run, in `proposals/<run-id>/insumos/`. None of them
+is shared with another run or versioned in git.
 
-| Carpeta | Qué poner | Para qué sirve |
+| Folder | What to put there | What it is for |
 |---|---|---|
-| `tdr/` | Términos de referencia o bases | Fijan la estructura, los topes, la duración y los criterios |
-| `draft/` | Propuesta previa | Semilla del problema, o base de una reconstrucción (§5) |
-| `background/` | Papers, datos y notas | Contexto |
-| `doc-secciones/` | Lista de secciones obligatorias | Necesaria si el TDR no las enumera |
-| `ideas/` | `idea.md` u otras notas | Semilla científica, que se adapta al TDR |
-| `evaluaciones/` | Conceptos de jurados, en `ronda-N/<jurado>/` | Los lee `/propuesta-reconstruir` |
+| `tdr/` | Terms of reference or call rules | They set the structure, the budget caps, the duration and the criteria |
+| `draft/` | Previous proposal | Seed of the problem, or basis of a rebuild (§5) |
+| `background/` | Papers, data and notes | Context |
+| `doc-secciones/` | List of mandatory sections | Needed if the TDR does not list them |
+| `ideas/` | `idea.md` or other notes | Scientific seed, which is adapted to the TDR |
+| `evaluaciones/` | Reviews from evaluators, in `ronda-N/<evaluator>/` | `/propuesta-reconstruir` reads them |
 
-También se pueden dejar los archivos sueltos en `insumos/`: el agente
-`insumos-observador` recorre la carpeta completa. Un nombre claro, como
-`TDR-MinCiencias-2026.pdf`, ayuda a clasificarlos; si queda alguna duda, te
-pregunta.
+You can also leave the files loose in `insumos/`: the `insumos-observador` agent
+walks the whole folder. A clear name, such as `TDR-MinCiencias-2026.pdf`, helps
+to classify them; if any doubt remains, it asks you.
 
-**De dónde sale la idea.** Primero, del texto que escribas en el comando; si no
-hay, de `ideas/idea.md`; y si ese archivo sigue vacío, el asistente te la pide.
+**Where the idea comes from.** First, from the text you write in the command; if
+there is none, from `ideas/idea.md`; and if that file is still empty, the
+assistant asks you for it.
 
-**Cómo se leen los archivos.** `scripts/pdf_to_md.py` convierte los PDF a
-Markdown y aplica OCR solo a las páginas escaneadas. Los DOCX, PPTX y XLSX pasan
-por `markitdown`. El resultado queda en `artefactos/insumos.md`.
-
----
-
-## 4. Qué te van a preguntar
-
-El intake pregunta solo lo que no pueda resolver con tu mensaje o tus archivos:
-
-1. La idea de investigación.
-2. Cuál archivo es el TDR y cuál el borrador, si hay duda.
-3. Si existe un borrador previo, cuando no encuentra ninguno.
-4. Si ajusta la guía al TDR (compuerta G0.5).
-5. La duración y el tope, si el TDR no los trae.
-6. Las personas del equipo. Nunca se inventan.
-
-Si el TDR no enumera sus secciones y no aportas esa lista, G0.5 queda bloqueada.
-Puedes agregar el documento o seguir con la guía base.
+**How the files are read.** `scripts/pdf_to_md.py` converts the PDFs to Markdown
+and applies OCR only to the scanned pages. DOCX, PPTX and XLSX files go through
+`markitdown`. The result is stored in `artefactos/insumos.md`.
 
 ---
 
-## 5. Partir de un borrador
+## 4. What you will be asked
 
-| Situación | Camino |
+The intake asks only what it cannot resolve from your message or your files:
+
+1. The research idea.
+2. Which file is the TDR and which is the draft, if in doubt.
+3. Whether there is a previous draft, when it finds none.
+4. Whether to adjust the guide to the TDR (gate G0.5).
+5. The duration and the budget cap, if the TDR does not give them.
+6. The people on the team. They are never invented.
+
+If the TDR does not list its sections and you do not provide that list, G0.5 is
+blocked. You can add the document or continue with the base guide.
+
+---
+
+## 5. Start from a draft
+
+| Situation | Path |
 |---|---|
-| Quieres una propuesta nueva que aproveche un texto anterior | Déjalo en `insumos/draft/` y sigue el pipeline normal: el borrador orienta el problema y las secciones se escriben de nuevo |
-| Quieres rearmar y mejorar una propuesta ya escrita | `/propuesta-reconstruir`: la reconstruye con citas del borrador, la juzga y propone un plan de mejora que apruebas |
-| Debes responder a los jurados | Deja los conceptos en `insumos/evaluaciones/` y usa `/propuesta-reconstruir aplicar`; luego, `/propuesta-reconstruir carta` arma la respuesta punto por punto |
+| You want a new proposal that makes use of an earlier text | Leave it in `insumos/draft/` and follow the normal pipeline: the draft guides the problem and the sections are written anew |
+| You want to rebuild and improve an already written proposal | `/propuesta-reconstruir`: it rebuilds it with citations from the draft, judges it and proposes an improvement plan that you approve |
+| You must respond to the evaluators | Leave their reviews in `insumos/evaluaciones/` and use `/propuesta-reconstruir aplicar`; then `/propuesta-reconstruir carta` puts together the point-by-point response |
 
-El borrador puede ser PDF, DOCX, TEX, MD o TXT.
+The draft can be PDF, DOCX, TEX, MD or TXT.
 
 ---
 
-## 6. Trabajar con varias propuestas
+## 6. Work with several proposals
 
-Un proyecto puede tener muchas corridas, pero solo una está activa: la que
-apunta `proposals/.current-run`.
+A project can have many runs, but only one is active: the one that
+`proposals/.current-run` points to.
 
 ```text
-/propuesta-limpiar          cierra la corrida activa; su carpeta queda intacta
-/propuesta-init <idea>      crea la siguiente
+/propuesta-limpiar          closes the active run; its folder stays intact
+/propuesta-init <idea>      creates the next one
 ```
 
-El identificador se deriva de la fecha y la idea (`2026-07-siun-alianzas`). Para
-elegirlo, escribe `run-id=<valor>` antes de la idea, solo con minúsculas, números
-y guiones. Al cambiar de propuesta conviene abrir una sesión nueva del asistente.
+The identifier is derived from the date and the idea (`2026-07-siun-alianzas`).
+To choose it, write `run-id=<value>` before the idea, using only lowercase
+letters, numbers and hyphens. When you switch proposals, it is best to open a
+new assistant session.
 
-Para compartir una corrida usa `morfeo export` y `morfeo import`.
+To share a run, use `morfeo export` and `morfeo import`.
 
 ---
 
-## 7. Comandos de apoyo
+## 7. Support commands
 
-No hacen parte del pipeline: ninguno aprueba compuertas ni mueve el paso
-siguiente.
+They are not part of the pipeline: none of them approves gates or moves the next
+step.
 
-| Comando | Qué entrega |
+| Command | What it delivers |
 |---|---|
-| `/propuesta-convocatorias` | Convocatorias afines a la idea, en el tablero |
-| `/propuesta-novedad` | Pilares de novedad e hipótesis |
-| `/propuesta-juez-avance <etapa>` | Puntaje, fortalezas y debilidades hasta esa etapa |
-| `/propuesta-juez` | Puntaje estimado con la rúbrica de la convocatoria (SGR) |
-| `/propuesta-traducir <en\|es>` | Versión del manuscrito en el otro idioma |
-| `/propuesta-presentacion` | Presentación HTML de sustentación |
+| `/propuesta-convocatorias` | Funding calls related to the idea, on the board |
+| `/propuesta-novedad` | Novelty pillars and hypotheses |
+| `/propuesta-juez-avance <stage>` | Progress judge: score, strengths and weaknesses up to that stage |
+| `/propuesta-juez` | Final judge: estimated score with the funding call's rubric (SGR) |
+| `/propuesta-traducir <en\|es>` | Version of the manuscript in the other language |
+| `/propuesta-presentacion` | HTML presentation for the defense |
 
 ---
 
-## 8. Asistentes compatibles
+## 8. Supported assistants
 
-| Asistente | Carpeta | Cómo se abre |
+| Assistant | Folder | How to open it |
 |---|---|---|
-| Claude Code (principal) | `.claude/` | `claude` |
+| Claude Code (primary) | `.claude/` | `claude` |
 | OpenCode | `.opencode/` | `opencode` |
-| Pi | `.pi/` | `pi`; la primera vez, confía en el proyecto |
+| Pi | `.pi/` | `pi`; the first time, trust the project |
 | Google Antigravity | `.agent/` | `agy` |
 
-Los cuatro usan los mismos comandos y necesitan una sesión interactiva, porque
-las compuertas esperan tu respuesta. `.opencode/`, `.pi/` y `.agent/` se generan
-desde `.claude/`; no los edites a mano.
+All four use the same commands and need an interactive session, because the
+gates wait for your answer. `.opencode/`, `.pi/` and `.agent/` are generated
+from `.claude/`; do not edit them by hand.
 
 ---
 
-## 9. Bibliografía
+## 9. Bibliography
 
-1. Los agentes buscan en catálogos reales (Consensus, OpenAlex, Crossref,
-   Semantic Scholar, PubMed y arXiv).
-2. Cada obra queda en una ficha en `artefactos/scoping/papers/`.
-3. Se comprueba que exista antes de entrar a `redaccion/refs.bib`. Si no se puede
-   confirmar, se descarta.
-4. Las citas van en formato APA autor-año.
-5. `scripts/check_run.py` verifica los mínimos de la guía: 13 referencias en §2,
-   39 en §4 y 65 en total.
+1. The agents search real catalogs (Consensus, OpenAlex, Crossref, Semantic
+   Scholar, PubMed and arXiv).
+2. Each work is recorded in a card in `artefactos/scoping/papers/`.
+3. Its existence is verified before it enters `redaccion/refs.bib`. If it cannot
+   be confirmed, it is discarded.
+4. Citations use the APA author-year format.
+5. `scripts/check_run.py` checks the minimums of the guide: 13 references in §2,
+   39 in §4 and 65 in total.
 
-La tesis tiene sus propios mínimos, definidos en `guiaTesis_Agente.md`.
+The thesis has its own minimums, defined in `guiaTesis_Agente.md`.
 
 ---
 
-## 10. Lo que Morfeo no hace
+## 10. What Morfeo does not do
 
-| Expectativa | Realidad |
+| Expectation | Reality |
 |---|---|
-| Correr todo sin supervisión | Siempre hay compuertas que apruebas tú |
-| Redactar desde `morfeo` en la terminal | La redacción ocurre en el asistente; `morfeo` administra el proyecto |
-| Seguir editando el PDF o DOCX que trajiste | Las secciones se escriben en LaTeX, en `redaccion/sections/` |
-| Cambiar el flujo de un proyecto creado | Crea otro proyecto con el flujo correcto |
-| Usar Codex | No está soportado |
+| Run everything without supervision | There are always gates that you approve |
+| Write from `morfeo` in the terminal | The writing happens in the assistant; `morfeo` manages the project |
+| Keep editing the PDF or DOCX you brought | The sections are written in LaTeX, in `redaccion/sections/` |
+| Change the flow of an existing project | Create another project with the right flow |
+| Use Codex | It is not supported |
 
 ---
 
-## 11. Para profundizar
+## 11. Going further
 
-- Fases en un diagrama: [`pipeline-flow.md`](pipeline-flow.md)
-- Reglas del marco y agentes: [`AGENTS.md`](../AGENTS.md)
-- Qué pide cada sección: `guiaProyectosIA_Agente.md`,
-  `guiaProyectosIA_Agente_Regalias.md` y `guiaTesis_Agente.md`
-- Programas necesarios: [`REQUIREMENTS.md`](../REQUIREMENTS.md)
+- Phases in a diagram: [`pipeline-flow.md`](pipeline-flow.md)
+- Framework rules and agents: [`AGENTS.md`](../AGENTS.md)
+- What each section asks for: `guiaProyectosIA_Agente.md`,
+  `guiaProyectosIA_Agente_Regalias.md` and `guiaTesis_Agente.md`
+- Required programs: [`REQUIREMENTS.md`](../REQUIREMENTS.md)

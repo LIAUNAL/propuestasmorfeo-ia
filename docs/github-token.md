@@ -1,91 +1,91 @@
-# Configurar el acceso a GitHub
+# Set up GitHub access
 
-Morfeo se instala y funciona sin una cuenta de GitHub: el paquete está en PyPI y los repositorios que consulta son públicos. El token hace falta para **subir cambios** al marco (`git push`), abrir *pull requests* o clonar repositorios privados.
+Morfeo installs and works without a GitHub account: the package is on PyPI and the repositories it queries are public. The token is needed to **push changes** to the framework (`git push`), open pull requests or clone private repositories.
 
-Los ejemplos usan la cuenta `amalvarezme` y el repositorio `LIAUNAL/propuestasmorfeo-ia`. Cámbialos por los tuyos.
+The examples use the account `amalvarezme` and the repository `LIAUNAL/propuestasmorfeo-ia`. Replace them with yours.
 
-El capítulo [Conectar GitHub](https://liaunal.github.io/propuestasmorfeo-ia/#github-1) de la guía interactiva muestra paso a paso la ruta del token clásico. Este documento cubre además el inicio de sesión en el navegador y los tokens *fine-grained*, limitados a los repositorios que elijas.
+The [Connect GitHub](https://liaunal.github.io/propuestasmorfeo-ia/#github-1) chapter of the interactive guide shows the classic-token path step by step. This document also covers signing in from the browser and fine-grained tokens, which are limited to the repositories you choose.
 
-## La vía corta: iniciar sesión en el navegador
+## The short way: sign in from the browser
 
-Si tienes [GitHub CLI](https://cli.github.com/), no necesitas crear el token a mano:
+If you have [GitHub CLI](https://cli.github.com/), you do not need to create the token by hand:
 
 ```bash
 gh auth login --hostname github.com --git-protocol https --web
-gh auth setup-git        # git usa la misma sesión
-gh api user -q .login    # debe responder: amalvarezme
+gh auth setup-git        # git uses the same session
+gh api user -q .login    # should answer: amalvarezme
 ```
 
-Para un servidor sin navegador, o cuando quieras limitar el acceso a un solo repositorio, genera un token.
+For a server without a browser, or when you want to limit access to a single repository, generate a token.
 
-## 1. Generar el token en GitHub
+## 1. Generate the token on GitHub
 
-![Ruta en GitHub para generar el token y valores de ejemplo del formulario](assets/github-token.svg)
+![Path on GitHub to generate the token and sample values for the form](assets/github-token.svg)
 
-1. Inicia sesión en GitHub y abre **Settings** desde tu foto de perfil. Sigue por **Developer settings**, **Personal access tokens**, **Fine-grained tokens** y **Generate new token**. El enlace directo es <https://github.com/settings/personal-access-tokens/new>. GitHub puede pedirte que confirmes tu identidad.
-2. Llena el formulario:
+1. Sign in to GitHub and open **Settings** from your profile picture. Continue through **Developer settings**, **Personal access tokens**, **Fine-grained tokens** and **Generate new token**. The direct link is <https://github.com/settings/personal-access-tokens/new>. GitHub may ask you to confirm your identity.
+2. Fill in the form:
 
-   | Campo | Valor de ejemplo |
+   | Field | Sample value |
    |---|---|
    | Token name | `morfeo-amalvarezme` |
-   | Expiration | 90 días |
-   | Resource owner | `LIAUNAL`, la organización dueña del repositorio |
+   | Expiration | 90 days |
+   | Resource owner | `LIAUNAL`, the organization that owns the repository |
    | Repository access | Only select repositories: `LIAUNAL/propuestasmorfeo-ia` |
    | Permissions | Contents: Read and write. Pull requests: Read and write |
 
-   Agrega **Workflows: Read and write** solo si vas a modificar archivos de `.github/workflows/`.
-3. Pulsa **Generate token** y copia el valor, que empieza por `github_pat_`. GitHub no lo vuelve a mostrar.
+   Add **Workflows: Read and write** only if you are going to modify files in `.github/workflows/`.
+3. Click **Generate token** and copy the value, which starts with `github_pat_`. GitHub does not show it again.
 
-Este [enlace con el formulario prellenado](https://github.com/settings/personal-access-tokens/new?name=morfeo&target_name=LIAUNAL&expires_in=90&contents=write&pull_requests=write) trae el nombre, el dueño, la vigencia y los permisos; falta elegir el repositorio.
+This [link with the form prefilled](https://github.com/settings/personal-access-tokens/new?name=morfeo&target_name=LIAUNAL&expires_in=90&contents=write&pull_requests=write) brings the name, owner, lifetime and permissions; you still have to choose the repository.
 
-Si la organización exige aprobación, el token queda pendiente hasta que un administrador lo acepte y, mientras tanto, solo lee recursos públicos.
+If the organization requires approval, the token stays pending until an administrator accepts it and, meanwhile, it only reads public resources.
 
-**Cuándo usar un token clásico.** Los tokens *fine-grained* no sirven si colaboras en un repositorio sin ser miembro de la organización. En ese caso entra a **Tokens (classic)** y marca `repo`, `workflow`, `read:org` y `gist`. Ese token alcanza todos los repositorios a los que llega tu cuenta, así que conviene darle una vigencia corta.
+**When to use a classic token.** Fine-grained tokens do not work if you collaborate on a repository without being a member of the organization. In that case go to **Tokens (classic)** and check `repo`, `workflow`, `read:org` and `gist`. That token reaches every repository your account can reach, so it is best to give it a short lifetime.
 
-## 2. Usar el token en el computador
+## 2. Use the token on your computer
 
-Con un token *fine-grained*, `read -rs` lo recibe sin mostrarlo en pantalla ni guardarlo en el historial:
+With a fine-grained token, `read -rs` receives it without showing it on screen or saving it in the history:
 
 ```bash
-read -rs GH_TOKEN && export GH_TOKEN    # pega el token y pulsa Enter
+read -rs GH_TOKEN && export GH_TOKEN    # paste the token and press Enter
 gh auth setup-git
 ```
 
-La variable dura lo que dure esa terminal. Con un token clásico, `gh` puede guardar la sesión:
+The variable lasts as long as that terminal. With a classic token, `gh` can save the session:
 
 ```bash
-read -rs TOKEN                          # pega el token y pulsa Enter
+read -rs TOKEN                          # paste the token and press Enter
 printf '%s' "$TOKEN" | gh auth login --with-token
 unset TOKEN
 gh auth setup-git
 ```
 
-Sin GitHub CLI, `git` pide las credenciales en el primer `push`. En **Password** va el token, no la contraseña de la cuenta:
+Without GitHub CLI, `git` asks for the credentials on the first `push`. In **Password** goes the token, not the account password:
 
 ```text
 Username for 'https://github.com': amalvarezme
-Password for 'https://amalvarezme@github.com': (pega el token; no se ve al escribir)
+Password for 'https://amalvarezme@github.com': (paste the token; it is not shown as you type)
 ```
 
-## 3. Comprobar que funciona
+## 3. Check that it works
 
-Desde la carpeta del repositorio, en una rama tuya:
+From the repository folder, on a branch of your own:
 
 ```bash
-gh api user -q .login           # debe responder: amalvarezme
-git push --dry-run origin HEAD  # prueba el acceso sin subir nada
+gh api user -q .login           # should answer: amalvarezme
+git push --dry-run origin HEAD  # tests access without pushing anything
 ```
 
-| Mensaje | Causa probable |
+| Message | Likely cause |
 |---|---|
-| `Authentication failed` | El token venció, se copió incompleto o se usó la contraseña de la cuenta |
-| `403` o `Permission denied` | Falta *Contents: Read and write*, el repositorio no está seleccionado o la organización no ha aprobado el token |
-| Responde otro usuario | Hay otra sesión activa; revisa `gh auth status` |
+| `Authentication failed` | The token expired, was copied incompletely or the account password was used |
+| `403` or `Permission denied` | *Contents: Read and write* is missing, the repository is not selected or the organization has not approved the token |
+| A different user answers | There is another active session; check `gh auth status` |
 
-## 4. Cuidar el token
+## 4. Take care of the token
 
-- Trátalo como una contraseña: no lo escribas en archivos del proyecto, en la URL del repositorio, en un chat ni en una captura.
-- Si se filtra, bórralo de inmediato en <https://github.com/settings/personal-access-tokens> (o en <https://github.com/settings/tokens>, si es clásico) y genera otro.
-- Cuando venza, genera uno nuevo y repite el paso 2.
+- Treat it like a password: do not write it in project files, in the repository URL, in a chat or in a screenshot.
+- If it leaks, delete it immediately at <https://github.com/settings/personal-access-tokens> (or at <https://github.com/settings/tokens>, if it is a classic one) and generate another.
+- When it expires, generate a new one and repeat step 2.
 
-Referencia: [documentación de GitHub sobre tokens de acceso personal](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).
+Reference: [GitHub documentation on personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).
