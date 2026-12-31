@@ -23,6 +23,8 @@ El sistema coordina un equipo de **16 subagentes especializados** guiados por co
 
 ---
 
+> **¿Primera vez con Morfeo?** Abre la [guía interactiva](https://liaunal.github.io/propuestasmorfeo-ia/): recorre una propuesta real, de la instalación al PDF, con una terminal para practicar. Funciona en el computador y en el celular; su fuente está en [`docs/guia/index.html`](docs/guia/index.html).
+
 ## Índice
 
 1. [Instalación](#instalación)
