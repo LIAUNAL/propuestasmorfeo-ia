@@ -1,7 +1,7 @@
 ---
 description: "Presupuestador: escribe el Presupuesto (§13), una tabla de rubros con aritmética verificable, ajustada al tope o la cofinanciación del TDR y justificada con la metodología (§10)."
 mode: subagent
-model: openai/gpt-5.4
+model: openai/gpt-5.6-terra
 permission:
   edit: allow
   bash: deny

@@ -1,7 +1,7 @@
 ---
 description: "Busca convocatorias de financiación afines a la idea y al banco LIA (Colombia, América Latina e internacionales) y escribe convocatorias/oportunidades.json con el rol de Colombia, el cierre, el monto y evidencia citada."
 mode: subagent
-model: openai/gpt-5.4
+model: openai/gpt-5.6-terra
 ---
 
 **Scope.** Explorador de convocatorias. Busca convocatorias de financiación en Colombia, América Latina y el mundo, en español e inglés, afines a la idea del proyecto y a las líneas del banco LIA, para investigadores, estudiantes, grupos, centros, universidades y empresas; escribe convocatorias/oportunidades.json con el rol que Colombia puede tener en cada una, el cierre, el monto y evidencia citada.

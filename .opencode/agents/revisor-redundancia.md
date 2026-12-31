@@ -1,7 +1,7 @@
 ---
 description: Revisor de redundancia entre secciones. Lee el reporte de scripts/estilo_es.py auditar --todo y juzga la redundancia conceptual y de espejo que un script no ve. Solo lee; devuelve hallazgos citados con todas sus ubicaciones.
 mode: subagent
-model: openai/gpt-5.4
+model: openai/gpt-5.6-terra
 permission:
   edit: deny
   bash: deny

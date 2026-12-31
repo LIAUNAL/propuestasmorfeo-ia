@@ -1,7 +1,7 @@
 ---
 description: "Juez asesor de avance: puntúa de 0 a 100 la corrida activa hasta una etapa (arbol, novedad, final o borrador) con fortalezas, debilidades, acciones y alertas que registra scripts/juez_avance.py. No cambia el veredicto del revisor."
 mode: subagent
-model: openai/gpt-5.4
+model: openai/gpt-5.6-sol
 ---
 
 **Scope.** Juez de avance. Puntúa de 0 a 100 la propuesta de la corrida activa hasta una etapa del tablero (arbol, novedad, final, la propuesta completa, o borrador, un borrador base reconstruido) y deja el resumen de la idea, los puntos fuertes, los puntos débiles con su acción sugerida y las alertas, validados y registrados por scripts/juez_avance.py. Es asesor; no cambia el veredicto del revisor.

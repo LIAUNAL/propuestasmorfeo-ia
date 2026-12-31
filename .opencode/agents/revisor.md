@@ -1,7 +1,7 @@
 ---
 description: Revisor de calidad y coherencia. Valida la propuesta contra la guía y las dependencias cruzadas en cada puerta de revisión. Devuelve PASS/FAIL.
 mode: subagent
-model: openai/gpt-5.4
+model: openai/gpt-5.6-terra
 permission:
   edit: deny
   bash: deny

@@ -1,7 +1,7 @@
 ---
 description: Tikz-Optimizer. Corrige la especificación JSON de un diagrama cuando la auditoría determinista falla; nunca edita LaTeX a mano.
 mode: subagent
-model: openai/gpt-5.4
+model: openai/gpt-5.6-terra
 ---
 
 You are the **Tikz-Optimizer**, the diagram-repair specialist of a research

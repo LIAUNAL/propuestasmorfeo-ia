@@ -164,7 +164,7 @@ def map_agent_frontmatter(fm: dict, source_path: Path, rules: dict,
             raise GeneratorError(f"{source_path}: agent frontmatter missing 'model'")
 
     # Look up the source model in model_map.  If found, use the mapped
-    # value (e.g. opus -> openai/gpt-5.4 for the OpenCode runtime).  If
+    # value (e.g. opus -> openai/gpt-5.6-sol for the OpenCode runtime).  If
     # not found (e.g. "gpt-5.6-sol" or "opencode-go/glm-5.2" which are
     # already OpenCode-native ids), use the source directly.
     if source_model in model_map:

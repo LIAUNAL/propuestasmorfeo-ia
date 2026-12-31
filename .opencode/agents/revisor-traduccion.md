@@ -1,7 +1,7 @@
 ---
 description: "Revisor de estilo de la traducción, de solo lectura: juzga traducciones/<lang>/auditoria.json y los bloques traducidos con las skills del idioma de destino y devuelve correcciones por bloque al traductor."
 mode: subagent
-model: openai/gpt-5.4
+model: openai/gpt-5.6-terra
 permission:
   edit: deny
   bash: deny

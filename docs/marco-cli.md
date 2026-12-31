@@ -508,8 +508,7 @@ modelos y Pi usa los de `scripts/agent-models.json`. En OpenCode los elige
 
 | Preset | Agentes `opus` | Agentes `sonnet` y `haiku` |
 |---|---|---|
-| `claude` | `openai/gpt-5.4` | `openai/gpt-5.4` |
-| `gpt` | `openai/gpt-5.6-sol` | `openai/gpt-5.6-terra` |
+| `claude` (por defecto) y `gpt` | `openai/gpt-5.6-sol` | `openai/gpt-5.6-terra` |
 | `opencode-go` | `opencode-go/glm-5.2` | `opencode-go/glm-5.2` |
 
 `opencode models` muestra cuáles ofrece tu cuenta. Para cambiar de preset en un

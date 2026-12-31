@@ -48,8 +48,12 @@ class PresetTests(unittest.TestCase):
     def test_opencode_go_uses_its_own_provider(self) -> None:
         self.assertEqual(set(self.create("opencode-go").values()), {"opencode-go/glm-5.2"})
 
-    def test_the_default_preset_keeps_the_previous_models(self) -> None:
-        self.assertEqual(self.create("claude"), models(REPO / ".opencode" / "agents"))
+    def test_the_default_preset_follows_the_tiers_too(self) -> None:
+        """Its old model, gpt-5.4, left the OpenCode list and every agent named it."""
+        tiers = models(REPO / ".claude" / "agents")
+        built = self.create("claude")
+        self.assertEqual(built, {name: GPT[tiers[name]] for name in built})
+        self.assertEqual(built, models(REPO / ".opencode" / "agents"))
 
     def test_claude_code_keeps_its_models_with_any_preset(self) -> None:
         self.create("gpt")
@@ -59,10 +63,10 @@ class PresetTests(unittest.TestCase):
         self.create("claude")
         path = self.target / ".morfeo" / "config.json"
         config = json.loads(path.read_text(encoding="utf-8"))
-        config["preset"] = "gpt"
+        config["preset"] = "opencode-go"
         path.write_text(json.dumps(config), encoding="utf-8")
         self.assertEqual(upgrade_project(self.target, quiet=True), 0)
-        self.assertEqual(set(models(self.target / ".opencode" / "agents").values()), set(GPT.values()))
+        self.assertEqual(set(models(self.target / ".opencode" / "agents").values()), {"opencode-go/glm-5.2"})
 
     def test_an_unknown_preset_is_reported(self) -> None:
         self.create("claude")

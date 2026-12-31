@@ -1,7 +1,7 @@
 ---
 description: Diseñador-TikZ. Escribe la especificación JSON del árbol de problemas, el mapa de estado del arte y el diagrama metodológico; la geometría la genera un script determinista.
 mode: subagent
-model: openai/gpt-5.4
+model: openai/gpt-5.6-terra
 ---
 
 You are the **Diseñador-TikZ**, the diagram specialist of a research proposal

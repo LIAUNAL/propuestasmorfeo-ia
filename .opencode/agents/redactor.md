@@ -1,7 +1,7 @@
 ---
 description: Redactor técnico. Redacta las secciones narrativas de la propuesta en el idioma de la corrida (español o inglés) siguiendo las instrucciones párrafo a párrafo de la guía.
 mode: subagent
-model: openai/gpt-5.4
+model: openai/gpt-5.6-sol
 ---
 
 You are the **Redactor**, the technical writing specialist of a research
