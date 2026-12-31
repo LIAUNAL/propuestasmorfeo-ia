@@ -20,6 +20,7 @@ from typing import Any
 
 from ..errors import MorfeoError, UserError
 from .. import __version__
+from .manifest import compute_sha256
 from .status import get_project_status
 
 
@@ -88,6 +89,23 @@ def should_exclude_path(rel_path: Path, is_dir: bool = False) -> bool:
     return False
 
 
+def edited_mcp_config(target_dir: Path) -> bool:
+    """True when `.mcp.json` is not the framework's: it may hold an access token."""
+    path = target_dir / ".mcp.json"
+    return path.is_file() and compute_sha256(path) != _installed_kit_files(target_dir).get(".mcp.json")
+
+
+def _installed_kit_files(target_dir: Path) -> dict[str, str]:
+    """Return {path: sha256} of the kit files recorded by init or upgrade."""
+    for marker in (".morfeo", ".marco"):
+        try:
+            data = json.loads((target_dir / marker / "manifest.json").read_text(encoding="utf-8"))
+            return {item["path"]: item["sha256"] for item in data["files"]}
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return {}
+
+
 def collect_export_files(
     target_dir: Path,
     selected_runs: list[str],
@@ -142,6 +160,17 @@ def collect_export_files(
                     rel_to_proj = p.relative_to(target_dir)
                     if not should_exclude_path(rel_to_proj):
                         pairs.append((p, Path(project_name) / rel_to_proj))
+
+    # Every other kit file (thesis guide and template, references, .mcp.json...),
+    # so that the imported project is complete and passes `morfeo audit`.
+    packed = {path for path, _ in pairs}
+    for rel in _installed_kit_files(target_dir):
+        path = target_dir / rel
+        if path in packed or not path.is_file() or not path.resolve().is_relative_to(target_dir.resolve()):
+            continue
+        if rel == ".mcp.json" and edited_mcp_config(target_dir):
+            continue
+        pairs.append((path, Path(project_name) / rel))
 
     # 5. Proposals pointer and registry
     props_dir = target_dir / "proposals"
@@ -289,6 +318,9 @@ def export_project(
         print("\n[OK] Archivo exportado exitosamente:")
         print(f"     Archivo: {output_path} ({size_str})")
         print(f"     Elementos empaquetados: {len(file_pairs)} archivos")
+        if edited_mcp_config(target_dir):
+            print("     Aviso: .mcp.json quedó por fuera porque lo editaste y podría contener claves.")
+            print("            Quien importe el proyecto recupera el original con `morfeo upgrade`.")
         print("\nPara compartir y continuar este proyecto en otro computador:")
         print(f"  1. Copia o transfiere el archivo: {output_path.name}")
         print("  2. En el computador de destino ejecuta:")

@@ -85,6 +85,19 @@
     "opus": "openai/gpt-5.4",
     "_assumption": "Verified via `opencode models openai` on this machine (openai/gpt-5.4 present and available). Both Claude source model tiers (sonnet, opus) map to the same OpenCode model by explicit user choice -- the ported agents run on OpenAI GPT-5.4 rather than mirroring Claude's model tiering, since no anthropic provider is configured/authenticated locally."
   },
+  "preset_model_maps": {
+    "_note": "Same keys as model_map, for the `preset` of the project config (`morfeo init --preset`). The default preset, `claude`, has no entry here and uses model_map. Keyed by Claude tier, so a new agent needs no change. Ids checked on 2026-12-31: gpt-5.6-* with `opencode models`; glm-5.2 in OpenCode's own model catalog.",
+    "gpt": {
+      "haiku": "openai/gpt-5.6-terra",
+      "sonnet": "openai/gpt-5.6-terra",
+      "opus": "openai/gpt-5.6-sol"
+    },
+    "opencode-go": {
+      "haiku": "opencode-go/glm-5.2",
+      "sonnet": "opencode-go/glm-5.2",
+      "opus": "opencode-go/glm-5.2"
+    }
+  },
   "permission_map": {
     "_note": "Keyed by the exact literal value of the source agent's `tools:` frontmatter field. `__no_tools_field__` is the sentinel for agents with no `tools:` key at all (full Claude default access). Script MUST fail loudly (never silently default) if a source file's `tools:` value is not a key here -- this enforces the spec's 'never narrow beyond the Claude original' requirement.",
     "__no_tools_field__": null,

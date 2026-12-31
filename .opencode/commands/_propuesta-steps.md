@@ -94,7 +94,7 @@ más de 6 h, se muestra como obsoleto y no bloquea el botón «Ejecutar».
 | `fase6_5` | Front-matter (Resumen, Resumen ejecutivo, Palabras clave; sin sección cuerpo de título) + grant-flow-auditor + revisor | G front | `fase6_9_sgr` (flujo SGR) o `fase7` (flujo base) |
 | `fase6_9_sgr` | Solo flujo SGR: requisitos habilitantes, licencias y anexos como datos (`artefactos/sgr/requisitos.json`): `requisitos_sgr.py init` (idempotente, nunca sobrescribe) desde los requisitos de la rúbrica de la convocatoria, investigador escribe el bloque de licencias y permisos, redactor su introducción, revisor-estilo-sgr sobre la introducción, el usuario marca cada requisito (estado, responsable, archivo) y declara las cifras de los anexos (SIGP, Anexo 1, Anexo 3, MGA Web) en la pestaña Requisitos y anexos, `requisitos_sgr.py check` limpio, `requisitos_sgr.py render` (§38 y §39 nunca a mano) + revisor; el usuario lo aprueba en la pestaña Requisitos y anexos; el flujo base la salta | G requisitos | `fase7` |
 | `fase7` | Final audit + revisor-redundancia + assemble `main.tex` (\setcounter{section}{1}, xltabular, bibliografía limpia); flujo SGR: `requisitos_sgr.py check --final` limpio (un requisito aplicable que no esté `listo` es error), `check_run.py --final` exige §38 y §39, y juez-sgr asesor tras el ensamble (ver «Juez final») | G final | `done` |
-| `done` | Pipeline complete | — | print `cd proposal && ./build.sh` |
+| `done` | Pipeline complete | — | print `/compilar-pdf` |
 
 **Flujo SGR: revisor de estilo en lugar del auditor.** Con `"flujo": "sgr"`,
 cada fila que nombra `grant-flow-auditor` despacha `revisor-estilo-sgr` en su

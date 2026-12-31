@@ -69,15 +69,17 @@ def load_rules() -> dict:
         return json.load(fh)
 
 # --------------------------------------------------------------------------
-# Project config (.marco/config.json)
+# Project config (.morfeo/config.json, or .marco/config.json in older projects)
 # --------------------------------------------------------------------------
 
 
 def load_project_config(root: Path) -> dict | None:
-    """Read ``<root>/.marco/config.json`` and return the dict, or None if
-    the file is absent or unparseable (backward compat for legacy projects)."""
-    config_path = root / ".marco" / "config.json"
-    if not config_path.is_file():
+    """Read the project config and return the dict, or None if the file is
+    absent or unparseable. ``.morfeo/`` is the one operators edit; ``.marco/``
+    is its copy, and the only one in legacy projects."""
+    config_path = next((path for path in (root / name / "config.json" for name in (".morfeo", ".marco"))
+                        if path.is_file()), None)
+    if config_path is None:
         return None
     try:
         with config_path.open("r", encoding="utf-8") as fh:
@@ -122,6 +124,17 @@ def split_frontmatter(text: str, source_path: Path) -> tuple[dict, str]:
 # --------------------------------------------------------------------------
 
 
+def preset_model_map(rules: dict, config: dict | None) -> dict:
+    """Return the tier -> model map of the project's preset."""
+    preset = (config or {}).get("preset") or "claude"
+    if preset == "claude":
+        return rules["model_map"]
+    maps = {name: value for name, value in rules["preset_model_maps"].items() if not name.startswith("_")}
+    if preset not in maps:
+        raise GeneratorError(f"unknown preset {preset!r} in the project config (valid: {', '.join(['claude', *maps])})")
+    return maps[preset]
+
+
 def map_agent_frontmatter(fm: dict, source_path: Path, rules: dict,
                           agent_name: str | None = None,
                           config: dict | None = None) -> dict:
@@ -138,7 +151,7 @@ def map_agent_frontmatter(fm: dict, source_path: Path, rules: dict,
     # like "opus" or a runtime-native id like "gpt-5.6-sol").  When config
     # is absent we read the model from the .claude/ source file's
     # frontmatter (backward compat).
-    model_map = rules["model_map"]
+    model_map = preset_model_map(rules, config)
     if config is not None and agent_name is not None:
         agent_models: dict = config.get("agent_models", {})
         source_model = agent_models.get(agent_name)

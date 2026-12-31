@@ -14,8 +14,7 @@ from ..kit import get_kit_root, load_kit_manifest
 from .flujos import FLUJO_LABELS, FORCED_LANG, FORCED_LANG_REASON, MODALIDADES
 from .language import DEFAULT_LANG, VALID_LANGS
 from .manifest import (
-    MODEL_PRESETS,
-    VALID_PRESETS,
+    PRESETS,
     compute_sha256,
     copy_kit_entry,
     decisions_template,
@@ -40,6 +39,8 @@ def init_project(
     `modalidad` (default `propuesta`) exists only in the `tesis` flow."""
     if flujo not in FLUJO_LABELS:
         raise UserError(f"Flujo desconocido: {flujo} (válidos: {', '.join(FLUJO_LABELS)})")
+    if preset_name not in PRESETS:
+        raise UserError(f"Preset desconocido: {preset_name} (válidos: {', '.join(PRESETS)})")
     lang = lang or FORCED_LANG.get(flujo, DEFAULT_LANG)
     if lang not in VALID_LANGS:
         raise UserError(f"Idioma desconocido: {lang} (válidos: {', '.join(VALID_LANGS)})")

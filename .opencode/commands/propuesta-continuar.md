@@ -56,7 +56,7 @@ Leé `artefactos/estado_propuesta.md`.
 |-----------|--------|
 | No existe estado, o no hay `## Control de ejecución` | Decí: corré `/propuesta-analizar` o `/propuesta` primero. No inventes `next_step`. |
 | `intake_complete` no es `true` | Igual: completar intake con `/propuesta-analizar`. |
-| `next_step` es `done` | Informá que el pipeline ya terminó; sugerí `cd proposal && ./build.sh` y opcional `/propuesta-limpiar`. |
+| `next_step` es `done` | Informá que el pipeline ya terminó; sugerí `/compilar-pdf` y opcional `/propuesta-limpiar`. |
 | `next_step` vacío o id desconocido | Error claro; listá ids válidos de `_propuesta-steps.md`. |
 
 ## 2. Ejecutar solo la unidad `next_step`
@@ -147,8 +147,8 @@ con `base`; tras `fase4`, `fase4_sgr` con `sgr` y `fase5` con `base`; tras
 ```text
 ## Pipeline completo
 - run-id: <run_id>
-- Compilar: cd proposal && ./build.sh
-- DOCX opcional: ./build.sh --docx
+- Compilar: /compilar-pdf
+- DOCX opcional: /compilar-docx
 - Nueva corrida: /propuesta-limpiar  (luego init/analizar o auto)
 ```
 
@@ -166,7 +166,7 @@ con `base`; tras `fase4`, `fase4_sgr` con `sgr` y `fase5` con `base`; tras
 - **Fase Completada**: <id>
 - **Archivos Actualizados**: `redaccion/sections/...`, `artefactos/vault/secciones/...`
 - **Acción requerida**: Revisar contenido generado o gate de aprobación
-- **Próximo comando**: `/propuesta-continuar` (o `cd proposal && ./build.sh` si next_step es done)
+- **Próximo comando**: `/propuesta-continuar` (o `/compilar-pdf` si next_step es done)
 ```
 
 ## Qué nunca hace este comando

@@ -151,7 +151,7 @@ Dentro del proyecto, abre tu asistente (`claude`, por ejemplo) y sigue `/propues
 
 | Comando | Descripción |
 |---|---|
-| `morfeo init [dir] [--title] [--tools] [--lang es\|en] [--sgr] [--flujo base\|sgr\|tesis] [--modalidad propuesta\|final] [--force]` | `--lang` fija el idioma de redacción (por defecto `es`). Sin `dir`, usa el directorio actual (debe estar vacío salvo con `--force`; si ya es un proyecto Morfeo, sugiere `morfeo upgrade`). Inicializa un workspace autocontenido con los 160 archivos del marco. |
+| `morfeo init [dir] [--title] [--tools] [--preset] [--lang es\|en] [--sgr] [--flujo base\|sgr\|tesis] [--modalidad propuesta\|final] [--force]` | `--preset` elige los modelos de OpenCode. `--lang` fija el idioma de redacción (por defecto `es`). Sin `dir`, usa el directorio actual (debe estar vacío salvo con `--force`; si ya es un proyecto Morfeo, sugiere `morfeo upgrade`). Inicializa un workspace autocontenido con los 160 archivos del marco. |
 | `morfeo config lang [es\|en] [--dir dir]` | Lee o cambia el idioma de redacción del proyecto (artefactos, fases y manuscrito). Las corridas nuevas lo toman al crearse y las existentes conservan el suyo; el flujo SGR solo admite `es` y el flujo tesis solo `en`. Ver `docs/marco-cli.md` §2.7. |
 | `morfeo status [dir] [--json]` | Inspecciona la corrida activa, fases completadas, compuertas aprobadas y estado del PDF; imprime la unidad actual, lo que le falta y el siguiente comando. |
 | `morfeo ui [dir] [--port 8080] [--no-open] [--no-refresh] [--no-terminal] [--allowed-host HOST]` | Despliega el Command Center web interactivo en `127.0.0.1` (puerto 8080 por defecto, o el siguiente libre), imprime la dirección del tablero y el enlace «Activa el CLI» y abre ese enlace en el navegador (en WSL y en Linux sin pantalla, ver `docs/marco-cli.md` §2.6). `--no-refresh` omite la actualización al iniciar, `--no-terminal` desactiva el CLI embebido y `--allowed-host` acepta otro encabezado `Host`. |
@@ -523,7 +523,7 @@ Si el destinatario tiene instalado Morfeo (`pip install propuestasmorfeo-ia`):
 # 1. Importar y desempacar en la carpeta deseada
 morfeo import mi-propuesta.tar.gz ~/propuestas/salud-mental
 
-# 2. Entrar al proyecto y completar los archivos del marco
+# 2. Entrar al proyecto y llevarlo a la versión instalada
 cd ~/propuestas/salud-mental
 morfeo upgrade
 

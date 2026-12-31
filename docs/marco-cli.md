@@ -79,7 +79,7 @@ morfeo init [dir] [--title TITLE] [--flujo base|sgr|tesis] [--sgr]
 | `--modalidad` | `propuesta` | Solo con `--flujo tesis`: `propuesta` (metodología, resultados esperados y cronograma) o `final` (un capítulo por cada paper de papersmith). |
 | `--lang` | `es` (`en` en tesis) | Idioma de redacción. El flujo SGR solo admite `es` y el flujo tesis solo `en`. |
 | `--tools` | `claude,opencode,pi,antigravity` | Runtimes que se preparan (ver §5). |
-| `--preset` | `claude` | Se guarda en la configuración, pero todavía no cambia el modelo de ningún agente (ver §9). |
+| `--preset` | `claude` | Modelos de los agentes de OpenCode: `claude`, `gpt` u `opencode-go` (ver §9). |
 | `--force` | apagado | Permite inicializar en un directorio con archivos o en un proyecto existente. |
 
 **Qué hace:**
@@ -129,12 +129,12 @@ un cambio posterior del proyecto no mezcla dos idiomas en la misma corrida.
 ### 2.2 `morfeo upgrade` — Actualizar un proyecto
 
 ```
-morfeo upgrade [dir] [--force]
+morfeo upgrade [dir]
 ```
 
 | Opción | Efecto |
 |--------|--------|
-| `--force` | Aceptada, pero hoy no cambia el resultado. |
+| `--force` | Obsoleta. Se acepta para no romper scripts antiguos y solo muestra un aviso. |
 
 Reemplaza los archivos del marco por los de la versión instalada, regenera los
 runtimes de la clave `tools` y escribe el manifiesto nuevo. Un archivo del marco
@@ -316,10 +316,10 @@ morfeo export [dir] [-o OUTPUT] [--run RUN] [--all-runs] [--format tar.gz|zip]
 | `--format` | `tar.gz` (por defecto) o `zip`. |
 
 El paquete trae la corrida completa (insumos, artefactos, grafos, fuentes LaTeX
-y PDF) y lo necesario para abrirla, sin los temporales de compilación. No lleva
-`plantilla-tesis/`, `guiaTesis_Agente.md`, `referencias/` ni `.mcp.json`: quien lo
-reciba los recupera con `morfeo upgrade`. Contiene los insumos originales, así
-que revisa a quién se lo envías.
+y PDF) y todos los archivos del marco, sin los temporales de compilación. Si
+editaste `.mcp.json`, queda por fuera, porque puede contener claves, y el comando
+lo avisa. Contiene los insumos originales, así que
+revisa a quién se lo envías.
 
 ### 2.9 `morfeo import` — Abrir un paquete
 
@@ -332,8 +332,8 @@ morfeo import <archivo> [dir] [--force]
 | `--force` | Permite escribir en un directorio que ya existe. |
 
 Acepta `.tar.gz` y `.zip`. Sin `dir`, usa el nombre del proyecto exportado.
-Rechaza un archivo con rutas que salgan del directorio de destino. Después de
-importar, corre `morfeo upgrade` para completar los archivos del marco.
+Rechaza un archivo con rutas que salgan del directorio de destino. Si el
+paquete viene de una versión anterior, corre `morfeo upgrade` después de importar.
 
 ---
 
@@ -502,10 +502,20 @@ Un proyecto de tesis agrega `"modalidad"`. `version` es la versión con la que s
 creó; la versión vigente está en `.morfeo/version`.
 
 **Modelos.** Cada agente declara el suyo en la línea `model:` de
-`.claude/agents/<agente>.md`, y la tabla está en el README. `--preset` queda
-registrado, pero los generadores no lo leen: con `gpt` u `opencode-go` los
-agentes conservan los modelos por defecto. Si editas `model:` en un proyecto,
-corre el generador de tu runtime; `morfeo upgrade` restaura el valor original.
+`.claude/agents/<agente>.md`, y la tabla está en el README. Claude Code usa esos
+modelos y Pi usa los de `scripts/agent-models.json`. En OpenCode los elige
+`--preset`, según el nivel que tenga el agente en Claude:
+
+| Preset | Agentes `opus` | Agentes `sonnet` y `haiku` |
+|---|---|---|
+| `claude` | `openai/gpt-5.4` | `openai/gpt-5.4` |
+| `gpt` | `openai/gpt-5.6-sol` | `openai/gpt-5.6-terra` |
+| `opencode-go` | `opencode-go/glm-5.2` | `opencode-go/glm-5.2` |
+
+`opencode models` muestra cuáles ofrece tu cuenta. Para cambiar de preset en un
+proyecto creado, edita `preset` en `.morfeo/config.json` y corre `morfeo upgrade`.
+Si editas `model:` a mano, corre el generador de tu runtime; `morfeo upgrade`
+restaura el valor original.
 
 ---
 

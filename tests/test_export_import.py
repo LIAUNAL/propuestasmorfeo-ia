@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 import tarfile
@@ -151,6 +153,38 @@ class TestExportImport(unittest.TestCase):
         # Check status passes on imported directory
         status = get_project_status(imported_target, force_refresh=True)
         self.assertEqual(status["active_run"], run_id)
+
+    def _roundtrip(self, source: Path, fmt: str) -> Path:
+        archive = export_project(source, output_path=self.root / f"out-{fmt}.{fmt}", archive_format=fmt, quiet=True)
+        return import_project(archive, target_dir=self.root / f"back-{fmt.replace('.', '')}", quiet=True)
+
+    def test_an_imported_project_has_every_kit_file(self):
+        source = self.root / "thesis"
+        init_project(source, tools={"claude"}, quiet=True, flujo="tesis")
+        for fmt in ("tar.gz", "zip"):
+            with self.subTest(format=fmt):
+                back = self._roundtrip(source, fmt)
+                for name in ("guiaTesis_Agente.md", "plantilla-tesis/main.tex", ".mcp.json", ".gitignore"):
+                    self.assertTrue((back / name).is_file(), name)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(main(["audit", str(back)]), 0)
+
+    def test_an_edited_mcp_file_stays_home(self):
+        """It can hold an access token, and the archive is made to be shared."""
+        source, _ = self._setup_mock_workspace()
+        (source / ".mcp.json").write_text('{"env": {"TOKEN": "private"}}', encoding="utf-8")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            archive = export_project(source, output_path=self.root / "o.zip", quiet=False)
+        with zipfile.ZipFile(archive) as zf:
+            self.assertNotIn(f"{source.name}/.mcp.json", zf.namelist())
+        self.assertIn(".mcp.json", out.getvalue())
+
+    def test_no_file_is_packed_twice(self):
+        source, _ = self._setup_mock_workspace()
+        archive = export_project(source, output_path=self.root / "o.zip", quiet=True)
+        with zipfile.ZipFile(archive) as zf:
+            self.assertEqual(len(zf.namelist()), len(set(zf.namelist())))
 
     def test_import_zip_slip_protection(self):
         # Craft a malicious zip containing a path traversal

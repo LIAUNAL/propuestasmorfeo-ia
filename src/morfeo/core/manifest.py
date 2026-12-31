@@ -1,4 +1,4 @@
-"""Manifest, hashing, templates and model preset declarations."""
+"""Manifest, hashing, templates and preset names."""
 
 from __future__ import annotations
 
@@ -8,65 +8,9 @@ from pathlib import Path
 import shutil
 import stat
 
-# ---------------------------------------------------------------------------
-# Model presets
-# ---------------------------------------------------------------------------
-
-MODEL_PRESETS: dict[str, dict[str, str]] = {
-    "claude": {
-        "investigador": "opus",
-        "redactor": "opus",
-        "bibliografo-propuesta": "sonnet",
-        "revisor": "sonnet",
-        "presupuestador": "sonnet",
-        "insumos-observador": "sonnet",
-        "disenador-tikz": "sonnet",
-        "tikz-optimizer": "sonnet",
-        "revisor-figuras": "sonnet",
-        "coordinador-propuesta": "sonnet",
-        "juez-sgr": "opus",
-        "juez-avance": "opus",
-        "traductor": "opus",
-        "revisor-traduccion": "sonnet",
-        "revisor-estilo-sgr": "sonnet",
-    },
-    "gpt": {
-        "investigador": "gpt-5.6-sol",
-        "redactor": "gpt-5.6-sol",
-        "bibliografo-propuesta": "gpt-5.6-terra",
-        "revisor": "gpt-5.6-terra",
-        "presupuestador": "gpt-5.6-terra",
-        "insumos-observador": "gpt-5.6-terra",
-        "disenador-tikz": "gpt-5.6-terra",
-        "tikz-optimizer": "gpt-5.6-terra",
-        "revisor-figuras": "gpt-5.6-terra",
-        "coordinador-propuesta": "gpt-5.6-terra",
-        "juez-sgr": "gpt-5.6-sol",
-        "juez-avance": "gpt-5.6-sol",
-        "traductor": "gpt-5.6-sol",
-        "revisor-traduccion": "gpt-5.6-terra",
-        "revisor-estilo-sgr": "gpt-5.6-terra",
-    },
-    "opencode-go": {
-        "investigador": "opencode-go/glm-5.2",
-        "redactor": "opencode-go/glm-5.2",
-        "bibliografo-propuesta": "opencode-go/glm-5.2",
-        "revisor": "opencode-go/glm-5.2",
-        "presupuestador": "opencode-go/glm-5.2",
-        "insumos-observador": "opencode-go/glm-5.2",
-        "disenador-tikz": "opencode-go/glm-5.2",
-        "tikz-optimizer": "opencode-go/glm-5.2",
-        "revisor-figuras": "opencode-go/glm-5.2",
-        "coordinador-propuesta": "opencode-go/glm-5.2",
-        "juez-sgr": "opencode-go/glm-5.2",
-        "juez-avance": "opencode-go/glm-5.2",
-        "traductor": "opencode-go/glm-5.2",
-        "revisor-traduccion": "opencode-go/glm-5.2",
-        "revisor-estilo-sgr": "opencode-go/glm-5.2",
-    },
-}
-
-VALID_PRESETS = frozenset(MODEL_PRESETS.keys())
+# Names accepted by `morfeo init --preset`. The models of each one live in
+# scripts/gen-opencode.rules.json, which the generator reads in the project.
+PRESETS = ("claude", "gpt", "opencode-go")
 
 
 def compute_sha256(filepath: Path) -> str:

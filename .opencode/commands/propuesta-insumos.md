@@ -32,7 +32,7 @@ Si el directorio actual contiene `.marco/version`, el proyecto fue creado con
 
 ### 1. Resolver el directorio objetivo
 
-- Si `$ARGUMENTS` está vacío → objetivo = `insumos/` (raíz del repo marco).
+- Si `$ARGUMENTS` está vacío → objetivo = `insumos/` de la corrida activa.
 - Si `$ARGUMENTS` es un **slug** (solo `[a-zA-Z0-9_-]+`, sin `/`) → objetivo =
   `insumos/<slug>/`.
 - Si `$ARGUMENTS` es una ruta relativa que empieza por `insumos/` (o es
