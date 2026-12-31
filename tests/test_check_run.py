@@ -372,6 +372,12 @@ class SpecAgreesWithCheckerTest(unittest.TestCase):
         for rel, text in texts.items():
             for stale in ("≥10 refs", "≥30 refs", "≥50 refs", "≥50 total", "16 secciones de la"):
                 self.assertNotIn(stale, text, f"{rel} still says {stale!r}")
+        shown = {rel: (REPO / rel).read_text(encoding="utf-8") for rel in (
+            "src/morfeo/core/pipeline_units.py", "src/morfeo/core/status.py",
+            "src/morfeo/dashboard/static/i18n/server-en.json")}
+        for rel, text in shown.items():
+            self.assertIn(f"≥{check_run.FLOOR_ESTADO_ARTE} ref", text, f"{rel} shows another floor for §4")
+            self.assertNotIn("≥30", text, f"{rel} still shows the old floor")
         self.assertEqual(len(check_run.CANONICAL_SECTIONS), 18)
         self.assertIn("18 secciones canónicas", texts["AGENTS.md"])
 
