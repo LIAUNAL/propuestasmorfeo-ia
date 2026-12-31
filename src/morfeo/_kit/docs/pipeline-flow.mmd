@@ -1,144 +1,144 @@
 %%{init: {"flowchart": {"htmlLabels": true, "curve": "linear"}} }%%
 flowchart TD
-    Start(["/propuesta-init crea y activa la corrida"]) --> F0
+    Start(["/propuesta-init creates and activates the run"]) --> F0
 
-    subgraph F0["Fase 0. Insumos y clasificación"]
-        Guard{"¿Hay otra corrida<br/>activa?"} -->|sí, se confirma| Close["Se cierra como archivada;<br/>su carpeta queda intacta"]
-        Guard -->|no| Insumos["insumos-observador<br/>lee y clasifica insumos/"]
+    subgraph F0["Phase 0. Inputs and classification"]
+        Guard{"Is another run<br/>active?"} -->|yes, confirmed| Close["Closed as archived;<br/>its folder stays intact"]
+        Guard -->|no| Insumos["insumos-observador<br/>reads and classifies insumos/"]
         Close --> Insumos
-        Insumos --> Ambig{"¿Archivo<br/>ambiguo?"}
-        Ambig -->|sí| Ask["El usuario confirma"] --> Route["TDR, borrador e idea"]
+        Insumos --> Ambig{"Ambiguous<br/>file?"}
+        Ambig -->|yes| Ask["The user confirms"] --> Route["TDR, draft and idea"]
         Ambig -->|no| Route
     end
 
-    F0 --> HasTDR{"¿Hay TDR?"}
-    HasTDR -->|sí| F05
+    F0 --> HasTDR{"Is there a TDR?"}
+    HasTDR -->|yes| F05
     HasTDR -->|no| F1a
 
-    subgraph F05["Fase 0.5. Guía ajustada al TDR"]
-        Guia["investigador<br/>guia_ajustada_TDR.md"] --> G05{"G0.5: el usuario aprueba<br/>la tabla de secciones"}
-        G05 -->|cambios| Guia
+    subgraph F05["Phase 0.5. Guide adjusted to the TDR"]
+        Guia["investigador<br/>guia_ajustada_TDR.md"] --> G05{"G0.5: the user approves<br/>the section table"}
+        G05 -->|changes| Guia
     end
-    G05 -->|aprobada u omitida| F1a
+    G05 -->|approved or skipped| F1a
 
-    subgraph F1a["Fase 1a. Exploración inicial"]
-        Scope["bibliografo-propuesta<br/>5 papers Q1/Q2 de los últimos 2 años"] --> Early["investigador<br/>3 subproblemas"]
-        Early --> G1a{"G1a: el usuario aprueba<br/>papers y subproblemas"}
-        G1a -->|cambios| Scope
+    subgraph F1a["Phase 1a. Initial exploration"]
+        Scope["bibliografo-propuesta<br/>5 Q1/Q2 papers from the last 2 years"] --> Early["investigador<br/>3 subproblems"]
+        Early --> G1a{"G1a: the user approves<br/>papers and subproblems"}
+        G1a -->|changes| Scope
     end
-    G1a -->|aprobada| F1b
+    G1a -->|approved| F1b
 
-    subgraph F1b["Fase 1b. Árboles de problemas y objetivos"]
-        Tree["investigador<br/>causas = subproblemas"] --> Fig1[["Bucle de figura<br/>arbol_problemas"]]
-        Fig1 --> Obj["investigador<br/>árbol de objetivos"]
-        Obj --> G1b{"G1b: revisor y usuario<br/>aprueban los dos árboles"}
+    subgraph F1b["Phase 1b. Problem and objective trees"]
+        Tree["investigador<br/>causes = subproblems"] --> Fig1[["Figure loop<br/>arbol_problemas"]]
+        Fig1 --> Obj["investigador<br/>objective tree"]
+        Obj --> G1b{"G1b: revisor and user<br/>approve the two trees"}
         G1b -->|FAIL| Tree
     end
-    G1b -->|aprobada| F1c
+    G1b -->|approved| F1c
 
-    subgraph F1c["Fase 1c. Corpus del estado del arte"]
-        Corpus["bibliografo-propuesta<br/>30 a 40 papers agrupados"] --> G1c{"G1c: el usuario<br/>aprueba el corpus"}
-        G1c -->|cambios| Corpus
-        G1c -->|aprobada| Refs["bibliografo-propuesta<br/>escribe refs.bib"]
+    subgraph F1c["Phase 1c. State-of-the-art corpus"]
+        Corpus["bibliografo-propuesta<br/>30 to 40 grouped papers"] --> G1c{"G1c: the user<br/>approves the corpus"}
+        G1c -->|changes| Corpus
+        G1c -->|approved| Refs["bibliografo-propuesta<br/>writes refs.bib"]
     end
     Refs --> F1
 
-    subgraph F1["Fase 1. Descripción del problema (§3)"]
-        Mga["investigador<br/>MGA resumido y §3"] --> A1["grant-flow-auditor"]
+    subgraph F1["Phase 1. Problem description (§3)"]
+        Mga["investigador<br/>MGA summary and §3"] --> A1["grant-flow-auditor"]
         A1 --> G1{"G1: revisor"}
         G1 -->|FAIL| Mga
     end
     G1 -->|PASS| F2
 
-    subgraph F2["Fase 2. Estado del arte e hipótesis (§4 y §5)"]
-        Sota["bibliografo-propuesta §4<br/>39 o más referencias Q1/Q2"] --> A2["grant-flow-auditor"]
-        Hip["investigador §5<br/>hipótesis"] --> A2
-        A2 --> Fig2[["Bucle de figura<br/>estado_arte"]]
+    subgraph F2["Phase 2. State of the art and hypothesis (§4 and §5)"]
+        Sota["bibliografo-propuesta §4<br/>39 or more Q1/Q2 references"] --> A2["grant-flow-auditor"]
+        Hip["investigador §5<br/>hypothesis"] --> A2
+        A2 --> Fig2[["Figure loop<br/>estado_arte"]]
         Fig2 --> G2{"G2: revisor"}
         G2 -->|FAIL| Sota
     end
     G2 -->|PASS| F3
 
-    subgraph F3["Fase 3. Justificación y pertinencia (§2)"]
-        Just["redactor §2<br/>6 párrafos o más, 13 o más referencias"] --> A3["grant-flow-auditor"]
+    subgraph F3["Phase 3. Rationale and relevance (§2)"]
+        Just["redactor §2<br/>6 or more paragraphs, 13 or more references"] --> A3["grant-flow-auditor"]
         A3 --> G3{"G3: revisor"}
         G3 -->|FAIL| Just
     end
     G3 -->|PASS| F4
 
-    subgraph F4["Fase 4. Objetivos (§6 y §7)"]
-        Objs["investigador<br/>un objetivo por subproblema"] --> A4["grant-flow-auditor"]
+    subgraph F4["Phase 4. Objectives (§6 and §7)"]
+        Objs["investigador<br/>one objective per subproblem"] --> A4["grant-flow-auditor"]
         A4 --> G4{"G4: revisor"}
         G4 -->|FAIL| Objs
     end
     G4 -->|PASS| F5
 
-    subgraph F5["Fase 5. Marco conceptual y equipo (§8 y §9)"]
+    subgraph F5["Phase 5. Conceptual framework and team (§8 and §9)"]
         Marco["investigador §8<br/>redactor §9"] --> A5["grant-flow-auditor"]
         A5 --> G5{"G5: revisor"}
         G5 -->|FAIL| Marco
     end
-    G5 -->|PASS, se compila el PDF| F55
+    G5 -->|PASS, the PDF is compiled| F55
 
-    subgraph F55["Fase 5.5. Metodología (§10)"]
+    subgraph F55["Phase 5.5. Methodology (§10)"]
         Met["redactor §10"] --> A55["grant-flow-auditor"]
-        A55 --> Fig3[["Bucle de figura<br/>metodologico"]]
+        A55 --> Fig3[["Figure loop<br/>metodologico"]]
         Fig3 --> G55{"G5.5: revisor"}
         G55 -->|FAIL| Met
     end
-    G55 -->|PASS, se compila el PDF| F6
+    G55 -->|PASS, the PDF is compiled| F6
 
-    subgraph F6["Fase 6. Resultados y ética (§11 y §12), sin compuerta"]
-        Res["redactor §11 y §12"] --> A6["grant-flow-auditor"]
+    subgraph F6["Phase 6. Results and ethics (§11 and §12), no gate"]
+        Res["redactor §11 and §12"] --> A6["grant-flow-auditor"]
     end
     F6 --> F64
 
-    subgraph F64["Fase 6.4. Presupuesto (§13)"]
-        Pres["presupuestador"] --> Loop{"El usuario ajusta<br/>sin límite de rondas"}
-        Loop -->|cambios| Pres
-        Loop -->|aprueba| G64{"G6.4: revisor<br/>aritmética, tope y rubros"}
+    subgraph F64["Phase 6.4. Budget (§13)"]
+        Pres["presupuestador"] --> Loop{"The user adjusts<br/>with no round limit"}
+        Loop -->|changes| Pres
+        Loop -->|approves| G64{"G6.4: revisor<br/>arithmetic, cap and line items"}
         G64 -->|FAIL| Pres
     end
     G64 -->|PASS| F645
 
-    subgraph F645["Fase 6.45. Cronograma, productos y bibliografía (§14 a §16), sin compuerta"]
-        Cron["redactor §14 y §15<br/>bibliografo-propuesta §16"] --> A645["grant-flow-auditor"]
+    subgraph F645["Phase 6.45. Schedule, products and bibliography (§14 to §16), no gate"]
+        Cron["redactor §14 and §15<br/>bibliografo-propuesta §16"] --> A645["grant-flow-auditor"]
     end
     F645 --> F646
 
-    subgraph F646["Fase 6.46. Comunidades y apropiación social (§17 y §18)"]
-        Com["redactor §17 y §18"] --> A646["grant-flow-auditor"]
+    subgraph F646["Phase 6.46. Communities and social appropriation (§17 and §18)"]
+        Com["redactor §17 and §18"] --> A646["grant-flow-auditor"]
         A646 --> G646{"G6.46: revisor"}
         G646 -->|FAIL| Com
     end
     G646 -->|PASS| F65
 
-    subgraph F65["Fase 6.5. Resumen, resumen ejecutivo y palabras clave"]
+    subgraph F65["Phase 6.5. Abstract, executive summary and keywords"]
         Front["redactor"] --> A65["grant-flow-auditor"]
         A65 --> G65{"G6.5: revisor"}
         G65 -->|FAIL| Front
     end
     G65 -->|PASS| F7
 
-    subgraph F7["Fase 7. Auditoría final y ensamble"]
-        Red["revisor-redundancia"] --> G7{"G7: revisor<br/>documento completo"}
-        G7 -->|FAIL| Fix["Se corrige la sección"] --> Red
-        G7 -->|PASS| Pdf["main.tex, main.pdf y main.docx"]
+    subgraph F7["Phase 7. Final audit and assembly"]
+        Red["revisor-redundancia"] --> G7{"G7: revisor<br/>whole document"}
+        G7 -->|FAIL| Fix["The section is fixed"] --> Red
+        G7 -->|PASS| Pdf["main.tex, main.pdf and main.docx"]
     end
-    F7 --> End(["Propuesta terminada"])
+    F7 --> End(["Finished proposal"])
 
-    subgraph Fig["Bucle de figura (los tres diagramas)"]
-        Spec["disenador-tikz<br/>escribe la spec JSON"] --> Run["figura.py<br/>dibuja, compila y audita"]
-        Run --> Ok{"¿Pasa la<br/>auditoría?"}
-        Ok -->|"no, máximo 4 intentos"| Opt["tikz-optimizer<br/>corrige la spec"] --> Run
-        Ok -->|sí| Vis["revisor-figuras<br/>un solo juicio visual"]
-        Ok -->|intentos agotados| Esc["Decide el usuario"]
+    subgraph Fig["Figure loop (the three diagrams)"]
+        Spec["disenador-tikz<br/>writes the JSON spec"] --> Run["figura.py<br/>draws, compiles and audits"]
+        Run --> Ok{"Does the audit<br/>pass?"}
+        Ok -->|"no, at most 4 attempts"| Opt["tikz-optimizer<br/>corrects the spec"] --> Run
+        Ok -->|yes| Vis["revisor-figuras<br/>a single visual judgment"]
+        Ok -->|attempts exhausted| Esc["The user decides"]
     end
 
-    subgraph Know["En paralelo al flujo"]
-        KP["Grafo de papers<br/>Fases 1a, 1c y 2"]
-        KV["Grafo del vault<br/>desde la Fase 1c"]
-        KL["Bitácora<br/>artefactos/pipeline/"]
+    subgraph Know["In parallel to the flow"]
+        KP["Papers graph<br/>Phases 1a, 1c and 2"]
+        KV["Vault graph<br/>from Phase 1c"]
+        KL["Logbook<br/>artefactos/pipeline/"]
     end
 
     classDef gate fill:#fff3cd,stroke:#b8860b,stroke-width:1px

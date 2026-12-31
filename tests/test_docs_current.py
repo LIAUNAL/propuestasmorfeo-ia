@@ -34,7 +34,7 @@ class DocsMatchTheCode(unittest.TestCase):
     def test_the_agent_count_and_table_are_current(self) -> None:
         agents = sorted(p.stem for p in (REPO / ".claude" / "agents").glob("*.md"))
         readme = read("README.md")
-        self.assertEqual({int(n) for n in re.findall(r"\*\*(\d+) (?:sub)?agentes", readme)}, {len(agents)})
+        self.assertEqual({int(n) for n in re.findall(r"\*\*(\d+) (?:\w+ )?(?:sub)?agents", readme)}, {len(agents)})
         self.assertIn(f"**{len(agents)} agentes**", read("AGENTS.md"))
         for agent in agents:
             model = re.search(r"^model: (\w+)$", read(f".claude/agents/{agent}.md"), re.M).group(1)
@@ -56,9 +56,9 @@ class DocsMatchTheCode(unittest.TestCase):
             units, gates = len(units_for_flujo(flow, mode)), len(canonical_gates(flow, mode))
             with self.subTest(flow=key):
                 self.assertRegex(text, rf"\| `{key}` \|[^\n]*\| {units} \| {gates} \|")
-        base = f"{len(units_for_flujo('base'))} unidades del pipeline base"
+        base = f"{len(units_for_flujo('base'))} units of the base pipeline"
         self.assertIn(base, read("README.md"))
-        self.assertIn(f"de sus {len(canonical_gates('base'))} compuertas", read("README.md"))
+        self.assertIn(f"of its {len(canonical_gates('base'))} gates", read("README.md"))
 
     def test_the_cli_reference_lists_exactly_the_real_commands_and_options(self) -> None:
         text, readme = read("docs/marco-cli.md"), read("README.md")
@@ -74,7 +74,7 @@ class DocsMatchTheCode(unittest.TestCase):
 
     def test_the_kit_size_is_current(self) -> None:
         kit = json.loads(read("scripts/kit-manifest.json"))["kit_paths"]
-        self.assertIn(f"los {len(kit)} archivos del marco", read("README.md"))
+        self.assertIn(f"the {len(kit)} files of the framework", read("README.md"))
 
     def test_the_operator_documents_use_the_run_folder(self) -> None:
         for rel in ("README.md", "REQUIREMENTS.md", "docs/marco-cli.md", "docs/usage-modes.md"):
@@ -84,6 +84,31 @@ class DocsMatchTheCode(unittest.TestCase):
     def test_the_embedded_diagram_is_its_source(self) -> None:
         block = re.search(r"```mermaid\n(.*?)```", read("docs/pipeline-flow.md"), re.S).group(1)
         self.assertEqual(block.strip(), read("docs/pipeline-flow.mmd").strip())
+
+    def test_what_github_shows_is_in_english(self) -> None:
+        """Function words of Spanish prose; quoted names and program output may stay."""
+        spanish = re.compile(r"\b(?:los|las|una|para|que|del|con|cada|también|según)\b")
+        for path in (REPO / "README.md", REPO / "REQUIREMENTS.md", *(REPO / "docs").glob("*.md"), REPO / "docs/diagrams/README.md"):
+            prose = re.sub(r"```.*?```|`[^`]*`|«[^»]*»|\"[^\"\n]*\"|“[^”]*”|\]\([^)]*\)", " ", path.read_text(encoding="utf-8"), flags=re.S)
+            with self.subTest(doc=path.name):
+                self.assertEqual([line.strip()[:90] for line in prose.splitlines() if len(spanish.findall(line)) >= 2], [])
+
+    def test_every_local_link_leads_somewhere(self) -> None:
+        def anchors(path: Path) -> set[str]:
+            heads = re.findall(r"^#+ (.+)$", re.sub(r"```.*?```", "", path.read_text(encoding="utf-8"), flags=re.S), re.M)
+            return {re.sub(r"[^\w\- ]", "", h.lower()).strip().replace(" ", "-") for h in heads}
+
+        for path in (REPO / "README.md", REPO / "REQUIREMENTS.md", *(REPO / "docs").glob("*.md"), REPO / "docs/diagrams/README.md"):
+            text = re.sub(r"```.*?```", "", path.read_text(encoding="utf-8"), flags=re.S)
+            for link in re.findall(r"\]\(([^)\s]+)\)|(?:src|href)=\"([^\"]+)\"", text):
+                target, _, anchor = (link[0] or link[1]).partition("#")
+                if re.match(r"[a-z]+:", target):
+                    continue
+                with self.subTest(doc=path.name, link=link):
+                    file = (path.parent / target).resolve() if target else path
+                    self.assertTrue(file.exists())
+                    if anchor and file.suffix == ".md":
+                        self.assertIn(anchor, anchors(file))
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ All dependencies needed to run the multi-agent framework, build the knowledge gr
 | **TeX Live** | 2024+ | LaTeX compilation (pdflatex + bibtex) | `brew install --cask mactex` |
 | **git** | 2.40+ | Version control | `brew install git` |
 | **codebase-memory-mcp** | 0.13.0 (pinned) | **codebase-memory** knowledge-graph MCP server (required: `.mcp.json`'s `codebase-memory` server runs it as `npx -y codebase-memory-mcp@0.13.0`; it indexes Markdown as documents with one node per heading) | fetched by `npx` on first start, no global install needed |
-| **engram** (opcional) | 1.18+ | Persistent memory MCP server / acelerador opcional de caché en disco (el pipeline opera 100% de forma autónoma en disco sin depender de Engram) | `brew install gentleman-programming/tap/engram` |
+| **engram** (optional) | 1.18+ | Persistent memory MCP server / optional cache (the pipeline works entirely from disk and never depends on Engram) | `brew install gentleman-programming/tap/engram` |
 | **gentle-ai** (recommended) | 1.43+ | SDD workflow orchestration, skill registry, model-assignment dispatch for `/sdd-*` commands | `brew install gentleman-programming/tap/gentle-ai` |
 | **OpenCode** (optional) | — | Secondary runtime for `.opencode/agents/` + `.opencode/commands/propuesta.md` (generated from `.claude/` via `scripts/gen-opencode.py`, stdlib-only, no new Python deps); interactive session required — gates don't work under `opencode run` headless | see [opencode.ai](https://opencode.ai) |
 | **Pi** (optional) | 0.87+ | Secondary runtime for `.pi/agents/` + `.pi/prompts/propuesta.md` (generated from `.claude/` via `scripts/gen-pi.py`); interactive session required for the approval gates | `npm i -g @earendil-works/pi-coding-agent` |
@@ -83,13 +83,13 @@ All loaded in the run's `redaccion/main.tex`. Install via `tlmgr install <pkg>` 
 | `booktabs` | booktabs | Professional tables |
 | `tabularx` | tools | Auto-width table columns |
 | `longtable` | tools | Multi-page tables |
-| `tikz` | pgf | Diagrams (arbol, metodológico) |
+| `tikz` | pgf | Diagrams (problem tree, methodology) |
 | `pgfgantt` | pgfgantt | Gantt chart |
 | `hyperref` | hyperref | Clickable cross-references |
 | `url` | url | URL formatting |
 | `csquotes` | csquotes | Quote environments |
 | `fancyhdr` | fancyhdr | Split header/footer with institutional logos (UNAL header; GCPDS/LabIA footer) |
-| `natbib` (style=apalike, backend=bibtex) | natbib + apalike.bst | Citas autor-año APA (ver guiaProyectosIA_Agente.md §16) |
+| `natbib` (style=apalike, backend=bibtex) | natbib + apalike.bst | APA author-year citations (see guiaProyectosIA_Agente.md §16) |
 | `cm-super` | cm-super | T1-compatible Computer Modern fonts (Spanish) |
 
 Compile sequence (or just run `./build.sh` / `./build.sh --manual`):

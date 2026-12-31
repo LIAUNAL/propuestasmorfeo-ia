@@ -6,6 +6,9 @@
  * Every cited line range is looked up in the files of REVISION, a published
  * commit, because Archify checks the evidence against those bytes and the links
  * of the diagram point to them. Move REVISION forward when the sources change.
+ *
+ * The graph is written once, in Spanish. The English version is the same graph
+ * with every visible text looked up in `locales/en.json`.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -81,7 +84,51 @@ export function flowDocument({ title, output, lanes, nodes, edges, cards }) {
   };
 }
 
-export function enhanceHtml(htmlPath, nodePurposes) {
+/** The texts the purpose popup adds to the Archify viewer. */
+const UI = { heading: 'Propósito de la etapa y caja', purpose: 'Propósito', stage: 'ETAPA' };
+
+/**
+ * The English copy of a diagram: every visible text is replaced by its entry in
+ * `table`; ids, sources and geometry are kept. It throws, naming them all, when
+ * a text has no entry.
+ */
+function translate(doc, purposes, table) {
+  const missing = new Set();
+  const t = (text) => {
+    if (Object.hasOwn(table, text)) return table[text];
+    missing.add(text);
+    return text;
+  };
+  const english = {
+    doc: {
+      ...doc,
+      meta: {
+        ...doc.meta,
+        title: t(doc.meta.title),
+        locale: 'en',
+        output: doc.meta.output.replace(/\.html$/, '.en.html'),
+        legend: {
+          ...doc.meta.legend,
+          entries: Object.fromEntries(Object.entries(doc.meta.legend.entries)
+            .map(([type, entry]) => [type, { ...entry, label: t(entry.label) }])),
+        },
+      },
+      components: doc.components.map((c) => ({ ...c, label: t(c.label), sublabel: t(c.sublabel) })),
+      boundaries: doc.boundaries.map((b) => ({ ...b, label: t(b.label) })),
+      connections: doc.connections.map((c) => (c.label ? { ...c, label: t(c.label) } : c)),
+      cards: doc.cards.map((c) => ({ ...c, title: t(c.title), items: c.items.map(t) })),
+    },
+    purposes: Object.fromEntries(Object.entries(purposes)
+      .map(([id, p]) => [id, { title: t(p.title), line1: t(p.line1), line2: t(p.line2) }])),
+    ui: Object.fromEntries(Object.entries(UI).map(([key, text]) => [key, t(text)])),
+  };
+  if (missing.size) {
+    throw new Error(`texts without a translation in locales/en.json:\n${JSON.stringify([...missing], null, 2)}`);
+  }
+  return english;
+}
+
+export function enhanceHtml(htmlPath, nodePurposes, ui = UI) {
   if (!fs.existsSync(htmlPath)) return false;
   let html = fs.readFileSync(htmlPath, 'utf8');
 
@@ -157,7 +204,7 @@ export function enhanceHtml(htmlPath, nodePurposes) {
           }
         }
         purposeBox.innerHTML = \`
-          <span class="semantic-passport-purpose-title">Propósito de la etapa y caja</span>
+          <span class="semantic-passport-purpose-title">${ui.heading}</span>
           <div class="semantic-passport-purpose-desc">
             <p class="semantic-passport-purpose-line1">\${escHtml(p.line1)}</p>
             <p class="semantic-passport-purpose-line2">\${escHtml(p.line2)}</p>
@@ -175,7 +222,7 @@ export function enhanceHtml(htmlPath, nodePurposes) {
             title: p.title,
             line1: p.line1,
             line2: p.line2,
-            lane: laneAttr || 'ETAPA'
+            lane: laneAttr || '${ui.stage}'
           }, '*');
         }
       } catch (_) {}
@@ -191,7 +238,7 @@ export function enhanceHtml(htmlPath, nodePurposes) {
           titleEl = document.createElementNS('http://www.w3.org/2000/svg', 'title');
           g.insertBefore(titleEl, g.firstChild);
         }
-        titleEl.textContent = \`\${p.title}\\n\\nPropósito:\\n• \${p.line1}\\n• \${p.line2}\`;
+        titleEl.textContent = \`\${p.title}\\n\\n${ui.purpose}:\\n• \${p.line1}\\n• \${p.line2}\`;
         g.addEventListener('click', function () {
           setTimeout(function () { updatePurposeForNode(id, g); }, 20);
         });
@@ -230,29 +277,40 @@ export function enhanceHtml(htmlPath, nodePurposes) {
 }
 
 /**
- * Write the candidate and, unless another path was asked for on the command
- * line, render it with Archify, add the purposes and copy it to the dashboard.
+ * Write the Spanish and English candidates and, unless another path was asked
+ * for on the command line, render both with Archify, add the purposes and copy
+ * them to the dashboard.
  */
 export function buildFlow({ doc, purposes, candidate, html }) {
   const missing = doc.components.filter((c) => !purposes[c.id]).map((c) => c.id);
   if (missing.length) throw new Error(`nodes without a purpose: ${missing.join(', ')}`);
+  const table = JSON.parse(fs.readFileSync(path.join(REPO, 'docs/diagrams/locales/en.json'), 'utf8'));
+  const english = translate(doc, purposes, table);
   const out = path.resolve(process.argv[2] || path.join(REPO, 'docs/diagrams', candidate));
+  const variants = [
+    { doc, purposes, ui: UI, out, html },
+    { ...english, out: out.replace(/(\.json)?$/, '.en.json'), html: html.replace(/\.html$/, '.en.html') },
+  ];
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.writeFileSync(out, JSON.stringify(doc, null, 2));
-  console.log(`candidate: ${out}`);
+  for (const v of variants) {
+    fs.writeFileSync(v.out, JSON.stringify(v.doc, null, 2));
+    console.log(`candidate: ${v.out}`);
+  }
   if (process.argv[2]) return;
   const archify = path.resolve(os.homedir(), '.claude/skills/archify/bin/archify.mjs');
   if (!fs.existsSync(archify)) {
     console.warn(`Archify binary not found at ${archify}; skipping the render.`);
     return;
   }
-  const target = path.join(REPO, 'docs/diagrams', html);
-  const res = spawnSync('node', [archify, 'render', 'architecture', out, target, '--repo-root', REPO], { stdio: 'inherit' });
-  if (res.status !== 0) {
-    console.error(`Archify render failed with exit code ${res.status}`);
-    process.exitCode = 1;
-    return;
+  for (const v of variants) {
+    const target = path.join(REPO, 'docs/diagrams', v.html);
+    const res = spawnSync('node', [archify, 'render', 'architecture', v.out, target, '--repo-root', REPO], { stdio: 'inherit' });
+    if (res.status !== 0) {
+      console.error(`Archify render failed with exit code ${res.status}`);
+      process.exitCode = 1;
+      return;
+    }
+    enhanceHtml(target, v.purposes, v.ui);
+    fs.copyFileSync(target, path.join(REPO, 'src/morfeo/dashboard/static', v.html));
   }
-  enhanceHtml(target, purposes);
-  fs.copyFileSync(target, path.join(REPO, 'src/morfeo/dashboard/static', html));
 }

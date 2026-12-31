@@ -3136,7 +3136,7 @@
           <div class="panel__title" data-i18n="page.interactiveArchitectureFlowDiagramArchify">Diagrama Interactivo de Arquitectura y Flujo (Archify)</div>
           <div style="display: flex; gap: 0.5rem; align-items: center;">
             <span class="badge badge--ok">SHOWCASE · PASSED</span>
-            <a href="/api/flow" target="_blank" class="btn btn--primary" data-i18n="page.openNewTab">Abrir en pestaña nueva ↗</a>
+            <a id="flowLink" href="/api/flow" target="_blank" class="btn btn--primary" data-i18n="page.openNewTab">Abrir en pestaña nueva ↗</a>
           </div>
         </div>
         <iframe id="flowIframe" class="iframe-viewer" src="about:blank" data-src="/api/flow?theme=dark" title="Flujo Archify" data-i18n-attr="title:page.archifyFlow"></iframe>
@@ -9449,13 +9449,16 @@
     }
 
     // The theme button keeps its icon visible and hides the word on phones;
-    // the Archify flow iframe reads `?theme=` on load, so it is reloaded with it.
+    // the Archify flow iframe reads `?theme=` on load, so it is reloaded with it
+    // and, like its link, asked for in the board's language.
     function applyThemeChrome(theme) {
       document.getElementById('themeBtn').innerHTML = theme === 'dark'
         ? `☀️ <span class="btn__label">${t('applyThemeChrome.light')}</span>`
         : `🌙 <span class="btn__label">${t('applyThemeChrome.dark')}</span>`;
       const flow = document.getElementById('flowIframe');
-      const flowSrc = `/api/flow?theme=${theme}`;
+      const flowSrc = i18n.withLanguage(`/api/flow?theme=${theme}`);
+      const flowLink = document.getElementById('flowLink');
+      if (flowLink) flowLink.setAttribute('href', i18n.withLanguage('/api/flow'));
       if (!flow) return;
       flow.setAttribute('data-src', flowSrc);
       // Cargado ya, se recarga con el tema; si no, espera a que se abra su pestaña.

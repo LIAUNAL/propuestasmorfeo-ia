@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 640" width="1040" height="640" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">
-  <title id="t">Dónde se genera el token en GitHub</title>
-  <desc id="d">Esquema de la ruta Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token, y del formulario con los valores de ejemplo de la cuenta amalvarezme.</desc>
+  <title id="t">Where the token is generated on GitHub</title>
+  <desc id="d">Diagram of the path Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token, and of the form with the sample values of the amalvarezme account.</desc>
   <rect width="1040" height="640" fill="#ffffff"/>
-  <text x="24" y="34" font-size="18" font-weight="600">1. Llegar a la página</text>
-  <text x="404" y="34" font-size="18" font-weight="600">2. Llenar el formulario</text>
+  <text x="24" y="34" font-size="18" font-weight="600">1. Get to the page</text>
+  <text x="404" y="34" font-size="18" font-weight="600">2. Fill in the form</text>
 
   <g>
     <rect x="24" y="52" width="340" height="540" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
@@ -25,12 +25,12 @@
       <text x="60" y="492" fill="#ffffff">Generate new token</text>
     </g>
     <g font-size="12" fill="#59636e">
-      <text x="60" y="176">en el menú de la foto de perfil</text>
-      <text x="60" y="260">al final del menú izquierdo</text>
-      <text x="60" y="344">se despliega en el menú izquierdo</text>
-      <text x="60" y="428">la opción recomendada</text>
-      <text x="60" y="512" fill="#ffffff">abre el formulario</text>
-      <text x="44" y="562">Enlace directo:</text>
+      <text x="60" y="176">in the profile picture menu</text>
+      <text x="60" y="260">at the bottom of the left menu</text>
+      <text x="60" y="344">expands in the left menu</text>
+      <text x="60" y="428">the recommended option</text>
+      <text x="60" y="512" fill="#ffffff">opens the form</text>
+      <text x="44" y="562">Direct link:</text>
       <text x="44" y="580" fill="#0969da">github.com/settings/personal-access-tokens/new</text>
     </g>
     <g stroke="#59636e" stroke-width="2" fill="none">
@@ -65,13 +65,13 @@
       <line x1="428" y1="371" x2="992" y2="371" stroke="#d1d9e0"/>
       <text x="440" y="396">Pull requests</text><text x="980" y="396" text-anchor="end">Read and write</text>
       <line x1="428" y1="408" x2="992" y2="408" stroke="#d1d9e0"/>
-      <text x="440" y="433">Metadata</text><text x="980" y="433" text-anchor="end">Read-only (obligatorio)</text>
+      <text x="440" y="433">Metadata</text><text x="980" y="433" text-anchor="end">Read-only (required)</text>
     </g>
     <rect x="428" y="464" width="132" height="32" rx="6" fill="#1f883d"/>
     <text x="494" y="485" text-anchor="middle" fill="#ffffff" font-weight="600">Generate token</text>
     <rect x="428" y="514" width="564" height="60" rx="6" fill="#dafbe1" stroke="#1f883d"/>
     <text x="440" y="539" font-family="ui-monospace, Consolas, monospace">github_pat_••••••••••••••••••••••••</text>
-    <text x="440" y="561" font-size="12">GitHub lo muestra una sola vez: cópialo en ese momento.</text>
+    <text x="440" y="561" font-size="12">GitHub shows it only once: copy it right then.</text>
   </g>
-  <text x="24" y="622" font-size="12" fill="#59636e">Esquema ilustrativo, no es una captura de pantalla. El token está oculto y no existe.</text>
+  <text x="24" y="622" font-size="12" fill="#59636e">Illustrative diagram, not a screenshot. The token is hidden and does not exist.</text>
 </svg>

@@ -1,0 +1,2093 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Morfeo IA — Architecture, Pipeline Stages and Review Gates",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "output": "docs/diagrams/morfeo-pipeline-flow.en.html",
+    "repository": {
+      "url": "https://github.com/LIAUNAL/propuestasmorfeo-ia",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "7e284efdeae8e87049817b9cda492ed3fb818815"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": {
+          "label": "CLI Command / UI"
+        },
+        "backend": {
+          "label": "Specialized Subagent"
+        },
+        "messagebus": {
+          "label": "Deterministic Script"
+        },
+        "security": {
+          "label": "Review Gate (Human / Reviewer)"
+        },
+        "database": {
+          "label": "Artifact on Disk"
+        },
+        "external": {
+          "label": "Skill / External Service"
+        }
+      }
+    },
+    "locale": "en"
+  },
+  "layout": {
+    "mode": "grid",
+    "origin": [
+      40,
+      48
+    ],
+    "cols": 5,
+    "cellW": 186,
+    "cellH": 58,
+    "gapX": 24,
+    "gapY": 58
+  },
+  "components": [
+    {
+      "id": "cliInit",
+      "col": 0,
+      "type": "frontend",
+      "label": "morfeo init",
+      "sublabel": "one workspace per run",
+      "sources": [
+        {
+          "path": "src/morfeo/cli.py",
+          "line": 1,
+          "end_line": 40
+        }
+      ],
+      "row": 0,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "kitBundle",
+      "col": 1,
+      "type": "database",
+      "label": "morfeo._kit",
+      "sublabel": "agents, skills and guides",
+      "sources": [
+        {
+          "path": "src/morfeo/kit.py",
+          "line": 1,
+          "end_line": 35
+        }
+      ],
+      "row": 0,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "runRoot",
+      "col": 2,
+      "type": "database",
+      "label": "proposals/<run-id>/",
+      "sublabel": "4 structured folders",
+      "sources": [
+        {
+          "path": "AGENTS.md",
+          "line": 163,
+          "end_line": 192
+        }
+      ],
+      "row": 0,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "cliStat",
+      "col": 3,
+      "type": "messagebus",
+      "label": "morfeo status",
+      "sublabel": "audit and status",
+      "sources": [
+        {
+          "path": "src/morfeo/core/status.py",
+          "line": 1,
+          "end_line": 45
+        }
+      ],
+      "row": 0,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "cliComp",
+      "col": 4,
+      "type": "messagebus",
+      "label": "morfeo compile",
+      "sublabel": "build.sh compiler",
+      "sources": [
+        {
+          "path": "src/morfeo/core/compile.py",
+          "line": 1,
+          "end_line": 35
+        }
+      ],
+      "row": 0,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "cmdAnalizar",
+      "col": 0,
+      "type": "frontend",
+      "label": "/propuesta-analizar",
+      "sublabel": "intake and checklist",
+      "sources": [
+        {
+          "path": ".claude/commands/propuesta-analizar.md",
+          "line": 1,
+          "end_line": 40
+        }
+      ],
+      "row": 1,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "insumosObs",
+      "col": 1,
+      "type": "backend",
+      "label": "insumos-observador",
+      "sublabel": "document intake",
+      "sources": [
+        {
+          "path": ".claude/agents/insumos-observador.md",
+          "line": 1,
+          "end_line": 574
+        }
+      ],
+      "row": 1,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "insumosMd",
+      "col": 2,
+      "type": "database",
+      "label": "insumos.md",
+      "sublabel": "structured corpus",
+      "sources": [
+        {
+          "path": "AGENTS.md",
+          "line": 103,
+          "end_line": 114
+        }
+      ],
+      "row": 1,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate05",
+      "col": 3,
+      "type": "security",
+      "label": "GATE G0.5 (TDR)",
+      "sublabel": "TDR table approved",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-0.md",
+          "line": 101,
+          "end_line": 114
+        }
+      ],
+      "row": 1,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "bibScope",
+      "col": 0,
+      "type": "backend",
+      "label": "bibliografo-propuesta",
+      "sublabel": "five framing papers",
+      "sources": [
+        {
+          "path": ".claude/agents/bibliografo-propuesta.md",
+          "line": 1,
+          "end_line": 587
+        }
+      ],
+      "row": 2,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "invScope",
+      "col": 1,
+      "type": "backend",
+      "label": "investigador (F1a)",
+      "sublabel": "three subproblems",
+      "sources": [
+        {
+          "path": ".claude/agents/investigador.md",
+          "line": 1,
+          "end_line": 612
+        }
+      ],
+      "row": 2,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate1a",
+      "col": 2,
+      "type": "security",
+      "label": "GATE G1a",
+      "sublabel": "scope and subproblems",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-1.md",
+          "line": 10,
+          "end_line": 23
+        }
+      ],
+      "row": 2,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "invProb",
+      "col": 0,
+      "type": "backend",
+      "label": "investigador (F1b)",
+      "sublabel": "MGA trees",
+      "sources": [
+        {
+          "path": ".claude/agents/investigador.md",
+          "line": 1,
+          "end_line": 612
+        }
+      ],
+      "row": 3,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "tikzTree",
+      "col": 1,
+      "type": "backend",
+      "label": "disenador-tikz",
+      "sublabel": "arbol_problemas spec",
+      "sources": [
+        {
+          "path": ".claude/agents/disenador-tikz.md",
+          "line": 1,
+          "end_line": 182
+        }
+      ],
+      "row": 3,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "figEngine",
+      "col": 2,
+      "type": "messagebus",
+      "label": "figura.py",
+      "sublabel": "render and audit",
+      "sources": [
+        {
+          "path": "plantilla/scripts/figura.py",
+          "line": 1,
+          "end_line": 50
+        }
+      ],
+      "row": 3,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "revFig",
+      "col": 3,
+      "type": "backend",
+      "label": "revisor-figuras",
+      "sublabel": "PNG visual criteria",
+      "sources": [
+        {
+          "path": ".claude/agents/revisor-figuras.md",
+          "line": 1,
+          "end_line": 113
+        }
+      ],
+      "row": 3,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate1b",
+      "col": 4,
+      "type": "security",
+      "label": "GATE G1b",
+      "sublabel": "tree approval",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-1.md",
+          "line": 271,
+          "end_line": 284
+        }
+      ],
+      "row": 3,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "bibCorpus",
+      "col": 0,
+      "type": "backend",
+      "label": "bibliografo-propuesta",
+      "sublabel": "corpus and constellation",
+      "sources": [
+        {
+          "path": ".claude/agents/bibliografo-propuesta.md",
+          "line": 1,
+          "end_line": 587
+        }
+      ],
+      "row": 4,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate1c",
+      "col": 1,
+      "type": "security",
+      "label": "GATE G1c",
+      "sublabel": "corpus coverage",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-1.md",
+          "line": 379,
+          "end_line": 392
+        }
+      ],
+      "row": 4,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "mgaRes",
+      "col": 2,
+      "type": "backend",
+      "label": "investigador (F1)",
+      "sublabel": "MGA summary and §3",
+      "sources": [
+        {
+          "path": ".claude/agents/investigador.md",
+          "line": 1,
+          "end_line": 612
+        }
+      ],
+      "row": 4,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate1",
+      "col": 3,
+      "type": "security",
+      "label": "GATE G1",
+      "sublabel": "MGA and §3 approval",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-1.md",
+          "line": 499,
+          "end_line": 512
+        }
+      ],
+      "row": 4,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "bibSota",
+      "col": 0,
+      "type": "backend",
+      "label": "bibliografo-propuesta",
+      "sublabel": "§4 SOTA (≥39 Q1/Q2 refs)",
+      "sources": [
+        {
+          "path": ".claude/agents/bibliografo-propuesta.md",
+          "line": 1,
+          "end_line": 587
+        }
+      ],
+      "row": 5,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "invHip",
+      "col": 1,
+      "type": "backend",
+      "label": "investigador (F2)",
+      "sublabel": "§5 hypothesis",
+      "sources": [
+        {
+          "path": ".claude/agents/investigador.md",
+          "line": 1,
+          "end_line": 612
+        }
+      ],
+      "row": 5,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "tikzSota",
+      "col": 2,
+      "type": "backend",
+      "label": "disenador-tikz (F2)",
+      "sublabel": "estado_arte spec",
+      "sources": [
+        {
+          "path": ".claude/agents/disenador-tikz.md",
+          "line": 1,
+          "end_line": 182
+        }
+      ],
+      "row": 5,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate2",
+      "col": 3,
+      "type": "security",
+      "label": "GATE G2",
+      "sublabel": "SOTA approval",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-2-5.md",
+          "line": 10,
+          "end_line": 23
+        }
+      ],
+      "row": 5,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "redJust",
+      "col": 0,
+      "type": "backend",
+      "label": "redactor (F3)",
+      "sublabel": "§2 relevance TRL 6/7",
+      "sources": [
+        {
+          "path": ".claude/agents/redactor.md",
+          "line": 1,
+          "end_line": 440
+        }
+      ],
+      "row": 6,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "audJust",
+      "col": 1,
+      "type": "backend",
+      "label": "grant-flow-auditor",
+      "sublabel": "cadence and active voice",
+      "sources": [
+        {
+          "path": ".claude/agents/grant-flow-auditor.md",
+          "line": 1,
+          "end_line": 167
+        }
+      ],
+      "row": 6,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate3",
+      "col": 2,
+      "type": "security",
+      "label": "GATE G3",
+      "sublabel": "justification approval",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-2-5.md",
+          "line": 50,
+          "end_line": 63
+        }
+      ],
+      "row": 6,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "invObj",
+      "col": 3,
+      "type": "backend",
+      "label": "investigador (F4)",
+      "sublabel": "§6 general, §7 specific",
+      "sources": [
+        {
+          "path": ".claude/agents/investigador.md",
+          "line": 1,
+          "end_line": 612
+        }
+      ],
+      "row": 6,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate4",
+      "col": 4,
+      "type": "security",
+      "label": "GATE G4",
+      "sublabel": "1:1 subproblem mapping",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-2-5.md",
+          "line": 72,
+          "end_line": 85
+        }
+      ],
+      "row": 6,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "invMarco",
+      "col": 0,
+      "type": "backend",
+      "label": "investigador (F5)",
+      "sublabel": "§8 conceptual framework",
+      "sources": [
+        {
+          "path": ".claude/agents/investigador.md",
+          "line": 1,
+          "end_line": 612
+        }
+      ],
+      "row": 7,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "redEquipo",
+      "col": 1,
+      "type": "backend",
+      "label": "redactor (F5)",
+      "sublabel": "roles derived from §7",
+      "sources": [
+        {
+          "path": ".claude/agents/redactor.md",
+          "line": 1,
+          "end_line": 440
+        }
+      ],
+      "row": 7,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate5",
+      "col": 2,
+      "type": "security",
+      "label": "GATE G5",
+      "sublabel": "framework and team sign-off",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-2-5.md",
+          "line": 155,
+          "end_line": 168
+        }
+      ],
+      "row": 7,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "redMet",
+      "col": 0,
+      "type": "backend",
+      "label": "redactor (F5.5)",
+      "sublabel": "§10 methodology",
+      "sources": [
+        {
+          "path": ".claude/agents/redactor.md",
+          "line": 1,
+          "end_line": 440
+        }
+      ],
+      "row": 8,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "tikzMet",
+      "col": 1,
+      "type": "backend",
+      "label": "disenador-tikz (F5.5)",
+      "sublabel": "methodology spec",
+      "sources": [
+        {
+          "path": ".claude/agents/disenador-tikz.md",
+          "line": 1,
+          "end_line": 182
+        }
+      ],
+      "row": 8,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "audMet",
+      "col": 2,
+      "type": "backend",
+      "label": "grant-flow-auditor (F5.5)",
+      "sublabel": "natural prose",
+      "sources": [
+        {
+          "path": ".claude/agents/grant-flow-auditor.md",
+          "line": 1,
+          "end_line": 167
+        }
+      ],
+      "row": 8,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate55",
+      "col": 3,
+      "type": "security",
+      "label": "GATE G5.5",
+      "sublabel": "methodology approval",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-2-5.md",
+          "line": 265,
+          "end_line": 278
+        }
+      ],
+      "row": 8,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "redRes",
+      "col": 0,
+      "type": "backend",
+      "label": "redactor (F6)",
+      "sublabel": "§11 results and §12 ethics",
+      "sources": [
+        {
+          "path": ".claude/agents/redactor.md",
+          "line": 1,
+          "end_line": 440
+        }
+      ],
+      "row": 9,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "presup",
+      "col": 1,
+      "type": "backend",
+      "label": "presupuestador (F6.4)",
+      "sublabel": "§13 budget",
+      "sources": [
+        {
+          "path": ".claude/agents/presupuestador.md",
+          "line": 1,
+          "end_line": 236
+        }
+      ],
+      "row": 9,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate64",
+      "col": 2,
+      "type": "security",
+      "label": "GATE G6.4",
+      "sublabel": "arithmetic verified",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-6-7.md",
+          "line": 33,
+          "end_line": 46
+        }
+      ],
+      "row": 9,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "redGantt",
+      "col": 3,
+      "type": "backend",
+      "label": "redactor (F6.45)",
+      "sublabel": "§14 schedule, §15 deliverables",
+      "sources": [
+        {
+          "path": ".claude/agents/redactor.md",
+          "line": 1,
+          "end_line": 440
+        }
+      ],
+      "row": 9,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "bibBib",
+      "col": 4,
+      "type": "backend",
+      "label": "bibliografo-propuesta (F6.45)",
+      "sublabel": "§16 APA bibliography",
+      "sources": [
+        {
+          "path": ".claude/agents/bibliografo-propuesta.md",
+          "line": 1,
+          "end_line": 587
+        }
+      ],
+      "row": 9,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "redCom",
+      "col": 0,
+      "type": "backend",
+      "label": "redactor (F6.46)",
+      "sublabel": "§17 communities and §18",
+      "sources": [
+        {
+          "path": ".claude/agents/redactor.md",
+          "line": 1,
+          "end_line": 440
+        }
+      ],
+      "row": 10,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate646",
+      "col": 1,
+      "type": "security",
+      "label": "GATE G6.46",
+      "sublabel": "social appropriation",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-6-7.md",
+          "line": 206,
+          "end_line": 219
+        }
+      ],
+      "row": 10,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "redFront",
+      "col": 0,
+      "type": "backend",
+      "label": "redactor (F6.5)",
+      "sublabel": "executive summary",
+      "sources": [
+        {
+          "path": ".claude/agents/redactor.md",
+          "line": 1,
+          "end_line": 440
+        }
+      ],
+      "row": 11,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate65",
+      "col": 1,
+      "type": "security",
+      "label": "GATE G6.5",
+      "sublabel": "front-matter approval",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-6-7.md",
+          "line": 284,
+          "end_line": 297
+        }
+      ],
+      "row": 11,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "revFinal",
+      "col": 2,
+      "type": "backend",
+      "label": "revisor (Phase 7)",
+      "sublabel": "end-to-end audit",
+      "sources": [
+        {
+          "path": ".claude/agents/revisor.md",
+          "line": 1,
+          "end_line": 313
+        }
+      ],
+      "row": 11,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate7",
+      "col": 3,
+      "type": "security",
+      "label": "GATE G7 Final",
+      "sublabel": "formal approval",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-6-7.md",
+          "line": 388,
+          "end_line": 401
+        }
+      ],
+      "row": 11,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "coordEns",
+      "col": 4,
+      "type": "backend",
+      "label": "coordinador-propuesta",
+      "sublabel": "assembles and compiles",
+      "sources": [
+        {
+          "path": ".claude/agents/coordinador-propuesta.md",
+          "line": 1,
+          "end_line": 244
+        }
+      ],
+      "row": 11,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "uiServer",
+      "col": 0,
+      "type": "frontend",
+      "label": "morfeo ui",
+      "sublabel": "tracking board",
+      "sources": [
+        {
+          "path": "src/morfeo/core/ui.py",
+          "line": 1,
+          "end_line": 40
+        }
+      ],
+      "row": 16,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "cbmMcp",
+      "col": 1,
+      "type": "external",
+      "label": "codebase-memory MCP",
+      "sublabel": "papers and vault graph",
+      "sources": [
+        {
+          "path": "AGENTS.md",
+          "line": 209,
+          "end_line": 234
+        }
+      ],
+      "row": 16,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "graphPapers",
+      "col": 2,
+      "type": "database",
+      "label": "papers-graph",
+      "sublabel": "interactive SOTA graph",
+      "sources": [
+        {
+          "path": "scripts/graph_html.py",
+          "line": 1,
+          "end_line": 40
+        }
+      ],
+      "row": 16,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "graphVault",
+      "col": 3,
+      "type": "database",
+      "label": "vault-graph",
+      "sublabel": "obsidian mirror graph",
+      "sources": [
+        {
+          "path": "scripts/graph_html.py",
+          "line": 1,
+          "end_line": 40
+        }
+      ],
+      "row": 16,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "pdfViewer",
+      "col": 4,
+      "type": "database",
+      "label": "PDF Previewer",
+      "sublabel": "real-time PDF viewer",
+      "sources": [
+        {
+          "path": "src/morfeo/dashboard/static/index.html",
+          "line": 1,
+          "end_line": 60
+        }
+      ],
+      "row": 16,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gCausas",
+      "col": 0,
+      "type": "security",
+      "label": "GCausas",
+      "sublabel": "after G1a: MGA causes",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-1.md",
+          "line": 233,
+          "end_line": 246
+        }
+      ],
+      "row": 12,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gTerritorio",
+      "col": 1,
+      "type": "security",
+      "label": "GTerritorio",
+      "sublabel": "after G1b: territory",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-1.md",
+          "line": 333,
+          "end_line": 346
+        }
+      ],
+      "row": 12,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gCadena",
+      "col": 2,
+      "type": "security",
+      "label": "G4.cv",
+      "sublabel": "after G4: value chain",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-2-5.md",
+          "line": 110,
+          "end_line": 123
+        }
+      ],
+      "row": 12,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gProductos",
+      "col": 3,
+      "type": "security",
+      "label": "GProductos",
+      "sublabel": "after G5: CTeI products",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-2-5.md",
+          "line": 197,
+          "end_line": 210
+        }
+      ],
+      "row": 12,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gComponentes",
+      "col": 4,
+      "type": "security",
+      "label": "GComponentes",
+      "sublabel": "after G5.5: TRL route",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-2-5.md",
+          "line": 307,
+          "end_line": 320
+        }
+      ],
+      "row": 12,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate63",
+      "col": 0,
+      "type": "security",
+      "label": "G6.3",
+      "sublabel": "participants and risks",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-6-7.md",
+          "line": 21,
+          "end_line": 34
+        }
+      ],
+      "row": 13,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gate647",
+      "col": 1,
+      "type": "security",
+      "label": "G6.47",
+      "sublabel": "closing MGA annexes",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-6-7.md",
+          "line": 240,
+          "end_line": 253
+        }
+      ],
+      "row": 13,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "gRequisitos",
+      "col": 2,
+      "type": "security",
+      "label": "GRequisitos",
+      "sublabel": "licenses and permits",
+      "sources": [
+        {
+          "path": ".claude/commands/_propuesta-fases-6-7.md",
+          "line": 311,
+          "end_line": 324
+        }
+      ],
+      "row": 13,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "estiloSgr",
+      "col": 3,
+      "type": "backend",
+      "label": "revisor-estilo-sgr",
+      "sublabel": "MGA voice and lexicon",
+      "sources": [
+        {
+          "path": ".claude/agents/revisor-estilo-sgr.md",
+          "line": 1,
+          "end_line": 120
+        }
+      ],
+      "row": 13,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "juezSgr",
+      "col": 4,
+      "type": "backend",
+      "label": "juez-sgr",
+      "sublabel": "estimated score",
+      "sources": [
+        {
+          "path": ".claude/agents/juez-sgr.md",
+          "line": 1,
+          "end_line": 282
+        }
+      ],
+      "row": 13,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "cmdReconstruir",
+      "col": 0,
+      "type": "frontend",
+      "label": "/propuesta-reconstruir",
+      "sublabel": "starts from a draft",
+      "sources": [
+        {
+          "path": ".claude/commands/propuesta-reconstruir.md",
+          "line": 1,
+          "end_line": 40
+        }
+      ],
+      "row": 14,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "cmdConvocatorias",
+      "col": 1,
+      "type": "frontend",
+      "label": "/propuesta-convocatorias",
+      "sublabel": "matching funding",
+      "sources": [
+        {
+          "path": ".claude/commands/propuesta-convocatorias.md",
+          "line": 1,
+          "end_line": 40
+        }
+      ],
+      "row": 14,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "cmdNovedad",
+      "col": 2,
+      "type": "frontend",
+      "label": "/propuesta-novedad",
+      "sublabel": "pillars and hypotheses",
+      "sources": [
+        {
+          "path": ".claude/commands/propuesta-novedad.md",
+          "line": 1,
+          "end_line": 40
+        }
+      ],
+      "row": 14,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "juezAvance",
+      "col": 3,
+      "type": "backend",
+      "label": "juez-avance",
+      "sublabel": "score per stage",
+      "sources": [
+        {
+          "path": ".claude/agents/juez-avance.md",
+          "line": 1,
+          "end_line": 222
+        }
+      ],
+      "row": 14,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "cmdTraducir",
+      "col": 0,
+      "type": "frontend",
+      "label": "/propuesta-traducir",
+      "sublabel": "Spanish or English version",
+      "sources": [
+        {
+          "path": ".claude/commands/propuesta-traducir.md",
+          "line": 1,
+          "end_line": 40
+        }
+      ],
+      "row": 15,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "cmdPresentacion",
+      "col": 1,
+      "type": "frontend",
+      "label": "/propuesta-presentacion",
+      "sublabel": "HTML defense deck",
+      "sources": [
+        {
+          "path": ".claude/commands/propuesta-presentacion.md",
+          "line": 1,
+          "end_line": 40
+        }
+      ],
+      "row": 15,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "cmdExportar",
+      "col": 2,
+      "type": "frontend",
+      "label": "/propuesta-exportar",
+      "sublabel": "run as .zip or .tar.gz",
+      "sources": [
+        {
+          "path": ".claude/commands/propuesta-exportar.md",
+          "line": 1,
+          "end_line": 31
+        }
+      ],
+      "row": 15,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "skEstilo",
+      "col": 0,
+      "type": "external",
+      "label": "estilo-natural-es",
+      "sublabel": "cadence and naturalness",
+      "sources": [
+        {
+          "path": ".claude/skills/estilo-natural-es/SKILL.md",
+          "line": 1,
+          "end_line": 30
+        }
+      ],
+      "row": 17,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "skDepur",
+      "col": 1,
+      "type": "external",
+      "label": "depuracion-redundancias",
+      "sublabel": "no repeated ideas",
+      "sources": [
+        {
+          "path": ".claude/skills/depuracion-redundancias-es/SKILL.md",
+          "line": 1,
+          "end_line": 30
+        }
+      ],
+      "row": 17,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "guiaDoc",
+      "col": 2,
+      "type": "database",
+      "label": "guiaProyectosIA",
+      "sublabel": "18-section standard",
+      "sources": [
+        {
+          "path": "guiaProyectosIA_Agente.md",
+          "line": 1,
+          "end_line": 50
+        }
+      ],
+      "row": 17,
+      "size": [
+        186,
+        58
+      ]
+    },
+    {
+      "id": "telemetria",
+      "col": 3,
+      "type": "database",
+      "label": "telemetria_tokens",
+      "sublabel": "cost and duration per phase",
+      "sources": [
+        {
+          "path": ".claude/commands/propuesta.md",
+          "line": 407,
+          "end_line": 426
+        }
+      ],
+      "row": 17,
+      "size": [
+        186,
+        58
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "0 · Morfeo CLI & Workspace",
+      "wraps": [
+        "cliInit",
+        "kitBundle",
+        "runRoot",
+        "cliStat",
+        "cliComp"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "1 · Intake & TDR (Phase 0)",
+      "wraps": [
+        "cmdAnalizar",
+        "insumosObs",
+        "insumosMd",
+        "gate05"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "2 · Scoping (Phase 1a)",
+      "wraps": [
+        "bibScope",
+        "invScope",
+        "gate1a"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "3 · MGA trees (Phase 1b)",
+      "wraps": [
+        "invProb",
+        "tikzTree",
+        "figEngine",
+        "revFig",
+        "gate1b"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "4 · Corpus, MGA summary & Problem (Phases 1c and 1)",
+      "wraps": [
+        "bibCorpus",
+        "gate1c",
+        "mgaRes",
+        "gate1"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "5 · SOTA & Hypothesis (Phase 2)",
+      "wraps": [
+        "bibSota",
+        "invHip",
+        "tikzSota",
+        "gate2"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "6 · Justification & Objectives (Phases 3 and 4)",
+      "wraps": [
+        "redJust",
+        "audJust",
+        "gate3",
+        "invObj",
+        "gate4"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "7 · Framework & Team (Phase 5)",
+      "wraps": [
+        "invMarco",
+        "redEquipo",
+        "gate5"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "8 · Methodology & Diagram (Phase 5.5)",
+      "wraps": [
+        "redMet",
+        "tikzMet",
+        "audMet",
+        "gate55"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "9 · Results, Budget & Gantt (Phase 6)",
+      "wraps": [
+        "redRes",
+        "presup",
+        "gate64",
+        "redGantt",
+        "bibBib"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "10 · Communities & Appropriation (Phase 6.46)",
+      "wraps": [
+        "redCom",
+        "gate646"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "11 · Front-Matter & Assembly (Phases 6.5 and 7)",
+      "wraps": [
+        "redFront",
+        "gate65",
+        "revFinal",
+        "gate7",
+        "coordEns"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "SGR only · Formulation gates",
+      "wraps": [
+        "gCausas",
+        "gTerritorio",
+        "gCadena",
+        "gProductos",
+        "gComponentes"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "SGR only · MGA annexes, style and judge",
+      "wraps": [
+        "gate63",
+        "gate647",
+        "gRequisitos",
+        "estiloSgr",
+        "juezSgr"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Advisory commands · Start and evaluation",
+      "wraps": [
+        "cmdReconstruir",
+        "cmdConvocatorias",
+        "cmdNovedad",
+        "juezAvance"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Advisory commands · Delivery",
+      "wraps": [
+        "cmdTraducir",
+        "cmdPresentacion",
+        "cmdExportar"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Command Center & Graphs",
+      "wraps": [
+        "uiServer",
+        "cbmMcp",
+        "graphPapers",
+        "graphVault",
+        "pdfViewer"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Cross-cutting · Quality & Telemetry",
+      "wraps": [
+        "skEstilo",
+        "skDepur",
+        "guiaDoc",
+        "telemetria"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "cliInit-kitBundle",
+      "from": "cliInit",
+      "to": "kitBundle"
+    },
+    {
+      "id": "kitBundle-runRoot",
+      "from": "kitBundle",
+      "to": "runRoot"
+    },
+    {
+      "id": "runRoot-cliStat",
+      "from": "runRoot",
+      "to": "cliStat"
+    },
+    {
+      "id": "cliStat-cliComp",
+      "from": "cliStat",
+      "to": "cliComp"
+    },
+    {
+      "id": "runRoot-cmdAnalizar",
+      "from": "runRoot",
+      "to": "cmdAnalizar",
+      "label": "insumos/",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cmdAnalizar-insumosObs",
+      "from": "cmdAnalizar",
+      "to": "insumosObs"
+    },
+    {
+      "id": "insumosObs-insumosMd",
+      "from": "insumosObs",
+      "to": "insumosMd"
+    },
+    {
+      "id": "insumosMd-gate05",
+      "from": "insumosMd",
+      "to": "gate05",
+      "variant": "security"
+    },
+    {
+      "id": "gate05-bibScope",
+      "from": "gate05",
+      "to": "bibScope",
+      "label": "Phase 1a",
+      "variant": "emphasis"
+    },
+    {
+      "id": "bibScope-invScope",
+      "from": "bibScope",
+      "to": "invScope"
+    },
+    {
+      "id": "invScope-gate1a",
+      "from": "invScope",
+      "to": "gate1a",
+      "variant": "security"
+    },
+    {
+      "id": "gate1a-invProb",
+      "from": "gate1a",
+      "to": "invProb",
+      "label": "Phase 1b",
+      "variant": "emphasis"
+    },
+    {
+      "id": "invProb-tikzTree",
+      "from": "invProb",
+      "to": "tikzTree"
+    },
+    {
+      "id": "tikzTree-figEngine",
+      "from": "tikzTree",
+      "to": "figEngine"
+    },
+    {
+      "id": "figEngine-revFig",
+      "from": "figEngine",
+      "to": "revFig"
+    },
+    {
+      "id": "revFig-gate1b",
+      "from": "revFig",
+      "to": "gate1b",
+      "variant": "security"
+    },
+    {
+      "id": "gate1b-bibCorpus",
+      "from": "gate1b",
+      "to": "bibCorpus",
+      "label": "Phase 1c",
+      "variant": "emphasis"
+    },
+    {
+      "id": "bibCorpus-gate1c",
+      "from": "bibCorpus",
+      "to": "gate1c",
+      "variant": "security"
+    },
+    {
+      "id": "gate1c-mgaRes",
+      "from": "gate1c",
+      "to": "mgaRes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "mgaRes-gate1",
+      "from": "mgaRes",
+      "to": "gate1",
+      "variant": "security"
+    },
+    {
+      "id": "gate1-bibSota",
+      "from": "gate1",
+      "to": "bibSota",
+      "label": "Phase 2",
+      "variant": "emphasis"
+    },
+    {
+      "id": "bibSota-invHip",
+      "from": "bibSota",
+      "to": "invHip"
+    },
+    {
+      "id": "invHip-tikzSota",
+      "from": "invHip",
+      "to": "tikzSota"
+    },
+    {
+      "id": "tikzSota-gate2",
+      "from": "tikzSota",
+      "to": "gate2",
+      "variant": "security"
+    },
+    {
+      "id": "gate2-redJust",
+      "from": "gate2",
+      "to": "redJust",
+      "label": "Phase 3",
+      "variant": "emphasis"
+    },
+    {
+      "id": "redJust-audJust",
+      "from": "redJust",
+      "to": "audJust"
+    },
+    {
+      "id": "audJust-gate3",
+      "from": "audJust",
+      "to": "gate3",
+      "variant": "security"
+    },
+    {
+      "id": "gate3-invObj",
+      "from": "gate3",
+      "to": "invObj",
+      "variant": "emphasis"
+    },
+    {
+      "id": "invObj-gate4",
+      "from": "invObj",
+      "to": "gate4",
+      "variant": "security"
+    },
+    {
+      "id": "gate4-invMarco",
+      "from": "gate4",
+      "to": "invMarco",
+      "label": "Phase 5",
+      "variant": "emphasis"
+    },
+    {
+      "id": "invMarco-redEquipo",
+      "from": "invMarco",
+      "to": "redEquipo"
+    },
+    {
+      "id": "redEquipo-gate5",
+      "from": "redEquipo",
+      "to": "gate5",
+      "variant": "security"
+    },
+    {
+      "id": "gate5-redMet",
+      "from": "gate5",
+      "to": "redMet",
+      "label": "Phase 5.5",
+      "variant": "emphasis"
+    },
+    {
+      "id": "redMet-tikzMet",
+      "from": "redMet",
+      "to": "tikzMet"
+    },
+    {
+      "id": "tikzMet-audMet",
+      "from": "tikzMet",
+      "to": "audMet"
+    },
+    {
+      "id": "audMet-gate55",
+      "from": "audMet",
+      "to": "gate55",
+      "variant": "security"
+    },
+    {
+      "id": "gate55-redRes",
+      "from": "gate55",
+      "to": "redRes",
+      "label": "Phase 6",
+      "variant": "emphasis"
+    },
+    {
+      "id": "redRes-presup",
+      "from": "redRes",
+      "to": "presup"
+    },
+    {
+      "id": "presup-gate64",
+      "from": "presup",
+      "to": "gate64",
+      "variant": "security"
+    },
+    {
+      "id": "gate64-redGantt",
+      "from": "gate64",
+      "to": "redGantt",
+      "variant": "emphasis"
+    },
+    {
+      "id": "redGantt-bibBib",
+      "from": "redGantt",
+      "to": "bibBib"
+    },
+    {
+      "id": "bibBib-redCom",
+      "from": "bibBib",
+      "to": "redCom",
+      "label": "Phase 6.46",
+      "variant": "emphasis"
+    },
+    {
+      "id": "redCom-gate646",
+      "from": "redCom",
+      "to": "gate646",
+      "variant": "security"
+    },
+    {
+      "id": "gate646-redFront",
+      "from": "gate646",
+      "to": "redFront",
+      "label": "Phase 6.5",
+      "variant": "emphasis"
+    },
+    {
+      "id": "redFront-gate65",
+      "from": "redFront",
+      "to": "gate65",
+      "variant": "security"
+    },
+    {
+      "id": "gate65-revFinal",
+      "from": "gate65",
+      "to": "revFinal",
+      "variant": "emphasis"
+    },
+    {
+      "id": "revFinal-gate7",
+      "from": "revFinal",
+      "to": "gate7",
+      "variant": "security"
+    },
+    {
+      "id": "gate7-coordEns",
+      "from": "gate7",
+      "to": "coordEns"
+    },
+    {
+      "id": "uiServer-cbmMcp",
+      "from": "uiServer",
+      "to": "cbmMcp"
+    },
+    {
+      "id": "cbmMcp-graphPapers",
+      "from": "cbmMcp",
+      "to": "graphPapers"
+    },
+    {
+      "id": "graphPapers-graphVault",
+      "from": "graphPapers",
+      "to": "graphVault"
+    },
+    {
+      "id": "graphVault-pdfViewer",
+      "from": "graphVault",
+      "to": "pdfViewer"
+    },
+    {
+      "id": "gCausas-gTerritorio",
+      "from": "gCausas",
+      "to": "gTerritorio"
+    },
+    {
+      "id": "gTerritorio-gCadena",
+      "from": "gTerritorio",
+      "to": "gCadena"
+    },
+    {
+      "id": "gCadena-gProductos",
+      "from": "gCadena",
+      "to": "gProductos"
+    },
+    {
+      "id": "gProductos-gComponentes",
+      "from": "gProductos",
+      "to": "gComponentes"
+    },
+    {
+      "id": "gate63-gate647",
+      "from": "gate63",
+      "to": "gate647"
+    },
+    {
+      "id": "gate647-gRequisitos",
+      "from": "gate647",
+      "to": "gRequisitos"
+    },
+    {
+      "id": "gRequisitos-estiloSgr",
+      "from": "gRequisitos",
+      "to": "estiloSgr"
+    },
+    {
+      "id": "estiloSgr-juezSgr",
+      "from": "estiloSgr",
+      "to": "juezSgr"
+    },
+    {
+      "id": "cmdReconstruir-cmdConvocatorias",
+      "from": "cmdReconstruir",
+      "to": "cmdConvocatorias"
+    },
+    {
+      "id": "cmdConvocatorias-cmdNovedad",
+      "from": "cmdConvocatorias",
+      "to": "cmdNovedad"
+    },
+    {
+      "id": "cmdNovedad-juezAvance",
+      "from": "cmdNovedad",
+      "to": "juezAvance"
+    },
+    {
+      "id": "cmdTraducir-cmdPresentacion",
+      "from": "cmdTraducir",
+      "to": "cmdPresentacion"
+    },
+    {
+      "id": "cmdPresentacion-cmdExportar",
+      "from": "cmdPresentacion",
+      "to": "cmdExportar"
+    },
+    {
+      "id": "skEstilo-skDepur",
+      "from": "skEstilo",
+      "to": "skDepur"
+    },
+    {
+      "id": "skDepur-guiaDoc",
+      "from": "skDepur",
+      "to": "guiaDoc"
+    },
+    {
+      "id": "guiaDoc-telemetria",
+      "from": "guiaDoc",
+      "to": "telemetria"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Methodology phases: Intake, scoping and problem",
+      "items": [
+        "Phase 0: Intake, classification and extraction of the user's inputs to structure the shared context.",
+        "Phase 1a: Framing literature search in the graph to delimit the scope and propose three subproblems.",
+        "Phase 1b: Problem tree and objective tree under the MGA rules, in both flows, and the TikZ figure of the tree.",
+        "Phase 1c: Consolidation of the recent Q1/Q2 literature corpus, extracting seed references and indexing.",
+        "Phase 1: MGA summary (central problem, context, causes and magnitude with baseline) and §3 derived from it."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Methodology phases: Grounding, justification and objectives",
+      "items": [
+        "Phase 2: Q1/Q2 state of the art (§4), falsifiable hypothesis (§5) and visual concept map.",
+        "Phase 3: Justification and relevance (§2), tied to the SDGs (ODS), the PND and TRL 6 or 7 maturity.",
+        "Phase 4: General objective (§6) and the three specific objectives (§7), with a 1:1 bijective mapping.",
+        "Phase 5: Theoretical grounding (§8) and team makeup (§9), with roles derived from the objectives."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Methodology phases: Methodology, budget and assembly",
+      "items": [
+        "Phase 5.5: Methodology (§10) by phases and value chain, with TikZ diagram design and verification.",
+        "Phase 6: Expected results (§11) and grounding of the ethics and data considerations (§12).",
+        "Phase 6.4: Budget (§13) detailing line items, counterparts and co-funding with an exact balance.",
+        "Phase 6.45: Activity schedule (§14, Gantt), product table (§15) and APA bibliography (§16).",
+        "Phase 6.46: Territorial articulation (§17) and social appropriation of knowledge plan (§18).",
+        "Phase 6.5: Technical summary, institutional executive summary, keywords and title check.",
+        "Phase 7: End-to-end cross audit of dependencies, consistency check and final compilation."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Agent ecosystem, quality and CLI",
+      "items": [
+        "18 specialized agents dispatched by the primary assistant, with no nested agents.",
+        "Deterministic TikZ figure loop: disenador-tikz (JSON spec) + figura.py + revisor-figuras.",
+        "Style and redundancy skills in Spanish and English; the SGR flow uses estilo-sgr.",
+        "morfeo ui: Command Center with a real-time PDF viewer, interactive graphs and telemetry.",
+        "A thesis has its own flow (T0 to T10), which the board shows in those projects."
+      ]
+    }
+  ]
+}
