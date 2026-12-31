@@ -2,6 +2,8 @@
 
 La pestaña «Flujo general» del tablero muestra uno de estos dos diagramas según el flujo del proyecto. Ambos son HTML autónomos y navegables; al pulsar una caja se lee su propósito en dos líneas.
 
+Los diagramas muestran el flujo completo; la [guía interactiva](https://liaunal.github.io/propuestasmorfeo-ia/) lo recorre paso a paso, y [Abrir el tablero](https://liaunal.github.io/propuestasmorfeo-ia/#tablero-1) indica dónde aparece esta pestaña.
+
 | Archivo | Flujo | Contenido |
 |---|---|---|
 | [`morfeo-pipeline-flow.html`](./morfeo-pipeline-flow.html) | `base` y `sgr` | Fases 0 a 7, compuertas G0.5 a G7, compuertas propias del SGR, comandos asesores, tablero y grafos |

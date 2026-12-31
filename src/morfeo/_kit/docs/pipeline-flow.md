@@ -5,6 +5,9 @@ tres vistas de conocimiento transversales) del pipeline multi-agente descrito
 en `.claude/commands/propuesta.md` y `.claude/agents/coordinador-propuesta.md`,
 alineado a las 18 secciones canónicas (las 16 de `guiaProyectosIA_Agente.md` más §17 y §18).
 
+La [guía interactiva](https://liaunal.github.io/propuestasmorfeo-ia/#insumos-1) recorre estas fases una por una con una
+propuesta real, y [su lista de compuertas](https://liaunal.github.io/propuestasmorfeo-ia/#gates) resume qué revisa cada una.
+
 - **Antes de la Fase 0**: `/propuesta-init` crea la subcarpeta de la corrida
   (`proposals/<run-id>/`) y la activa; todas las rutas `insumos/...`,
   `artefactos/...`, `grafos/...` y `redaccion/...` del diagrama se resuelven
