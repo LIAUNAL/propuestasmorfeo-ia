@@ -3,7 +3,12 @@
 //   PLAYWRIGHT=<dir with node_modules/playwright> \
 //   FULL=<login URL of a finished workspace> INI=<one with a run just created> \
 //   EMPTY=<one fresh from `morfeo init`> HIDE='<surname>|<surname>' \
-//   node docs/guia/capture.mjs [shot-id ...]
+//   [GUIDE_LANG=es] node docs/guia/capture.mjs [shot-id ...]
+//
+// The guide shows the dashboard in the language of its text. English, the
+// default, is saved in shots/en/ and SHOTS_EN; Spanish in shots/ and SHOTS.
+// shots.spec.json names what each shot looks for with the Spanish labels, and
+// shots.en.json holds the English counterpart of each one.
 //
 // Serve COPIES of the workspaces: the dashboard writes derived files when it
 // starts. Each shot is saved as shots/<id>.webp, and shots.js records the box
@@ -12,12 +17,15 @@
 // the capture; the lines of the PDF that match HIDE (people's names) or the
 // shot's own `blur` pattern are blurred.
 import { createRequire } from 'node:module';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readBoxes, writeBoxes } from './boxes.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const { chromium } = createRequire(join(process.env.PLAYWRIGHT, 'x.js'))('playwright');
+const LANG = process.env.GUIDE_LANG === 'es' ? 'es' : 'en';
+const OUT = LANG === 'es' ? join(HERE, 'shots') : join(HERE, 'shots', 'en');
 const W = 1200, H = 720, SCALE = 1.6, LANES = 5;
 
 // ws: full, ini or empty; tab: dashboard tab; run: script that reaches the
@@ -25,24 +33,28 @@ const W = 1200, H = 720, SCALE = 1.6, LANES = 5;
 // open: a page of its own instead of the board; clip: also record a WebM;
 // status: keep the board's status strip and the
 // CLI button; page, down: page of the PDF and pixels scrolled below its top; judge,
-// translation: open that fold; then: script that runs once the page is there; marks: name -> selector, or
+// translation: open that fold; shared: its text is the project's own, so both
+// languages show the Spanish capture; then: script that runs once the page is there; marks: name -> selector, or
 // [selector, enclosing selector].
-const SHOTS = JSON.parse(readFileSync(join(HERE, 'shots.spec.json'), 'utf8'));
+const labels = LANG === 'es' ? [] : Object.entries(JSON.parse(readFileSync(join(HERE, 'shots.en.json'), 'utf8'))).sort(([a], [b]) => b.length - a.length);
+const SHOTS = JSON.parse(labels.reduce((text, [es, en]) => text.replaceAll(es, en), readFileSync(join(HERE, 'shots.spec.json'), 'utf8')));
 const wanted = process.argv.slice(2);
 // The GitHub screens and their boxes belong to github-screens.mjs.
-const todo = SHOTS.filter((s) => s.ws !== 'github' && (!wanted.length || wanted.includes(s.id)));
+const todo = SHOTS.filter((s) => s.ws !== 'github' && !(LANG === 'en' && s.shared) && (!wanted.length || wanted.includes(s.id)));
 const boxesFile = join(HERE, 'shots.js');
-const boxes = existsSync(boxesFile) ? JSON.parse(readFileSync(boxesFile, 'utf8').replace(/^[^{]*/, '').replace(/;\s*$/, '')) : {};
+const all = readBoxes(boxesFile), boxes = LANG === 'es' ? all.SHOTS : all.SHOTS_EN;
+mkdirSync(OUT, { recursive: true });
 const URLS = { full: process.env.FULL, ini: process.env.INI, empty: process.env.EMPTY };
 
 const browser = await chromium.launch({ channel: 'chrome', args: ['--use-gl=angle', '--use-angle=gl-egl', '--ignore-gpu-blocklist', '--enable-gpu'] });
 const encoder = await (await browser.newContext()).newPage();
 
 // Rewrites private text in the page and returns the boxes to blur in the PDF.
-function scrub([user, hide, extra]) {
+function scrub([user, hide, extra, lang]) {
   const names = hide ? new RegExp(hide, 'g') : null, own = extra ? new RegExp(extra) : null, blur = [];
-  const rules = [[new RegExp(`\\b${user}\\b`, 'g'), 'usuario'], [/\/(?:tmp|home|Users)\/[^\s"'<>)]*?\/(?=ecosistema-agentes)/g, '~/Documents/'],
-    [/\/(?:home|Users)\/[^/\s"'<>)]+/g, '~'], [/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, 'autor@universidad.edu'], [/\$\s?\d[\d.]*\d/g, '$ ···']];
+  const rules = [[new RegExp(`\\b${user}\\b`, 'g'), lang === 'es' ? 'usuario' : 'user'], [/\/(?:tmp|home|Users)\/[^\s"'<>)]*?\/(?=ecosistema-agentes)/g, '~/Documents/'],
+    [/\/(?:home|Users)\/[^/\s"'<>)]+/g, '~'], [/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, lang === 'es' ? 'autor@universidad.edu' : 'author@university.edu'], [/\$\s?\d[\d.]*\d/g, '$ ···']];
+  if (lang === 'en') rules.push([/ecosistema-agentes/g, 'agent-ecosystem'], [/Ecosistema agentes/g, 'Agent ecosystem']);
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const layer = n.parentElement?.closest('.textLayer'), t = n.nodeValue;
@@ -78,20 +90,22 @@ async function webp(png, blur, scale) {
 //     -an -c:v libvpx-vp9 -crf 36 -b:v 0 out.webm
 async function own(s) {
   const size = { width: W, height: H };
-  const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: s.clip ? 1 : SCALE, ...(s.clip ? { recordVideo: { dir: join(HERE, 'shots'), size } } : {}) });
+  const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: s.clip ? 1 : SCALE, ...(s.clip ? { recordVideo: { dir: OUT, size } } : {}) });
   const page = await ctx.newPage();
-  await page.goto(new URL(s.open, URLS[s.ws]).href);
+  const url = new URL(s.open, URLS[s.ws]);
+  if (LANG === 'en') url.searchParams.set('lang', 'en');
+  await page.goto(url.href);
   await page.waitForTimeout(s.wait ?? 6000);
   for (const key of s.keys ?? []) { await page.keyboard.press(key); await page.waitForTimeout(250); }
   if (s.run) { await page.evaluate(s.run); await page.waitForTimeout(1500); }
   if (s.keys) await page.waitForTimeout(900);
-  const blur = await page.evaluate(scrub, [process.env.USER || 'user', process.env.HIDE, s.blur]);
-  writeFileSync(join(HERE, 'shots', `${s.id}.webp`), await webp(await page.screenshot(), blur, s.clip ? 1 : SCALE));
+  const blur = await page.evaluate(scrub, [process.env.USER || 'user', process.env.HIDE, s.blur, LANG]);
+  writeFileSync(join(OUT, `${s.id}.webp`), await webp(await page.screenshot(), blur, s.clip ? 1 : SCALE));
   boxes[s.id] = {};
   if (s.clip) {
     await page.waitForTimeout(5000);
     await page.close();
-    await page.video().saveAs(join(HERE, 'shots', `${s.id}.webm`));
+    await page.video().saveAs(join(OUT, `${s.id}.webm`));
     await page.video().delete();
   }
   await ctx.close();
@@ -114,6 +128,7 @@ async function lane(items) {
     let page = pages[s.ws];
     if (!page) {
       const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: SCALE });
+      await ctx.addInitScript((lang) => { try { localStorage.setItem('morfeo.lang', lang); } catch { /* sandboxed frame */ } }, LANG);
       page = pages[s.ws] = await ctx.newPage();
       await page.goto(URLS[s.ws]);
       await page.waitForTimeout(3000);
@@ -138,8 +153,8 @@ async function lane(items) {
         await page.waitForTimeout(500);
       }
     }
-    const blur = await page.evaluate(scrub, [process.env.USER || 'user', process.env.HIDE, s.blur]);
-    writeFileSync(join(HERE, 'shots', `${s.id}.webp`), await webp(await page.screenshot(), blur, SCALE));
+    const blur = await page.evaluate(scrub, [process.env.USER || 'user', process.env.HIDE, s.blur, LANG]);
+    writeFileSync(join(OUT, `${s.id}.webp`), await webp(await page.screenshot(), blur, SCALE));
     const found = {};
     for (const [name, sel] of Object.entries(s.marks ?? {})) {
       const [css, outer] = [sel].flat();
@@ -157,7 +172,5 @@ async function lane(items) {
 
 await Promise.all(Array.from({ length: LANES }, (_, k) => lane(todo.filter((_, i) => i % LANES === k))));
 await browser.close();
-const kept = SHOTS.map((s) => s.id).filter((id) => boxes[id]);
-const lines = kept.map((id) => ` ${JSON.stringify(id)}: ${JSON.stringify(boxes[id])}`);
-writeFileSync(boxesFile, ['window.SHOTS = {', lines.join(',\n'), '};', ''].join('\n'));
-console.log(`${todo.length} shots`);
+writeBoxes(boxesFile, all);
+console.log(`${todo.length} shots (${LANG})`);
