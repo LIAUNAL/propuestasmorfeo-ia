@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import io
 import shlex
 import sys
 import tempfile
@@ -60,6 +62,13 @@ class LinkTest(Base):
     def test_the_same_project_is_not_linked_twice(self) -> None:
         self.assertEqual(self.cli("vincular", self.project, "--objetivos", "OE1"), 0)
         self.assertEqual(self.cli("vincular", self.project, "--objetivos", "OE2"), 2)
+
+    def test_a_paper_linked_without_objectives_is_assigned_not_unlinked(self) -> None:
+        self.assertEqual(self.cli("vincular", self.project), 0)
+        errors = io.StringIO()
+        with contextlib.redirect_stderr(errors):
+            self.assertEqual(self.cli("vincular", self.project, "--objetivos", "OE1"), 2)
+        self.assertIn("tesis.py asignar RUN_ROOT p1 --objetivos OE1", errors.getvalue())
 
     def test_linking_needs_a_written_paper(self) -> None:
         empty = make_project(self.root, "paperB", source="")

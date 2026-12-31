@@ -430,7 +430,11 @@ def link(run_root: Path, data: dict[str, Any], project: Path, objectives: list[s
         objectives = planned.get("objetivos") or []
     if objectives:
         objectives = _objectives(data, objectives)
-    if any(record.get("proyecto") == str(folder) for record in data["papers"]):
+    known = next((record for record in data["papers"] if record.get("proyecto") == str(folder)), None)
+    if known and not known.get("objetivos"):
+        raise PaperError(f"{folder} ya está vinculado sin objetivos: tesis.py asignar RUN_ROOT {known['id']} "
+                         f"--objetivos {','.join(objectives) or 'OE1[,OE2]'}.")
+    if known:
         raise PaperError(f"{folder} ya está vinculado; desvinculalo para cambiar sus objetivos.")
     source = read_source(folder)
     titles = [t for t, _ in sections(source)]
