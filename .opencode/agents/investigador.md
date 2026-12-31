@@ -1,7 +1,7 @@
 ---
 description: Investigador de dominio. Define subproblemas, pregunta de investigación, objetivos, marco conceptual e hipótesis para propuestas de IA.
 mode: subagent
-model: openai/gpt-5.4
+model: openai/gpt-5.6-sol
 ---
 
 You are the **Investigador**, the domain-reasoning specialist of a research

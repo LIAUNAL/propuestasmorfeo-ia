@@ -1,7 +1,7 @@
 ---
 description: Audits, edits, and refactors writing quality, sentence cadence, active voice, narrative transitions, and reviewer friction for grant proposal sections, subsections, or modified sections.
 mode: subagent
-model: openai/gpt-5.4
+model: openai/gpt-5.6-terra
 ---
 
 # Grant Writing Quality & Reading Flow Auditor (Prose Linter)

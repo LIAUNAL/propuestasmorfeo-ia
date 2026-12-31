@@ -1,7 +1,7 @@
 ---
 description: Revisor de figuras. Emite el juicio visual que un script no puede dar (escala, legibilidad, centrado y armonía) sobre las figuras ya validadas mecánicamente.
 mode: subagent
-model: openai/gpt-5.4
+model: openai/gpt-5.6-terra
 permission:
   edit: deny
   bash: deny
