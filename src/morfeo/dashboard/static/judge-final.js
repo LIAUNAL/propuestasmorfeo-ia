@@ -36,6 +36,9 @@
   const label = (map, value) => (map[value] ? tr(map[value]) : value);
 
   const section = (key, body) => (body ? `<h5 class="jf-h">${esc(tr(key))}</h5>${body}` : '');
+  /* Long lists stay folded, with their count, so the PDF under the fold stays at hand. */
+  const folded = (key, values, body, open) => (body
+    ? `<details class="jf-fold"${open ? ' open' : ''}><summary class="jf-h">${esc(tr(key))} (${list(values).length})</summary>${body}</details>` : '');
   const items = (values, draw) => (list(values).length
     ? `<ul class="jf-list">${list(values).map((v) => `<li>${draw(v || {})}</li>`).join('')}</ul>` : '');
   const quote = (q) => `<small class="jf-quote">${esc(q.seccion)}: «${esc(q.cita)}»</small>`;
@@ -47,9 +50,9 @@
 
   function criterion(c) {
     const meta = [tr('level', { n: c.nivel }), tr('weight', { n: c.peso }), c.critico ? tr('critical') : ''];
-    return `<strong>${esc(c.titulo)}</strong> <small>${esc(meta.filter(Boolean).join(' · '))}</small>
+    return `<details class="jf-criterion"><summary><strong>${esc(c.titulo)}</strong> <small>${esc(meta.filter(Boolean).join(' · '))}</small></summary>
       <span>${esc(c.justificacion)}</span>
-      ${c.ausente ? `<small class="jf-quote">${esc(tr('absent'))}</small>` : list(c.evidencia).map(quote).join('')}`;
+      ${c.ausente ? `<small class="jf-quote">${esc(tr('absent'))}</small>` : list(c.evidencia).map(quote).join('')}</details>`;
   }
 
   function current(round, history, stale) {
@@ -61,18 +64,18 @@
         <div><p class="jf-verdict">${esc(v.text)}</p><small>${esc(meta.filter(Boolean).join(' · '))}</small></div></div>
       ${section('criteria', items(round.criterios, criterion))}
       ${section('summary', round.resumen ? `<p>${esc(round.resumen)}</p>` : '')}
-      ${section('strengths', items(round.fortalezas, esc))}
-      ${section('weaknesses', items(round.debilidades, esc))}
-      ${section('errors', items(round.errores, (e) => `<span>${esc(e.problema)}</span>${quote(e)}
+      ${folded('strengths', round.fortalezas, items(round.fortalezas, esc))}
+      ${folded('weaknesses', round.debilidades, items(round.debilidades, esc))}
+      ${folded('errors', round.errores, items(round.errores, (e) => `<span>${esc(e.problema)}</span>${quote(e)}
         <small>${esc(tr('verification', { text: e.verificacion }))}</small>`))}
-      ${section('questions', items(round.preguntas, esc))}
-      ${section('revisions', items(round.revisiones, (r) => `<strong>${esc(r.id)} · ${esc(label(SEVERITY, r.gravedad))}</strong>
+      ${folded('questions', round.preguntas, items(round.preguntas, esc))}
+      ${folded('revisions', round.revisiones, items(round.revisiones, (r) => `<strong>${esc(r.id)} · ${esc(label(SEVERITY, r.gravedad))}</strong>
         <span>${esc(r.accion)}</span><small>${esc(r.seccion)} · ${esc(r.agente)}</small>`))}
-      ${section('planGaps', items(gaps, (p) => `<strong>${esc(label(PLAN, p.estado))}</strong> <span>${esc(p.texto || p.id)}</span>
+      ${folded('planGaps', gaps, items(gaps, (p) => `<strong>${esc(label(PLAN, p.estado))}</strong> <span>${esc(p.texto || p.id)}</span>
         <small>${esc(p.nota)}</small>`))}
-      ${section('followUp', items(round.seguimiento, (s) => `<strong>${esc(s.id)} · ${esc(label(FOLLOW, s.veredicto))}</strong>
+      ${folded('followUp', round.seguimiento, items(round.seguimiento, (s) => `<strong>${esc(s.id)} · ${esc(label(FOLLOW, s.veredicto))}</strong>
         <span>${esc(s.evidencia)}</span>`))}
-      ${section('history', items(list(history).slice().reverse(), (h) => `${esc(tr('round', { n: h.ronda }))} · ${esc(h.fecha)} · ${esc(h.puntaje)}/100 · ${esc(verdict(h.veredicto).text)}`))}`;
+      ${folded('history', history, items(list(history).slice().reverse(), (h) => `${esc(tr('round', { n: h.ronda }))} · ${esc(h.fecha)} · ${esc(h.puntaje)}/100 · ${esc(verdict(h.veredicto).text)}`))}`;
   }
 
   function render(data, options) {
@@ -102,6 +105,8 @@
     .jf-h { margin: 0.4rem 0 0.25rem; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-dim); }
     .jf-list { list-style: none; display: flex; flex-direction: column; gap: 0.35rem; }
     .jf-list li { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.45rem 0.6rem; border-radius: var(--radius); border: 1px solid var(--border-subtle); background: var(--surface-2); line-height: 1.45; }
+    .jf-fold > summary, .jf-criterion > summary { cursor: pointer; }
+    .jf-criterion > :not(summary) { display: block; margin-top: 0.3rem; }
     .jf-quote { color: var(--text-muted); }
     .jf-notice { padding: 0.5rem 0.7rem; border-radius: var(--radius); border: 1px dashed var(--warn); background: var(--warn-dim); }
     .jf-errors { padding: 0.5rem 0.7rem; border-radius: var(--radius); border: 1px solid var(--bad); background: var(--bad-dim); }
