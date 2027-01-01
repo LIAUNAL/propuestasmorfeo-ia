@@ -103,6 +103,9 @@ def empty_structure(modalidad: str = "propuesta") -> dict[str, Any]:
     }
 
 
+# Three pairs by default; the student may approve a fourth, of exploratory transfer.
+OBJECTIVE_COUNTS = (3, 4)
+
 LIST_KEYS = ("subproblemas", "objetivos", "hipotesis", "aportes", "datasets", "actividades", "resultados",
              "papers", "plan_papers", "productos")
 
@@ -248,7 +251,7 @@ def render_datasets(data: dict[str, Any]) -> str:
              tex(text_of(d, "etica")), ", ".join(objective_name(data, o) for o in ids_of(d)) or "n/a"]
             for d in data["datasets"]]
     return _table(r"@{}>{\raggedright\arraybackslash}p{2.6cm}XXXl@{}",
-                  ["Dataset", "Content", "Licence", "Ethics and consent", "Objectives"], rows,
+                  ["Dataset", "Content", "License", "Ethics and consent", "Objectives"], rows,
                   "Datasets used in the thesis, with their licence, their ethics status and the specific objectives "
                   "they serve.", "tab:datasets")
 
@@ -361,10 +364,11 @@ def check_structure(out: Findings, data: dict[str, Any]) -> None:
     _unique_ids(out, data)
     objectives = [o.get("id") for o in data["objetivos"]]
     problems = [p.get("id") for p in data["subproblemas"]]
-    if len(problems) != 3:
-        out.add("error", "tesis-subproblemas", f"La tesis declara {len(problems)} subproblemas; son 3.")
-    if len(objectives) != 3:
-        out.add("error", "tesis-objetivos", f"La tesis declara {len(objectives)} objetivos específicos; son 3.")
+    if len(problems) not in OBJECTIVE_COUNTS:
+        out.add("error", "tesis-subproblemas", f"La tesis declara {len(problems)} subproblemas; son 3 o 4.")
+    if len(objectives) not in OBJECTIVE_COUNTS:
+        out.add("error", "tesis-objetivos",
+                f"La tesis declara {len(objectives)} objetivos específicos; son 3 o 4.")
     if sorted(str(o.get("subproblema")) for o in data["objetivos"]) != sorted(str(p) for p in problems):
         out.add("error", "tesis-objetivo-subproblema",
                 "Cada objetivo específico responde a un subproblema distinto (uno a uno).")
@@ -610,6 +614,17 @@ def check_sections(out: Findings, data: dict[str, Any], run_root: Path, texts: d
             if wanted and wanted not in plain and tex(wanted) not in plain:
                 out.add("error", "tesis-objetivo-distinto",
                         f"La sección 2.2 no copia textualmente {item['id']} de la estructura.", _file("55_objectives"))
+    hypotheses = re.sub(r"\\(?:label|input|cite[a-z]*|[a-zA-Z]*ref)\*?(?:\[[^\]]*\])*\{[^}]*\}", " ",
+                        clean_tex(texts.get("54_hypotheses", "")))
+    hypotheses = re.sub(r"[\s~]+", " ", hypotheses)
+    for item in data["datasets"] if hypotheses.strip() else []:
+        name = text_of(item, "nombre")
+        for word in filter(None, (text_of(item, "id"), name, tex(name))):
+            if re.search(rf"(?<!\w){re.escape(word)}(?!\w)", hypotheses):
+                out.add("warning", "tesis-hipotesis-datos",
+                        f"La sección 2.1 nombra el conjunto de datos «{word}», que se presenta después, en la 4.1.",
+                        _file("54_hypotheses"))
+                break
     if modalidad == "propuesta" and "60_methodology" in texts:
         for objective in data["objetivos"]:
             label = f"\\label{{sec:method-{objective.get('id')}}}"

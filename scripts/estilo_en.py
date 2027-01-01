@@ -417,6 +417,8 @@ ACRONYM_RE = re.compile(r"\b[A-Z][A-Z0-9]*[A-Z][A-Z0-9]*s?\b")
 _ABBR = r"[A-Z][A-Z0-9]*[A-Z][A-Z0-9]*s?"
 DEFINITION_RE = re.compile(rf"\(\s*({_ABBR})\s*[),;]|\([^()]{{0,40}}?\s({_ABBR})\s*\)")
 ROMAN_RE = re.compile(r"^[IVXLC]+$")
+# Labels of the objectives and questions of a document (SO1, OE2, RQ1), not abbreviations.
+LABEL_RE = re.compile(r"^(?:SO|OE|RQ)\d+$")
 ACRONYM_EXEMPT = frozenset("""
     PhD MSc BSc MEng USD COP EUR ISBN ISSN DOI URL PDF LaTeX BibTeX GCPDS LabIA UNAL MinCiencias SNCTeI
     TeX OK USA UK EU CPU GPU TPU RAM CUDA NVIDIA IEEE ACM SPIE NOT AND OR
@@ -522,12 +524,15 @@ def _acronym_findings(sections, symbols: set[str]) -> list[dict]:
             for match in DEFINITION_RE.finditer(text):
                 group = 1 if match.group(1) else 2
                 acronym = _base_acronym(match.group(group))
+                if LABEL_RE.match(acronym):
+                    continue
                 definitions.setdefault(acronym, []).append((order, section.name, p, alone, match.start(group)))
                 defined_here.add(match.start(group))
             for match in ACRONYM_RE.finditer(text):
                 token = match.group(0)
                 acronym = _base_acronym(token)
-                if match.start() in defined_here or acronym in ACRONYM_EXEMPT or ROMAN_RE.match(acronym):
+                if match.start() in defined_here or acronym in ACRONYM_EXEMPT \
+                        or ROMAN_RE.match(acronym) or LABEL_RE.match(acronym):
                     continue
                 uses.setdefault(acronym, []).append((order, section.name, p, alone, match.start()))
     findings = []

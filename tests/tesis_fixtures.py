@@ -117,5 +117,19 @@ def filled_proposal(data: dict) -> dict:
     return data
 
 
+def with_fourth_pair(data: dict) -> dict:
+    """A complete proposal plus the optional fourth pair, exploratory and with its own hypothesis."""
+    data["subproblemas"].append({"id": "P4", "titulo": "Problem 4", "familias": ["Assistants"]})
+    data["objetivos"].append({"id": "OE4", "subproblema": "P4", "texto": "To explore the transfer to possible users.",
+                              "aceptacion": "Every figure is traced to its source."})
+    data["hipotesis"].append({"id": "H4", "objetivos": ["OE4"], "texto": "Users answer better with the assistant.",
+                              "comprobacion": "Share of correct answers with and without it."})
+    data["aportes"].append({"id": "A4", "texto": "A tested transfer.", "objetivos": ["OE4"]})
+    data["actividades"].append({"id": "ACT4", "objetivo": "OE4", "texto": "Activity 4", "inicio": 30, "fin": 36})
+    data["resultados"].append({"objetivo": "OE4", "resultado": "Result 4", "entregable": "Prototype",
+                               "verificacion": "User test"})
+    return data
+
+
 def codes(findings: list[dict], severity: str | None = None) -> set[str]:
     return {f["code"] for f in findings if severity in (None, f["severity"])}

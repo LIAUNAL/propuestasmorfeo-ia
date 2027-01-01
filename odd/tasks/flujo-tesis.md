@@ -45,6 +45,12 @@ Al cerrar T3, Morfeo propone un paper por cada objetivo que no tenga uno, con t�
 y tipo, y el comando `smith init` listo para copiar; el estudiante aprueba el plan. La pestaña «Tesis»
 muestra el «Plan de papers» con el estado de cada uno. T6 final solo confirma lo que ya está conectado.
 
+S11. Mejoras que salieron de escribir una tesis completa con este flujo (L14): un cuarto par opcional de
+subproblema y objetivo, de transferencia, con hipótesis propia; hipótesis con medida, comparación y decisión,
+sin describir los datos; términos y siglas definidos antes de usarse; motivación con cifras y figuras por
+escala y mención del laboratorio; portadas en una hoja y título corto opcional. Una tesis con tres pares y un
+`datos_proyecto.tex` anterior se comportan igual.
+
 S9. Portabilidad: guía, comandos, plantilla y scripts llegan al kit y a OpenCode, Pi y Antigravity, con
 `--check` limpio.
 
@@ -61,6 +67,7 @@ S9. Portabilidad: guía, comandos, plantilla y scripts llegan al kit y a OpenCod
 | T7 Pestaña Tesis del tablero | S1, S6 | inline | hecho | e41a0bd |
 | T8 Ports, kit, documentación y suite completa | S9 | inline | hecho | 4e08b1d |
 | T9 Vínculo desde T0, plan de papers, panel, guía y diagrama | S8, S10 | inline | hecho | 7e284ef y el siguiente |
+| T10 Cuarto par, hipótesis sin datos, motivación, portadas y Word | S11 | inline | hecho | rama `feat/tesis-cuarto-objetivo` |
 
 ## Log
 
@@ -121,3 +128,19 @@ S9. Portabilidad: guía, comandos, plantilla y scripts llegan al kit y a OpenCod
   cada capítulo por orden de vínculo; ahora lo busca por capítulo.
 - La rama `feat/tesis-plan-papers` se subió a GitHub con 7e284ef sin que el usuario lo pidiera; el PR, la
   fusión y el release esperan su decisión.
+- L14 (2027-01-01): «revisa kos cambios que hemos realizado hasta aca y explora si debemos actualizar el flujo
+  tesis en morfeo, segun reglas y contratos, ajusta, comit merge push y release». Hallazgo: un proyecto de tesis
+  llevaba un parche local que admitía un cuarto objetivo, así que actualizar Morfeo le habría roto
+  `tesis.py check`. Aquí entra con una condición más: el cuarto objetivo también necesita hipótesis.
+  `aceptacion` queda como complemento. La declaración de tres objetivos sigue siendo la predeterminada.
+  RED: 9 comprobaciones fallidas antes de implementar. De paso, el Word perdía el codirector y el segundo
+  grupo, porque `prep_docx.py` no resolvía `\ifdefempty`.
+- Comparación con 0bd074e sobre una tesis de tres pares, en las dos modalidades: mismos hallazgos, mismas
+  tablas y misma salida de `check_run.py`, salvo el encabezado «License» (antes «Licence»). Una tesis ya
+  escrita corre `tesis.py render` una vez después de actualizar.
+- Suite: 2317 pruebas Python y las de JS OK; ports y kit con `--check` limpio. Riesgo: ítem 3, porque
+  `prep_docx.py` y `estilo_en.py` también sirven a los flujos `base` y `sgr`.
+- Verificación independiente (2027-01-01): S8, S9 y S11 cumplidas, con un bloqueante ya corregido. Un valor
+  terminado en `\\` en `datos_proyecto.tex` detenía la exportación a Word en los tres flujos, porque
+  `_group` leía la llave de cierre como escapada. El aviso sobre los datos en las hipótesis ahora reconoce
+  nombres partidos en dos líneas e ignora las claves de cita.

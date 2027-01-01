@@ -47,7 +47,9 @@ and contribution, objective to methodology section (proposal) or to chapter
 (final), `Summary` against the paper's conclusions, and each hypothesis verdict
 against its evidence. In GT3, also check that the planned papers (`plan_papers`)
 follow `### Tesis §3P`: they do not overlap and each idea answers the subproblem of
-its objective. A thesis without a plan is not a failure. Do not ask for TRL, budget, team, communities or the
+its objective. A thesis without a plan is not a failure. In GT3, fail a §2.1 that
+describes a dataset or leaves a hypothesis without its decision rule. In GT4, fail a
+term of §1.1 to §3 used before its definition and a figure without source or date. Do not ask for TRL, budget, team, communities or the
 proposal's reference floors.
 
 ## What you check (always)

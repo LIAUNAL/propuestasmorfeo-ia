@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from tesis_fixtures import codes, filled, filled_proposal, load_script, make_run  # noqa: E402
+from tesis_fixtures import codes, filled, filled_proposal, load_script, make_run, with_fourth_pair  # noqa: E402
 
 tesis = load_script("tesis")
 check_run = load_script("check_run")
@@ -101,6 +101,46 @@ class StructureTest(Base):
         tesis.render(self.run)
         self.assertEqual(codes(tesis.findings(self.run)), set())
 
+    def test_a_fourth_pair_is_optional_and_complete(self) -> None:
+        self.assertEqual(len(tesis.empty_structure()["objetivos"]), 3)
+        self.save(with_fourth_pair(filled_proposal(tesis.empty_structure())))
+        tesis.render(self.run)
+        self.assertEqual(codes(tesis.findings(self.run)), set())
+        trace = (self.sections / "tab_traceability.tex").read_text()
+        self.assertRegex(trace, r"SO4\}? & To explore the transfer to possible users\. & H4 & A tested transfer\.")
+
+    def test_the_fourth_objective_needs_its_hypothesis(self) -> None:
+        data = with_fourth_pair(filled_proposal(tesis.empty_structure()))
+        data["hipotesis"].pop()
+        self.save(data)
+        self.assertIn("tesis-sin-hipotesis", codes(tesis.findings(self.run), "warning"))
+
+    def test_two_or_five_pairs_are_errors(self) -> None:
+        for size in (2, 5):
+            with self.subTest(size=size):
+                data = filled_proposal(tesis.empty_structure())
+                for key, prefix in (("subproblemas", "P"), ("objetivos", "OE")):
+                    data[key] = [{**data[key][0], "id": f"{prefix}{n}", "subproblema": f"P{n}"}
+                                 for n in range(1, size + 1)]
+                self.save(data)
+                self.assertLessEqual({"tesis-subproblemas", "tesis-objetivos"},
+                                     codes(tesis.findings(self.run), "error"))
+
+    def test_the_hypotheses_do_not_name_a_dataset_before_the_data_section(self) -> None:
+        data = filled_proposal(tesis.empty_structure())
+        data["datasets"].append({**data["datasets"][0], "id": "D2", "nombre": "Two Views"})
+        self.save(data)
+        for text, expected in (("On D1, the gate keeps accuracy.", True), ("The gate is tested on Field\\_set.", True),
+                               ("The gate is tested on the Two\nViews set.", True),
+                               ("The gate is tested on Two~Views.", True),
+                               ("The gate keeps accuracy in D10 cases.", False),
+                               ("A known bound \\citep{D1} and \\eqref{eq:D1} apply.", False),
+                               ("The data are described in \\cref{sec:data-D1}. % D1", False)):
+            with self.subTest(text=text):
+                self.write("54_hypotheses", "\\section{Hypotheses}\\label{sec:hypotheses}\n" + text + "\n")
+                found = codes(tesis.findings(self.run), "warning")
+                self.assertEqual("tesis-hipotesis-datos" in found, expected)
+
 
 class TablesTest(Base):
     def setUp(self) -> None:
@@ -115,6 +155,7 @@ class TablesTest(Base):
         self.assertIn("SO1", trace)
         self.assertIn("Deliverable 1", trace)
         self.assertIn(r"Field\_set", (self.sections / "tab_datasets.tex").read_text())
+        self.assertIn(r"\textbf{License}", (self.sections / "tab_datasets.tex").read_text())
         schedule = (self.sections / "tab_schedule.tex").read_text()
         self.assertEqual(schedule.count(r"\cellcolor"), 12)  # 36 months in quarters, 12 per year-long activities
         self.assertIn("quarters", schedule)
@@ -215,6 +256,44 @@ class CheckRunTest(Base):
                                 cwd=self.root, capture_output=True, text=True)
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertEqual(json.loads(result.stdout)["flujo"], "tesis")
+
+
+@unittest.skipUnless(HAS_TEX and shutil.which("pdftotext"), "latexmk/pdflatex/pdftotext not installed")
+class CoverTest(Base):
+    """The covers take one sheet, front and back, also with a long title and every optional field."""
+
+    def pages(self, *extra: str) -> list[str]:
+        redaccion = self.run / "redaccion"
+        words = "Uncertainty-Aware Fusion of Aerial and Ground Views for Crop Disease Monitoring in Small Farms"
+        fields = {"TituloProyecto": words, "TituloEspanol": "Un título", "AutorTesis": "Ada Author",
+                  "GradoTesis": "Doctor en Ingeniería", "DirectorTesis": "Prof. One", "DirectorAfiliacion": "Department",
+                  "CodirectorTesis": "Prof. Two", "CodirectorAfiliacion": "Associate Professor - Another Department",
+                  "LineaInvestigacion": "Learning", "GrupoInvestigacion": "GA", "GrupoInvestigacionDos": "GB",
+                  "Facultad": "Facultad", "Departamento": "Departamento", "SedeTesis": "Manizales",
+                  "AnioEntrega": "2027", "FechaEntrega": "January 2027"}
+        # Written as a thesis started before the optional title macros existed.
+        (redaccion / "datos_proyecto.tex").write_text(
+            "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in fields.items()) + "".join(extra), encoding="utf-8")
+        self.write("48_resumen", "Un resumen.")
+        self.write("50_abstract", "An abstract.")
+        result = subprocess.run(["bash", "build.sh"], cwd=redaccion, capture_output=True, text=True,
+                                env=dict(os.environ, SKIP_DOI_REPAIR="1"), timeout=300)
+        self.assertEqual(result.returncode, 0, result.stdout[-2000:])
+        text = subprocess.run(["pdftotext", "-layout", "main.pdf", "-"], cwd=redaccion, capture_output=True, text=True)
+        return text.stdout.split("\f")
+
+    def test_both_covers_fit_on_one_sheet(self) -> None:
+        pages = self.pages()
+        self.assertIn("2027", pages[0])
+        self.assertIn("Prof. Two", pages[1])
+        self.assertIn("2027", pages[1])
+        self.assertIn("Resumen", pages[2])
+
+    def test_the_short_title_heads_the_preliminary_pages(self) -> None:
+        pages = self.pages("\\newcommand{\\TituloCorto}{Short Running Title}\n",
+                           "\\newcommand{\\TituloPortada}{Cover\\\\ Title}\n")
+        self.assertIn("Cover", pages[0])
+        self.assertIn("Short Running Title", pages[2])
 
 
 @unittest.skipUnless(HAS_TEX, "latexmk/pdflatex not installed")

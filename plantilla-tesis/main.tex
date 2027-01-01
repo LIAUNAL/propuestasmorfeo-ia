@@ -35,7 +35,7 @@
 
 % --- Page geometry of the UNAL template (text 467 x 650 pt) ------------------
 \usepackage[letterpaper,asymmetric,textwidth=467pt,textheight=650pt,left=1in,top=1.12in,
-            headheight=22pt,headsep=5pt,footskip=20pt]{geometry}
+            headheight=22pt,headsep=14pt,footskip=20pt]{geometry}
 \usepackage{fancyhdr}
 \usepackage{graphicx}
 \usepackage{etoolbox}
@@ -76,6 +76,7 @@
 \titleformat{\section}[hang]{\sffamily\LARGE}{\thesection}{0.5cm}{}
 \titleformat{\subsection}[hang]{\sffamily\Large}{\thesubsection}{0.5cm}{}
 \titleformat{\subsubsection}[hang]{\sffamily\large}{\thesubsubsection}{0.5cm}{}
+\titlespacing*{\chapter}{0pt}{20pt}{24pt}
 \titleformat{\paragraph}[runin]{\sffamily\normalsize}{}{}{\emph}
 
 % --- Numbering chapter-number, as the UNAL template ----------------------------
@@ -86,12 +87,17 @@
 % --- Paragraphs: no indent, one blank line between them ------------------------
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{\baselineskip}
+% Pages keep their natural spacing; no single lines at the top or the foot, and
+% a page with only tables or figures starts at the top.
+\raggedbottom
+\widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
+\makeatletter\setlength{\@fptop}{0pt}\makeatother
 
 % --- Running heads: chapter on one side, section on the other; title on the
 %     first page of each chapter and on the preliminary pages -------------------
 \fancypagestyle{plain}{%
   \fancyhf{}%
-  \fancyhead[RE,LO]{\small\bfseries\TituloProyecto}%
+  \fancyhead[RE,LO]{\small\bfseries\TituloCorto}%
   \fancyfoot[C]{\thepage}%
   \renewcommand{\headrulewidth}{0pt}}
 \fancypagestyle{tesis}{%
@@ -129,21 +135,36 @@
 \makeatother
 
 \input{datos_proyecto}
-\renewcommand{\bibname}{References}
+% Optional in datos_proyecto.tex: the title with the line breaks of the covers, and a
+% one-line title for the running heads.
+\providecommand{\TituloPortada}{\TituloProyecto}
+\providecommand{\TituloCorto}{\TituloProyecto}
+\addto\captionsenglish{\renewcommand{\bibname}{References}}
 
+\renewcommand{\topfraction}{0.85}\renewcommand{\bottomfraction}{0.6}\renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.8}
 \begin{document}
 \frontmatter
+\hypersetup{pageanchor=false}
 \pagestyle{empty}
+
+% --- Covers: the first on the front of the sheet and the second on its back, so
+%     neither leaves a blank page. Paragraphs carry no extra space here: with the
+%     \parskip of the body, the second cover overflowed onto a third page. ---------
+\begingroup
+\let\cleardoublepage\clearpage
+\setlength{\parskip}{0pt}
 
 % --- First cover: crest, title, author, faculty, campus and year ---------------
 \begin{titlepage}
   \centering
   \IfFileExists{logos/escudo_unal.jpg}{\includegraphics[width=8cm]{logos/escudo_unal.jpg}}{}\par
-  \vspace{2.5cm}
-  {\Huge\bfseries \TituloProyecto\par}
-  \vspace{2.5cm}
+  \vspace{2.2cm}
+  {\Huge\bfseries \TituloPortada\par}
+  \vspace{2.2cm}
   {\Large\bfseries \AutorTesis\par}
   \vfill
+  \linespread{1.25}\selectfont
+  Universidad Nacional de Colombia\par
   \Facultad\par
   \Departamento\par
   \SedeTesis, Colombia\par
@@ -153,26 +174,28 @@
 % --- Second cover: degree, advisors, research line and group -------------------
 \begin{titlepage}
   \centering
-  {\Huge\bfseries \TituloProyecto\par}
-  \vspace{1.2cm}
+  \vspace*{1cm}
+  {\Huge\bfseries \TituloPortada\par}
+  \vspace{1.6cm}
   {\Large\bfseries \AutorTesis\par}
-  \vspace{1.2cm}
-  {\small \iftesisfinal Thesis submitted\else Thesis proposal submitted\fi{} as a partial requirement to qualify
-   for the degree of:\par}
+  \vspace{1.6cm}
+  \linespread{1.25}\selectfont
+  \iftesisfinal Thesis submitted\else Thesis proposal submitted\fi{} as a partial requirement to qualify
+   for the degree of:\par
   {\bfseries \GradoTesis\par}
-  \vspace{1cm}
+  \vspace{1.2cm}
   \textbf{Advisor:}\par
   \DirectorTesis\par
   \DirectorAfiliacion\par
-  Universidad Nacional de Colombia\par
   \ifdefempty{\CodirectorTesis}{}{%
-    \medskip\textbf{Co-advisor:}\par\CodirectorTesis\par\CodirectorAfiliacion\par}
-  \vspace{0.8cm}
+    \vspace{0.6cm}\textbf{Co-advisor:}\par\CodirectorTesis\par
+    \ifdefempty{\CodirectorAfiliacion}{}{\CodirectorAfiliacion\par}}
+  \vspace{1.2cm}
   \textbf{Research line:}\par
   \LineaInvestigacion\par
-  \textbf{Research group:}\par
-  \GrupoInvestigacion\par
-  \ifdefempty{\GrupoInvestigacionDos}{}{\GrupoInvestigacionDos\par}
+  \vspace{0.6cm}
+  \textbf{Research \ifdefempty{\GrupoInvestigacionDos}{group}{groups}:}\par
+  \GrupoInvestigacion{}\ifdefempty{\GrupoInvestigacionDos}{}{ and \GrupoInvestigacionDos}\par
   \vfill
   Universidad Nacional de Colombia\par
   \Facultad\par
@@ -180,6 +203,7 @@
   \SedeTesis, Colombia\par
   \AnioEntrega\par
 \end{titlepage}
+\endgroup
 
 % --- Dedication (optional) ----------------------------------------------------------
 \IfFileExists{sections/46_dedication.tex}{%
@@ -211,21 +235,32 @@
 
 % --- Preliminary pages, numbered in roman ----------------------------------------
 \pagenumbering{roman}
+\hypersetup{pageanchor=true}
 \pagestyle{plain}
 \IfFileExists{sections/47_acknowledgements.tex}{\chapter{Acknowledgements}\SeccionSiExiste{47_acknowledgements}}{}
 \IfFileExists{sections/65_symbols.tex}{\chapter{Symbols and Abbreviations}\SeccionSiExiste{65_symbols}}{}
 \IfFileExists{sections/48_resumen.tex}{\chapter{Resumen}%
-  \begin{otherlanguage}{spanish}\begin{center}\textbf{\large \TituloEspanol}\end{center}%
+  \begin{otherlanguage}{spanish}\begin{center}{\large\bfseries \TituloEspanol\par}\end{center}%
   \SeccionSiExiste{48_resumen}\end{otherlanguage}}{}
 \IfFileExists{sections/50_abstract.tex}{\chapter{Abstract}%
-  \begin{center}\textbf{\large \TituloProyecto}\end{center}%
+  \begin{center}{\large\bfseries \TituloProyecto\par}\end{center}%
   \SeccionSiExiste{50_abstract}}{}
+% Lists and contents without the paragraph space of the body; the list of tables
+% follows the list of figures on the same page.
+\begingroup
+\setlength{\parskip}{2pt}
+\titlespacing*{\chapter}{0pt}{12pt}{18pt}
 \clearpage\phantomsection\addcontentsline{toc}{chapter}{\listfigurename}
 \listoffigures
-\clearpage\phantomsection\addcontentsline{toc}{chapter}{\listtablename}
+\begingroup
+\let\clearpage\relax \let\cleardoublepage\relax
+\phantomsection\addcontentsline{toc}{chapter}{\listtablename}
 \listoftables
-\clearpage\phantomsection\addcontentsline{toc}{chapter}{\contentsname}
+\endgroup
+\clearpage\phantomsection
 \tableofcontents
+\clearpage
+\endgroup
 
 \mainmatter
 \pagestyle{tesis}

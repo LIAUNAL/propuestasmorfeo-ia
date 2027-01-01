@@ -31,6 +31,8 @@ class GuideTest(unittest.TestCase):
         problem = sections["52_problem_statement"]
         self.assertEqual((problem["code"], problem["title"]), ("§1.2", "Problem Statement"))
         self.assertIn("tres subproblemas mutuamente excluyentes", problem["body"])
+        self.assertIn("P4", problem["body"])
+        self.assertIn("No describe los datos", sections["54_hypotheses"]["body"])
         self.assertNotIn("### ", problem["body"])
         self.assertNotIn("---", problem["body"])
         self.assertEqual(sections["60_methodology"]["code"], "§5P")

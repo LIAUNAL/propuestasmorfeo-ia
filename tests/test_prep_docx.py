@@ -123,6 +123,35 @@ class AssemblyTest(unittest.TestCase):
         self.assertNotIn("Acknowledgements", body)
         self.assertTrue((self.stage / "logos" / "escudo_unal.jpg").is_file())
 
+    def test_a_field_that_ends_in_a_line_break_does_not_stop_the_export(self) -> None:
+        fields = "\\newcommand{\\Extra}{Line one\\\\}\n\\newcommand{\\CodirectorTesis}{}\n" \
+                 "\\renewcommand{\\CodirectorTesis}{Prof. Two\\\\}\n"
+        self.write("datos_proyecto.tex", fields)
+        for template in ("plantilla", "plantilla-tesis"):
+            with self.subTest(template=template):
+                shutil.copy2(REPO / template / "main.tex", self.project / "main.tex")
+                body = self.staged_body()
+        self.assertIn("Co-advisor", body)
+
+    def test_optional_cover_fields_follow_the_project_data(self) -> None:
+        shutil.copy2(REPO / "plantilla-tesis" / "main.tex", self.project / "main.tex")
+        self.write("modalidad.tex", "\\tesisfinalfalse\n")
+        fields = ("\\newcommand{\\GrupoInvestigacion}{GA}\n%% \\newcommand{\\CodirectorTesis}{No}\n"
+                  "\\newcommand{\\CodirectorTesis}{%s}%% optional\n\\newcommand{\\CodirectorAfiliacion}{}\n"
+                  "\\newcommand{\\GrupoInvestigacionDos}{%s}%% optional\n")
+        self.write("datos_proyecto.tex", fields % ("Prof. {\\'O} Two", "GB"))
+        body = self.staged_body()
+        self.assertNotIn("ifdefempty", body)
+        self.assertIn(r"\textbf{Co-advisor:}\par\CodirectorTesis", body)
+        self.assertNotIn(r"\CodirectorAfiliacion", body)
+        self.assertIn(r"Research groups:", body)
+        self.assertIn(r"\GrupoInvestigacion{} and \GrupoInvestigacionDos", body)
+        self.write("datos_proyecto.tex", fields % ("", ""))
+        body = self.staged_body()
+        self.assertNotIn("Co-advisor", body)
+        self.assertIn(r"Research group:", body)
+        self.assertNotIn(r"\GrupoInvestigacionDos", body)
+
 
 if __name__ == "__main__":
     unittest.main()

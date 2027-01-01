@@ -88,8 +88,9 @@ No hay Fase 0.5: un reglamento no ajusta la guía, se pasa como insumo a cada
 1. `bibliografo-propuesta` MODE=scope: cinco papers de encuadre en
    `artefactos/scoping/papers/`.
 2. `investigador`: propone tres subproblemas con sus familias de métodos y la
-   pregunta. Escribe `subproblemas[]` (`titulo`, `familias`) y `pregunta`.
-3. Presentá los tres subproblemas al usuario y esperá su aprobación antes de
+   pregunta. Un cuarto, sobre la transferencia a posibles usuarios, entra solo si el
+   estudiante lo aprueba. Escribe `subproblemas[]` (`titulo`, `familias`) y `pregunta`.
+3. Presentá los subproblemas al usuario y esperá su aprobación antes de
    redactar.
 4. `investigador`: `52_problem_statement.tex`.
 5. `disenador-tikz` y el bucle de figuras con `arbol_problemas`.
@@ -112,7 +113,8 @@ No hay Fase 0.5: un reglamento no ajusta la guía, se pasa como insumo a cada
 ### Fase T3 [GT3] Hipótesis, objetivos y aportes
 
 1. `investigador`: `objetivo_general`, `objetivos[]`, `hipotesis[]` (con
-   `comprobacion`) y `aportes[]` en la estructura. El usuario los aprueba.
+   `comprobacion`) y `aportes[]` en la estructura, con una hipótesis para cada
+   objetivo, también para el cuarto. El usuario los aprueba.
 2. `tesis.py render`.
 3. `investigador`: `54_hypotheses.tex`, `55_objectives.tex` (texto literal de la
    estructura) y `56_contributions.tex`.
@@ -136,8 +138,18 @@ No hay Fase 0.5: un reglamento no ajusta la guía, se pasa como insumo a cada
 
 ### Fase T4 [GT4] Motivación
 
-`redactor` escribe `51_motivation.tex`; `grant-flow-auditor`, `tesis.py check`,
-`revisor`, que recibe también §1.2 para detectar repetición.
+1. Reuní las cifras de cada escala (mundo, región, país y lugar) en su fuente
+   primaria, con la fecha del dato. Una cifra de un borrador o de una corrida
+   anterior se vuelve a consultar. El usuario confirma el nombre y los antecedentes
+   del grupo o laboratorio.
+2. Los gráficos salen de un script en `artefactos/motivacion/` y se guardan en
+   `redaccion/figuras/`. Un esquema sigue el bucle de figuras. Mirá cada figura
+   compilada antes de la compuerta.
+3. `redactor`: `51_motivation.tex`.
+4. `grant-flow-auditor`, `tesis.py check`, `python3 scripts/estilo_en.py consistency
+   <RUN_ROOT>` y `revisor` (GT4), que recibe también §1.2 para detectar repetición.
+   Esta sección se lee primero: una sigla de §1.1 a §3 que `consistency` marque como
+   usada antes de definirse se corrige aquí.
 
 ### Fase T5 [GT5] Materiales y métodos
 
@@ -232,7 +244,8 @@ regenera el capítulo y guarda el editado como `pN_previo_M.tex`.
    un término, y `estilo_en.py verify` confirma que no se movió ningún dato.
 3. `python3 scripts/check_run.py <RUN_ROOT> --final` sin errores.
 4. `./build.sh` en `redaccion/` y revisión del PDF: referencias sin resolver,
-   tablas desbordadas, figuras ilegibles.
+   tablas desbordadas, figuras ilegibles, páginas en blanco y capítulos que dejan
+   dos o tres líneas solas en su última página.
 5. `revisor` con la guía completa y aprobación del usuario: `next_step: done`.
 
 ## Comandos asesores en este flujo
