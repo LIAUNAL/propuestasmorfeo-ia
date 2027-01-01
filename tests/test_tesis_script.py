@@ -296,7 +296,6 @@ class CoverTest(Base):
         self.assertIn("Short Running Title", pages[2])
 
 
-@unittest.skipUnless(HAS_TEX, "latexmk/pdflatex not installed")
 class TemplateTest(unittest.TestCase):
     MAIN = (REPO / "plantilla-tesis" / "main.tex").read_text(encoding="utf-8")
 
@@ -309,6 +308,7 @@ class TemplateTest(unittest.TestCase):
         self.assertIn("\\input{estilo_diagramas}", self.MAIN)
 
 
+@unittest.skipUnless(HAS_TEX, "latexmk/pdflatex not installed")
 class CompileTest(Base):
     def test_an_empty_thesis_and_one_with_tables_compile(self) -> None:
         def build() -> subprocess.CompletedProcess:
