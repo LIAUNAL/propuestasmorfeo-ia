@@ -40,6 +40,7 @@
     "revisor": "analysis",
     "juez-sgr": "analysis",
     "juez-avance": "analysis",
+    "juez-final": "analysis",
     "explorador-convocatorias": "analysis",
     "disenador-tikz": "mechanical",
     "tikz-optimizer": "mechanical",

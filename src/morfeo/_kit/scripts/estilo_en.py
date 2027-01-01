@@ -408,8 +408,9 @@ CONSISTENCY_FILE = "consistencia"
 # and they do not count for the body's first use.
 STANDALONE_SECTIONS = ("abstract", "resumen", "summary", "symbols", "acknowledgements", "dedication")
 SYMBOLS_SECTION = "65_symbols"
-# Thesis reading order: chapters 70 to 79 come before products and conclusions.
-_THESIS_ORDER = {"63": 80.1, "64": 80.2, "90": 90.0}
+# Thesis reading order: chapters 70 to 79 come after chapter 4 and before the methodology,
+# results and schedule of a proposal, or the products and conclusions of a final thesis.
+_THESIS_ORDER = {"60": 79.6, "61": 79.7, "62": 79.8, "63": 80.1, "64": 80.2, "90": 90.0}
 
 # Capitals and digits, at least two capitals, an optional plural «s»: EEG, CNNs, LSTM2.
 # Mixed-case names (EEGNet, PyTorch, McNemar) are names, not abbreviations.

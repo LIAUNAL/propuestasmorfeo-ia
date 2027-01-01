@@ -235,7 +235,7 @@
   "Intake de la tesis": "Thesis intake",
   "Inventario de los insumos del estudiante (proyecto aprobado, papers, datos, reglamento del programa) y de la estructura inicial de la tesis en `artefactos/tesis/estructura.json`. Aquí se vinculan los papers que ya están escritos.": "Inventory of the student's inputs (approved project, papers, data, programme rules) and of the initial structure of the thesis in `artefactos/tesis/estructura.json`. Papers already written are linked here.",
   "Materiales y fundamentos": "Materials and foundations",
-  "Materiales y métodos (capítulo 4): ficha de cada conjunto de datos, fundamentos que usan los capítulos y cómputo con su reproducibilidad.": "Materials and methods (chapter 4): a record of each dataset, the foundations the chapters use, and computing with its reproducibility.",
+  "Materiales y métodos (capítulo 4): ficha de cada conjunto de datos, fundamentos con una notación común y una ficha por método, y cómputo con su reproducibilidad. Una propuesta puede traer ya los capítulos de sus papers terminados.": "Materials and methods (chapter 4): a record of each dataset, foundations with one notation and one card per method, and computing with its reproducibility. A proposal may already bring the chapters of its finished papers.",
   "Metodología por objetivo": "Methodology by objective",
   "Motivación": "Motivation",
   "Motivación (sección 1.1): del problema global al caso local y a la brecha, con el corpus ya consolidado.": "Motivation (section 1.1): from the global problem to the local case and the gap, with the corpus already consolidated.",

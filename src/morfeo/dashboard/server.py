@@ -31,6 +31,7 @@ from ..core.language import read_run_lang
 from ..core.status import get_project_status, read_flujo, record_server_start
 from ..core.judge import EVALUACION_FILE, JUDGE_COMMAND, build_action_prompt, load_judge
 from ..core.judge_avance import ETAPAS as JUDGE_AVANCE_ETAPAS, ETAPAS_TEXTO as JUDGE_AVANCE_ETAPAS_TEXTO, build_run_command as build_judge_avance_command, load_judge_avance
+from ..core.judge_final import JUDGE_FINAL_COMMAND, load_judge_final
 from ..core.novedad import build_run_command as build_novedad_command, load_novedad
 from ..core.reconstruccion import load_reconstruccion
 from ..core.tesis import load_tesis
@@ -287,6 +288,8 @@ class MorfeoDashboardHandler(SimpleHTTPRequestHandler):
             self.serve_judge()
         elif path == "/api/judge-avance":
             self.serve_judge_avance()
+        elif path == "/api/judge-final":
+            self.serve_judge_final()
         elif path == "/api/novedad":
             self.serve_novedad()
         elif path == "/api/reconstruccion":
@@ -348,6 +351,8 @@ class MorfeoDashboardHandler(SimpleHTTPRequestHandler):
             self.handle_judge_run()
         elif path == "/api/judge-avance/run":
             self.handle_judge_avance_run()
+        elif path == "/api/judge-final/run":
+            self.handle_judge_final_run()
         elif path == "/api/novedad/run":
             self.handle_novedad_run()
         elif path == "/api/presentation/thesis/build":
@@ -893,6 +898,21 @@ class MorfeoDashboardHandler(SimpleHTTPRequestHandler):
             self._send_json(400, {"ok": False, "error": f"Etapa desconocida: usa {JUDGE_AVANCE_ETAPAS_TEXTO}."})
             return
         self._send_json(200, {"ok": True, "etapa": etapa, "prompt": build_judge_avance_command(etapa)})
+
+    # Juez final de los flujos base y tesis: solo lectura de la ronda que
+    # registró scripts/juez_final.py y el comando que el tablero entrega a la terminal.
+    def serve_judge_final(self) -> None:
+        run_dir = self._active_run_dir()
+        if run_dir is None:
+            self._send_json(404, {"ok": False, "error": "No hay una corrida activa seleccionada"})
+            return
+        self._send_json(200, {"ok": True, "run": run_dir.name, **load_judge_final(run_dir)})
+
+    def handle_judge_final_run(self) -> None:
+        if self._active_run_dir() is None:
+            self._send_json(404, {"ok": False, "error": "No hay una corrida activa seleccionada"})
+            return
+        self._send_json(200, {"ok": True, "prompt": JUDGE_FINAL_COMMAND})
 
     # Novedad e hipótesis: el servidor lee el artefacto que registró
     # scripts/novedad.py, con la matriz y la validación que deriva ese mismo

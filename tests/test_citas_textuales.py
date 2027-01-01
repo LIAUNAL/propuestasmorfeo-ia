@@ -88,6 +88,19 @@ class CheckCommandTests(unittest.TestCase):
         result = run("verificar", "--fuente", str(self.tex), "--cita", "redes neuronales recurrentes sobre series")
         self.assertEqual(result.returncode, 0, result.stdout)
 
+    def test_a_quote_copied_from_the_latex_source_matches_it(self) -> None:
+        self.tex.write_text("The error was 0.80~pp, or 23\\% of the mean, for \\textit{all} cities.", encoding="utf-8")
+        for quote in ("The error was 0.80~pp, or 23\\% of the mean", "0.80 pp, or 23% of the mean",
+                      "for \\textit{all} cities"):
+            result = run("verificar", "--fuente", str(self.tex), "--cita", quote)
+            self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_text_after_a_percent_sign_still_counts_in_a_typed_quote(self) -> None:
+        self.tex.write_text("The error was 23\\% of the mean.", encoding="utf-8")
+        result = run("verificar", "--fuente", str(self.tex), "--cita", "The error was 23% of an invented total")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(json.loads(result.stdout)["problemas"][0]["codigo"], "CITA_AUSENTE")
+
     def test_quotes_can_come_from_a_json_list(self) -> None:
         quotes = self.tmp / "citas.json"
         quotes.write_text(json.dumps(["sistema de alerta temprana", "no aparece en ninguna parte"]), encoding="utf-8")

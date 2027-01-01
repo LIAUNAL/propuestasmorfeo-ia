@@ -108,7 +108,7 @@ test('the other flows never ask for the thesis guide', async () => {
   assert.match(title, /§3/);
 });
 
-test('a thesis hides the funding judge and the funding deck, and names itself', async () => {
+test('a thesis keeps the final judge, hides the funding deck, and names itself', async () => {
   const shown = async (flujo, lang) => {
     const { window } = await openModal('48_resumen', { flujo, lang });
     const doc = window.document;
@@ -118,7 +118,7 @@ test('a thesis hides the funding judge and the funding deck, and names itself', 
       thesisDeck: !hidden(doc.getElementById('btnPresentacionTesis')),
       label: doc.getElementById('runTitleLabel').textContent, artifacts: doc.getElementById('artifactsTitle').textContent };
   };
-  assert.deepEqual(await shown('tesis'), { judge: false, deck: false, thesisDeck: true, label: 'Tesis:', artifacts: 'Explorador de Artefactos de la Tesis' });
-  assert.deepEqual(await shown('tesis', 'en'), { judge: false, deck: false, thesisDeck: true, label: 'Thesis:', artifacts: 'Thesis Artifact Explorer' });
+  assert.deepEqual(await shown('tesis'), { judge: true, deck: false, thesisDeck: true, label: 'Tesis:', artifacts: 'Explorador de Artefactos de la Tesis' });
+  assert.deepEqual(await shown('tesis', 'en'), { judge: true, deck: false, thesisDeck: true, label: 'Thesis:', artifacts: 'Thesis Artifact Explorer' });
   assert.deepEqual(await shown('base'), { judge: true, deck: true, thesisDeck: true, label: 'Propuesta:', artifacts: 'Explorador de Artefactos de la Propuesta' });
 });

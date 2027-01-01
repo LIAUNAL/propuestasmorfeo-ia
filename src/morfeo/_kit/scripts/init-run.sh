@@ -132,7 +132,7 @@ flujo="$(read_flujo)"
 # already in English) from plantilla-tesis/.
 seeded=()
 items=(build.sh scripts logos templates main.tex datos_proyecto.tex)
-[ "$flujo" = "tesis" ] && items+=(modalidad.tex)
+[ "$flujo" = "tesis" ] && items+=(modalidad.tex estilo_diagramas.tex)
 for item in "${items[@]}"; do
   src="$SKELETON/$item"
   if [ "$flujo" = "tesis" ] && [ -e "$REPO_ROOT/plantilla-tesis/$item" ]; then

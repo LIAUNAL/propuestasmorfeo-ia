@@ -21,9 +21,9 @@ Hay cuatro etapas:
 - **`novedad`**: todo lo anterior más la novedad y las hipótesis
   (`artefactos/novedad/novedad.json`) cuando existan.
 - **`final`**: la propuesta completa, como la leería el par evaluador de una
-  convocatoria de investigación. Es el juez final del flujo `base`; en el flujo
-  SGR el juez final es `juez-sgr` (`/propuesta-juez`), con la rúbrica oficial,
-  y esta etapa queda como lectura complementaria.
+  convocatoria de investigación. Es una lectura complementaria: el juez final
+  de los flujos `base` y `tesis` es `juez-final` (`/propuesta-juez-final`) y
+  el del flujo SGR es `juez-sgr` (`/propuesta-juez`), con la rúbrica oficial.
 - **`borrador`**: un borrador base que el operador ya escribió, reconstruido
   con `/propuesta-reconstruir`. Lo despacha ese comando y vale para los tres
   tipos (`base`, `sgr`, `tesis`): el borrador se juzga frente a la estructura

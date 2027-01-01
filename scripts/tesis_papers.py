@@ -161,8 +161,11 @@ def _plain(title: str) -> str:
 
 
 def paper_title(source: str) -> str:
-    match = re.search(r"\\title\s*(?:\[[^\]]*\]\s*)?\{", source)
-    return _plain(braced(source, match.end() - 1)) if match else ""
+    """The first title with text: some classes leave \\title{} empty and use their own \\Title{...}."""
+    for match in re.finditer(r"\\[tT]itle\s*(?:\[[^\]]*\]\s*)?\{", source):
+        if title := _plain(braced(source, match.end() - 1)):
+            return title
+    return ""
 
 
 def sections(source: str) -> list[tuple[str, str]]:
@@ -218,23 +221,42 @@ def _title_key(entry: str) -> str:
     return re.sub(r"[^a-z0-9]", "", _field(entry, "title").lower())
 
 
+def _first_author(entry: str) -> str:
+    """Surname of the first author, or the whole name of an institution; "" when absent."""
+    first = re.split(r"\s+and\s+", _field(entry, "author").strip(), maxsplit=1)[0].strip()
+    if not first.startswith("{"):
+        first = first.split(",", 1)[0] if "," in first else first.split(" ")[-1]
+    # An accent written in LaTeX or in Unicode names the same person.
+    first = unicodedata.normalize("NFKD", re.sub(r"\\[^A-Za-z]", "", first))
+    return re.sub(r"[^a-z0-9]", "", first.lower())
+
+
+def _same_title(entry: str, known: dict[str, str]) -> str | None:
+    """Key of the known work with this title. Two pages called "Pricing" are two works: the
+    first author has to agree when both entries name one."""
+    title, author = _title_key(entry), _first_author(entry)
+    if not title:
+        return None
+    return next((k for k, e in known.items()
+                 if _title_key(e) == title and (not author or _first_author(e) in ("", author))), None)
+
+
 def merge_bib(target: Path, incoming: str, pid: str, used: set[str]) -> tuple[dict[str, str], int]:
     """Add the cited entries to refs.bib; returns {paper key: thesis key} and how many were new.
 
-    The same work keeps the key the thesis already has (same DOI or title); a
+    The same work keeps the key the thesis already has (same DOI, or same title and first author); a
     key that names another work in the thesis gets the suffix of the paper.
     """
     current = target.read_text(encoding="utf-8", errors="replace") if target.is_file() else ""
     known = parse_bib(current)
     by_doi = {_doi(e): k for k, e in known.items() if _doi(e)}
-    by_title = {_title_key(e): k for k, e in known.items() if _title_key(e)}
     mapping: dict[str, str] = {}
     added: list[str] = []
     for key, entry in parse_bib(incoming).items():
         if key not in used:
             continue
         same = by_doi.get(_doi(entry)) if _doi(entry) else None
-        same = same or by_title.get(_title_key(entry))
+        same = same or _same_title(entry, known)
         if same:
             mapping[key] = same
             continue
@@ -244,8 +266,6 @@ def merge_bib(target: Path, incoming: str, pid: str, used: set[str]) -> tuple[di
         known[new] = entry
         if _doi(entry):
             by_doi[_doi(entry)] = new
-        if _title_key(entry):
-            by_title[_title_key(entry)] = new
         added.append(entry)
     if added:
         target.write_text(current.rstrip() + ("\n\n" if current.strip() else "") + "\n\n".join(added) + "\n",
@@ -760,8 +780,6 @@ def _hash(text: str) -> str:
 
 
 def import_papers(run_root: Path, data: dict[str, Any], pid: str | None, replace: bool) -> list[str]:
-    if data["modalidad"] != "final":
-        raise PaperError("Los capítulos se importan en la modalidad final (tesis.py modalidad RUN_ROOT final).")
     records = [_record(data, pid)] if pid else list(data["papers"])
     if not records:
         raise PaperError("No hay papers vinculados (tesis.py vincular).")
@@ -878,8 +896,8 @@ def findings(run_root: Path, data: dict[str, Any], texts: dict[str, str],
         if not record.get("mapa_confirmado"):
             out.append((late, "tesis-paper-sin-confirmar",
                         f"La correspondencia de secciones de {pid} no está confirmada (tesis.py confirmar).", structure))
-        if data["modalidad"] != "final":
-            continue  # a proposal only takes its related work
+        if data["modalidad"] != "final" and not record.get("importado"):
+            continue  # a proposal takes the related work and, only if the student wants, the chapter
         stem = str(record.get("capitulo"))
         file = f"redaccion/sections/{stem}.tex"
         if not record.get("importado") or stem not in texts:

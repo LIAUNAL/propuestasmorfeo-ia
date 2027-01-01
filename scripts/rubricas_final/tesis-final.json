@@ -1,0 +1,135 @@
+{
+  "id": "tesis-final",
+  "criterios": [
+    {
+      "id": "problema",
+      "titulo": "Problema y pregunta",
+      "peso": 9,
+      "critico": true,
+      "pregunta": "¿El problema está delimitado, se sostiene con evidencia citada y termina en una pregunta que la tesis puede responder?",
+      "niveles": {
+        "1": "No hay un problema identificable o falta la pregunta de investigación.",
+        "2": "El problema es general: no dice quién lo sufre ni qué falla hoy con evidencia, o la pregunta se responde con sí o no, o no se sigue del problema.",
+        "3": "Problema delimitado con evidencia citada y pregunta que se sigue de él; algún subproblema queda sin sustento propio.",
+        "4": "Cada subproblema describe una falla concreta con su evidencia, los subproblemas no se solapan y la pregunta los reúne sin exceder lo que la tesis hará."
+      }
+    },
+    {
+      "id": "estado_arte",
+      "titulo": "Estado del arte y brecha",
+      "peso": 8,
+      "critico": false,
+      "pregunta": "¿La revisión compara familias de métodos y deja ver una brecha precisa que justifica la tesis?",
+      "niveles": {
+        "1": "No hay revisión o es una lista de trabajos sin comparación.",
+        "2": "Resume trabajos uno a uno; la brecha se afirma sin que la comparación la muestre o faltan líneas centrales del tema.",
+        "3": "Agrupa por familias y compara con criterios explícitos; la brecha se entiende, pero alguna familia o algún subproblema queda poco cubierto.",
+        "4": "Cada subproblema tiene familias comparadas con criterios comunes, las tablas se leen en el texto y cada brecha nombra qué falta y en qué condiciones."
+      }
+    },
+    {
+      "id": "hipotesis_objetivos",
+      "titulo": "Hipótesis y objetivos",
+      "peso": 10,
+      "critico": true,
+      "pregunta": "¿Las hipótesis pueden resultar falsas, los objetivos responden a los subproblemas uno a uno y ambos se corresponden?",
+      "niveles": {
+        "1": "Faltan hipótesis u objetivos, o ninguna hipótesis puede comprobarse.",
+        "2": "Alguna hipótesis no dice qué se mide ni contra qué, algún objetivo no responde a un subproblema o mezcla varios resultados.",
+        "3": "Alineados uno a uno y comprobables; alguna regla de decisión o algún enunciado queda ambiguo. Un cuarto objetivo exploratorio es válido.",
+        "4": "Cada hipótesis dice medida, comparación y qué resultado la refuta; cada objetivo tiene un solo resultado, sin medios ni metas numéricas, y la cadena subproblema, objetivo, hipótesis es explícita."
+      }
+    },
+    {
+      "id": "fundamentos",
+      "titulo": "Fundamentos y notación",
+      "peso": 8,
+      "critico": false,
+      "pregunta": "¿Los fundamentos son correctos, la notación se define antes de usarse y la extensión es proporcional a lo que usan los capítulos?",
+      "niveles": {
+        "1": "Faltan fundamentos o hay errores que invalidan el método.",
+        "2": "Hay ecuaciones incorrectas, símbolos sin definir o con varios significados que impiden seguir un método, o la mayor parte del material no la usa ningún capítulo.",
+        "3": "Correctos y en orden; queda algún símbolo con doble significado que no afecta un método, o algún bloque que ningún capítulo usa.",
+        "4": "Todo símbolo se define antes de usarse y es uno solo en el documento; las ecuaciones se verifican y cada bloque se usa después."
+      }
+    },
+    {
+      "id": "datos_etica",
+      "titulo": "Datos, licencia, ética y reproducibilidad",
+      "peso": 7,
+      "critico": false,
+      "pregunta": "¿Se sabe qué datos se usan, con qué permiso, con qué cuidado ético y cómo repetir el trabajo?",
+      "niveles": {
+        "1": "No se dice qué datos se usan.",
+        "2": "Faltan la licencia, el estado ético o el acceso de algún conjunto, o no hay cómo repetir los experimentos.",
+        "3": "Conjuntos con licencia y ética declaradas y un plan de reproducibilidad con vacíos menores (versiones, semillas, cómputo).",
+        "4": "Cada conjunto declara origen, licencia, ética y particiones; se indican código, cómputo, semillas y qué se libera."
+      }
+    },
+    {
+      "id": "resultados_validacion",
+      "titulo": "Resultados y validación",
+      "peso": 20,
+      "critico": true,
+      "pregunta": "¿Los resultados ponen a prueba cada hipótesis y sostienen lo que se concluye?",
+      "niveles": {
+        "1": "No hay resultados para algún objetivo o las pruebas no tocan las hipótesis.",
+        "2": "Resultados sin líneas base justas, sin incertidumbre o con riesgo de fuga; no permiten decidir alguna hipótesis.",
+        "3": "Cada objetivo tiene resultados comparados y analizados; faltan algún control, ablación o prueba de robustez.",
+        "4": "Cada hipótesis se decide con líneas base justas, incertidumbre, ablaciones y análisis de fallas, y las cifras se pueden rastrear a sus tablas."
+      }
+    },
+    {
+      "id": "conclusiones",
+      "titulo": "Conclusiones, veredicto de las hipótesis y limitaciones",
+      "peso": 10,
+      "critico": false,
+      "pregunta": "¿Las conclusiones dan un veredicto a cada hipótesis y dicen los límites?",
+      "niveles": {
+        "1": "No hay conclusiones o no responden a los objetivos.",
+        "2": "Repiten los resultados sin veredicto por hipótesis, o afirman más de lo demostrado y omiten limitaciones.",
+        "3": "Veredicto por hipótesis y limitaciones presentes, con alguna generalización sin apoyo.",
+        "4": "Cada hipótesis queda apoyada, refutada o sin decidir con su evidencia; las limitaciones son concretas y el trabajo futuro se sigue de ellas."
+      }
+    },
+    {
+      "id": "integracion",
+      "titulo": "Integración de los capítulos como una sola tesis",
+      "peso": 8,
+      "critico": false,
+      "pregunta": "¿Se lee como una tesis y no como artículos grapados?",
+      "niveles": {
+        "1": "Capítulos independientes, con notaciones y objetivos propios, sin relación declarada.",
+        "2": "Hay texto repetido entre capítulos, notación incompatible o capítulos sin decir qué objetivo desarrollan.",
+        "3": "Aperturas y cierres enlazan los capítulos; queda alguna repetición o diferencia de notación.",
+        "4": "Cada capítulo abre con su objetivo y cierra con lo que entrega al siguiente, la notación y las cifras son únicas y el estado del arte no se repite."
+      }
+    },
+    {
+      "id": "evidencia",
+      "titulo": "Evidencia y honestidad de las afirmaciones",
+      "peso": 12,
+      "critico": false,
+      "pregunta": "¿Lo afirmado está respaldado y las cifras son las mismas en resumen, capítulos y conclusiones?",
+      "niveles": {
+        "1": "Afirmaciones centrales sin respaldo o resultados que no aparecen en el cuerpo.",
+        "2": "Varias cifras no coinciden entre secciones o una afirmación central es más fuerte que su evidencia.",
+        "3": "Coherentes y acotadas, con excepciones puntuales.",
+        "4": "Cada cifra coincide en todo el documento, cada afirmación tiene respaldo a la vista y lo no hecho se declara."
+      }
+    },
+    {
+      "id": "aporte",
+      "titulo": "Aporte y originalidad",
+      "peso": 8,
+      "critico": false,
+      "pregunta": "¿Qué cambia respecto de la literatura citada?",
+      "niveles": {
+        "1": "No se identifica ningún aporte.",
+        "2": "Los aportes son actividades o aplicaciones directas de algo conocido, sin decir qué los distingue.",
+        "3": "Aportes claros y distinguibles, aunque alguno no se compara con el trabajo más cercano.",
+        "4": "Cada aporte nombra el trabajo más cercano, qué hace posible que antes no lo era y en qué capítulo se demuestra."
+      }
+    }
+  ]
+}

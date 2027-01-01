@@ -511,4 +511,16 @@ Fase 7  ──→ [NUEVO] DISPATCHER: aplica el procedimiento de "Refresh del í
         `<razón>`" en `## Hallazgos del juez SGR` de
         `artefactos/estado_propuesta.md` (crea la sección la primera vez) y
         continúa. Con el flujo `base` este paso no corre.
+        SOLO flujo `base`, en el mismo punto: juez final asesor con la receta de
+        `/propuesta-juez-final` (secciones 2 y 3): `python3 scripts/juez_final.py
+        preparar <RUN_ROOT>`, Task → juez-final y
+        `python3 scripts/juez_final.py estado <RUN_ROOT> --json`. En G7 mostrás
+        el puntaje, el veredicto y las revisiones `mayor`, y le decís al usuario
+        cómo iterar. Si pide aplicarlas, comprobás cada hallazgo contra el archivo
+        o la fuente antes de despachar la corrección, pasás las secciones editadas
+        por `grant-flow-auditor` y `revisor`, y corrés una segunda ronda, que juzga
+        si quedaron resueltas. Tampoco altera el VEREDICTO ni bloquea el cierre; si
+        falla, registrás "Juez final no disponible en esta corrida: `<razón>`" en
+        `## Hallazgos del juez final` de `artefactos/estado_propuesta.md` y
+        continuás.
 ```

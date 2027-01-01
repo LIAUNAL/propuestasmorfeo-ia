@@ -52,11 +52,15 @@ class Refused(Exception):
         self.message = message
 
 
-def normalize(text: str, latex: bool = False) -> str:
-    """Comparable form of `text`: what differs between a PDF, a LaTeX file and a typed quote is dropped."""
+def normalize(text: str, latex: bool = False, comments: bool = True) -> str:
+    """Comparable form of `text`: what differs between a PDF, a LaTeX file and a typed quote is dropped.
+
+    With `comments` off a bare percent sign is kept: in a quote it is a percentage, not a LaTeX comment.
+    """
     text = unicodedata.normalize("NFKC", text).translate(QUOTES)
     if latex:
-        text = LATEX_COMMENT_RE.sub("", text)
+        if comments:
+            text = LATEX_COMMENT_RE.sub("", text)
         text = LATEX_DROPPED_RE.sub("", text)
         text = LATEX_SPACE_RE.sub(" ", text)
         text = LATEX_ESCAPED_RE.sub(r"\1", text)
@@ -66,10 +70,18 @@ def normalize(text: str, latex: bool = False) -> str:
     return WHITESPACE_RE.sub(" ", text).strip().casefold()
 
 
+def _needles(quote: str, latex: bool) -> list[str]:
+    """Forms a quote may take: as typed and, against a LaTeX source, as copied from the source."""
+    forms = [normalize(quote)]
+    if latex:
+        forms.append(normalize(quote, latex=True, comments=False))
+    return forms
+
+
 def quote_present(quote: str, source: str, latex: bool = False) -> bool:
     """True when `quote` appears in `source` once both are normalized."""
-    needle = normalize(quote)
-    return bool(needle) and needle in normalize(source, latex=latex)
+    haystack = normalize(source, latex=latex)
+    return any(needle and needle in haystack for needle in _needles(quote, latex))
 
 
 def check_quotes(quotes: list[str], source: str, latex: bool = False) -> list[dict]:
@@ -77,10 +89,10 @@ def check_quotes(quotes: list[str], source: str, latex: bool = False) -> list[di
     haystack = normalize(source, latex=latex)
     problems = []
     for index, quote in enumerate(quotes):
-        needle = normalize(quote)
-        if len(needle.split()) < MIN_WORDS:
+        needles = [n for n in _needles(quote, latex) if len(n.split()) >= MIN_WORDS]
+        if not needles:
             problems.append({"indice": index, "codigo": "CITA_CORTA", "cita": quote})
-        elif needle not in haystack:
+        elif not any(needle in haystack for needle in needles):
             problems.append({"indice": index, "codigo": "CITA_AUSENTE", "cita": quote})
     return problems
 

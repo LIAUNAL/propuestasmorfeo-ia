@@ -4,9 +4,8 @@
 (esquema `morfeo.juez-avance/v1`) a partir del borrador del agente
 `juez-avance`. Este módulo solo lo lee para los paneles que montan el juez
 («Árbol de problemas y objetivos» con la etapa `arbol`; «Novedad e hipótesis»
-con `novedad`; el desplegable «Juez final» de la previsualización PDF, en el
-flujo base, con `final`; la reconstrucción de un borrador base, con
-`borrador`) y arma el comando que el tablero escribe en la
+con `novedad`; la reconstrucción de un borrador base, con `borrador`; la
+etapa `final` se conserva, aunque el juez final es ahora `judge_final.py`) y arma el comando que el tablero escribe en la
 terminal. Nunca
 lanza una excepción hacia la capa HTTP por un archivo ausente o dañado: eso se
 informa en `errores`. Una etapa desconocida sí es un error del llamador

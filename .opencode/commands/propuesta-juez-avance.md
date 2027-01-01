@@ -11,8 +11,9 @@ par exigente antes de tener el documento completo, y deja la ronda en
 `artefactos/juez/avance_<etapa>.json`. Funciona en los dos flujos (`base` y
 `sgr`) y se puede correr cuantas veces haga falta: cada corrida es una ronda
 nueva y las anteriores quedan en el historial. La etapa `final` lee la
-propuesta completa y es el juez final del flujo base; en el flujo SGR el juez
-final es `/propuesta-juez`, con la rúbrica de la convocatoria. La etapa
+propuesta completa y sigue valiendo, pero el juez final de los flujos base y
+tesis es ahora `/propuesta-juez-final`; en el flujo SGR es `/propuesta-juez`,
+con la rúbrica de la convocatoria. La etapa
 `borrador` juzga un borrador base ya reconstruido con `/propuesta-reconstruir`,
 que es quien la usa.
 
@@ -68,9 +69,9 @@ mostrá:
 Cerrá con cómo iterar: el tablero (`morfeo ui`) muestra la misma ronda en el
 pliegue «Juez de avance» del panel «Árbol de problemas y objetivos» (etapa
 `arbol`) o del panel «Novedad e hipótesis» (etapa `novedad`), con el botón
-«Evaluar hasta aquí» para una ronda nueva. La etapa `final` aparece en el
-pliegue «Juez final» de «Previsualización PDF» cuando el flujo es `base`, con
-el botón «Evaluar la propuesta». Las debilidades se corrigen en el panel de
+«Evaluar hasta aquí» para una ronda nueva. El pliegue «Juez final» de
+«Previsualización PDF» muestra el juez de `/propuesta-juez-final`, no la etapa
+`final`. Las debilidades se corrigen en el panel de
 árboles, en la previsualización PDF o con `/propuesta-continuar` y una
 indicación.
 

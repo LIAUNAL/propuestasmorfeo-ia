@@ -38,6 +38,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import check_run  # noqa: E402
+import tesis_fundamentos as fundamentos  # noqa: E402
 import tesis_papers as papers  # noqa: E402
 from tesis_papers import tex  # noqa: E402
 
@@ -55,7 +56,8 @@ SOA_MIN_REFS = 40
 SOA_FAMILY_PARAGRAPHS = 2
 SOA_FAMILY_WORKS = 5
 SOA_BALANCE = 2.0
-VERDICTS = ("supported", "partially supported", "not supported")
+RUNNING_HEAD = 60  # characters of a chapter title that still fit in the running head
+VERDICTS = ("supported", "partially supported", "not supported", "undecided")
 PRODUCT_STATES = ("published", "accepted", "under review", "in preparation", "released")
 
 COMMON_SECTIONS = ("48_resumen", "50_abstract", "51_motivation", "52_problem_statement", "53_state_of_the_art", "54_hypotheses",
@@ -482,8 +484,6 @@ def check_final(out: Findings, data: dict[str, Any], run_root: Path, texts: dict
             out.add("error", "tesis-producto-estado", f"{name}: el estado debe ser uno de {', '.join(PRODUCT_STATES)}.")
         if not text_of(item, "tipo"):
             out.add("error", "tesis-campo-vacio", f"{name} no tiene tipo.")
-    for severity, code, message, file in papers.findings(run_root, data, texts, out.final):
-        out.add(severity, code, message, file)
 
 
 def _file(stem: str) -> str:
@@ -631,17 +631,56 @@ def check_sections(out: Findings, data: dict[str, Any], run_root: Path, texts: d
             if label not in clean_tex(texts["60_methodology"]):
                 out.add("error", "tesis-metodologia-sin-objetivo", f"La metodología no tiene {label}.",
                         _file("60_methodology"))
+    for stem in (s for s in texts if re.fullmatch(r"7\d_chapter", s)):
+        chapter = clean_tex(texts[stem])
+        match = re.search(r"\\chapter\s*(\[)?[^{\[]*\{", chapter)
+        title = re.sub(r"\s+", " ", papers.braced(chapter, match.end() - 1)) if match and not match.group(1) else ""
+        if len(title) > RUNNING_HEAD and "\\chaptermark{" not in chapter:
+            out.add("warning", "tesis-encabezado-largo",
+                    f"El título de {stem}.tex no cabe en el encabezado de página: agregá \\chaptermark{{título corto}} "
+                    "después de su \\label.", _file(stem))
     if modalidad == "final" and "64_conclusions" in texts and \
             "\\label{sec:future-work}" not in clean_tex(texts["64_conclusions"]):
         out.add("error", "tesis-sin-trabajo-futuro", "Las conclusiones no tienen la sección de trabajo futuro "
                 "(\\label{sec:future-work}).", _file("64_conclusions"))
 
 
+def check_activities(out: Findings, data: dict[str, Any], texts: dict[str, str]) -> None:
+    """Every activity the prose names, written like the ones of the schedule, exists in the schedule."""
+    known = {str(a.get("id")) for a in data["actividades"] if re.search(r"[A-Za-z].*\d", str(a.get("id") or ""))}
+    if not known:
+        return
+    shapes = {re.sub(r"\d+", lambda _: r"\d+", re.escape(name)) for name in known}
+    pattern = re.compile(r"(?<![\w.\\{:-])(?:" + "|".join(sorted(shapes)) + r")(?![\w}-]|\.\d)")
+    for stem, text in sorted(texts.items()):
+        for name in sorted(set(pattern.findall(clean_tex(text))) - known):
+            out.add("warning", "tesis-actividad-desconocida",
+                    f"{stem}.tex nombra la actividad {name}, que no está en el cronograma.", _file(stem))
+
+
+def check_foundations(out: Findings, run_root: Path) -> None:
+    """A section 4.2 written in parts must be the one its parts produce."""
+    problem = {"editada": "se editó a mano: pasá el cambio a su parte",
+               "desactualizada": "no recoge el último cambio de sus partes",
+               "sin-armar": "todavía no se armó desde sus partes"}.get(fundamentos.status(run_root))
+    if problem:
+        out.add("error", "tesis-fundamentos-desactualizados",
+                f"58_foundations.tex {problem} (python3 scripts/tesis_fundamentos.py).", _file("58_foundations"))
+
+
 def check_text(out: Findings, run_root: Path, texts: dict[str, str]) -> None:
     """Citations against refs.bib, references against labels and dashes in the prose."""
     bib = run_root / "redaccion" / "refs.bib"
     keys = set(papers.parse_bib(bib.read_text(encoding="utf-8", errors="replace"))) if bib.is_file() else set()
-    labels = {label for text in texts.values() for label in re.findall(r"\\label\{([^}]+)\}", clean_tex(text))}
+    owners: dict[str, list[str]] = {}
+    for stem, text in texts.items():
+        for label in re.findall(r"\\label\{([^}]+)\}", clean_tex(text)):
+            owners.setdefault(label, []).append(stem)
+    for label, stems in owners.items():
+        if len(stems) > 1:
+            out.add("error", "etiqueta-repetida", f"La etiqueta {label} se define {len(stems)} veces: "
+                    f"{', '.join(dict.fromkeys(stems))}.", _file(stems[-1]))
+    labels = set(owners)
     main = run_root / "redaccion" / "main.tex"
     if main.is_file():
         labels |= set(re.findall(r"\\label\{([^}]+)\}", main.read_text(encoding="utf-8", errors="replace")))
@@ -680,7 +719,11 @@ def findings(run_root: Path, final: bool = False) -> list[dict[str, Any]]:
         check_final(out, data, run_root, texts)
     else:
         check_proposal(out, data)
+    for severity, code, message, file in papers.findings(run_root, data, texts, out.final):
+        out.add(severity, code, message, file)
     check_sections(out, data, run_root, texts)
+    check_activities(out, data, texts)
+    check_foundations(out, run_root)
     check_state_of_the_art(out, data, texts)
     check_text(out, run_root, texts)
     modal = run_root / "redaccion" / "modalidad.tex"

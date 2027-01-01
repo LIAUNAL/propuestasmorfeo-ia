@@ -12,19 +12,20 @@ cada fase al subagente correspondiente definido en `.claude/agents/`.
 | Comando | Rol |
 |---------|-----|
 | `/propuesta-init` | Crea y activa la carpeta de la corrida (`proposals/<run-id>/`) |
-| `/propuesta-insumos` | Zonas de depósito dentro de `insumos/` (incl. `ideas/`) |
+| `/propuesta-insumos` | Zonas de depósito en `insumos/` (incl. `ideas/`) |
 | `/propuesta-analizar` | Intake (Fase 0 + G0.5) desde args o `ideas/`; para antes del scoping |
 | `/propuesta-continuar` | Una unidad del pipeline (`next_step`) |
 | `/propuesta` | Pipeline completo en una sesión |
-| `/propuesta-exportar` | Exporta la corrida activa a .tar.gz o .zip |
+| `/propuesta-exportar` | Exporta la corrida a .tar.gz o .zip |
 | `/propuesta-limpiar` | Cierra la corrida activa |
-| `/propuesta-juez` | Juez SGR: puntaje estimado, alertas y acciones (asesor) |
+| `/propuesta-juez` | Juez SGR: puntaje, alertas y acciones (asesor) |
 | `/propuesta-juez-avance` | Juez de avance por etapa (`arbol`, `novedad`, `final`, `borrador`) |
+| `/propuesta-juez-final` | Juez final base y tesis (asesor) |
 | `/propuesta-novedad` | Pilares de novedad e hipótesis para el tablero (asesor) |
-| `/propuesta-presentacion` | Presentación HTML tipo tesis (asesor) |
-| `/propuesta-reconstruir` | Rearma un borrador: juez, plan de mejora y carta a jurados |
-| `/propuesta-convocatorias` | Convocatorias afines (CO, LatAm, intl.; es/en) al tablero |
-| `/propuesta-traducir` | Versión traducida del manuscrito (`en` o `es`; derivada, asesor) |
+| `/propuesta-presentacion` | Presentación HTML (asesor) |
+| `/propuesta-reconstruir` | Rearma un borrador: juez, plan y carta |
+| `/propuesta-convocatorias` | Convocatorias afines al tablero |
+| `/propuesta-traducir` | Traducción del manuscrito (`en` o `es`, asesor) |
 | `/compilar-pdf` | Compila la corrida activa a PDF (`redaccion/build.sh`) |
 | `/compilar-docx` | Exporta la corrida activa a Word (`redaccion/build.sh --docx`) |
 
@@ -230,7 +231,7 @@ manda su guía. Detalle en `docs/operacion-pipeline.md`.
    `.claude/commands/propuesta.md`.
 11. **Captions de tablas y figuras:**
    - Todo caption (`\caption{...}` o `\caption[...]{...}`) debe ser **concreto, informativo y humanizado** aplicando estrictamente la skill `estilo-natural-es`.
-   - Se prohíben las descripciones mecánicas o meta-visuales vacías (p. ej., "las barras azules son las actividades y los rombos rojos los hitos" o "las raíces agrupan causas y el tronco el problema central"). En su lugar, el caption debe enunciar el contenido científico y metodológico real: el objeto del estudio, los grupos temáticos, la articulación con los objetivos específicos, las responsabilidades operativas o los mecanismos de transferencia con la comunidad de interés.
+   - Se prohíben las descripciones mecánicas o meta-visuales vacías (p. ej., "las barras azules son las actividades y los rombos rojos los hitos"). En su lugar, el caption debe enunciar el contenido científico y metodológico real: el objeto del estudio, los grupos temáticos, la articulación con los objetivos específicos, las responsabilidades operativas o los mecanismos de transferencia con la comunidad de interés.
    - Prohibición estricta de rayas anglosajonas (` — `) o dobles guiones (`--`).
    - Se mantiene la sintaxis `\caption[Título corto]{Descripción concreta}` para figuras y `\caption{Descripción concreta}` para tablas, conservando siempre las etiquetas `\label{...}` intactas.
    - Esta regla rige para `redactor`, `disenador-tikz`, `revisor-figuras`, `presupuestador`, `coordinador-propuesta`, `grant-flow-auditor` y cualquier agente que proponga o audite tablas y figuras.
@@ -240,7 +241,7 @@ manda su guía. Detalle en `docs/operacion-pipeline.md`.
 
 ## Roster de agentes (`.claude/agents/`) y modelos por defecto
 
-El marco tiene **18 agentes**, todos definidos en `.claude/agents/` (fuente de
+El marco tiene **19 agentes**, todos definidos en `.claude/agents/` (fuente de
 verdad):
 
 | Agente | Modelo por defecto | Rol |
@@ -258,7 +259,8 @@ verdad):
 | `revisor-redundancia` | sonnet | Redundancia entre secciones, de solo lectura, sobre el reporte de `scripts/estilo_es.py` |
 | `tikz-optimizer` | haiku | Corrección de la spec cuando la auditoría determinista falla |
 | `juez-sgr` | opus | Juez final SGR (asesor): puntaje por rúbrica, alertas y acciones |
-| `juez-avance` | opus | Juez de avance por etapa (asesor) |
+| `juez-avance` | opus | Juez de avance (asesor) |
+| `juez-final` | opus | Juez final (asesor) |
 | `revisor-estilo-sgr` | sonnet | Solo SGR: estilo, voz, léxico y redundancia (skill `estilo-sgr`), en lugar de `grant-flow-auditor` |
 | `explorador-convocatorias` | sonnet | Convocatorias afines y rol de Colombia (fuera del pipeline) |
 | `traductor` | opus | Traduce el manuscrito al otro idioma, bloque por bloque (`scripts/traducir.py`) |
@@ -275,10 +277,11 @@ que un agente carga cuando la tarea lo pide), con la misma fuente de verdad
 
 | Skill | Para qué | La usa |
 |-------|----------|--------|
-| `estilo-natural-es` | Pulir y humanizar la prosa en español (norma académica culta de Colombia): corrige 35 patrones mecánicos, varía la cadencia, aplica la regla 70/30 de vocabulario y prohíbe rayas (` — `) y dobles guiones (`--`), con fidelidad estricta de cifras, fechas, presupuestos y citas APA autor-año. Sin errores deliberados ni registro coloquial. | `grant-flow-auditor` (antes de cada `revisor`), `redactor`, `investigador` **y el asistente primario en toda prosa en español que redacte** |
-| `depuracion-redundancias-es` | Auditar y eliminar redundancias conceptuales, léxicas y estructurales dentro de una misma sección, asegurando que cada párrafo aporte avance argumentativo y articulando la aplicación integral de `estilo-natural-es` (humanización y ritmo). | `grant-flow-auditor`, `redactor`, `investigador` y el asistente primario en revisiones integrales de texto |
+| `estilo-natural-es` | Pulir y humanizar la prosa en español (norma académica culta de Colombia): corrige 35 patrones mecánicos, varía la cadencia y prohíbe rayas y dobles guiones, con fidelidad estricta de cifras, fechas, presupuestos y citas APA autor-año. Sin errores deliberados ni registro coloquial. | `grant-flow-auditor` (antes de cada `revisor`), `redactor`, `investigador` **y el asistente primario en toda prosa en español que redacte** |
+| `depuracion-redundancias-es` | Auditar y eliminar redundancias conceptuales, léxicas y estructurales dentro de una misma sección, de modo que cada párrafo aporte avance argumentativo, y aplicar `estilo-natural-es` a lo que condensa. | `grant-flow-auditor`, `redactor`, `investigador` y el asistente primario en revisiones integrales de texto |
 | `estilo-natural-en`, `depuracion-redundancias-en` | Contrapartes en inglés de las dos skills en español, para corridas con `LANG=en`: mismas garantías de fidelidad, patrones del inglés académico y puntaje con `scripts/estilo_en.py`. | los mismos agentes, en corridas en inglés |
-| `constelacion-sota` | Construir la constelación SOTA de una corrida: un sistema por paper con planetas tipados, cada uno con cita textual del abstract, validada por `scripts/check_atlas.py` y dibujada por `scripts/render_atlas.py` en `grafos/papers-graph.html`, con el estudio por familia en `grafos/papers-constellation-report.md`. Port de `plausibility` de papersmith-ai. | `bibliografo-propuesta` (MODE=atlas, Fases 1a y 1c), en ambos flujos |
+| `constelacion-sota` | Construir la constelación SOTA de una corrida: un sistema por paper con planetas tipados, cada uno con cita textual del abstract, validada por `scripts/check_atlas.py` y dibujada por `scripts/render_atlas.py` en `grafos/papers-graph.html`, con el estudio por familia en `grafos/papers-constellation-report.md`. | `bibliografo-propuesta` (MODE=atlas, Fases 1a y 1c), en ambos flujos |
+| `fundamentos-tesis` | Solo flujo tesis: notación común, fundamentos por partes (`scripts/tesis_fundamentos.py`) y papers adaptados a capítulos. | `investigador` (T5), `redactor` (T7) |
 | `estilo-sgr` | Solo flujo SGR: voz en tercera persona, patrones por capítulo del Anexo 2, léxico `scripts/sgr/lexico_sgr.json` y redundancia R1–R14; ajusta las dos skills anteriores a la MGA (C1–C18). | `revisor-estilo-sgr` |
 
 La skill canónica vive en `.claude/skills/estilo-natural-es/SKILL.md` y de ahí

@@ -155,9 +155,18 @@ No hay Fase 0.5: un reglamento no ajusta la guía, se pasa como insumo a cada
 
 1. Pedile al usuario la ficha de cada conjunto de datos: origen, tamaño, licencia
    y estado ético. Escribila en `datasets[]` y corré `tesis.py render`.
-2. `redactor`: `57_data.tex` y `59_computing.tex`. `investigador`:
-   `58_foundations.tex`. Van en paralelo, en archivos distintos.
-3. `grant-flow-auditor`, `tesis.py check`, `revisor` (GT5).
+2. Con papers vinculados o en curso, `investigador` levanta el inventario de notación
+   de cada uno y el contrato común (skill `fundamentos-tesis`, paso 1). El usuario ve
+   la tabla de símbolos antes de seguir.
+3. `redactor`: `57_data.tex` y `59_computing.tex`. `investigador`:
+   `58_foundations.tex`. Van en paralelo, en archivos distintos. Los fundamentos
+   largos se reparten en partes, un `subagent_run` por parte, y `python3
+   scripts/tesis_fundamentos.py <RUN_ROOT>` los arma.
+4. Compilá y mirá cada diagrama como imagen; `revisor-figuras` da el juicio visual.
+5. Solo en la modalidad propuesta, si el usuario quiere mostrar papers terminados:
+   `tesis.py vincular`, `confirmar` e `importar`, y la integración de la Fase T7 final.
+   Van después de los fundamentos, porque usan su notación.
+6. `grant-flow-auditor`, `tesis.py check`, `revisor` (GT5).
 
 ### Fase T6 propuesta [GT6] Metodología
 
@@ -202,8 +211,9 @@ escribe en papersmith (paso 4 de la Fase T3) o se vuelve a la modalidad propuest
 
 1. `python3 scripts/tesis.py importar <RUN_ROOT>`. Leé sus notas: referencias
    faltantes, figuras que no aparecen y secciones que quedaron fuera.
-2. `redactor`, un `subagent_run` por capítulo: apertura, empalme con el anterior, notación
-   y remisiones a §4, y Summary. Recibe el capítulo, `pN.tex` y los bloques
+2. `redactor`, un `subagent_run` por capítulo y con la skill `fundamentos-tesis` (paso 3):
+   apertura, empalme con el anterior, notación del contrato, remisiones a §4, prosa de
+   tesis y Summary. Recibe el capítulo, `pN.tex`, el contrato de notación y los bloques
    `### Tesis §5F` y `§4`. No cambia cifras.
 3. `grant-flow-auditor` por capítulo, `tesis.py check` (cifras ajenas, Summary,
    estado del arte repetido), `revisor` (GT9).
@@ -214,7 +224,8 @@ regenera el capítulo y guarda el editado como `pN_previo_M.tex`.
 ### Fase T8 final [GT10] Productos, conclusiones y trabajo futuro
 
 1. Pedile al usuario la lista de productos y su estado: `productos[]`.
-2. `investigador`: propone el `veredicto` de cada hipótesis con su `evidencia` (la
+2. `investigador`: propone el `veredicto` de cada hipótesis (`supported`,
+   `partially supported`, `not supported` o `undecided`) con su `evidencia` (la
    etiqueta LaTeX de la tabla o figura). El usuario lo aprueba.
 3. `tesis.py render`. `redactor`: `63_academic_products.tex` y
    `64_conclusions.tex`.
@@ -244,14 +255,21 @@ regenera el capítulo y guarda el editado como `pN_previo_M.tex`.
    un término, y `estilo_en.py verify` confirma que no se movió ningún dato.
 3. `python3 scripts/check_run.py <RUN_ROOT> --final` sin errores.
 4. `./build.sh` en `redaccion/` y revisión del PDF: referencias sin resolver,
-   tablas desbordadas, figuras ilegibles, páginas en blanco y capítulos que dejan
-   dos o tres líneas solas en su última página.
-5. `revisor` con la guía completa y aprobación del usuario: `next_step: done`.
+   tablas desbordadas, figuras ilegibles, páginas en blanco, encabezados que se
+   enciman y capítulos que dejan dos o tres líneas solas en su última página. Se mira
+   el PDF como imágenes, no solo el registro de LaTeX.
+5. Juez final, `/propuesta-juez-final`, sobre el texto ya pulido. El dispatcher
+   comprueba cada hallazgo contra el archivo o el paper antes de corregirlo; lo que
+   no se confirma se deja escrito con su motivo. Las correcciones pasan por los
+   pasos 1 a 4 y una segunda ronda juzga si quedaron resueltas. Con dos rondas basta;
+   una tercera solo si sigue abierta una revisión `mayor`.
+6. `revisor` con la guía completa y aprobación del usuario: `next_step: done`.
 
 ## Comandos asesores en este flujo
 
 - `/propuesta-reconstruir` rearma la tesis desde un borrador. Usa la etapa
   `borrador` de `juez-avance` para medir la mejora.
+- `/propuesta-juez-final` es el juez final de la tesis, en las dos modalidades.
 - `/propuesta-presentacion` construye la sustentación en HTML desde el manuscrito.
 
 `/propuesta-juez`, `/propuesta-novedad`, `/propuesta-convocatorias` y las demás

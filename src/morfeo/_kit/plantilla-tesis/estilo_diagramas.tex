@@ -1,0 +1,19 @@
+% Shared styles of the explanatory diagrams written by hand in TikZ (foundations and
+% chapters): \begin{tikzpicture}[fnd] ... The colours are those of main.tex, so every
+% diagram of the thesis looks like one family. Diagrams generated from a JSON spec
+% (problem tree, methodology) do not use this file.
+\colorlet{figBlue}{azulUNAL}\colorlet{figGray}{grisLabIA}\colorlet{figGreen}{verdeGCPDS}
+\definecolor{figOrange}{HTML}{D9691E}
+\tikzset{
+  fnd/.style={font=\footnotesize,>={Stealth[length=2mm]},line width=.5pt},
+  box/.style={draw=figBlue!55,fill=figBlue!6,rounded corners=1.5pt,align=center,inner sep=4pt,minimum height=8mm},
+  input/.style={box,draw=figGray!60,fill=figGray!7},
+  result/.style={box,draw=figGreen!65,fill=figGreen!9},
+  warn/.style={box,draw=figOrange!70,fill=figOrange!9},
+  header/.style={draw=figBlue,fill=figBlue,text=white,font=\footnotesize\bfseries,align=center,inner sep=3pt,minimum height=6.5mm},
+  op/.style={circle,draw=figBlue!70,fill=white,inner sep=1pt,minimum size=5.5mm,font=\footnotesize},
+  unit/.style={circle,draw=figBlue!60,fill=figBlue!10,inner sep=0pt,minimum size=4.5mm,font=\scriptsize},
+  flow/.style={->,draw=figGray},
+  back/.style={->,draw=figOrange,dashed},
+  note/.style={font=\scriptsize,text=figGray,align=center},
+  group/.style={draw=figGray!60,dashed,rounded corners=3pt,inner sep=5pt}}
