@@ -26,7 +26,7 @@
   };
   const SEVERITY = { mayor: 'major', menor: 'minor' };
   const PLAN = { parcial: 'planPartial', cambiado: 'planChanged', ausente: 'planAbsent' };
-  const FOLLOW = { 'resuelta': 'resolved', 'parcial': 'partial', 'no resuelta': 'unresolved' };
+  const FOLLOW = { 'resuelta': 'resolved', 'parcial': 'partial', 'no resuelta': 'unresolved', 'descartada': 'dismissed' };
   const ERRORS = { json: 'errorJson', esquema: 'errorSchema' };
 
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({

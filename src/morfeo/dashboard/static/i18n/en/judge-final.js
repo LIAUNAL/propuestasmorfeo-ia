@@ -35,6 +35,7 @@
   "panel.judgeFinal.resolved": "Resolved",
   "panel.judgeFinal.partial": "Partial",
   "panel.judgeFinal.unresolved": "Not resolved",
+  "panel.judgeFinal.dismissed": "Closed by the operator",
   "panel.judgeFinal.history": "Earlier rounds",
   "panel.judgeFinal.errorJson": "{file} is not valid JSON.",
   "panel.judgeFinal.errorSchema": "{file} does not follow the schema morfeo.juez-final/v1.",

@@ -308,6 +308,44 @@ class RoundsTest(Tmp):
         record = json.loads((run / jf.RECORD_FILE).read_text(encoding="utf-8"))
         self.assertEqual([r["ronda"] for r in record["rondas"]], [1, 2])
 
+    def test_a_revision_the_operator_closed_is_a_follow_up_verdict(self):
+        run = make_run(self.tmp)
+        register(run, draft(run))
+        closed = [{"id": "R1", "veredicto": "descartada", "evidencia": "El operador decidió no declararla aquí."}]
+        code, _, err = register(run, draft(run, seguimiento=closed))
+        self.assertEqual(code, 0, err)
+        cli("preparar", run)
+        self.assertEqual(json.loads((run / jf.CHECKS_FILE).read_text(encoding="utf-8"))["arrastre"], [])
+
+    def test_what_stayed_open_reaches_the_next_round_without_the_old_levels(self):
+        run = make_run(self.tmp)
+        register(run, draft(run))
+        register(run, draft(run, seguimiento=self.FOLLOW))
+        cli("preparar", run)
+        data = json.loads((run / jf.CHECKS_FILE).read_text(encoding="utf-8"))
+        self.assertEqual([(r["ronda"], r["id"], r["veredicto"], r["accion"]) for r in data["arrastre"]],
+                         [(1, "R1", "parcial", "Declarar la licencia de los datos.")])
+        self.assertFalse({"criterios", "puntaje", "veredicto"} & set(data["ronda_anterior"]))
+
+    def test_an_empty_state_file_is_reported(self):
+        run = make_run(self.tmp)
+        state = run / "artefactos/estado_propuesta.md"
+        write(state, "")
+        cli("preparar", run)
+        self.assertIn("decisiones", json.loads((run / jf.CHECKS_FILE).read_text(encoding="utf-8"))["decisiones_aviso"])
+        state.write_text("El objetivo 4 es exploratorio.", encoding="utf-8")
+        cli("preparar", run)
+        self.assertIsNone(json.loads((run / jf.CHECKS_FILE).read_text(encoding="utf-8"))["decisiones_aviso"])
+
+    def test_the_plan_of_a_thesis_hypothesis_carries_its_check(self):
+        run = make_run(self.tmp, "tesis")
+        check = "Supported if the interval of both margins excludes zero."
+        data = jf.tesis.load(run)
+        data["hipotesis"][0]["comprobacion"] = check
+        jf.tesis.save(run, data)
+        text = next(i["texto"] for i in jf.plan_items(run) if i["id"] == "hipotesis:H1")
+        self.assertIn(check, text)
+
     def test_round_1_carries_no_follow_up(self):
         run = make_run(self.tmp)
         self.assertTrue(any("R1" in e for e in jf.validate_draft(run, draft(run, seguimiento=self.FOLLOW))))

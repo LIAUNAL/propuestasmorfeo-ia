@@ -66,7 +66,9 @@ NOVELTY_FILE = Path("artefactos") / "novedad" / "novedad.json"
 
 VERDICTS = ("no lista", "cambios mayores", "cambios menores", "lista")
 SEVERITIES = ("mayor", "menor")
-FOLLOW_UP = ("resuelta", "parcial", "no resuelta")
+FOLLOW_UP = ("resuelta", "parcial", "no resuelta", "descartada")
+STILL_OPEN = ("parcial", "no resuelta")
+STATE_FILE = Path("artefactos") / "estado_propuesta.md"
 PLAN_STATES = ("cumplido", "parcial", "cambiado", "ausente")
 AGENTS = ("investigador", "redactor", "bibliografo-propuesta", "presupuestador", "disenador-tikz",
           "insumos-observador", "grant-flow-auditor", "usuario")
@@ -196,6 +198,12 @@ def _tree_items(prefix: str, tree: dict, group_key: str, leaf_key: str) -> list[
     return items
 
 
+def _with_check(item: dict):
+    """The statement of an item and, in a hypothesis, the check the plan fixed for it."""
+    text, check = item.get("texto"), item.get("comprobacion")
+    return f"{text} [Comprobación: {check.strip()}]" if text and isinstance(check, str) and check.strip() else text
+
+
 def plan_items(run: Path) -> list[dict]:
     """The items of the approved plan that exist on disk, each with a unique id."""
     flujo, _ = flow_of(run)
@@ -204,9 +212,9 @@ def plan_items(run: Path) -> list[dict]:
         data = tesis.load(run)
         raw += [(f"subproblema:{x.get('id')}", "subproblema", x.get("titulo")) for x in data["subproblemas"]]
         raw.append(("objetivo-general", "objetivo-general", data.get("objetivo_general")))
-        for key, label, field in (("objetivos", "objetivo", "texto"), ("hipotesis", "hipotesis", "texto"),
-                                  ("aportes", "aporte", "texto"), ("actividades", "actividad", "texto")):
-            raw += [(f"{label}:{x.get('id')}", label, x.get(field)) for x in data[key]]
+        for key, label in (("objetivos", "objetivo"), ("hipotesis", "hipotesis"), ("aportes", "aporte"),
+                           ("actividades", "actividad")):
+            raw += [(f"{label}:{x.get('id')}", label, _with_check(x)) for x in data[key]]
         raw += [(f"resultado:{x.get('objetivo')}", "resultado", x.get("resultado")) for x in data["resultados"]]
     else:
         problem = _optional_json(run / PROBLEM_SPEC)
@@ -524,6 +532,25 @@ def plan_report(run: Path) -> dict:
     return report
 
 
+def carried_over(record: dict | None) -> list[dict]:
+    """Revisions the last round still found open, with the action the round before had asked for."""
+    rounds = record["rondas"] if record else []
+    if len(rounds) < 2:
+        return []
+    asked = {r["id"]: r for r in rounds[-2].get("revisiones") or []}
+    return [{"ronda": rounds[-2]["ronda"], "id": s["id"], "veredicto": s["veredicto"], "evidencia": s.get("evidencia"),
+             "accion": asked.get(s["id"], {}).get("accion"), "seccion": asked.get(s["id"], {}).get("seccion")}
+            for s in rounds[-1].get("seguimiento") or [] if s.get("veredicto") in STILL_OPEN]
+
+
+def _decisions_notice(run: Path) -> str | None:
+    path = run / STATE_FILE
+    if path.is_file() and path.read_text(encoding="utf-8", errors="replace").strip():
+        return None
+    return (f"{STATE_FILE.as_posix()} no existe o está vacío: las decisiones del operador no llegan al juez. "
+            "El dispatcher las anota ahí antes de despacharlo.")
+
+
 def cmd_preparar(run: Path, as_json: bool) -> int:
     flujo, modalidad = flow_of(run)
     rubric = load_rubric(run)
@@ -541,8 +568,12 @@ def cmd_preparar(run: Path, as_json: bool) -> int:
         "secciones": {"esperadas": expected, "presentes": sorted(present),
                       "faltantes": [n for n in expected if n not in present]},
         "ronda_siguiente": previous["ronda"] + 1 if previous else 1,
-        "ronda_anterior": previous,
+        # Sin niveles ni puntaje: la ronda nueva se califica sola.
+        "ronda_anterior": {k: v for k, v in previous.items() if k not in ("criterios", "puntaje", "veredicto")}
+        if previous else None,
         "revisiones_abiertas": previous["revisiones"] if previous else [],
+        "arrastre": carried_over(record),
+        "decisiones_aviso": _decisions_notice(run),
         "plan": plan_report(run),
     }
     write_atomic(run / CHECKS_FILE, data)
@@ -552,6 +583,8 @@ def cmd_preparar(run: Path, as_json: bool) -> int:
         print(f"Juez final: rúbrica {rubric['id']}, ronda {data['ronda_siguiente']}; "
               f"{len(data['secciones']['faltantes'])} secciones faltantes, {len(data['plan']['items'])} puntos del plan. "
               f"Verificaciones: {CHECKS_FILE.as_posix()}")
+        if data["decisiones_aviso"]:
+            print(f"Aviso: {data['decisiones_aviso']}")
     return 0
 
 

@@ -35,6 +35,7 @@
   "panel.judgeFinal.resolved": "Resuelta",
   "panel.judgeFinal.partial": "Parcial",
   "panel.judgeFinal.unresolved": "No resuelta",
+  "panel.judgeFinal.dismissed": "Descartada por el operador",
   "panel.judgeFinal.history": "Rondas anteriores",
   "panel.judgeFinal.errorJson": "{file} no es un JSON válido.",
   "panel.judgeFinal.errorSchema": "{file} no sigue el esquema morfeo.juez-final/v1.",

@@ -19,7 +19,7 @@ El dispatcher pasa `LANG=es` o `LANG=en`: el idioma de la corrida
 borrador van en español y la prosa sigue la skill `estilo-natural-es`; con
 `LANG=en` van en inglés con `estilo-natural-en`. Los nombres de campo, los
 identificadores y los valores fijos (`mayor`, `menor`, `resuelta`, `parcial`,
-`no resuelta`, `cumplido`, `cambiado`, `ausente`) no cambian con el idioma.
+`no resuelta`, `descartada`, `cumplido`, `cambiado`, `ausente`) no cambian con el idioma.
 
 ## Reglas que no se negocian
 
@@ -60,7 +60,11 @@ identificadores y los valores fijos (`mayor`, `menor`, `resuelta`, `parcial`,
    niveles, va el inferior. Un criterio cuyo contenido no está en el documento
    lleva `nivel` 1 y `"ausente": true`, sin cita.
 4. Respondé cada punto del plan y, desde la ronda 2, cada revisión de la ronda
-   anterior en `seguimiento`, mirando los archivos actuales.
+   anterior en `seguimiento`, mirando los archivos actuales. `descartada` es
+   solo para la que cerró una decisión registrada del operador, que citás en
+   `evidencia`; no cuenta contra el documento. Lo que siga abierto, también en
+   `arrastre`, se vuelve a pedir en `revisiones`. No abras los niveles de la
+   ronda anterior en `final.json` antes de calificar.
 5. Escribí el borrador:
 
 ```json
