@@ -32,16 +32,21 @@ en `insumos/tdr/`) manda sobre esta guía en formato, extensión y partes exigid
    hipótesis, aportes, conjuntos de datos, actividades, papers y productos viven
    en `artefactos/tesis/estructura.json`. Las tablas `sections/tab_*.tex` se
    generan con `scripts/tesis.py render` y nadie las edita.
-4. **Mapeo uno a uno.** Tres subproblemas, tres objetivos específicos. Cada
-   hipótesis y cada aporte se liga a uno o más objetivos. En la modalidad final,
-   cada objetivo se desarrolla en al menos un capítulo.
+4. **Mapeo uno a uno.** Tres subproblemas, tres objetivos específicos. Si el
+   estudiante lo aprueba, se admite un cuarto par (P4 y OE4), exploratorio, para
+   llevar los resultados a sus posibles usuarios. Cada objetivo, también el cuarto,
+   tiene al menos una hipótesis y un aporte. En la modalidad final, cada objetivo
+   se desarrolla en al menos un capítulo.
 5. **Evidencia.** Toda afirmación sobre el campo lleva su cita y toda cifra
    propia sale de un capítulo de resultados. Ningún agente inventa una cifra, una
    referencia, un conjunto de datos, un permiso ni un producto: lo que falta se
    pregunta al estudiante.
 6. **Citas.** Autor-año con `\citep{}` y `\citet{}` (natbib y apalike). La misma
    obra puede citarse en varios capítulos. Sin `\cite{}`.
-7. **Sin repetición entre capítulos.** Un concepto se define una vez. La
+7. **Sin repetición entre capítulos.** Un concepto se define una vez, antes de
+   usarlo por primera vez en el orden del libro. La motivación se escribe después
+   del problema, pero se lee antes: las siglas, los términos y las unidades que usa
+   se definen allí. La
    motivación no repite el planteamiento del problema, los fundamentos no repiten
    el estado del arte y los capítulos remiten a ambos con `\cref{}`.
 8. **Tablas y figuras.** Se presentan en el texto antes de aparecer y el texto
@@ -77,16 +82,26 @@ consolidado. Entre 900 y 1500 palabras, en cinco pasos:
 4. El caso local: país, región o institución donde la tesis tiene efecto, con
    datos propios del lugar.
 5. La brecha que la tesis atiende y por qué un posgrado es el espacio para
-   hacerlo, sin enunciar todavía los objetivos.
+   hacerlo, sin enunciar todavía los objetivos. Aquí se nombran el grupo o el
+   laboratorio donde se hace y su trabajo previo en el tema.
 
-Cierra en `\section{Motivation}\label{sec:motivation}`. No adelanta resultados.
+Las cifras bajan de escala en ese orden: el mundo, la región, el país y el lugar. Se
+apoyan en una a tres figuras (gráficos de datos o un esquema), cada una con su
+fuente citada y la fecha de los datos. Antes de comparar dos fechas o dos lugares,
+se comprueba en la fuente que la definición y la muestra no cambiaron entre ellos;
+si cambiaron, se elige otro periodo. Los gráficos van en `redaccion/figuras/` y el
+script que los dibuja, en `artefactos/motivacion/`, sin copiar datos cuya licencia
+no permita redistribuirlos.
+
+La sección es `\section{Motivation}\label{sec:motivation}`. No adelanta resultados.
 
 ### Tesis §1.2 Problem Statement (`52_problem_statement.tex`)
 
-Entre 900 y 1800 palabras. Abre con un párrafo que delimita el problema general y
-sigue con tres subproblemas mutuamente excluyentes, cada uno en una
-`\subsection{}` con la etiqueta `\label{sec:problem-P1}` (P2, P3). Cada
-subproblema responde, en este orden:
+Entre 900 y 1800 palabras. Abre con un párrafo que delimita el problema general, define
+en otro los términos que la tesis usará con un solo sentido y sigue con
+tres subproblemas mutuamente excluyentes, cada uno en una
+`\subsection{}` con la etiqueta `\label{sec:problem-P1}` (P2, P3 y, si existe, P4).
+Cada subproblema responde, en este orden:
 
 - el fenómeno: qué ocurre en los datos, en el modelo o en el uso;
 - la falla: por qué los métodos actuales no lo resuelven;
@@ -94,10 +109,11 @@ subproblema responde, en este orden:
 - la consecuencia: qué decisión o resultado se pierde mientras siga así.
 
 Un subproblema no se redacta como la ausencia de la solución («falta un modelo
-de…»): describe una falla que existe. La figura del árbol de problemas resume los
-tres. La sección cierra con la pregunta de investigación en
+de…»): describe una falla que existe. El cuarto, si existe, describe qué separa a
+los posibles usuarios de los resultados. La figura del árbol de problemas los
+resume. La sección cierra con la pregunta de investigación en
 `\subsection{Research Question}\label{sec:research-question}`: una sola, que cubre
-los tres subproblemas y nombra lo que se medirá.
+todos los subproblemas y nombra lo que se medirá.
 
 ### Tesis §1.3 State of the Art (`53_state_of_the_art.tex`)
 
@@ -107,8 +123,8 @@ desarrollo:
 
 - Abre en `\section{State of the Art}\label{sec:state-of-the-art}` con un párrafo
   que dice qué se buscó, en qué años y cómo se organizan las familias.
-- Un bloque por subproblema: `\subsection{...}\label{sec:soa-P1}` (P2, P3). Los
-  tres pesan parecido; ninguno supera el doble de otro.
+- Un bloque por subproblema: `\subsection{...}\label{sec:soa-P1}` (P2, P3 y, si
+  existe, P4). Todos pesan parecido; ninguno supera el doble de otro.
 - Dentro del bloque, una `\subsubsection{}` por familia de métodos de las que
   declara `subproblemas[].familias`. Una familia es un mecanismo común («late
   fusion», «evidential learning»), no un autor ni un año.
@@ -133,15 +149,29 @@ las dos modalidades se aprovecha el related work de cada paper vinculado
 
 ### Tesis §2.1 Hypotheses (`54_hypotheses.tex`)
 
-`\section{Hypotheses}\label{sec:hypotheses}`. Entre una y tres hipótesis. Cada
-una afirma una relación que puede resultar falsa y dice cómo se comprueba: dato,
-métrica y contra qué se compara. En la modalidad final, las conclusiones dan el
-veredicto de cada una.
+`\section{Hypotheses}\label{sec:hypotheses}`. Una hipótesis por objetivo, o una que
+cubra varios. Cada una afirma una relación que puede resultar falsa y dice:
+
+- la medida: qué se mide;
+- la comparación: contra qué, en las mismas condiciones;
+- la decisión: qué resultado la apoya, cuál la refuta y cuándo queda sin decidir.
+
+**No describe los datos.** Los conjuntos se presentan en §4.1, así que la sección no
+usa sus identificadores ni sus nombres, ni detalla variables o particiones; remite
+con `\cref{sec:data}`. El dato de cada prueba queda en `comprobacion`, en
+`estructura.json`. `tesis.py check` avisa si la sección nombra un conjunto.
+
+Si los resultados que motivaron una hipótesis ya se conocen, la sección lo dice y
+reserva la prueba confirmatoria para datos nuevos. El cuarto objetivo lleva la suya,
+medida con sus posibles usuarios (por ejemplo, respuestas correctas con la
+herramienta y sin ella). Puede declarar además, en su campo `aceptacion`, las
+condiciones que el prototipo cumple antes de esa prueba; no reemplazan la hipótesis.
+En la modalidad final, las conclusiones dan el veredicto de cada una.
 
 ### Tesis §2.2 Objectives (`55_objectives.tex`)
 
 `\section{Objectives}\label{sec:objectives}`. Un objetivo general que responde la
-pregunta de investigación y tres específicos, uno por subproblema. Verbo en
+pregunta de investigación y los específicos, uno por subproblema. Verbo en
 infinitivo («To develop…»), un solo resultado por objetivo, sin medios ni metas
 numéricas. El texto se copia literalmente de `estructura.json`; el verificador
 compara los dos.
@@ -160,7 +190,7 @@ No es una sección del manuscrito: son datos de `estructura.json`, para cada
 objetivo que no tiene un paper vinculado. Lo propone `investigador` cuando los
 objetivos ya están aprobados y el estudiante lo aprueba. Cada paper lleva:
 
-- `id`: `pp1`, `pp2`, `pp3`.
+- `id`: `pp1`, `pp2`, `pp3` (y `pp4` con un cuarto objetivo).
 - `objetivos`: uno o dos. Dos solo si comparten datos y método, y el resultado del
   primero alimenta al segundo.
 - `titulo`: en inglés, con el método o hallazgo esperado y el problema que ataca.
@@ -179,7 +209,7 @@ objetivos ya están aprobados y el estudiante lo aprueba. Cada paper lleva:
   sugiere una.
 
 Los papers no se solapan: cada uno tiene una pregunta propia y, juntos, cubren los
-tres objetivos. El título y la idea no prometen cifras ni aceptación. El estado de
+objetivos. El título y la idea no prometen cifras ni aceptación. El estado de
 cada paper lo calcula `scripts/tesis.py plan` leyendo su carpeta; nadie lo escribe.
 
 ### Tesis §4.1 Data (`57_data.tex`)
@@ -214,7 +244,7 @@ redacción, si el programa exige declararlo.
 ### Tesis §5P Methodology (`60_methodology.tex`)
 
 La metodología que se espera llevar a cabo, **una sección por objetivo
-específico**, con la etiqueta `\label{sec:method-OE1}` (OE2, OE3). Entre 600 y
+específico**, con la etiqueta `\label{sec:method-OE1}` (OE2, OE3 y, si existe, OE4). Entre 600 y
 1000 palabras por objetivo:
 
 - el enfoque y por qué ataca la causa descrita en el subproblema;
@@ -223,7 +253,7 @@ específico**, con la etiqueta `\label{sec:method-OE1}` (OE2, OE3). Entre 600 y
 - la validación: métrica, línea base, partición y prueba estadística;
 - el riesgo principal y la alternativa si ocurre.
 
-Abre con un párrafo que muestra cómo se encadenan los tres objetivos, apoyado en
+Abre con un párrafo que muestra cómo se encadenan los objetivos, apoyado en
 la figura metodológica. Se escribe en futuro o en voz de plan: nada se da por
 hecho.
 
@@ -305,7 +335,9 @@ contenido. Los agentes escriben solo los archivos de esta lista; el resto lo arm
   Facultad), autor, título académico, director y codirector con su cargo,
   línea y grupo de investigación, facultad, departamento, sede, año y fecha de
   entrega. El codirector y el segundo grupo son opcionales y quedan vacíos si no
-  aplican. El escudo es `redaccion/logos/escudo_unal.jpg`.
+  aplican. El escudo es `redaccion/logos/escudo_unal.jpg`. Las dos portadas ocupan
+  el frente y el respaldo de una hoja. Con un título largo, `\TituloPortada` fija
+  sus cortes de línea y `\TituloCorto`, el encabezado; ambos son opcionales.
 - Declaración: solo en la modalidad final. Es el texto literal de la plantilla
   UNAL, con la sede, la fecha y el nombre del autor. No se edita ni se traduce.
 - `46_dedication.tex` (opcional, solo en la final): una o dos citas o una
@@ -321,5 +353,6 @@ contenido. Los agentes escriben solo los archivos de esta lista; el resto lo arm
   implicación. Cierra con `\textbf{Keywords:}` y de cinco a siete términos. Sin
   citas. Se escribe al final, con el cuerpo cerrado. Sin `\section{}`.
 - `65_symbols.tex`: siglas y símbolos en orden alfabético, cada uno una sola vez.
+  Estar en la lista no reemplaza la definición de la sigla en su primer uso.
 - `90_appendices.tex` (opcional): un `\chapter{}` por anexo. `main.tex` lo pone
   después del último capítulo, con `\appendix`.

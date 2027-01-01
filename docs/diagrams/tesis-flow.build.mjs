@@ -64,13 +64,13 @@ const nodes = [
     'Reúne cinco papers para delimitar el tema antes de fijar el problema.',
     'Quedan en artefactos/scoping/papers/ y abren el corpus de la tesis.'),
   p('invT1', 't1', 1, 'backend', 'investigador', 'tres subproblemas y §1.2', A('investigador'),
-    'Propone tres subproblemas con sus familias de métodos y la pregunta de investigación.',
+    'Propone tres subproblemas (un cuarto es opcional), sus familias de métodos y la pregunta.',
     'El estudiante los aprueba antes de que se redacte el planteamiento (§1.2).'),
   p('tikzT1', 't1', 2, 'backend', 'disenador-tikz', 'árbol de problemas', A('disenador-tikz'),
     'Escribe la especificación del árbol de problemas; figura.py la dibuja y la audita.',
     'El revisor de figuras juzga la escala, el centrado y la legibilidad.'),
   p('gt1', 't1', 3, 'security', 'GATE GT1', 'problema y pregunta', recipe('T1 '),
-    'Revisa que los tres subproblemas sean excluyentes y que la pregunta los recoja.',
+    'Revisa que los subproblemas sean excluyentes y que la pregunta los recoja.',
     'Antes corren el auditor de prosa y tesis.py check; con errores no se despacha el revisor.'),
 
   p('bibT2', 't2', 0, 'backend', 'bibliografo-propuesta', 'corpus por familia', A('bibliografo-propuesta'),
@@ -87,7 +87,7 @@ const nodes = [
     'Conviene repetirla al pasar a la modalidad final si la literatura envejeció.'),
 
   p('invT3', 't3', 0, 'backend', 'investigador', 'objetivos e hipótesis', A('investigador'),
-    'Formula el objetivo general, los tres específicos, las hipótesis y los aportes.',
+    'Formula el objetivo general, un específico y una hipótesis por subproblema, y los aportes.',
     'Los escribe en estructura.json y el estudiante los aprueba.'),
   p('renderT3', 't3', 1, 'messagebus', 'tesis.py render', 'tabla de trazabilidad', at(TESIS, /^def render_traceability/, 22),
     'Genera la tabla que liga subproblemas, objetivos, hipótesis y aportes.',
@@ -138,7 +138,7 @@ const nodes = [
     'Registra que el estudiante revisó la correspondencia de secciones del paper.',
     'También se piden la referencia y el permiso editorial para reutilizarlo.'),
   p('gt8', 'fin6', 2, 'security', 'GATE GT8', 'cada objetivo con paper', recipe('T6 final'),
-    'Pasa cuando los tres objetivos tienen paper y todas las correspondencias están confirmadas.',
+    'Pasa cuando todos los objetivos tienen paper y todas las correspondencias están confirmadas.',
     'Si falta un paper, se planea y se escribe en papersmith o se vuelve a la propuesta.'),
 
   p('importar', 'fin7', 0, 'messagebus', 'tesis.py importar', 'capítulos desde papers', at(TESIS, /"importar"/, 4),

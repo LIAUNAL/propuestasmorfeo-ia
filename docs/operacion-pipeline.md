@@ -317,6 +317,11 @@ execution control, the gate rules, the figure loop and the graphs.
 State of the art: about 6000 words by method families, at least one table per
 subproblem and 40 distinct references or more.
 
+Subproblems and specific objectives are paired one to one: three pairs, or four
+when the student approves an exploratory one on the transfer to possible users. The
+fourth needs its own hypothesis, like the others. `tesis.py check` warns when the
+hypotheses section names a dataset, because the data come later, in section 4.1.
+
 ### Thesis papers and papersmith
 
 The thesis connects with [papersmith](https://liaunal.github.io/papersmith-ai/) at

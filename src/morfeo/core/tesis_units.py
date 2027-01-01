@@ -22,7 +22,7 @@ GATE_INFO: dict[str, dict[str, str]] = {
         "name": "Problema de la tesis",
         "phase": "Fase T1",
         "reviewer": "Revisor & Usuario",
-        "criteria": "Tres subproblemas mutuamente excluyentes, cada uno con su fenómeno, la falla de los métodos actuales, la evidencia y la consecuencia, y una pregunta de investigación.",
+        "criteria": "Tres subproblemas mutuamente excluyentes, o cuatro si el estudiante lo aprueba, cada uno con su fenómeno, la falla de los métodos actuales, la evidencia y la consecuencia, y una pregunta de investigación.",
     },
     "GT2": {
         "name": "Estado del arte de la tesis",
@@ -34,13 +34,13 @@ GATE_INFO: dict[str, dict[str, str]] = {
         "name": "Hipótesis, objetivos y aportes",
         "phase": "Fase T3",
         "reviewer": "Revisor & Usuario",
-        "criteria": "Un objetivo específico por subproblema, cada hipótesis con su forma de comprobación y cada aporte ligado a sus objetivos en la matriz de trazabilidad. El plan de papers, si lo hay, aprobado por el estudiante.",
+        "criteria": "Un objetivo específico por subproblema, cada uno con su hipótesis, que dice qué mide, contra qué compara y cómo se decide sin describir los datos, y cada aporte ligado a sus objetivos en la matriz de trazabilidad. El plan de papers, si lo hay, aprobado por el estudiante.",
     },
     "GT4": {
         "name": "Motivación",
         "phase": "Fase T4",
         "reviewer": "Revisor",
-        "criteria": "Del problema global al caso local, hasta la brecha que la tesis atiende, sin repetir el planteamiento del problema.",
+        "criteria": "Del problema global al caso local, hasta la brecha que la tesis atiende, con cifras y figuras que citan fuente y fecha, cada término definido antes de usarse y sin repetir el planteamiento del problema.",
     },
     "GT5": {
         "name": "Materiales y fundamentos",
@@ -101,7 +101,7 @@ UNITS: list[dict[str, Any]] = [
     },
     {
         "id": "fase_t1", "kind": "step", "name": "Problema y pregunta",
-        "desc": "Corpus de encuadre, tres subproblemas mutuamente excluyentes, árbol de problemas y pregunta de investigación (sección 1.2).",
+        "desc": "Corpus de encuadre, tres subproblemas mutuamente excluyentes (un cuarto, de transferencia, es opcional), árbol de problemas y pregunta de investigación (sección 1.2).",
         "gate": "GT1", "sections": ["52"], "artifacts": ["artefactos/scoping/papers/*"],
         "agents": ["bibliografo-propuesta", "investigador", "disenador-tikz", "revisor-figuras", "grant-flow-auditor", "revisor"],
         "skills": ["estilo-natural-en"], "next": "fase_t2",
@@ -115,7 +115,7 @@ UNITS: list[dict[str, Any]] = [
     },
     {
         "id": "fase_t3", "kind": "step", "name": "Hipótesis, objetivos y aportes",
-        "desc": "Hipótesis comprobables, objetivo general, tres objetivos específicos y aportes de la tesis (capítulos 2 y 3), con la matriz de trazabilidad generada desde los datos. Al cerrar, un plan de papers para los objetivos que aún no tienen uno, con el comando de papersmith para crearlos.",
+        "desc": "Hipótesis comprobables, objetivo general, un objetivo específico por subproblema y aportes de la tesis (capítulos 2 y 3), con la matriz de trazabilidad generada desde los datos. Al cerrar, un plan de papers para los objetivos que aún no tienen uno, con el comando de papersmith para crearlos.",
         "gate": "GT3", "sections": ["54", "55", "56"], "artifacts": [STRUCTURE],
         "agents": ["investigador", "grant-flow-auditor", "revisor"],
         "skills": ["estilo-natural-en"], "next": "fase_t4",

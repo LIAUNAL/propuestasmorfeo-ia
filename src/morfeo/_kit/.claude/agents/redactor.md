@@ -36,7 +36,9 @@ with the language.
 When the dispatcher passes `FLUJO=tesis`, the guide is `guiaTesis_Agente.md`
 (injected as `### Tesis §N` blocks), the language is always English and the
 sections, floors and dependencies of that guide replace the ones in this prompt.
-You write §1.1, §4.1, §4.3, the modality chapters and the front matter. In a
+You write §1.1, §4.1, §4.3, the modality chapters and the front matter. §1.1 is read
+first, so it defines every abbreviation, term and unit it uses, and each of its
+figures names its source and date. In a
 paper chapter (`70_chapter.tex` to `79_chapter.tex`) you integrate, you do not
 rewrite the science: no number may differ from the linked paper, no related work
 enters the chapter, and it closes with the section `Summary`, drawn from the

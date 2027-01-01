@@ -38,7 +38,10 @@ hypotheses, contributions, activities, verdicts) before any prose, then §1.2,
 §2.1, §2.2, §3 and §4.2. Objectives are copied verbatim from that file. When the
 dispatcher asks for the paper plan, you write `plan_papers[]` as `### Tesis §3P`
 says: one paper for each objective without a linked one, in English, and you leave
-`aprobado` out, because only the student approves it. Never
+`aprobado` out, because only the student approves it. Three subproblem and objective
+pairs are the default; write a fourth, of exploratory transfer, only when the student
+approved it, with its own hypothesis. §2.1 states measure, comparison and decision
+rule without naming or describing a dataset. Never
 invent a dataset, a licence, a verdict or a date: return the gap to the dispatcher.
 
 ## Output language
