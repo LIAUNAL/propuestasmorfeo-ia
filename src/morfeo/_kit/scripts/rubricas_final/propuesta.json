@@ -1,0 +1,122 @@
+{
+  "id": "propuesta",
+  "criterios": [
+    {
+      "id": "pertinencia",
+      "titulo": "Pertinencia y necesidad con datos",
+      "peso": 10,
+      "critico": false,
+      "pregunta": "¿La necesidad se demuestra con datos citados para una población o sector concreto?",
+      "niveles": {
+        "1": "No se entiende para quién ni por qué hace falta el proyecto.",
+        "2": "La necesidad se afirma con generalidades o cifras sin fuente.",
+        "3": "Necesidad con datos citados y población identificada; falta magnitud o línea base en algún punto.",
+        "4": "Problema dimensionado con indicadores, fuente y año, población delimitada y relación directa con la convocatoria o el territorio."
+      }
+    },
+    {
+      "id": "problema_mapa",
+      "titulo": "Problema y mapa uno a uno de subproblemas y objetivos",
+      "peso": 14,
+      "critico": true,
+      "pregunta": "¿Los subproblemas descomponen el problema y cada objetivo específico responde exactamente a uno?",
+      "niveles": {
+        "1": "No hay problema central ni subproblemas.",
+        "2": "Subproblemas que son soluciones ausentes o se solapan, o el mapa con los objetivos no es uno a uno.",
+        "3": "Problema claro y mapa uno a uno, con algún subproblema poco sustentado.",
+        "4": "Problema central medible, tres subproblemas distintos con evidencia y cada objetivo específico atiende uno solo; la pregunta los reúne."
+      }
+    },
+    {
+      "id": "estado_arte_novedad",
+      "titulo": "Estado del arte y novedad",
+      "peso": 12,
+      "critico": false,
+      "pregunta": "¿La revisión es reciente, compara y deja ver qué es nuevo?",
+      "niveles": {
+        "1": "No hay revisión o no se afirma ninguna novedad.",
+        "2": "Lista trabajos sin compararlos; la novedad no se distingue de lo existente.",
+        "3": "Comparación por grupos con vacíos identificados; la novedad se sostiene en parte.",
+        "4": "Familias recientes comparadas con criterios explícitos y novedad nombrada frente al trabajo más cercano."
+      }
+    },
+    {
+      "id": "hipotesis_objetivos",
+      "titulo": "Hipótesis y objetivos",
+      "peso": 14,
+      "critico": true,
+      "pregunta": "¿La hipótesis responde a la pregunta y el objetivo general, son verificables y cualitativos, y el TRL no aparece en los objetivos?",
+      "niveles": {
+        "1": "Faltan o no corresponden al problema.",
+        "2": "Enunciados que mezclan varios resultados o medios, metas numéricas dentro del enunciado, TRL en los objetivos o hipótesis no verificable.",
+        "3": "Correspondencia clara y verificable con defectos de redacción puntuales.",
+        "4": "Hipótesis verificable ligada al objetivo general, objetivos específicos de un solo resultado, cualitativos y sin TRL; lo medible va en los indicadores."
+      }
+    },
+    {
+      "id": "metodologia",
+      "titulo": "Metodología frente a los objetivos",
+      "peso": 16,
+      "critico": true,
+      "pregunta": "¿La metodología dice cómo se logra y se valida cada objetivo?",
+      "niveles": {
+        "1": "No hay metodología o no corresponde a los objetivos.",
+        "2": "Actividades genéricas, objetivos sin método o sin validación, o enfoques nombrados sin razón causa y efecto.",
+        "3": "Fases por objetivo con método justificado; la validación o los datos quedan incompletos.",
+        "4": "Cada objetivo tiene fase, enfoque razonado desde el marco conceptual, datos, líneas base, validación y riesgos."
+      }
+    },
+    {
+      "id": "productos_trl",
+      "titulo": "Productos, TRL 6 o 7 y transferencia",
+      "peso": 12,
+      "critico": false,
+      "pregunta": "¿Los productos son tangibles, el TRL 6 o 7 es creíble y la transferencia tiene destinatario?",
+      "niveles": {
+        "1": "No hay productos verificables.",
+        "2": "Productos vagos, TRL sin trayectoria en la metodología o transferencia sin destinatario.",
+        "3": "Productos por objetivo y TRL explícito, con la ruta de transferencia incompleta.",
+        "4": "Productos verificables ligados a hitos, trayectoria de TRL con pruebas en entorno relevante y transferencia con actores y compromisos."
+      }
+    },
+    {
+      "id": "equipo_comunidades",
+      "titulo": "Equipo, comunidades y alianzas",
+      "peso": 8,
+      "critico": false,
+      "pregunta": "¿El equipo cubre los objetivos y la articulación con comunidades, y alianzas si se declaran, es coherente?",
+      "niveles": {
+        "1": "No se sabe quién ejecuta.",
+        "2": "Roles que no salen de los objetivos, o comunidades o aliados mencionados sin papel.",
+        "3": "Roles y comunidades con funciones, con vacíos puntuales o una alianza desigual entre secciones.",
+        "4": "Cada objetivo tiene responsables con su perfil, las comunidades participan con acciones concretas y toda alianza declarada aparece igual en equipo, presupuesto y articulación."
+      }
+    },
+    {
+      "id": "presupuesto_cronograma",
+      "titulo": "Presupuesto y cronograma frente a la metodología",
+      "peso": 8,
+      "critico": false,
+      "pregunta": "¿El presupuesto y el cronograma siguen las fases de la metodología y las cifras suman?",
+      "niveles": {
+        "1": "Falta el presupuesto o el cronograma.",
+        "2": "Rubros o actividades sin relación con las fases, o sumas que no cuadran.",
+        "3": "Coherentes en lo principal, con alguna justificación o hito débil.",
+        "4": "Aritmética correcta, cada rubro justificado por una fase y cada hito ligado a un producto."
+      }
+    },
+    {
+      "id": "bibliografia_redaccion",
+      "titulo": "Bibliografía y redacción",
+      "peso": 6,
+      "critico": false,
+      "pregunta": "¿Las citas existen, son suficientes y actuales, y el texto se lee sin tropiezos?",
+      "niveles": {
+        "1": "Sin referencias o con texto incompleto.",
+        "2": "Referencias escasas, antiguas o mal citadas, o redacción repetitiva que estorba.",
+        "3": "Bibliografía suficiente y redacción clara, con defectos puntuales.",
+        "4": "Pisos de la guía cumplidos en formato autor y año, sin citas huérfanas y prosa sin repeticiones."
+      }
+    }
+  ]
+}

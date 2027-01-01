@@ -14,7 +14,7 @@ import path from 'node:path';
 
 import { createViewerHarness, flush, DASHBOARD_STATIC } from './harness.mjs';
 
-const JUDGE_AVANCE = readFileSync(path.join(DASHBOARD_STATIC, 'judge-avance.js'), 'utf8');
+const JUDGE_FINAL = readFileSync(path.join(DASHBOARD_STATIC, 'judge-final.js'), 'utf8');
 
 const RUBRICA = {
   id: 'conv54',
@@ -91,11 +91,11 @@ async function harness(t, body, posts = []) {
       posts.push({ url: u, body: JSON.parse(init.body || '{}') });
       return json({ ok: true, prompt: '/propuesta-juez' });
     }
-    if (u.includes('/api/judge-avance')) return json({ ok: true, run: 'demo', etapa: 'final', disponible: false, evaluacion: null, archivo: 'artefactos/juez/avance_final.json', errores: [] });
+    if (u.includes('/api/judge-final')) return json({ ok: true, run: 'demo', flujo: 'base', disponible: false, evaluacion: null, historial: [], errores: [] });
     if (u.includes('/api/judge')) return json(body);
     return json({}, 503);
   };
-  viewer.window.eval(JUDGE_AVANCE);
+  viewer.window.eval(JUDGE_FINAL);
   viewer.window.eval(`window.__prompts = []; sendTerminalPrompt = (cmd) => { window.__prompts.push(cmd); return Promise.resolve(true); };`);
   await viewer.viewer('loadJudge');
   await flush();
@@ -203,13 +203,12 @@ test('en SGR sin evaluación se explica cómo correr el juez', async (t) => {
   assert.deepEqual(Array.from(viewer.window.__prompts), ['/propuesta-juez']);
 });
 
-test('en el flujo base el juez final es el juez de avance con la etapa `final`', async (t) => {
+test('en el flujo base el juez final es judge-final.js', async (t) => {
   const viewer = await harness(t, payload({ flujo: 'base', disponible: false, evaluacion: null, rubrica: null }));
   await flush();
-  const root = viewer.document.getElementById('judgeFinalAvance');
+  const root = viewer.document.getElementById('judgeFinal');
   assert.equal(root.hidden, false);
-  assert.equal(root.getAttribute('data-judge-avance-etapa'), 'final');
-  assert.match(root.textContent, /propuesta completa/);
+  assert.match(root.textContent, /documento completo/);
   assert.equal(viewer.document.getElementById('judgeSgr').hidden, true);
   assert.equal(viewer.document.getElementById('judgeSummary'), null);
 });

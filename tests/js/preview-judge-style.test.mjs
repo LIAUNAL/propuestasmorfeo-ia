@@ -22,6 +22,7 @@ const read = (name) => readFileSync(path.join(DASHBOARD_STATIC, name), 'utf8');
 const FOLDS = read('section-folds.js');
 const JUDGE_AVANCE = read('judge-avance.js');
 const LOCATE = read('pdf-locate.js');
+const JUDGE_FINAL = read('judge-final.js');
 
 const PAGE_TEXT = {
   1: ['Justificación y pertinencia', 'El documento abre con el contexto general del proyecto.'],
@@ -46,11 +47,8 @@ const SGR_JUDGE = {
 const BASE_JUDGE = { ok: true, run: '2026-11-demo', flujo: 'base', disponible: false, evaluacion: null, rubrica: null, errores: [] };
 
 const FINAL_ROUND = {
-  schema: 'morfeo.juez-avance/v1', etapa: 'final', ronda: 1, fecha: '2026-11-22', puntaje: 78,
-  veredicto: 'Propuesta completa y coherente.', resumen_idea: 'Monitoreo hídrico con IA para Caldas, con sensores comunitarios.',
-  fortalezas: [{ texto: 'Mapeo 1:1 entre subproblemas y objetivos.', evidencia: '§3 y §7' }],
-  debilidades: [{ texto: 'El cronograma no nombra la fase 3.', evidencia: '§14', accion: 'Agregar la fase 3 al Gantt.' }],
-  alertas: [], historial: [],
+  ronda: 1, fecha: '2026-11-22', puntaje: 78, veredicto: 'cambios menores', confianza: 4, resumen: 'Monitoreo hídrico.',
+  criterios: [], fortalezas: [], debilidades: [], preguntas: [], errores: [], revisiones: [], seguimiento: [], plan: [],
 };
 
 const findings = (n) => Array.from({ length: n }, (_, i) => ({
@@ -73,15 +71,15 @@ function json(body, status = 200) {
   return { ok: status < 400, status, json: async () => body, text: async () => JSON.stringify(body) };
 }
 
-async function dashboard(t, { judge = SGR_JUDGE, estilo = ESTILO, avance = null, folds = null, hash = '' } = {}) {
+async function dashboard(t, { judge = SGR_JUDGE, estilo = ESTILO, final = null, folds = null, hash = '' } = {}) {
   const viewer = await createViewerHarness({ numPages: 3 });
   t.after(() => viewer.dispose());
   const requests = [];
   viewer.window.fetch = async (url, init) => {
     const u = String(url);
     requests.push({ url: u, method: (init && init.method) || 'GET' });
-    if (u.startsWith('/api/judge-avance/run')) return json({ ok: true, etapa: 'final', prompt: '/propuesta-juez-avance final' });
-    if (u.startsWith('/api/judge-avance')) return json({ ok: true, run: 'demo', etapa: 'final', disponible: !!avance, evaluacion: avance, archivo: 'artefactos/juez/avance_final.json', errores: [] });
+    if (u.startsWith('/api/judge-final/run')) return json({ ok: true, prompt: '/propuesta-juez-final' });
+    if (u.startsWith('/api/judge-final')) return json({ ok: true, run: 'demo', flujo: 'base', disponible: !!final, vigente: true, evaluacion: final, historial: [], errores: [] });
     if (u.startsWith('/api/judge')) return json(judge);
     if (u.startsWith('/api/estilo')) return json(estilo);
     if (u.startsWith('/api/pdf/version')) return json({ ok: true, exists: true, version: 'v1' });
@@ -112,6 +110,7 @@ async function dashboard(t, { judge = SGR_JUDGE, estilo = ESTILO, avance = null,
   } catch (_) { /* storage blocked */ }
   viewer.window.eval(FOLDS);
   viewer.window.eval(JUDGE_AVANCE);
+  viewer.window.eval(JUDGE_FINAL);
   viewer.window.eval(LOCATE);
   viewer.window.eval(`window.__prompts = []; sendTerminalPrompt = async (cmd) => { window.__prompts.push(cmd); return true; };`);
   if (hash) {
@@ -242,28 +241,28 @@ test('SGR flow: the fold shows the rubric judge of the convocatoria', async (t) 
   assert.match(summary.textContent, /80\s*\/\s*100/);
   assert.match(summary.textContent, /Convocatoria 54 SGR/);
   assert.equal(env.$('judgeSgr').hidden, false);
-  assert.equal(env.$('judgeFinalAvance').hidden, true);
-  assert.equal(env.asked('/api/judge-avance'), 0, 'the stage judge is not used in SGR');
+  assert.equal(env.$('judgeFinal').hidden, true);
+  assert.equal(env.asked('/api/judge-final'), 0, 'the final judge of base and thesis is not used in SGR');
   assert.equal(env.$('judgeRunMeta').textContent, 'Corrida 2026-11-demo');
 });
 
-test('base flow: the fold mounts the stage judge `final` over the whole proposal', async (t) => {
-  const env = await dashboard(t, { judge: BASE_JUDGE, avance: FINAL_ROUND });
-  await openPreview(env);
-  const root = env.$('judgeFinalAvance');
-  assert.equal(root.hidden, false);
-  assert.equal(env.$('judgeSgr').hidden, true);
-  assert.equal(root.getAttribute('data-judge-avance-etapa'), 'final');
-  assert.ok(env.requests.some((r) => r.url === '/api/judge-avance?etapa=final'));
-  assert.match(root.querySelector('.ja-score').textContent, /78/);
-  assert.match(root.querySelector('.ja-verdict').textContent, /Propuesta completa y coherente/);
-  root.querySelector('button.ja-run').click();
-  await flush(6);
-  assert.deepEqual(JSON.parse(env.window.eval('JSON.stringify(window.__prompts)')), ['/propuesta-juez-avance final']);
-  const before = env.requests.filter((r) => r.url === '/api/judge-avance?etapa=final').length;
-  await env.viewer.advance(5000);
-  await flush(4);
-  assert.ok(env.requests.filter((r) => r.url === '/api/judge-avance?etapa=final').length > before, 'it refreshes with the fold');
+test('base and thesis flows: the fold mounts the final judge', async (t) => {
+  for (const flujo of ['base', 'tesis']) {
+    const env = await dashboard(t, { judge: { ...BASE_JUDGE, flujo }, final: FINAL_ROUND });
+    await openPreview(env);
+    const root = env.$('judgeFinal');
+    assert.equal(root.hidden, false, flujo);
+    assert.equal(env.$('judgeSgr').hidden, true);
+    assert.match(root.querySelector('.jf-score').textContent, /78/);
+    assert.match(root.querySelector('.jf-verdict').textContent, /Cambios menores/);
+    root.querySelector('button.jf-run').click();
+    await flush(6);
+    assert.deepEqual(JSON.parse(env.window.eval('JSON.stringify(window.__prompts)')), ['/propuesta-juez-final']);
+    const before = env.asked('/api/judge-final');
+    await env.viewer.advance(5000);
+    await flush(4);
+    assert.ok(env.asked('/api/judge-final') > before, 'it refreshes with the fold');
+  }
 });
 
 // --- Style drawer ----------------------------------------------------------------

@@ -146,6 +146,7 @@ step.
 | `/propuesta-convocatorias` | Funding calls related to the idea, on the board |
 | `/propuesta-novedad` | Novelty pillars and hypotheses |
 | `/propuesta-juez-avance <stage>` | Progress judge: score, strengths and weaknesses up to that stage |
+| `/propuesta-juez-final` | Final judge of the base and thesis flows: rubric, quotes, revisions and rounds |
 | `/propuesta-juez` | Final judge: estimated score with the funding call's rubric (SGR) |
 | `/propuesta-traducir <en\|es>` | Version of the manuscript in the other language |
 | `/propuesta-presentacion` | HTML presentation for the defense |

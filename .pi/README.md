@@ -12,10 +12,10 @@ python3 scripts/gen-pi.py --root DIR # write DIR/.pi (used by `marco init`)
 
 | Path | Generated from | Pi role |
 |---|---|---|
-| `.pi/agents/*.md` (17 files) | `.claude/agents/*.md` + `scripts/agent-models.json` | Project subagents, dispatched with `subagent_run` |
-| `.pi/prompts/*.md` (23 files) | `.claude/commands/*.md` | Prompt templates exposed as `/propuesta`, `/propuesta-init`, `/propuesta-insumos`, `/propuesta-analizar`, `/propuesta-continuar`, `/propuesta-exportar`, `/propuesta-limpiar`, `/propuesta-juez`, `/propuesta-juez-avance`, `/propuesta-novedad`, `/propuesta-presentacion`, `/propuesta-reconstruir`, `/propuesta-traducir`, `/propuesta-convocatorias`, `/compilar-pdf`, `/compilar-docx`, plus the frontmatter-less `_propuesta-steps.md` and `_tesis-steps.md` step tables they reference and the pipeline fragments of `/propuesta` (`_propuesta-fases-0`, `_propuesta-fases-1`, `_propuesta-fases-2-5`, `_propuesta-fases-6-7`, `_propuesta-figuras`) |
+| `.pi/agents/*.md` (18 files) | `.claude/agents/*.md` + `scripts/agent-models.json` | Project subagents, dispatched with `subagent_run` |
+| `.pi/prompts/*.md` (24 files) | `.claude/commands/*.md` | Prompt templates exposed as `/propuesta`, `/propuesta-init`, `/propuesta-insumos`, `/propuesta-analizar`, `/propuesta-continuar`, `/propuesta-exportar`, `/propuesta-limpiar`, `/propuesta-juez`, `/propuesta-juez-avance`, `/propuesta-juez-final`, `/propuesta-novedad`, `/propuesta-presentacion`, `/propuesta-reconstruir`, `/propuesta-traducir`, `/propuesta-convocatorias`, `/compilar-pdf`, `/compilar-docx`, plus the frontmatter-less `_propuesta-steps.md` and `_tesis-steps.md` step tables they reference and the pipeline fragments of `/propuesta` (`_propuesta-fases-0`, `_propuesta-fases-1`, `_propuesta-fases-2-5`, `_propuesta-fases-6-7`, `_propuesta-figuras`) |
 | `.pi/skills/**/SKILL.md` (6 files) | `.claude/skills/**/SKILL.md` | Project skills, advertised by name+description and loadable with `/skill:estilo-natural-es`, `/skill:depuracion-redundancias-es`, `/skill:estilo-natural-en`, `/skill:depuracion-redundancias-en`, `/skill:constelacion-sota` or `/skill:estilo-sgr` |
-| `.pi/subagents.json` | `scripts/agent-models.json` | Project-scope subagent profile store: the model and thinking level each of the 17 agents actually runs on |
+| `.pi/subagents.json` | `scripts/agent-models.json` | Project-scope subagent profile store: the model and thinking level each of the 18 agents actually runs on |
 | `.pi/mcp.json` | `.mcp.json` (merged with any server only this file declares) | Project MCP servers. Pi reads them **only** from here, so this file is what makes `codebase-memory`, `openalex`, `semanticscholar`, `crossref`, `pubmed`, `arxiv` and `consensus` reachable inside Pi |
 
 All of these paths are Pi's documented project-level resource directories (Pi's
@@ -43,7 +43,7 @@ generator has no project-specific knowledge):
 - **Models**: resolved **per agent**, not from the Claude tier, out of
   `scripts/agent-models.json`. The canonical `.claude/` source declares a Claude
   tier (`sonnet`/`opus`) because Claude Code is its native runtime; the Pi port
-  resolves each of the 17 agents to a concrete Pi model from that file's
+  resolves each of the 18 agents to a concrete Pi model from that file's
   `tiers` (`reasoning` / `analysis` / `mechanical`). This is deliberate: a
   direct tier mapping produced `claude-bridge/claude-sonnet-5` and
   `claude-bridge/claude-opus-5`, and `claude-bridge` is a bridge to the Claude

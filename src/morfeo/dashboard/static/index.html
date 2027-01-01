@@ -26,6 +26,8 @@
   <script src="/static/i18n/en/convocatorias-progress.js"></script>
   <script src="/static/i18n/es/judge-avance.js"></script>
   <script src="/static/i18n/en/judge-avance.js"></script>
+  <script src="/static/i18n/es/judge-final.js"></script>
+  <script src="/static/i18n/en/judge-final.js"></script>
   <script src="/static/i18n/es/novedad-panel.js"></script>
   <script src="/static/i18n/en/novedad-panel.js"></script>
   <script src="/static/i18n/es/pdf-locate.js"></script>
@@ -3718,8 +3720,8 @@
         <!-- Columna Izquierda: Visor PDF con Controles de Navegación -->
         <div class="pdf-main-column">
           <!-- Juez final (papersmith paperReviewDetails): in the SGR flow the rubric
-               judge (/api/judge, /propuesta-juez); in the base flow the stage judge
-               `final` (judge-avance.js, /propuesta-juez-avance final). -->
+               judge (/api/judge, /propuesta-juez); in the base and thesis flows the
+               final judge (judge-final.js, /api/judge-final, /propuesta-juez-final). -->
           <section class="panel preview-judge" id="previewJudgeFold" data-fold="juez-final" data-fold-title="Juez final" data-fold-title-key="panel.sectionFolds.finalJudge" data-fold-open>
             <div class="panel__header">
               <div class="panel__title" data-i18n="page.finalJudge">Juez final</div>
@@ -3734,7 +3736,7 @@
               </div>
               <div id="judgeContent"></div>
             </div>
-            <div id="judgeFinalAvance" hidden></div>
+            <div id="judgeFinal" hidden></div>
           </section>
 
           <!-- Versión del documento (papersmith translationDetails): the derived
@@ -4276,6 +4278,7 @@
   <script src="/static/section-folds.js"></script>
   <script src="/static/judge-avance.js"></script>
   <script src="/static/novedad-panel.js"></script>
+  <script src="/static/judge-final.js"></script>
   <script src="/static/tesis-panel.js"></script>
   <script src="/static/reconstruccion-panel.js"></script>
   <script src="/static/traduccion-panel.js"></script>
@@ -5374,12 +5377,11 @@
       return !!(currentStatus && currentStatus.flujo === 'tesis');
     }
 
-    // Outside the tabs, a thesis has no funding judge nor the five-slide funding
-    // deck, and the labels that say «propuesta» name the thesis.
+    // Outside the tabs, a thesis has no five-slide funding deck (its judge is the
+    // final judge of the preview), and the labels that say «propuesta» name the thesis.
     function syncProposalPieces(tesis) {
-      const fold = document.getElementById('previewJudgeFold');
-      [fold && (fold.closest('details.exp-fold') || fold), document.getElementById('btnPresentacion')]
-        .forEach(el => { if (el) el.hidden = tesis; });
+      const deck = document.getElementById('btnPresentacion');
+      if (deck) deck.hidden = tesis;
       const label = document.getElementById('runTitleLabel');
       if (label) {
         label.dataset.i18nHtml = tesis ? 'page.thesisLabel' : 'page.proposal';
@@ -5906,7 +5908,6 @@
     // polls every 5 s only while the preview is active and the fold stays open.
     const JUDGE_FOLD = 'juez-final';
     function judgeFoldOpen() {
-      if (isTesisFlujo()) return false;
       const wrapped = document.querySelector(`details.exp-fold[data-fold-name="${JUDGE_FOLD}"]`);
       return wrapped ? wrapped.open : true;
     }
@@ -5925,28 +5926,27 @@
       if (item.open && activeTab === 'preview') loadJudge();
     }, true);
 
-    // `sgr` shows the rubric judge; `final` the stage judge of the base flow.
+    // `sgr` shows the rubric judge; `final` the final judge of the base and thesis flows.
     function showJudgeBlock(which) {
       const loading = document.getElementById('judgeLoading');
       if (loading) loading.hidden = true;
       const sgr = document.getElementById('judgeSgr');
-      const final = document.getElementById('judgeFinalAvance');
+      const final = document.getElementById('judgeFinal');
       if (sgr) sgr.hidden = which !== 'sgr';
       if (final) final.hidden = which !== 'final';
     }
 
-    // The stage judge `final` (judge-avance.js), mounted on first use. Its rounds
-    // are refreshed by the fold's own polling, so its timer never starts.
+    // judge-final.js, mounted on first use and refreshed by the fold's own polling.
     let FINAL_JUDGE = null;
     function ensureFinalJudge() {
       if (FINAL_JUDGE) return FINAL_JUDGE;
-      const root = document.getElementById('judgeFinalAvance');
+      const root = document.getElementById('judgeFinal');
       if (!root) return null;
-      if (!window.JudgeAvance) {
+      if (!window.JudgeFinal) {
         root.innerHTML = `<p class="judge-intro">${t('ensureFinalJudge.couldNotLoadFinalJudge')}</p>`;
         return null;
       }
-      FINAL_JUDGE = window.JudgeAvance.mount(root, { etapa: 'final' });
+      FINAL_JUDGE = window.JudgeFinal.mount(root);
       return FINAL_JUDGE;
     }
 

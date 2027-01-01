@@ -42,6 +42,10 @@
       "model": "openai/gpt-6-sol",
       "effort": "medium"
     },
+    "juez-final": {
+      "model": "openai/gpt-6-sol",
+      "effort": "medium"
+    },
     "juez-sgr": {
       "model": "openai/gpt-6-sol",
       "effort": "medium"

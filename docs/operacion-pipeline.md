@@ -209,7 +209,8 @@ still `/propuesta` or the stepped flow `/propuesta-analizar` +
 | `revisor-estilo-sgr` | Polish the prose of an SGR run, instead of `grant-flow-auditor` |
 
 The judges, the translator and its reviewer, and the funding call explorer are
-dispatched with their command (`/propuesta-juez`, `/propuesta-juez-avance`,
+dispatched with their command (`/propuesta-juez`, `/propuesta-juez-final`,
+`/propuesta-juez-avance`,
 `/propuesta-traducir`, `/propuesta-convocatorias`), which validates what they
 write.
 
@@ -312,7 +313,7 @@ execution control, the gate rules, the figure loop and the graphs.
 | Gates | GT1 to GT12; those of one mode do not exist in the other |
 | Verifier | `scripts/tesis.py check <RUN_ROOT> [--final]`, which also runs inside `scripts/check_run.py` |
 | Tables | `scripts/tesis.py render <RUN_ROOT>` generates the `tab_*.tex`; nobody edits them by hand |
-| Board | "Thesis" tab; "Overview" with `morfeo-tesis-flow.html`; "View" in Sections with the block of `guiaTesis_Agente.md`. Style and "Humanize" with the English rules (the Resumen, the Spanish abstract, with the Spanish ones). No final judge, novelty, trees, funding calls or five-slide presentation |
+| Board | "Thesis" tab; "Overview" with `morfeo-tesis-flow.html`; "View" in Sections with the block of `guiaTesis_Agente.md`. Style and "Humanize" with the English rules (the Resumen, the Spanish abstract, with the Spanish ones). Final judge: `/propuesta-juez-final`. No novelty, trees, funding calls or five-slide presentation |
 
 State of the art: about 6000 words by method families, at least one table per
 subproblem and 40 distinct references or more.
@@ -528,8 +529,8 @@ the prompt and the draft as source, without moving `next_step`. After each batch
 the style auditor and the `revisor` run. Each item is closed with `resolver`, and
 an applied item can quote with `--cita` the new text of its sections; the script
 looks for it verbatim in the manuscript, so the letter only quotes what was really
-written. At the end the proposal is judged again (`juez-avance final`, or
-`juez-sgr` in the SGR flow) and `nueva-ronda` opens another round with what is
+written. At the end the proposal is judged again (`juez-final` in the base and thesis
+flows, `juez-sgr` in the SGR flow) and `nueva-ronda` opens another round with what is
 pending.
 
 `/propuesta-reconstruir carta` assembles the response letter to the external

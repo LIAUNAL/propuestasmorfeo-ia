@@ -230,7 +230,7 @@ class AgentsCarryLanguageTest(unittest.TestCase):
     each of those agents maps its Spanish rules to the English ones."""
 
     WRITERS = ("bibliografo-propuesta", "coordinador-propuesta", "disenador-tikz", "grant-flow-auditor",
-               "insumos-observador", "investigador", "juez-avance", "presupuestador", "redactor", "revisor",
+               "insumos-observador", "investigador", "juez-avance", "juez-final", "presupuestador", "redactor", "revisor",
                "revisor-redundancia")
     SPANISH_ONLY = ("juez-sgr", "revisor-estilo-sgr")
     STALE = ("always in Spanish", "deliverables are in **Spanish**", "is in **Spanish**", "are in **Spanish**",
@@ -273,7 +273,7 @@ class AgentsCarryLanguageTest(unittest.TestCase):
         for name in ("estilo-natural-en", "depuracion-redundancias-en", "scripts/estilo_en.py"):
             self.assertIn(name, root_section)
         for command in ("_propuesta-steps.md", "propuesta-continuar.md", "propuesta-analizar.md",
-                        "propuesta-juez-avance.md", "propuesta-novedad.md"):
+                        "propuesta-juez-avance.md", "propuesta-juez-final.md", "propuesta-novedad.md"):
             with self.subTest(command=command):
                 self.assertIn("LANG=<es|en>", self.read(f".claude/commands/{command}"))
 

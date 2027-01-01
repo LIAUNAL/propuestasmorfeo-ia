@@ -252,6 +252,7 @@ regenera el capítulo y guarda el editado como `pN_previo_M.tex`.
 
 - `/propuesta-reconstruir` rearma la tesis desde un borrador. Usa la etapa
   `borrador` de `juez-avance` para medir la mejora.
+- `/propuesta-juez-final` es el juez final de la tesis, en las dos modalidades.
 - `/propuesta-presentacion` construye la sustentación en HTML desde el manuscrito.
 
 `/propuesta-juez`, `/propuesta-novedad`, `/propuesta-convocatorias` y las demás

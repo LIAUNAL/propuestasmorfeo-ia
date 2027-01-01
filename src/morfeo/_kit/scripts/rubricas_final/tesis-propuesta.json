@@ -1,0 +1,122 @@
+{
+  "id": "tesis-propuesta",
+  "criterios": [
+    {
+      "id": "problema",
+      "titulo": "Problema y pregunta",
+      "peso": 12,
+      "critico": true,
+      "pregunta": "¿El problema está delimitado, se sostiene con evidencia citada y termina en una pregunta que la tesis puede responder?",
+      "niveles": {
+        "1": "No hay un problema identificable o falta la pregunta de investigación.",
+        "2": "El problema es general: no dice quién lo sufre ni qué falla hoy con evidencia, o la pregunta se responde con sí o no, o no se sigue del problema.",
+        "3": "Problema delimitado con evidencia citada y pregunta que se sigue de él; algún subproblema queda sin sustento propio.",
+        "4": "Cada subproblema describe una falla concreta con su evidencia, los subproblemas no se solapan y la pregunta los reúne sin exceder lo que la tesis hará."
+      }
+    },
+    {
+      "id": "estado_arte",
+      "titulo": "Estado del arte y brecha",
+      "peso": 12,
+      "critico": false,
+      "pregunta": "¿La revisión compara familias de métodos y deja ver una brecha precisa que justifica la tesis?",
+      "niveles": {
+        "1": "No hay revisión o es una lista de trabajos sin comparación.",
+        "2": "Resume trabajos uno a uno; la brecha se afirma sin que la comparación la muestre o faltan líneas centrales del tema.",
+        "3": "Agrupa por familias y compara con criterios explícitos; la brecha se entiende, pero alguna familia o algún subproblema queda poco cubierto.",
+        "4": "Cada subproblema tiene familias comparadas con criterios comunes, las tablas se leen en el texto y cada brecha nombra qué falta y en qué condiciones."
+      }
+    },
+    {
+      "id": "hipotesis_objetivos",
+      "titulo": "Hipótesis y objetivos",
+      "peso": 14,
+      "critico": true,
+      "pregunta": "¿Las hipótesis pueden resultar falsas, los objetivos responden a los subproblemas uno a uno y ambos se corresponden?",
+      "niveles": {
+        "1": "Faltan hipótesis u objetivos, o ninguna hipótesis puede comprobarse.",
+        "2": "Alguna hipótesis no dice qué se mide ni contra qué, algún objetivo no responde a un subproblema o mezcla varios resultados.",
+        "3": "Alineados uno a uno y comprobables; alguna regla de decisión o algún enunciado queda ambiguo. Un cuarto objetivo exploratorio es válido.",
+        "4": "Cada hipótesis dice medida, comparación y qué resultado la refuta; cada objetivo tiene un solo resultado, sin medios ni metas numéricas, y la cadena subproblema, objetivo, hipótesis es explícita."
+      }
+    },
+    {
+      "id": "fundamentos",
+      "titulo": "Fundamentos y notación",
+      "peso": 12,
+      "critico": false,
+      "pregunta": "¿Los fundamentos son correctos, la notación se define antes de usarse y la extensión es proporcional a lo que usan los capítulos?",
+      "niveles": {
+        "1": "Faltan fundamentos o hay errores que invalidan el método.",
+        "2": "Hay ecuaciones incorrectas, símbolos usados sin definir o redefinidos, o material extenso que ningún capítulo usa.",
+        "3": "Correctos y en orden, con descuidos puntuales de notación o alguna parte desproporcionada.",
+        "4": "Todo símbolo se define antes de usarse y es uno solo en el documento; las ecuaciones se verifican y cada bloque se usa después."
+      }
+    },
+    {
+      "id": "datos_etica",
+      "titulo": "Datos, licencia, ética y reproducibilidad",
+      "peso": 8,
+      "critico": false,
+      "pregunta": "¿Se sabe qué datos se usan, con qué permiso, con qué cuidado ético y cómo repetir el trabajo?",
+      "niveles": {
+        "1": "No se dice qué datos se usan.",
+        "2": "Faltan la licencia, el estado ético o el acceso de algún conjunto, o no hay cómo repetir los experimentos.",
+        "3": "Conjuntos con licencia y ética declaradas y un plan de reproducibilidad con vacíos menores (versiones, semillas, cómputo).",
+        "4": "Cada conjunto declara origen, licencia, ética y particiones; se indican código, cómputo, semillas y qué se libera."
+      }
+    },
+    {
+      "id": "metodologia",
+      "titulo": "Metodología y validación",
+      "peso": 16,
+      "critico": true,
+      "pregunta": "¿El diseño de validación puede refutar cada hipótesis?",
+      "niveles": {
+        "1": "No hay metodología o no responde a los objetivos.",
+        "2": "Nombra métodos sin decir cómo se validan, o faltan líneas base, particiones sin fuga o métricas; el resultado no podría refutar la hipótesis.",
+        "3": "Cada objetivo tiene método y validación con líneas base; faltan algún control, la incertidumbre o un criterio de decisión.",
+        "4": "Cada hipótesis tiene su experimento con líneas base justas, control de fuga, incertidumbre, ablaciones y el resultado que la refutaría."
+      }
+    },
+    {
+      "id": "evidencia",
+      "titulo": "Evidencia y honestidad de las afirmaciones",
+      "peso": 12,
+      "critico": false,
+      "pregunta": "¿Lo afirmado está respaldado, las cifras coinciden en todo el documento y se separa lo hecho de lo pendiente?",
+      "niveles": {
+        "1": "Se presentan como obtenidos resultados que no existen, o las afirmaciones centrales no tienen respaldo.",
+        "2": "Hay cifras que no coinciden entre secciones, afirmaciones más fuertes que su evidencia o no se distingue lo hecho de lo previsto.",
+        "3": "Cifras coherentes y afirmaciones acotadas, con alguna excepción puntual.",
+        "4": "Cada cifra es la misma en todo el documento, cada afirmación tiene respaldo a la vista y lo pendiente se escribe como pendiente. Los capítulos con resultados, si los hay, se distinguen del plan."
+      }
+    },
+    {
+      "id": "aporte",
+      "titulo": "Aporte y originalidad",
+      "peso": 8,
+      "critico": false,
+      "pregunta": "¿Qué cambia respecto de la literatura citada?",
+      "niveles": {
+        "1": "No se identifica ningún aporte.",
+        "2": "Los aportes son actividades o aplicaciones directas de algo conocido, sin decir qué los distingue.",
+        "3": "Aportes claros y distinguibles, aunque alguno no se compara con el trabajo más cercano.",
+        "4": "Cada aporte nombra el trabajo más cercano, qué hace posible que antes no lo era y en qué capítulo se demuestra."
+      }
+    },
+    {
+      "id": "viabilidad",
+      "titulo": "Viabilidad, resultados esperados y cronograma",
+      "peso": 6,
+      "critico": false,
+      "pregunta": "¿Los resultados esperados se pueden lograr en el tiempo y con los recursos descritos?",
+      "niveles": {
+        "1": "No hay resultados esperados ni cronograma.",
+        "2": "Objetivos sin actividades o sin resultado verificable, o un plazo que no alcanza para el trabajo descrito.",
+        "3": "Cronograma y resultados por objetivo, con riesgos o dependencias sin tratar.",
+        "4": "Cada objetivo tiene actividades, entregable y medio de verificación, las dependencias se respetan y los riesgos tienen salida."
+      }
+    }
+  ]
+}
