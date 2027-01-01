@@ -30,7 +30,7 @@ Branch `feat/juez-final-tesis` from `main` 556cd22, worktree. Delivery: one PR, 
 
 - [x] A1 (S1-S12) delegated writer: agent, command, script, rubrics, board, tests, docs of the judge, 5431fa3.
 - [x] B1 (S13-S19) inline: thesis flow, 320789e.
-- [ ] C1 inline: generators, full suites, PR, merge, release, upgrade.
+- [x] C1 inline: generators, full suites, PR, merge, release, upgrade.
 
 ## Log
 
