@@ -63,7 +63,8 @@
       "depuracion-redundancias-es/SKILL.md",
       "estilo-natural-en/SKILL.md",
       "estilo-natural-es/SKILL.md",
-      "estilo-sgr/SKILL.md"
+      "estilo-sgr/SKILL.md",
+      "fundamentos-tesis/SKILL.md"
     ],
     "source_mcp_config": ".mcp.json",
     "output_mcp_config": ".pi/mcp.json"

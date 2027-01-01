@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from tesis_fixtures import codes, filled, filled_proposal, load_script, make_run, with_fourth_pair  # noqa: E402
+from tesis_fixtures import REPO, codes, filled, filled_proposal, load_script, make_run, with_fourth_pair  # noqa: E402
 
 tesis = load_script("tesis")
 check_run = load_script("check_run")
@@ -297,6 +297,18 @@ class CoverTest(Base):
 
 
 @unittest.skipUnless(HAS_TEX, "latexmk/pdflatex not installed")
+class TemplateTest(unittest.TestCase):
+    MAIN = (REPO / "plantilla-tesis" / "main.tex").read_text(encoding="utf-8")
+
+    def test_paper_chapters_belong_to_both_modalities(self) -> None:
+        body = self.MAIN[self.MAIN.index("\\chapter{Materials and Methods}"):]
+        self.assertLess(body.index("{79_chapter}"), body.index("\\iftesisfinal"))
+
+    def test_chapter_titles_are_not_hyphenated_and_diagram_styles_are_loaded(self) -> None:
+        self.assertIn("\\raggedright\\hyphenpenalty=10000", self.MAIN)
+        self.assertIn("\\input{estilo_diagramas}", self.MAIN)
+
+
 class CompileTest(Base):
     def test_an_empty_thesis_and_one_with_tables_compile(self) -> None:
         def build() -> subprocess.CompletedProcess:
