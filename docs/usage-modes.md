@@ -17,7 +17,7 @@ The flow is set when the project is created and does not change afterwards.
 |---|---|---|---|---|
 | `base` | Applied research proposal in AI | `morfeo init <dir>` | 17 | 14 |
 | `sgr` | Project for Colombia's General Royalties System (SGR), with the MGA methodology | `morfeo init <dir> --sgr` | 25 | 22 |
-| `propuesta` | Graduate thesis proposal | `morfeo init <dir> --flujo tesis --modalidad propuesta` | 10 | 9 |
+| `propuesta` | Graduate thesis proposal; papers already written may enter as chapters | `morfeo init <dir> --flujo tesis --modalidad propuesta` | 10 | 9 |
 | `final` | Finished thesis, with one chapter per paper | `morfeo init <dir> --flujo tesis --modalidad final` | 11 | 10 |
 
 `propuesta` and `final` are the two modes of the `tesis` flow. The base flow is

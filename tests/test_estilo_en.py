@@ -347,6 +347,7 @@ class ConsistencyTests(Base):
         (sections / "65_symbols.tex").write_text("\\begin{tabular}{ll}\nEEG & Electroencephalography\\\\\n"
                                                  "\\end{tabular}\n")
         (sections / "70_chapter.tex").write_text("\\chapter{Kernels}\nA radial basis function (RBF) kernel.\n")
+        (sections / "60_methodology.tex").write_text("\\section{Methodology}\nThe RBF kernel stays fixed.\n")
         run = project / "proposals" / "run"
         result = cli(SCRIPT, "consistency", run, "--json")
         self.assertEqual(result.returncode, 0, result.stderr)

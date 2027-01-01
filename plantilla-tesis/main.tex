@@ -14,10 +14,10 @@
 %
 % Order: first cover with the UNAL crest, second cover, dedication and the
 % UNAL declaration (final thesis), acknowledgements, symbols, Resumen (Spanish),
-% Abstract, lists and contents; chapters 1 to 4 (common), then
-%   proposal: 5 Methodology, 6 Expected Results, 7 Schedule
-%   final:    one chapter per linked paper (70_ to 79_), Academic Products,
-%             Conclusions and Future Work
+% Abstract, lists and contents; chapters 1 to 4 and one chapter per linked paper
+% (70_ to 79_; a proposal has them only for finished papers), then
+%   proposal: Methodology, Expected Results, Schedule
+%   final:    Academic Products, Conclusions and Future Work
 % then appendices and the bibliography. The manuscript is in English; only
 % the Resumen and the UNAL declaration are in Spanish.
 %
@@ -70,9 +70,12 @@
 \definecolor{verdeGCPDS}{HTML}{2E8B57}
 \definecolor{rojoLimitante}{HTML}{C0392B}
 
+% --- Styles shared by the explanatory diagrams of the foundations and the chapters
+\IfFileExists{estilo_diagramas.tex}{\input{estilo_diagramas}}{}
+
 % --- Headings of the UNAL template: sans serif, number without "Chapter" ------
 \usepackage{titlesec}
-\titleformat{\chapter}[hang]{\sffamily\Huge\bfseries}{\thechapter}{0.5cm}{\sffamily\Huge}
+\titleformat{\chapter}[hang]{\sffamily\Huge\bfseries}{\thechapter}{0.5cm}{\sffamily\Huge\raggedright\hyphenpenalty=10000 }
 \titleformat{\section}[hang]{\sffamily\LARGE}{\thesection}{0.5cm}{}
 \titleformat{\subsection}[hang]{\sffamily\Large}{\thesubsection}{0.5cm}{}
 \titleformat{\subsubsection}[hang]{\sffamily\large}{\thesubsubsection}{0.5cm}{}
@@ -285,19 +288,20 @@
 \SeccionSiExiste{58_foundations}
 \SeccionSiExiste{59_computing}
 
-\iftesisfinal
-  % --- Final thesis: one chapter per linked paper (each file opens its \chapter) ---
-  \SeccionSiExiste{70_chapter}
-  \SeccionSiExiste{71_chapter}
-  \SeccionSiExiste{72_chapter}
-  \SeccionSiExiste{73_chapter}
-  \SeccionSiExiste{74_chapter}
-  \SeccionSiExiste{75_chapter}
-  \SeccionSiExiste{76_chapter}
-  \SeccionSiExiste{77_chapter}
-  \SeccionSiExiste{78_chapter}
-  \SeccionSiExiste{79_chapter}
+% --- One chapter per linked paper, in both modalities (each file opens its \chapter) ---
+\SeccionSiExiste{70_chapter}
+\SeccionSiExiste{71_chapter}
+\SeccionSiExiste{72_chapter}
+\SeccionSiExiste{73_chapter}
+\SeccionSiExiste{74_chapter}
+\SeccionSiExiste{75_chapter}
+\SeccionSiExiste{76_chapter}
+\SeccionSiExiste{77_chapter}
+\SeccionSiExiste{78_chapter}
+\SeccionSiExiste{79_chapter}
 
+\iftesisfinal
+  % --- Final thesis ------------------------------------------------------------------
   \chapter{Academic Products}\label{ch:products}
   \SeccionSiExiste{63_academic_products}
 

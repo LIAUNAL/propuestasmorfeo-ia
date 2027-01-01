@@ -74,15 +74,17 @@ class LinkTest(Base):
         empty = make_project(self.root, "paperB", source="")
         self.assertEqual(self.cli("vincular", empty, "--objetivos", "OE1"), 2)
 
-    def test_the_proposal_links_papers_but_imports_no_chapter(self) -> None:
+    def test_the_proposal_may_import_the_chapters_of_finished_papers(self) -> None:
         self.assertEqual(self.cli("modalidad", "propuesta"), 0)
         self.assertEqual(self.cli("vincular", self.project, "--objetivos", "OE1"), 0)
         self.assertEqual(self.cli("confirmar", "p1"), 0)
-        self.assertEqual(self.cli("importar"), 2)
-        self.assertFalse(self.chapter().exists())
-        found = codes(tesis.findings(self.run))
+        found = codes(tesis.findings(self.run, final=True))  # a proposal does not owe chapters
         self.assertNotIn("tesis-paper-sin-importar", found)
         self.assertNotIn("tesis-paper-sin-referencia", found)
+        self.assertEqual(self.cli("importar"), 0)
+        text = self.chapter().read_text()
+        self.chapter().write_text(text.replace("91.4\\% on the field", "93.8\\% on the field"))
+        self.assertIn("tesis-cifra-ajena", codes(tesis.findings(self.run), "error"))
 
     def test_a_paper_can_be_linked_before_the_objectives_exist(self) -> None:
         self.assertEqual(self.cli("vincular", self.project), 0)
@@ -341,11 +343,33 @@ class FindingsTest(Base):
         tesis.save(self.run, data)
         self.assertNotIn("tesis-evidencia-inexistente", self.found("error"))
 
+    def test_an_undecided_hypothesis_is_a_verdict(self) -> None:
+        self.imported()
+        data = tesis.load(self.run)
+        data["hipotesis"][0].update(veredicto="undecided", evidencia="p1:fig:main")
+        tesis.save(self.run, data)
+        self.assertNotIn("tesis-hipotesis-sin-veredicto", self.found())
+
+    def test_a_long_chapter_title_needs_a_short_running_head(self) -> None:
+        text = self.imported()
+        long = "Reliability-Gated Fusion of Field Views under Missing Sensors and Changing Seasons"
+        text = text.replace("{Reliability-Gated Fusion of Field Views}", "{" + long + "}")
+        self.chapter().write_text(text)
+        self.assertIn("tesis-encabezado-largo", self.found("warning"))
+        self.chapter().write_text(text.replace("\\label{ch:p1}", "\\label{ch:p1}\\chaptermark{Gated Fusion}"))
+        self.assertNotIn("tesis-encabezado-largo", self.found())
+
     def test_products_declare_a_known_state(self) -> None:
         data = tesis.load(self.run)
         data["productos"] = [{"tipo": "Article", "titulo": "T", "estado": "soon", "objetivos": ["OE1"]}]
         tesis.save(self.run, data)
         self.assertIn("tesis-producto-estado", self.found("error"))
+
+
+class TitleTest(unittest.TestCase):
+    def test_an_empty_title_gives_way_to_the_one_of_the_publisher(self) -> None:
+        self.assertEqual(papers.paper_title("\\title{}\n\\Title{A Real Title}"), "A Real Title")
+        self.assertEqual(papers.paper_title("\\title{}"), "")
 
 
 class BibTest(unittest.TestCase):

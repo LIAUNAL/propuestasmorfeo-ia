@@ -129,10 +129,10 @@ UNITS: list[dict[str, Any]] = [
     },
     {
         "id": "fase_t5", "kind": "step", "name": "Datos, fundamentos y cómputo",
-        "desc": "Materiales y métodos (capítulo 4): ficha de cada conjunto de datos, fundamentos que usan los capítulos y cómputo con su reproducibilidad.",
+        "desc": "Materiales y métodos (capítulo 4): ficha de cada conjunto de datos, fundamentos con una notación común y una ficha por método, y cómputo con su reproducibilidad. Una propuesta puede traer ya los capítulos de sus papers terminados.",
         "gate": "GT5", "sections": ["57", "58", "59"], "artifacts": [],
-        "agents": ["investigador", "redactor", "grant-flow-auditor", "revisor"],
-        "skills": ["estilo-natural-en"], "next": "fase_t6_propuesta",
+        "agents": ["investigador", "redactor", "revisor-figuras", "grant-flow-auditor", "revisor"],
+        "skills": ["estilo-natural-en", "fundamentos-tesis"], "next": "fase_t6_propuesta",
     },
     {
         "id": "fase_t6_propuesta", "kind": "step", "modalidad": "propuesta", "name": "Metodología por objetivo",
@@ -159,7 +159,7 @@ UNITS: list[dict[str, Any]] = [
         "desc": "Solo modalidad final: `scripts/tesis.py importar` arma un capítulo por paper vinculado y los agentes lo integran a la tesis, sin cifras nuevas y con un Summary tomado de las conclusiones del paper.",
         "gate": "GT9", "sections": ["70"], "artifacts": [],
         "agents": ["redactor", "grant-flow-auditor", "revisor"],
-        "skills": ["estilo-natural-en", "depuracion-redundancias-en"], "next": "fase_t8_final",
+        "skills": ["estilo-natural-en", "depuracion-redundancias-en", "fundamentos-tesis"], "next": "fase_t8_final",
     },
     {
         "id": "fase_t8_final", "kind": "step", "modalidad": "final", "name": "Productos, conclusiones y trabajo futuro",
