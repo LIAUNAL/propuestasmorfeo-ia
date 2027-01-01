@@ -217,11 +217,11 @@ def strip_resizebox_diagrams(text: str) -> str:
 def _group(text: str, start: int) -> tuple[str, int]:
     """Content of the ``{...}`` group that opens at ``start`` and the index after it."""
     depth = 0
-    for i in range(start, len(text)):
-        if text[i] in "{}" and text[i - 1] != "\\":
-            depth += 1 if text[i] == "{" else -1
+    for match in re.compile(r"\\.|[{}]", re.DOTALL).finditer(text, start):  # an escaped pair is skipped whole
+        if match.group() in "{}":
+            depth += 1 if match.group() == "{" else -1
             if depth == 0:
-                return text[start + 1:i], i + 1
+                return text[start + 1:match.start()], match.end()
     raise SystemExit("prep_docx: unbalanced braces in main.tex")
 
 
@@ -244,7 +244,7 @@ def _project_fields(project: pathlib.Path) -> dict[str, str]:
     path = project / "datos_proyecto.tex"
     text = re.sub(r'(?<!\\)%.*', '', path.read_text(encoding="utf-8")) if path.exists() else ""
     return {m.group(1): _group(text, m.end() - 1)[0]
-            for m in re.finditer(r'\\newcommand\{\\(\w+)\}\{', text)}
+            for m in re.finditer(r'\\(?:re)?newcommand\*?\{\\(\w+)\}\{', text)}
 
 
 def expand_assembly(text: str, project: pathlib.Path) -> str:
@@ -268,7 +268,7 @@ def expand_assembly(text: str, project: pathlib.Path) -> str:
         yes, end = _group(body, body.index("{", end))
         no, end = _group(body, body.index("{", end))
         body = body[:at] + (yes if (project / name).exists() else no) + body[end:]
-    fields = _project_fields(project)
+    fields = _project_fields(project) if r"\ifdefempty{" in body else {}
     while (at := body.find(r"\ifdefempty{")) >= 0:
         macro, end = _group(body, at + len(r"\ifdefempty"))
         empty, end = _group(body, body.index("{", end))

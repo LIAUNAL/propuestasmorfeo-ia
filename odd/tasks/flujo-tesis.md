@@ -138,5 +138,9 @@ S9. Portabilidad: guía, comandos, plantilla y scripts llegan al kit y a OpenCod
 - Comparación con 0bd074e sobre una tesis de tres pares, en las dos modalidades: mismos hallazgos, mismas
   tablas y misma salida de `check_run.py`, salvo el encabezado «License» (antes «Licence»). Una tesis ya
   escrita corre `tesis.py render` una vez después de actualizar.
-- Suite: 2316 pruebas Python y las de JS OK; ports y kit con `--check` limpio. Riesgo: ítem 3, porque
+- Suite: 2317 pruebas Python y las de JS OK; ports y kit con `--check` limpio. Riesgo: ítem 3, porque
   `prep_docx.py` y `estilo_en.py` también sirven a los flujos `base` y `sgr`.
+- Verificación independiente (2027-01-01): S8, S9 y S11 cumplidas, con un bloqueante ya corregido. Un valor
+  terminado en `\\` en `datos_proyecto.tex` detenía la exportación a Word en los tres flujos, porque
+  `_group` leía la llave de cierre como escapada. El aviso sobre los datos en las hipótesis ahora reconoce
+  nombres partidos en dos líneas e ignora las claves de cita.

@@ -614,8 +614,10 @@ def check_sections(out: Findings, data: dict[str, Any], run_root: Path, texts: d
             if wanted and wanted not in plain and tex(wanted) not in plain:
                 out.add("error", "tesis-objetivo-distinto",
                         f"La sección 2.2 no copia textualmente {item['id']} de la estructura.", _file("55_objectives"))
-    hypotheses = re.sub(r"\\(?:label|[cC]?ref|autoref|input)\{[^}]*\}", " ", clean_tex(texts.get("54_hypotheses", "")))
-    for item in data["datasets"] if hypotheses else []:
+    hypotheses = re.sub(r"\\(?:label|input|cite[a-z]*|[a-zA-Z]*ref)\*?(?:\[[^\]]*\])*\{[^}]*\}", " ",
+                        clean_tex(texts.get("54_hypotheses", "")))
+    hypotheses = re.sub(r"[\s~]+", " ", hypotheses)
+    for item in data["datasets"] if hypotheses.strip() else []:
         name = text_of(item, "nombre")
         for word in filter(None, (text_of(item, "id"), name, tex(name))):
             if re.search(rf"(?<!\w){re.escape(word)}(?!\w)", hypotheses):

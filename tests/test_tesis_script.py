@@ -127,9 +127,14 @@ class StructureTest(Base):
                                      codes(tesis.findings(self.run), "error"))
 
     def test_the_hypotheses_do_not_name_a_dataset_before_the_data_section(self) -> None:
-        self.save(filled_proposal(tesis.empty_structure()))
+        data = filled_proposal(tesis.empty_structure())
+        data["datasets"].append({**data["datasets"][0], "id": "D2", "nombre": "Two Views"})
+        self.save(data)
         for text, expected in (("On D1, the gate keeps accuracy.", True), ("The gate is tested on Field\\_set.", True),
+                               ("The gate is tested on the Two\nViews set.", True),
+                               ("The gate is tested on Two~Views.", True),
                                ("The gate keeps accuracy in D10 cases.", False),
+                               ("A known bound \\citep{D1} and \\eqref{eq:D1} apply.", False),
                                ("The data are described in \\cref{sec:data-D1}. % D1", False)):
             with self.subTest(text=text):
                 self.write("54_hypotheses", "\\section{Hypotheses}\\label{sec:hypotheses}\n" + text + "\n")

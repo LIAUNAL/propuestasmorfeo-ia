@@ -123,6 +123,16 @@ class AssemblyTest(unittest.TestCase):
         self.assertNotIn("Acknowledgements", body)
         self.assertTrue((self.stage / "logos" / "escudo_unal.jpg").is_file())
 
+    def test_a_field_that_ends_in_a_line_break_does_not_stop_the_export(self) -> None:
+        fields = "\\newcommand{\\Extra}{Line one\\\\}\n\\newcommand{\\CodirectorTesis}{}\n" \
+                 "\\renewcommand{\\CodirectorTesis}{Prof. Two\\\\}\n"
+        self.write("datos_proyecto.tex", fields)
+        for template in ("plantilla", "plantilla-tesis"):
+            with self.subTest(template=template):
+                shutil.copy2(REPO / template / "main.tex", self.project / "main.tex")
+                body = self.staged_body()
+        self.assertIn("Co-advisor", body)
+
     def test_optional_cover_fields_follow_the_project_data(self) -> None:
         shutil.copy2(REPO / "plantilla-tesis" / "main.tex", self.project / "main.tex")
         self.write("modalidad.tex", "\\tesisfinalfalse\n")
