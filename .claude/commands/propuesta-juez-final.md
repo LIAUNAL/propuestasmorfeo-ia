@@ -36,8 +36,10 @@ el pliegue «Juez final» de «Previsualización PDF».
 
 ## Cómo iterar
 
-Cada revisión va al agente que nombra (`usuario` significa que falta un dato
-del equipo). Después `grant-flow-auditor` audita las secciones editadas y se
+Antes de despachar una corrección, comprobá el hallazgo contra el archivo o la
+fuente: el juez también se equivoca. Lo que no se confirma queda escrito con su
+motivo. Cada revisión va al agente que nombra (`usuario` significa que falta un
+dato del equipo). Después `grant-flow-auditor` audita las secciones editadas y se
 pide una ronda nueva, que juzga cada revisión de la anterior.
 
 ## Qué nunca hace este comando

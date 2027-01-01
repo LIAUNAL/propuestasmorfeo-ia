@@ -26,7 +26,8 @@ en `insumos/tdr/`) manda sobre esta guía en formato, extensión y partes exigid
    se escribe en español con `estilo-natural-es`, y la Declaración, que
    `main.tex` imprime con el texto fijo de la universidad.
 2. **Dos modalidades.** `propuesta` es el proyecto de tesis que se presenta al
-   comité; `final` es la tesis terminada. Los capítulos 1 a 4 son los mismos. Se
+   comité; `final` es la tesis terminada. Los capítulos 1 a 4 son los mismos, y la
+   propuesta puede traer también los capítulos de los papers ya terminados. Se
    cambia con `python3 scripts/tesis.py modalidad <RUN_ROOT> propuesta|final`.
 3. **Una sola fuente para lo que debe coincidir.** Subproblemas, objetivos,
    hipótesis, aportes, conjuntos de datos, actividades, papers y productos viven
@@ -154,7 +155,9 @@ cubra varios. Cada una afirma una relación que puede resultar falsa y dice:
 
 - la medida: qué se mide;
 - la comparación: contra qué, en las mismas condiciones;
-- la decisión: qué resultado la apoya, cuál la refuta y cuándo queda sin decidir.
+- la decisión: qué resultado la apoya, cuál la refuta y cuándo queda sin decidir. Un
+  intervalo que incluye el cero no refuta; y la regla es la misma en la metodología y
+  en la discusión del capítulo. La comparación nombra al método que la decide.
 
 **No describe los datos.** Los conjuntos se presentan en §4.1, así que la sección no
 usa sus identificadores ni sus nombres, ni detalla variables o particiones; remite
@@ -162,7 +165,8 @@ con `\cref{sec:data}`. El dato de cada prueba queda en `comprobacion`, en
 `estructura.json`. `tesis.py check` avisa si la sección nombra un conjunto.
 
 Si los resultados que motivaron una hipótesis ya se conocen, la sección lo dice y
-reserva la prueba confirmatoria para datos nuevos. El cuarto objetivo lleva la suya,
+reserva la prueba confirmatoria para datos nuevos: los que se publican después de
+escribir la regla, con fecha de inicio compatible con el cronograma. El cuarto objetivo lleva la suya,
 medida con sus posibles usuarios (por ejemplo, respuestas correctas con la
 herramienta y sin ella). Puede declarar además, en su campo `aceptacion`, las
 condiciones que el prototipo cumple antes de esa prueba; no reemplazan la hipótesis.
@@ -223,11 +227,25 @@ capítulo describe el suyo.
 
 ### Tesis §4.2 Theoretical Foundations (`58_foundations.tex`)
 
-`\section{Theoretical Foundations}\label{sec:foundations}`. Solo los conceptos que
-usan al menos dos capítulos, o uno solo si sin él no se entiende. Cada concepto
-trae su definición, su formulación con la notación de la tesis y para qué se usa
-después. Las ecuaciones usan los símbolos de la lista de símbolos, sin cambiar de
-letra entre capítulos. No compara métodos: eso es §1.3.
+La etiqueta `\label{sec:foundations}` abre los fundamentos. Traen los conceptos que usan
+al menos dos capítulos, o uno solo si sin él no se entiende, y cada método que la tesis
+prueba o usa de referencia. No compara métodos contra la literatura: eso es §1.3.
+
+- **Notación primero.** Una tabla de símbolos (símbolo, significado, unidad) y una de
+  definiciones. Una letra tiene un solo significado en toda la tesis; los papers que
+  entran como capítulos se adaptan a ella.
+- **Dominio.** Las teorías y medidas del campo que la pregunta necesita, cada una con
+  la restricción o el signo que aporta al modelo.
+- **Ficha de cada método.** Idea en palabras llanas, función de representación o mapeo,
+  problema de optimización con su función de costo, qué se estima, fortaleza y límite
+  para estos datos, y un diagrama que enseñe el mecanismo.
+- **Teoría abstracta con ejemplo.** Primero un caso pequeño y conocido, después el de
+  la tesis: qué se mide, qué se calcula y qué no se puede concluir.
+- **Uso.** Una tabla dice qué objetivo usa cada método.
+
+Si pasan de unas diez páginas se escriben por partes en `artefactos/fundamentos/` y
+`scripts/tesis_fundamentos.py` arma la sección, que entonces no se edita a mano. El
+método está en la skill `fundamentos-tesis`.
 
 ### Tesis §4.3 Computing and Reproducibility (`59_computing.tex`)
 
@@ -236,6 +254,36 @@ versiones de los paquetes, semillas, repositorio de código y de datos con su
 licencia, y qué se necesita para repetir un resultado. En la modalidad propuesta
 describe los recursos disponibles. Incluye el uso de herramientas de IA en la
 redacción, si el programa exige declararlo.
+
+---
+
+## Capítulos de papers
+
+### Tesis §5F Chapters (`70_chapter.tex` a `79_chapter.tex`)
+
+Un capítulo por paper vinculado, después del capítulo 4. En la modalidad final son
+obligatorios; en la propuesta son opcionales y solo entran los papers terminados que el
+estudiante quiera mostrar. Cada objetivo tiene su proyecto papersmith, que el
+usuario pudo vincular desde el intake o escribir según el plan (§3P); un paper puede cubrir **uno o dos objetivos** y, si cubre dos, da un
+solo capítulo. `scripts/tesis.py importar` arma la base y los agentes la integran:
+
+- **Apertura.** Qué objetivo desarrolla el capítulo, en qué paper se basa y cómo
+  se conecta con el capítulo anterior.
+- **Introduction.** Sale de la introducción del paper, sin repetir la motivación
+  de la tesis. La mención de aportes se conserva.
+- **Cuerpo.** Métodos, montaje experimental, resultados y discusión del paper, con
+  la notación de la tesis (§4.2) y su prosa reescrita para ella: un capítulo no es el
+  artículo pegado. Lo que ya está en §4.1 o §4.2 se reemplaza por una
+  remisión.
+- **Summary.** Última sección, siempre. Recoge las conclusiones del paper: qué se
+  propuso, un hallazgo por aporte con su cifra, qué significa para el objetivo de
+  la tesis y qué queda para el capítulo siguiente. En la propuesta, lo pendiente se
+  cuenta en la metodología (§5P) y el cierre remite allí.
+
+Reglas duras: ninguna cifra que no esté en el paper; no se recalcula ni se
+redondea; el capítulo no trae estado del arte (va en §1.3); no se escribe en el
+proyecto papersmith. Si el paper tiene un error, se corrige allá y se vuelve a
+importar.
 
 ---
 
@@ -255,7 +303,8 @@ específico**, con la etiqueta `\label{sec:method-OE1}` (OE2, OE3 y, si existe, 
 
 Abre con un párrafo que muestra cómo se encadenan los objetivos, apoyado en
 la figura metodológica. Se escribe en futuro o en voz de plan: nada se da por
-hecho.
+hecho. Si un objetivo ya tiene su capítulo (§5F), su sección resume en una oración lo
+terminado y desarrolla solo los pasos que faltan.
 
 ### Tesis §6P Expected Results (`61_expected_results.tex`)
 
@@ -275,28 +324,6 @@ cronograma se genera desde `actividades[]`; para mover una barra se cambian
 
 ## Modalidad final
 
-### Tesis §5F Chapters (`70_chapter.tex` a `79_chapter.tex`)
-
-Un capítulo por paper vinculado. Cada objetivo tiene su proyecto papersmith, que el
-usuario pudo vincular desde el intake o escribir según el plan (§3P); un paper puede cubrir **uno o dos objetivos** y, si cubre dos, da un
-solo capítulo. `scripts/tesis.py importar` arma la base y los agentes la integran:
-
-- **Apertura.** Qué objetivo desarrolla el capítulo, en qué paper se basa y cómo
-  se conecta con el capítulo anterior.
-- **Introduction.** Sale de la introducción del paper, sin repetir la motivación
-  de la tesis. La mención de aportes se conserva.
-- **Cuerpo.** Métodos, montaje experimental, resultados y discusión del paper, con
-  la notación de la tesis. Lo que ya está en §4.1 o §4.2 se reemplaza por una
-  remisión.
-- **Summary.** Última sección, siempre. Recoge las conclusiones del paper: qué se
-  propuso, un hallazgo por aporte con su cifra, qué significa para el objetivo de
-  la tesis y qué queda para el capítulo siguiente.
-
-Reglas duras: ninguna cifra que no esté en el paper; no se recalcula ni se
-redondea; el capítulo no trae estado del arte (va en §1.3); no se escribe en el
-proyecto papersmith. Si el paper tiene un error, se corrige allá y se vuelve a
-importar.
-
 ### Tesis §6F Academic Products (`63_academic_products.tex`)
 
 Los productos académicos obtenidos: artículos, ponencias, software, conjuntos de
@@ -308,7 +335,9 @@ under review, in preparation o released.
 
 - `\section{Conclusions}\label{sec:conclusions}`: una respuesta directa a la
   pregunta de investigación, un párrafo por objetivo con su evidencia (remite al
-  capítulo) y el veredicto de cada hipótesis, el mismo de `estructura.json`.
+  capítulo) y el veredicto de cada hipótesis, el mismo de `estructura.json`:
+  `supported`, `partially supported`, `not supported` o `undecided`. Un intervalo
+  que incluye el cero deja la hipótesis `undecided`; no la refuta.
 - `\section{Limitations}\label{sec:limitations}`: las que cambian el alcance de
   las conclusiones.
 - `\section{Future Work}\label{sec:future-work}`: de tres a cinco líneas, cada una

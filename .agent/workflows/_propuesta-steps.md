@@ -129,6 +129,10 @@ se cierra igual. No es una unidad propia ni un `next_step`: `/propuesta-juez`
 lo corre en cualquier momento. La auditoría final del `revisor` lee las
 alertas `error` abiertas de `artefactos/juez/evaluacion.json` cuando existe.
 
+En el flujo `base`, el mismo paso lo hace el agente `juez-final` con
+`/propuesta-juez-final` y su registro es `artefactos/juez/final.json`; en el flujo
+`tesis` corre en la fase T10. En los tres flujos es asesor.
+
 ## Stepped vs auto
 
 | Mode | Behavior |

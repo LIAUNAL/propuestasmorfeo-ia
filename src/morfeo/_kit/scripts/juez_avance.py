@@ -3,8 +3,8 @@
 
 The juez-avance agent reads the proposal "up to this point" (stage `arbol`:
 idea, inputs, TDR-adjusted guide and the two trees; stage `novedad`: that plus
-the novelty and hypotheses artifact; stage `final`: the whole proposal, the
-final judge of the base flow; stage `borrador`: a base draft rebuilt by
+the novelty and hypotheses artifact; stage `final`: the whole proposal,
+kept for old records since juez_final.py is the final judge; stage `borrador`: a base draft rebuilt by
 `scripts/reconstruccion.py`) and writes a draft with a score, a short
 verdict, the idea summary, strengths, weaknesses and alerts. This script does
 what must not depend on the model: it validates the draft strictly, numbers the

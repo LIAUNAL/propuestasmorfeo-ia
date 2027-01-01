@@ -89,7 +89,7 @@ pipeline: lo despacha `/propuesta-juez-avance`), `juez-final` (asesor: lo despac
 `/propuesta-juez-final` y el cierre de la Fase 7 del flujo base), `traductor` y
 `revisor-traduccion` (fuera del pipeline: los despacha `/propuesta-traducir`).
 (No existen `orquestador`, `observador` ni `bibliotecario`: usa siempre
-estos 17 nombres reales. `coordinador-propuesta`
+estos 18 nombres reales. `coordinador-propuesta`
 existe como documento de referencia del pipeline, no como subagente despachable.)
 
 **Regla del flujo SGR para la auditoría de estilo.** Con `"flujo": "sgr"` en

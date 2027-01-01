@@ -87,10 +87,11 @@ script lee ni las claves de los JSON. Con `LANG=es` nada cambia.
 (solo flujo SGR), `revisor-estilo-sgr` (solo flujo SGR),
 `explorador-convocatorias` (fuera del pipeline: lo despacha
 `/propuesta-convocatorias`), `juez-avance` (fuera del
-pipeline: lo despacha `/propuesta-juez-avance`), `traductor` y
+pipeline: lo despacha `/propuesta-juez-avance`), `juez-final` (asesor: lo despacha
+`/propuesta-juez-final` y el cierre de la Fase 7 del flujo base), `traductor` y
 `revisor-traduccion` (fuera del pipeline: los despacha `/propuesta-traducir`).
 (No existen `orquestador`, `observador` ni `bibliotecario`: usa siempre
-estos 17 nombres reales. `coordinador-propuesta`
+estos 18 nombres reales. `coordinador-propuesta`
 existe como documento de referencia del pipeline, no como subagente despachable.)
 
 **Regla del flujo SGR para la auditoría de estilo.** Con `"flujo": "sgr"` en

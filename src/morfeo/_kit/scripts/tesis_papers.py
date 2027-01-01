@@ -161,8 +161,11 @@ def _plain(title: str) -> str:
 
 
 def paper_title(source: str) -> str:
-    match = re.search(r"\\title\s*(?:\[[^\]]*\]\s*)?\{", source)
-    return _plain(braced(source, match.end() - 1)) if match else ""
+    """The first title with text: some classes leave \\title{} empty and use their own \\Title{...}."""
+    for match in re.finditer(r"\\[tT]itle\s*(?:\[[^\]]*\]\s*)?\{", source):
+        if title := _plain(braced(source, match.end() - 1)):
+            return title
+    return ""
 
 
 def sections(source: str) -> list[tuple[str, str]]:
@@ -760,8 +763,6 @@ def _hash(text: str) -> str:
 
 
 def import_papers(run_root: Path, data: dict[str, Any], pid: str | None, replace: bool) -> list[str]:
-    if data["modalidad"] != "final":
-        raise PaperError("Los capítulos se importan en la modalidad final (tesis.py modalidad RUN_ROOT final).")
     records = [_record(data, pid)] if pid else list(data["papers"])
     if not records:
         raise PaperError("No hay papers vinculados (tesis.py vincular).")
@@ -878,8 +879,8 @@ def findings(run_root: Path, data: dict[str, Any], texts: dict[str, str],
         if not record.get("mapa_confirmado"):
             out.append((late, "tesis-paper-sin-confirmar",
                         f"La correspondencia de secciones de {pid} no está confirmada (tesis.py confirmar).", structure))
-        if data["modalidad"] != "final":
-            continue  # a proposal only takes its related work
+        if data["modalidad"] != "final" and not record.get("importado"):
+            continue  # a proposal takes the related work and, only if the student wants, the chapter
         stem = str(record.get("capitulo"))
         file = f"redaccion/sections/{stem}.tex"
         if not record.get("importado") or stem not in texts:

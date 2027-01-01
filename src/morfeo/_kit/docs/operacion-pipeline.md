@@ -333,6 +333,7 @@ three points. Morfeo reads those projects and never creates or edits them.
 | Phase T0 (or any later one) | Both | Papers already written are linked, and their related work is ready for the state of the art (T2) |
 | Close of T3 | Both | Linked papers are assigned to their objectives and Morfeo proposes one for each objective that has none; the student approves the plan and creates each project with `smith init` |
 | T6 and T7 final | `final` | GT8 checks that each objective has its paper, and each paper is imported as a chapter |
+| After T3 | `propuesta` | Optional: a finished paper enters as a chapter (`tesis.py importar`), adapted to the notation of the foundations (skill `fundamentos-tesis`) |
 
 ```bash
 # A paper already written
