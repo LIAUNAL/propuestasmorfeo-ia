@@ -28,7 +28,7 @@ Branch `feat/juez-final-tesis` from `main` 556cd22, worktree. Delivery: one PR, 
 
 ## Tasks
 
-- [ ] A1 (S1-S12) delegated writer: agent, command, script, rubrics, board, tests, docs of the judge.
+- [x] A1 (S1-S12) delegated writer: agent, command, script, rubrics, board, tests, docs of the judge, 5431fa3.
 - [x] B1 (S13-S19) inline: thesis flow, 320789e.
 - [ ] C1 inline: generators, full suites, PR, merge, release, upgrade.
 
@@ -38,3 +38,5 @@ Branch `feat/juez-final-tesis` from `main` 556cd22, worktree. Delivery: one PR, 
 - L2 (2027-01-01) operator, verbatim: "crea un juez final como smith para morfeo enfocado a calificar las propuestas, incluyendo tesis"
 - L3 (2027-01-01) operator, verbatim: "asegurste de wue el juez y flujos de revisión queden en morfeo para futuras propuestas, dale comit merge push y release"
 - L4 (2027-01-01) B1 written inline in branch `feat/fundamentos-tesis` (320789e), RED observed before GREEN; thesis tests 83 OK, style tests 156 OK. Merged here before C1.
+- L5 (2027-01-01) first real use on a thesis proposal. Defects found by the judge and fixed with RED then GREEN tests (c57bf67): a quote copied from LaTeX (`0.80~pp`) was refused, levels 2 and 3 of two criteria overlapped, a missing style report had no reason, and nothing checked the activity codes named in the prose. The board fold was seen in a browser with the real record; its 6,240 px fell to 1,220 once criteria and lists were folded (76c6828).
+- L6 (2027-01-01) checks: 2365 Python tests and 488 JS tests pass; generators and kit without drift.
