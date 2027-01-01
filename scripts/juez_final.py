@@ -489,22 +489,23 @@ def build_round(run: Path, draft: dict, number: int) -> dict:
 
 # --- Commands -------------------------------------------------------------------
 
-def _fresh_style(run: Path) -> dict | None:
-    """The style report, only when it covers the document and no section changed after it."""
+def _fresh_style(run: Path) -> tuple[dict | None, str | None]:
+    """The style report, only when it covers the document and no section changed after it; else why not."""
     path = run / STYLE_REPORT
     if not path.is_file():
-        return None
+        return None, "No hay reporte de estilo de esta corrida."
     written = path.stat().st_mtime
     if any(p.stat().st_mtime > written for p in (run / SECTIONS_DIR).glob("*.tex")):
-        return None
+        return None, "El reporte de estilo es anterior al último cambio de las secciones."
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return None
+        return None, "El reporte de estilo no se puede leer."
     if not isinstance(data, dict) or data.get("alcance") not in (None, "documento"):
-        return None
+        return None, "El reporte de estilo cubre solo una parte del documento."
     return {"indice": data.get("indice"), "veredicto": data.get("veredicto"), "secciones": data.get("secciones", []),
-            "hallazgos": len(data.get("hallazgos") or []), "aviso": "Solo contexto: no cambia el veredicto del juez."}
+            "hallazgos": len(data.get("hallazgos") or []),
+            "aviso": "Solo contexto: no cambia el veredicto del juez."}, None
 
 
 def _run_check_run(run: Path) -> dict:
@@ -530,12 +531,13 @@ def cmd_preparar(run: Path, as_json: bool) -> int:
     expected = expected_sections(flujo, modalidad, present)
     record = load_record(run)
     previous = record["rondas"][-1] if record else None
+    style, style_reason = _fresh_style(run)
     data = {
         "schema": CHECKS_SCHEMA, "fecha": datetime.date.today().isoformat(), "flujo": flujo, "modalidad": modalidad,
         "idioma": language.run_lang(run), "rubrica": rubric,
         "check_run": _run_check_run(run),
         "tesis_check": tesis.findings(run) if flujo == "tesis" else None,
-        "estilo": _fresh_style(run),
+        "estilo": style, "estilo_motivo": style_reason,
         "secciones": {"esperadas": expected, "presentes": sorted(present),
                       "faltantes": [n for n in expected if n not in present]},
         "ronda_siguiente": previous["ronda"] + 1 if previous else 1,

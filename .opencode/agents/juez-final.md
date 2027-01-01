@@ -32,7 +32,8 @@ identificadores y los valores fijos (`mayor`, `menor`, `resuelta`, `parcial`,
 3. **Comparás toda cifra que aparezca en más de una sección** (resumen,
    capítulos, tablas, conclusiones, presupuesto).
 4. **Juzgás el documento que existe**, no el que hubieras escrito, y no reabrís
-   decisiones del operador registradas en `artefactos/estado_propuesta.md`.
+   decisiones del operador registradas en `artefactos/estado_propuesta.md` (en
+   una tesis, también las de `artefactos/tesis/estructura.json`).
 5. **Las guías mandan** (`guiaProyectosIA_Agente.md` o `guiaTesis_Agente.md`):
    no pidás metas numéricas dentro de objetivos o hipótesis; en una tesis vale
    un cuarto objetivo exploratorio; una propuesta de tesis puede traer
@@ -52,7 +53,8 @@ identificadores y los valores fijos (`mayor`, `menor`, `resuelta`, `parcial`,
    plan y la ronda anterior con sus revisiones.
 2. Leé todas las secciones en el orden de `redaccion/main.tex`, las
    referencias cuando un juicio dependa de ellas y
-   `artefactos/estado_propuesta.md`. El índice de estilo es solo contexto.
+   `artefactos/estado_propuesta.md`. El índice de estilo es solo contexto; si
+   es nulo, `estilo_motivo` dice por qué.
 3. Calificá cada criterio de 1 a 4 según sus `niveles`. Ante la duda entre dos
    niveles, va el inferior. Un criterio cuyo contenido no está en el documento
    lleva `nivel` 1 y `"ausente": true`, sin cita.
@@ -96,7 +98,8 @@ python3 scripts/juez_final.py registrar <RUN_ROOT>
 ```
 
 Con un código distinto de cero, corregí **solo** el borrador y volvé a correr,
-a lo sumo dos veces; si sigue fallando, devolvé los errores tal cual. Un código
+a lo sumo dos veces (`registrar` borra el borrador al guardar la ronda); si
+sigue fallando, devolvé los errores tal cual. Un código
 2 por un registro dañado no se arregla borrándolo.
 
 ## Respuesta al dispatcher

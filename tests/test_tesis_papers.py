@@ -350,6 +350,16 @@ class FindingsTest(Base):
         tesis.save(self.run, data)
         self.assertNotIn("tesis-hipotesis-sin-veredicto", self.found())
 
+    def test_an_activity_named_in_the_text_exists_in_the_schedule(self) -> None:
+        text = self.imported()
+        data = tesis.load(self.run)
+        data["actividades"] = [{"id": "E1.1", "objetivo": "OE1", "texto": "Test", "inicio": 1, "fin": 2}]
+        tesis.save(self.run, data)
+        self.chapter().write_text(text + "\nE1.1 is complete. % E1.9 is a comment\nMODE1.7 is a name.\n")
+        self.assertNotIn("tesis-actividad-desconocida", self.found())
+        self.chapter().write_text(text + "\nE1.1 and E1.4 are complete.\n")
+        self.assertIn("tesis-actividad-desconocida", self.found("warning"))
+
     def test_a_long_chapter_title_needs_a_short_running_head(self) -> None:
         text = self.imported()
         long = "Reliability-Gated Fusion of Field Views under Missing Sensors and Changing Seasons"

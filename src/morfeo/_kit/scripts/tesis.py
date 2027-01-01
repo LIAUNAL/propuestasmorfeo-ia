@@ -645,6 +645,19 @@ def check_sections(out: Findings, data: dict[str, Any], run_root: Path, texts: d
                 "(\\label{sec:future-work}).", _file("64_conclusions"))
 
 
+def check_activities(out: Findings, data: dict[str, Any], texts: dict[str, str]) -> None:
+    """Every activity the prose names, written like the ones of the schedule, exists in the schedule."""
+    known = {str(a.get("id")) for a in data["actividades"] if re.search(r"[A-Za-z].*\d", str(a.get("id") or ""))}
+    if not known:
+        return
+    shapes = {re.sub(r"\d+", lambda _: r"\d+", re.escape(name)) for name in known}
+    pattern = re.compile(r"(?<![\w.\\{:-])(?:" + "|".join(sorted(shapes)) + r")(?![\w}-]|\.\d)")
+    for stem, text in sorted(texts.items()):
+        for name in sorted(set(pattern.findall(clean_tex(text))) - known):
+            out.add("warning", "tesis-actividad-desconocida",
+                    f"{stem}.tex nombra la actividad {name}, que no está en el cronograma.", _file(stem))
+
+
 def check_foundations(out: Findings, run_root: Path) -> None:
     """A section 4.2 written in parts must be the one its parts produce."""
     problem = {"editada": "se editó a mano: pasá el cambio a su parte",
@@ -709,6 +722,7 @@ def findings(run_root: Path, final: bool = False) -> list[dict[str, Any]]:
     for severity, code, message, file in papers.findings(run_root, data, texts, out.final):
         out.add(severity, code, message, file)
     check_sections(out, data, run_root, texts)
+    check_activities(out, data, texts)
     check_foundations(out, run_root)
     check_state_of_the_art(out, data, texts)
     check_text(out, run_root, texts)

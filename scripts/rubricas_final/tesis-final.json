@@ -48,8 +48,8 @@
       "pregunta": "¿Los fundamentos son correctos, la notación se define antes de usarse y la extensión es proporcional a lo que usan los capítulos?",
       "niveles": {
         "1": "Faltan fundamentos o hay errores que invalidan el método.",
-        "2": "Hay ecuaciones incorrectas, símbolos usados sin definir o redefinidos, o material extenso que ningún capítulo usa.",
-        "3": "Correctos y en orden, con descuidos puntuales de notación o alguna parte desproporcionada.",
+        "2": "Hay ecuaciones incorrectas, símbolos sin definir o con varios significados que impiden seguir un método, o la mayor parte del material no la usa ningún capítulo.",
+        "3": "Correctos y en orden; queda algún símbolo con doble significado que no afecta un método, o algún bloque que ningún capítulo usa.",
         "4": "Todo símbolo se define antes de usarse y es uno solo en el documento; las ecuaciones se verifican y cada bloque se usa después."
       }
     },
@@ -113,7 +113,7 @@
       "pregunta": "¿Lo afirmado está respaldado y las cifras son las mismas en resumen, capítulos y conclusiones?",
       "niveles": {
         "1": "Afirmaciones centrales sin respaldo o resultados que no aparecen en el cuerpo.",
-        "2": "Cifras que no coinciden entre secciones o afirmaciones más fuertes que la evidencia.",
+        "2": "Varias cifras no coinciden entre secciones o una afirmación central es más fuerte que su evidencia.",
         "3": "Coherentes y acotadas, con excepciones puntuales.",
         "4": "Cada cifra coincide en todo el documento, cada afirmación tiene respaldo a la vista y lo no hecho se declara."
       }

@@ -348,6 +348,7 @@ class PrepareTest(Tmp):
         self.assertIn("hallazgos", data["check_run"])
         self.assertIsInstance(data["tesis_check"], list)
         self.assertIsNone(data["estilo"])
+        self.assertIn("No hay reporte", data["estilo_motivo"])
         self.assertIn("70_chapter", data["secciones"]["faltantes"])
         self.assertTrue(data["plan"]["items"])
         self.assertEqual((data["ronda_siguiente"], data["revisiones_abiertas"]), (1, []))
@@ -362,12 +363,15 @@ class PrepareTest(Tmp):
         cli("preparar", run)
         data = json.loads((run / jf.CHECKS_FILE).read_text(encoding="utf-8"))
         self.assertEqual(data["estilo"]["indice"], 71)
+        self.assertIsNone(data["estilo_motivo"])
         self.assertEqual(data["ronda_siguiente"], 2)
         self.assertEqual(data["revisiones_abiertas"][0]["id"], "R1")
         section = run / "redaccion/sections/02_justificacion.tex"
         os.utime(section, (later + 60, later + 60))
         cli("preparar", run)
-        self.assertIsNone(json.loads((run / jf.CHECKS_FILE).read_text(encoding="utf-8"))["estilo"])
+        data = json.loads((run / jf.CHECKS_FILE).read_text(encoding="utf-8"))
+        self.assertIsNone(data["estilo"])
+        self.assertIn("anterior", data["estilo_motivo"])
 
     def test_missing_inputs_exit_2(self):
         self.assertEqual(cli("preparar", Path(self.tmp) / "no")[0], 2)
