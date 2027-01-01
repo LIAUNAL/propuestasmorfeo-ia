@@ -59,6 +59,16 @@ class FoundationsTest(unittest.TestCase):
         self.assertIn("\\citep{mine}", self.section.read_text())
         self.assertNotIn("new2020", self.refs.read_text())
 
+    def test_works_with_one_title_and_different_authors_stay_apart(self) -> None:
+        self.write("f1_models", "\\section{Models}\\label{sec:models}\nPrices \\citep{acme2026,zeta2026,qu2020}.\n")
+        (self.parts / "f1.bib").write_text("@misc{acme2026, author={{Acme AI}}, title={Pricing}, year={2026}}\n"
+                       "@misc{zeta2026, author={{Zeta}}, title={Pricing}, year={2026}}\n"
+                       "@article{qu2020, author={Jane Qu{\\'e} and B. Li}, title={One title}, year={2020}}\n")
+        self.refs.write_text("@article{other, author={Qué, Jane}, title={One title}, year={2020}}\n")
+        self.assemble()
+        self.assertIn("\\citep{acme2026,zeta2026,other}", self.section.read_text())
+        self.assertIn("zeta2026", self.refs.read_text())
+
     def test_a_section_edited_by_hand_is_not_overwritten(self) -> None:
         self.assemble()
         self.section.write_text(self.section.read_text() + "By hand.\n")
