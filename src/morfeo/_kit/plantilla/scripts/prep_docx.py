@@ -239,11 +239,20 @@ def _diagram_if(project: pathlib.Path, name: str) -> str:
 _THESIS_IF_RE = re.compile(r'\\iftesisfinal\b(.*?)\\else\b(.*?)\\fi\b', re.DOTALL)
 
 
+def _project_fields(project: pathlib.Path) -> dict[str, str]:
+    """{macro: value} of datos_proyecto.tex, without its comments."""
+    path = project / "datos_proyecto.tex"
+    text = re.sub(r'(?<!\\)%.*', '', path.read_text(encoding="utf-8")) if path.exists() else ""
+    return {m.group(1): _group(text, m.end() - 1)[0]
+            for m in re.finditer(r'\\newcommand\{\\(\w+)\}\{', text)}
+
+
 def expand_assembly(text: str, project: pathlib.Path) -> str:
     """Resolve the conditional assembly of main.tex's body against the files on disk.
 
     Pandoc never evaluates `\\IfFileExists`: it drops both branches without a
     warning, and with them every `\\SeccionSiExiste` and `\\DiagramaSiExiste`.
+    `\\ifdefempty`, which hides the optional cover fields, is lost the same way.
     The thesis skeleton also chooses its chapters with `\\iftesisfinal`, whose
     value is in modalidad.tex.
     """
@@ -259,6 +268,12 @@ def expand_assembly(text: str, project: pathlib.Path) -> str:
         yes, end = _group(body, body.index("{", end))
         no, end = _group(body, body.index("{", end))
         body = body[:at] + (yes if (project / name).exists() else no) + body[end:]
+    fields = _project_fields(project)
+    while (at := body.find(r"\ifdefempty{")) >= 0:
+        macro, end = _group(body, at + len(r"\ifdefempty"))
+        empty, end = _group(body, body.index("{", end))
+        filled, end = _group(body, body.index("{", end))
+        body = body[:at] + (filled if fields.get(macro.strip().lstrip("\\"), "").strip() else empty) + body[end:]
     body = re.sub(r'\\SeccionSiExiste\{([^{}]+)\}', lambda m: _input_if(project, m.group(1)), body)
     body = re.sub(r'\\DiagramaSiExiste\{([^{}]+)\}', lambda m: _diagram_if(project, m.group(1)), body)
     return head + mark + body

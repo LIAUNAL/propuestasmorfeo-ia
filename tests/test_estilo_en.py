@@ -307,6 +307,11 @@ class ConsistencyTests(Base):
                             "GCPDS on a GPU. The cohort (120 children: 61 with ADHD, 59 controls) was small.\n")
         self.assertEqual([f for f in report["hallazgos"] if f["categoria"].startswith("acronimo")], [])
 
+    def test_objective_labels_are_not_abbreviations(self) -> None:
+        report = self.check("# One\n\nFour objectives (SO1 to SO4) follow. OE2 and RQ1 come next. The hybrid (SO1) is "
+                            "new.\n\n# Two\n\nThe study (SO1) ends. SOS1 stays undefined.\n")
+        self.assertEqual([f["fragmento"] for f in report["hallazgos"]], ["SOS1"])
+
     def test_a_multiword_parenthesis_defines_its_last_abbreviation(self) -> None:
         report = self.check("# One\n\nA hybrid data re-uploading network (Hybrid DRU) is proposed. The DRU works.\n")
         self.assertEqual(report["hallazgos"], [])
