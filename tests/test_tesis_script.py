@@ -307,10 +307,12 @@ class CoverTest(Base):
     def test_a_proposal_may_bring_conclusions_and_the_declaration_closes_the_text(self) -> None:
         self.write("64_conclusions", "\\section{Conclusions}\\label{sec:conclusions}\nIt holds.")
         self.write("65_ai_declaration", "\\section*{Use of Artificial Intelligence}\\label{sec:ai-declaration}\nAgents.")
-        text = "\f".join(self.pages())
+        pages = self.pages()
+        text = "\f".join(pages)
         body = text[text.rindex("Schedule"):]
         self.assertLess(body.index("It holds."), body.index("Use of Artificial Intelligence"))
-        self.assertIsNotNone(tesis.lectura.length(self.run)["paginas"])
+        printed = [line.strip() for line in text.rstrip("\f").splitlines() if line.strip()][-1]
+        self.assertEqual(tesis.lectura.length(self.run)["paginas"], int(printed))
 
 
 class TemplateTest(unittest.TestCase):
