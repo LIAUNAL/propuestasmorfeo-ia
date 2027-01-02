@@ -348,7 +348,7 @@
 \fi
 % Number of the last page, which `tesis.py check` compares with `limites`.
 \AddToHook{enddocument/afterlastpage}{%
-  \immediate\write\@auxout{\string\newlabel{tesis:last-page}{{}{\number\numexpr\value{page}-1\relax}{}{}{}}}}
+  \immediate\write\@auxout{\string\newlabel{tesis:last-page}{{}{\arabic{page}}{}{}{}}}}
 \makeatother
 
 \end{document}
