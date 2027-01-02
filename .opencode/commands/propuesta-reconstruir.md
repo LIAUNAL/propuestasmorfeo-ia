@@ -153,11 +153,15 @@ una carpeta por jurado (`/propuesta-insumos` crea la zona).
    corrección del agente de la unidad y una segunda revisión; si sigue en FAIL,
    los ítems quedan abiertos y lo reportás.
 4. Cerrá cada ítem del lote con `python3 scripts/plan_mejora.py resolver
-   <RUN_ROOT> <id> --estado aplicado --respuesta "<respuesta>" --cita "<texto
-   nuevo>"`. La respuesta, en el idioma de la corrida y con la skill de estilo,
+   <RUN_ROOT> <id> --estado aplicado --respuesta "<respuesta>" --ver "<número>:
+   <qué se ve ahí>" --cita "<texto nuevo>"`. La respuesta, en el idioma de la corrida y con la skill de estilo,
    dice qué cambió y en qué sección; es el cuerpo de la carta a los jurados.
-   `--cita` copia uno o dos pasajes nuevos de la sección tal como quedaron
-   (el script los verifica contra el manuscrito). Un ítem que el agente juzgó
+   `--ver`, repetible, da el número impreso de cada sección, subsección o
+   capítulo donde se ve el cambio y, en pocas palabras, qué encuentra ahí el
+   jurado (`4.2.3: la tabla de mecanismos`): la sección principal primero y
+   todas las que tocó el cambio. `--cita` copia uno o dos pasajes nuevos de la
+   sección tal como quedaron; el script los verifica contra el manuscrito como
+   prueba de que se escribieron y la carta no los imprime. Un ítem que el agente juzgó
    improcedente va como `descartado` con su razón; uno que necesita datos del
    equipo, como `aplazado`.
 5. Los ítems sin unidad (generales o de `usuario`) se muestran al operador: él
@@ -178,7 +182,9 @@ una carpeta por jurado (`/propuesta-insumos` crea la zona).
 
 Solo cuando hubo evaluaciones de jurados externos (paso 6).
 
-1. Corré `python3 scripts/carta_respuesta.py paquete <RUN_ROOT>`.
+1. Compilá el manuscrito (`/compilar-pdf`): la carta toma de
+   `redaccion/main.toc` el título y la página de cada sección. Después corré
+   `python3 scripts/carta_respuesta.py paquete <RUN_ROOT>`.
    `PUNTOS_ABIERTOS`: la carta responde cada punto, así que esos ítems se
    aplican (paso 8) o se responden como `aplazado` o `descartado` antes;
    mostrá la lista y detenete. `PUNTO_SIN_ITEM`: falta `evaluaciones.py plan`.
@@ -191,8 +197,13 @@ Solo cuando hubo evaluaciones de jurados externos (paso 6).
    estructura: título con la propuesta y la lista de evaluadores;
    agradecimiento con la nota de que los cambios están resaltados en azul;
    aclaración general; y, en una página por jurado, su agradecimiento y cada
-   punto con las palabras textuales del jurado, la respuesta del plan y el
-   texto incorporado en azul. También deja la copia de las secciones con cada
+   punto con las palabras textuales del jurado, la respuesta del plan y, en
+   «Dónde ver los cambios», las secciones a las que debe ir, con título, página
+   y qué ve en cada una. La carta **nunca** reproduce frases sueltas del
+   manuscrito: fuera de contexto no dicen el cambio. `sin_ubicacion` lista los
+   puntos aplicados sin sección; revisá que solo sean agradecimientos y, si no,
+   volvé a cerrar el ítem con `--ver`. `SECCION_DESCONOCIDA`: el número no está
+   en el manuscrito compilado; corregilo con `resolver`. También deja la copia de las secciones con cada
    párrafo nuevo en azul y `redaccion/main_cambios.tex`, que la compila.
 4. Compilá las dos: `latexmk -pdf carta.tex` dentro de
    `redaccion/respuesta/ronda-N/` (con `bibtex` si la carta cita) y `latexmk

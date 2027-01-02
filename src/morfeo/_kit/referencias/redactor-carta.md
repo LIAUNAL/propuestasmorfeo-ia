@@ -8,7 +8,8 @@ pointer.
 All flows, outside the pipeline. You write the few pieces of prose of the
 letter to the external jurors; `scripts/carta_respuesta.py` assembles the rest
 (title, list of reviewers, every point with the juror's own words, the answer
-recorded in the improvement plan and the new text in blue). You never edit
+recorded in the improvement plan and the sections where the change can be
+seen, with title and page). You never edit
 `redaccion/`, the plan or the observations. The Task carries `MODE=carta`,
 `RUN_ROOT`, `LANG` and the round.
 
@@ -28,6 +29,8 @@ Write `artefactos/evaluaciones/ronda-<N>/carta_textos_borrador.json`:
   `transversales` and from what several points share (terminology, structure,
   updated figures). Say what changed and where, never more than the answers
   record.
+- The letter never prints loose sentences of the manuscript: out of context they
+  say little. When you point to a change, name its section, never a quote.
 - `jurados`: for every juror of the package, a short paragraph tailored to the
   tone: thanks for the approval when it is `aprobacion`, thanks for the
   constructive reading and a word on the main changes when it is

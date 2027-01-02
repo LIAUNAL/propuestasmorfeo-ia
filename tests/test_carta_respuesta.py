@@ -3,8 +3,8 @@
 The letter follows a fixed structure: title and the list of reviewers, the
 thanks with the note that the changes are highlighted in blue, a general
 clarification of the cross-cutting changes, and then, one page per juror, each
-point with the juror's verbatim words and the response, quoting the new text in
-blue. The script only assembles it: the answers come from the improvement plan,
+point with the juror's verbatim words, the response and the sections of the
+manuscript where the change can be seen. The script only assembles it: the answers come from the improvement plan,
 the quotes from the recorded observations, and the redactor writes only the
 thanks and the general clarification. The tests run the real scripts as
 subprocesses against a throwaway run.
@@ -27,6 +27,9 @@ SCRIPTS = REPO / "scripts"
 OLD_BUDGET = "Párrafo inicial del presupuesto, que no cambia."
 NEW_BUDGET = "Los sensores se justifican con tres cotizaciones del mercado local."
 NEW_SCHEDULE = "La fase de campo dura ahora seis meses."
+TOC = ("\\contentsline {section}{\\numberline {12}Presupuesto y \\emph {rubros}}{21}{section.12}%\n"
+       "\\contentsline {subsection}{\\numberline {12.1}Costos de campo}{22}{subsection.12.1}%\n"
+       "\\contentsline {section}{\\numberline {13}Cronograma de actividades}{24}{section.13}%\n")
 
 
 def call(script: str, *args: str) -> tuple[int, dict]:
@@ -85,16 +88,19 @@ class LetterTestCase(unittest.TestCase):
         self.assertEqual(call("plan_mejora.py", "aprobar", self.r)[0], 0)
         self.budget.write_text(f"{OLD_BUDGET}\n\n{NEW_BUDGET}\n\n\\begin{{table}}\nRubros\n\\end{{table}}\n",
                                encoding="utf-8")
-        (red / "sections" / "14_cronograma_actividades.tex").write_text(NEW_SCHEDULE + "\n", encoding="utf-8")
+        (red / "sections" / "14_cronograma_actividades.tex").write_text(
+            "\\section{Cronograma de actividades}\n\n" + NEW_SCHEDULE + "\n", encoding="utf-8")
+        (red / "main.toc").write_text(TOC, encoding="utf-8")
 
-    def resolve(self, item: str, estado: str, respuesta: str, *quotes: str) -> None:
-        args = [a for q in quotes for a in ("--cita", q)]
+    def resolve(self, item: str, estado: str, respuesta: str, *quotes: str, ver: tuple[str, ...] = ()) -> None:
+        args = [a for q in quotes for a in ("--cita", q)] + [a for v in ver for a in ("--ver", v)]
         code, data = call("plan_mejora.py", "resolver", self.r, item, "--estado", estado, "--respuesta", respuesta, *args)
         self.assertEqual(code, 0, data)
 
     def resolve_all(self, schedule_answer: str = "El cronograma amplía la fase de campo \\citep{perez2020}.") -> None:
         self.resolve("p1", "aplicado", "Se agradece el comentario sobre la pertinencia.")
-        self.resolve("p2", "aplicado", "La justificación de los sensores se agregó al presupuesto.", NEW_BUDGET)
+        self.resolve("p2", "aplicado", "La justificación de los sensores se agregó al presupuesto.", NEW_BUDGET,
+                     ver=("12.1: las tres cotizaciones de los sensores", "12: el total ajustado"))
         self.resolve("p3", "aplazado", "La sostenibilidad cubre el 50 % & $ del costo y se acordará después.")
         self.resolve("p4", "aplicado", schedule_answer, NEW_SCHEDULE)
         self.resolve("p5", "aplicado", "Se unificó la terminología en todo el documento.")
@@ -143,7 +149,8 @@ class LetterTests(LetterTestCase):
                    texts()["agradecimiento"], "resaltados en azul", texts()["aclaracion_general"],
                    "punto por punto", "\\clearpage", texts()["jurados"]["evaluador-a"], "Punto 1.",
                    "La propuesta es pertinente para la región", "Respuesta.", "Punto 2.",
-                   "{\\color{blue}" + NEW_BUDGET + "}", "Punto 3.", texts()["jurados"]["evaluador-b"], "Punto 1.",
+                   "Dónde ver los cambios:", "Sección 12.1, \\emph{Costos de campo} (p.~22): las tres cotizaciones de los sensores.",
+                   "Sección 12, \\emph{Presupuesto y \\emph {rubros}} (p.~21): el total ajustado.", "Punto 3.", texts()["jurados"]["evaluador-b"], "Punto 1.",
                    "El cronograma es demasiado optimista"]
         position = 0
         for fragment in ordered:
@@ -152,6 +159,35 @@ class LetterTests(LetterTestCase):
             position = found + len(fragment)
         self.assertEqual(letter.count("\\clearpage"), 2)
         self.assertFalse((self.run_root / "artefactos" / "evaluaciones" / "ronda-1" / "carta_textos_borrador.json").exists())
+
+    def test_the_letter_points_to_sections_and_never_prints_the_quote(self) -> None:
+        self.write_texts(texts())
+        code, data = call("carta_respuesta.py", "armar", self.r)
+        self.assertEqual(code, 0, data)
+        letter = self.letter()
+        self.assertNotIn("color{blue}", letter)
+        self.assertNotIn(NEW_BUDGET, letter)
+        self.assertIn("las secciones donde puede verse el cambio", letter)
+
+    def test_without_ver_the_letter_falls_back_to_the_changed_sections_of_the_item(self) -> None:
+        self.write_texts(texts())
+        code, data = call("carta_respuesta.py", "armar", self.r)
+        self.assertEqual(code, 0, data)
+        self.assertIn("\\item Sección 13, \\emph{Cronograma de actividades} (p.~24).", self.letter())
+        self.assertEqual(data["sin_ubicacion"], ["p1"])
+
+    def test_a_section_missing_from_the_compiled_manuscript_is_refused(self) -> None:
+        self.resolve("p2", "aplicado", "La justificación se agregó.", ver=("99.9: nada",))
+        self.write_texts(texts())
+        code, result = call("carta_respuesta.py", "armar", self.r)
+        self.assertEqual(code, 1)
+        self.assertEqual([(p["codigo"], p["donde"]) for p in result["problemas"]], [("SECCION_DESCONOCIDA", "p2")])
+
+    def test_the_letter_needs_the_compiled_contents_to_name_a_section(self) -> None:
+        (self.run_root / "redaccion" / "main.toc").unlink()
+        self.write_texts(texts())
+        code, result = call("carta_respuesta.py", "armar", self.r)
+        self.assertEqual((code, result["problemas"][0]["codigo"]), (1, "MANUSCRITO_SIN_COMPILAR"))
 
     def test_answers_are_escaped_and_keep_known_citations(self) -> None:
         self.write_texts(texts())
@@ -182,7 +218,7 @@ class LetterTests(LetterTestCase):
         self.assertIn("{\\color{blue}" + NEW_BUDGET + "}", budget)
         self.assertIn("\\begin{table}\nRubros\n\\end{table}", budget)
         self.assertIn("{\\color{blue}" + NEW_SCHEDULE + "}", (marked / "14_cronograma_actividades.tex").read_text(encoding="utf-8"))
-        self.assertEqual(data["sin_resaltar"], ["sections/13_presupuesto.tex"])
+        self.assertEqual(data["sin_resaltar"], ["sections/13_presupuesto.tex", "sections/14_cronograma_actividades.tex"])
         main = (self.run_root / "redaccion" / "main_cambios.tex").read_text(encoding="utf-8")
         self.assertIn("{respuesta/ronda-1/cambios/sections/", main)
         self.assertNotIn("{sections/", main)
@@ -209,7 +245,8 @@ class EnglishLetterTests(LetterTestCase):
         code, data = call("carta_respuesta.py", "armar", self.r)
         self.assertEqual(code, 0, data)
         letter = self.letter()
-        for label in ("Point 1.", "Response.", "highlighted in blue", "point-by-point"):
+        for label in ("Point 1.", "Response.", "highlighted in blue", "point-by-point", "Where to see the changes:",
+                      "Section 12.1, \\emph{Costos de campo} (p.~22)"):
             self.assertIn(label, letter)
         self.assertNotIn("Punto 1.", letter)
 
