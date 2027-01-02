@@ -95,7 +95,7 @@ window.GUIDE_ES = {
   "pathThesis": "Tesis de posgrado",
   "pathThesisText": "Primero el anteproyecto y después la tesis, con un capítulo por paper.",
   "panelsTextThesis": "Cada pestaña de <code>morfeo ui</code> en un proyecto de tesis, casi todas con el ejemplo cargado.",
-  "footAThesis": "Los tableros son capturas de Morfeo 0.18.0 sobre copias de la tesis, con los nombres de las personas ocultos. Las escenas rotuladas «Ejemplo simulado» actúan como si el proyecto de papersmith del cuarto objetivo ya existiera: su paper no se ha escrito y no muestran ningún resultado suyo. Las escenas de terminal y algunas pantallas de GitHub son recreaciones: el texto de tu agente será distinto y GitHub puede cambiar sus páginas.",
+  "footAThesis": "Los tableros son capturas de Morfeo 0.18 sobre copias de la tesis, con los nombres de las personas ocultos. Las escenas rotuladas «Ejemplo simulado» actúan como si el proyecto de papersmith del cuarto objetivo ya existiera: su paper no se ha escrito y no muestran ningún resultado suyo. Las escenas de terminal y algunas pantallas de GitHub son recreaciones: el texto de tu agente será distinto y GitHub puede cambiar sus páginas.",
   "footBThesis": "Los artículos de una tesis se escriben con <a href=\"https://liaunal.github.io/papersmith-ai/\">papersmith</a>, que tiene su propia guía interactiva. La página del ejemplo está <a href=\"https://amalvarezme.github.io/pagina-tesis-desempleo/\">aquí</a>.",
   "lead": "De la instalación al PDF, con una propuesta real: un ecosistema de agentes de IA para la enseñanza de la ingeniería. No se necesita experiencia previa con la terminal.",
   "chapters": "Capítulos",
@@ -380,7 +380,7 @@ window.GUIDE_ES = {
   "tesis-t9": {"group": "Cerrar", "title": "Portadas y resumen", "sub": "Fase T9: los preliminares", "steps": [
    {"cap": "**Fase T9.** El agente pide los datos que solo tú conoces: el título en dos idiomas, el grado, los directores, la línea y el grupo de investigación. Sin respuesta, deja el campo vacío.", "term": [[0, "a", "● redactor: necesito los datos de la portada"], [0, "a", "  título, grado, directores, línea, grupo, fechas"], [0, ">", "La línea es series de tiempo e inteligencia artificial."], [0, "g", "datos_proyecto.tex actualizado"], [1, "$", "morfeo ui", "~/Documents/tesis-desempleo"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]},
    {"cap": "El abstract en inglés, el Resumen en español, la lista de símbolos y la declaración de uso de IA se escriben al final, con el cuerpo ya cerrado."},
-   {"cap": "**GT11.** En el ejemplo la compuerta está aprobada y, aun así, la tarjeta sigue en ámbar: faltan las páginas de dedicatoria y agradecimientos. Una fase cierra con su revisión **y** sus archivos."}
+   {"cap": "**GT11.** El revisor compara los dos resúmenes con el cuerpo, y la fase cierra con esa revisión **y** sus archivos. La dedicatoria y los agradecimientos son opcionales: el ejemplo no los lleva."}
   ]},
   "tesis-t10": {"group": "Cerrar", "title": "Auditoría final", "sub": "Fase T10: todo debe coincidir", "steps": [
    {"cap": "**Fase T10.** Los agentes cruzan problema, objetivos, capítulos y conclusiones. También buscan apartados muy cortos, títulos dentro de los párrafos y saltos bruscos entre textos unidos.", "term": [[0, "a", "● revisor-redundancia: busca ideas repetidas"], [0, "a", "● redactor: une apartados cortos"], [0, "a", "● tesis.py comparar: cifras, citas y etiquetas intactas"], [0, "a", "● revisor: cruza la tesis completa"], [0, "g", "PASS  GT12"], [1, "$", "morfeo ui", "~/Documents/tesis-desempleo"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]},
@@ -435,7 +435,7 @@ window.GUIDE_ES = {
   ]},
   "tesis-apoyo": {"group": "Ayuda", "title": "Paneles de apoyo", "sub": "Para no perderte", "steps": [
    {"cap": "**Secciones** lista cada capítulo con sus palabras, citas y figuras, y el botón «Ver» abre sus instrucciones de escritura."},
-   {"cap": "En la terminal, `morfeo status` nombra la unidad abierta y lo que le falta. Aquí pide las dos páginas que quedan de los preliminares.", "term": [[0, "$", "morfeo status", "~/Documents/tesis-desempleo"], [0, "g", "Compuertas:     9/9 aprobadas (PASS)"], [0, "o", "Secciones:      22 redactadas (79,680 palabras)"], [0, "o", "Unidad actual:  fase_t9 · Preliminares"]]},
+   {"cap": "En la terminal, `morfeo status` nombra la unidad abierta y lo que le falta. Aquí todas están aprobadas.", "term": [[0, "$", "morfeo status", "~/Documents/tesis-desempleo"], [0, "g", "Compuertas:     9/9 aprobadas (PASS)"], [0, "o", "Secciones:      22 redactadas (79,680 palabras)"], [0, "o", "Unidad actual:  ninguna (todas las unidades aprobadas)"]]},
    {"cap": "**Telemetría y Costos** muestra el consumo por fase. El ejemplo midió 11,9 millones de tokens."},
    {"cap": "Hasta aquí el recorrido. En la terminal de práctica, más abajo, puedes ensayar los primeros comandos antes de empezar tu tesis."}
   ]}

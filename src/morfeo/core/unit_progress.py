@@ -122,7 +122,9 @@ def unit_progress(
         event = _event(run_dir, uid)
         done = _control_done(unit, units, control)
         files = [_artifact(run_dir, rel) for rel in unit.get("artifacts", [])]
-        files += [_section(run_dir, num) for num in unit.get("sections", [])]
+        optional = unit.get("optional_sections", [])
+        written = [(num, _section(run_dir, num)) for num in unit.get("sections", [])]
+        files += [section for num, section in written if section["exists"] or num not in optional]
 
         checks: list[dict[str, Any]] = []
         if unit.get("kind") == "pre":

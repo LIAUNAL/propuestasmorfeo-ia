@@ -316,6 +316,26 @@ class FindingsTest(Base):
         self.chapter().write_text(text.replace("1,240 plots", "1240 plots"))
         self.assertNotIn("tesis-cifra-ajena", self.found("error"))
 
+    def test_the_coordinates_of_a_drawing_are_not_figures_but_its_text_is(self) -> None:
+        text = self.imported()
+        drawing = ("\\begin{tikzpicture}[scale=0.77]\n\\draw[line width=1.37pt] (7.75,-4.85) -- (8.25,13.9);\n"
+                   "\\node[box,inner sep=3.33pt] (a) at (4.85,-2.6) {Accuracy %s\\\\{\\scriptsize on the field}};\n"
+                   "\\end{tikzpicture}\n")
+        place = "\\section{Summary}"
+        self.chapter().write_text(text.replace(place, drawing % "91.4\\%" + place))
+        self.assertNotIn("tesis-cifra-ajena", self.found("error"))
+        self.chapter().write_text(text.replace(place, drawing % "93.8\\%" + place))
+        self.assertIn("tesis-cifra-ajena", self.found("error"))
+
+    def test_a_figure_of_the_supplement_belongs_to_the_paper(self) -> None:
+        text = self.imported()
+        self.chapter().write_text(text.replace("91.4\\% on the field", "91.4\\% (77.123 elsewhere) on the field"))
+        self.assertIn("tesis-cifra-ajena", self.found("error"))
+        folder = papers.paper_dir(Path(tesis.load(self.run)["papers"][0]["proyecto"])) / "supplement"
+        folder.mkdir()
+        (folder / "s-1.tex").write_text("The second site reached 77.123.")
+        self.assertNotIn("tesis-cifra-ajena", self.found("error"))
+
     def test_the_chapter_must_close_with_summary_and_hold_no_state_of_the_art(self) -> None:
         text = self.imported()
         self.chapter().write_text(text.replace(r"\section{Summary}", r"\section{Conclusions}"))

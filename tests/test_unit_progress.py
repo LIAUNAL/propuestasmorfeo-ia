@@ -21,6 +21,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from morfeo.core.pipeline_units import PIPELINE_UNITS
 from morfeo.core.status import get_project_status
+from morfeo.core.tesis_units import units_for_modalidad
+from morfeo.core.unit_progress import unit_progress
 
 CONTROL = (
     "# Estado\n\n## Control de ejecución\n\n"
@@ -105,6 +107,24 @@ class UnitProgressTest(unittest.TestCase):
         self.assertEqual(self.status()["unit_progress"]["fase6"]["state"], "partial")
         self.write("artefactos/pipeline/70-fase6.md")
         self.assertEqual(self.status()["unit_progress"]["fase6"]["state"], "verified")
+
+    def test_the_thesis_front_matter_does_not_wait_for_its_optional_pages(self) -> None:
+        for name in ("48_resumen", "50_abstract", "65_symbols"):
+            self.write(f"redaccion/sections/{name}.tex")
+        self.write("redaccion/datos_proyecto.tex")
+        control = {"next_step": "done", "intake_complete": True}
+
+        def unit() -> dict:
+            return unit_progress(self.run, units_for_modalidad("propuesta"), [{"id": "GT11", "status": "PASS"}], [],
+                                 control, None)["fase_t9"]
+
+        self.assertEqual(unit()["state"], "verified")
+        paths = [c.get("path") for c in unit()["checks"]]
+        self.assertFalse([p for p in paths if p and "47_" in p])
+        self.write("redaccion/sections/47_acknowledgements.tex")
+        self.assertIn("redaccion/sections/47_acknowledgements.tex", [c.get("path") for c in unit()["checks"]])
+        (self.run / "redaccion" / "sections" / "50_abstract.tex").unlink()
+        self.assertEqual(unit()["state"], "partial")
 
     def test_a_later_unit_is_pending(self) -> None:
         self.control("fase2", "fase1")
