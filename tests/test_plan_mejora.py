@@ -214,6 +214,22 @@ class ApplyTests(PlanTestCase):
         self.assertEqual(code, 0, data)
         self.assertEqual(data["item"]["citas"], ["El protocolo separa los datos de prueba antes del ajuste."])
 
+    def test_an_applied_item_names_the_sections_where_the_change_can_be_seen(self) -> None:
+        self.add("jurado:J1-1", "Explicitar el control de fuga de información.")
+        self.add("operador", "Revisar el título de la propuesta.")
+        run(self.run_root, "aprobar")
+        code, data = run(self.run_root, "resolver", "p1", "--estado", "aplicado", "--respuesta", "Se agregó.",
+                         "--ver", "la sección de métodos")
+        self.assertEqual((code, data["code"]), (1, "UBICACION_INVALIDA"))
+        code, data = run(self.run_root, "resolver", "p1", "--estado", "aplicado", "--respuesta", "Se agregó.",
+                         "--ver", "4.2.3: el protocolo de separación.", "--ver", "7")
+        self.assertEqual(code, 0, data)
+        self.assertEqual(data["item"]["ubicaciones"], [{"seccion": "4.2.3", "que": "el protocolo de separación"},
+                                                       {"seccion": "7", "que": ""}])
+        code, data = run(self.run_root, "resolver", "p2", "--estado", "descartado", "--respuesta", "No aplica.",
+                         "--ver", "1.1: el título")
+        self.assertEqual((code, data["code"]), (1, "UBICACION_SIN_CAMBIO"))
+
     def test_a_quote_only_goes_with_an_applied_item(self) -> None:
         self.add("operador", "Revisar el título de la propuesta.")
         code, data = run(self.run_root, "resolver", "p1", "--estado", "descartado", "--respuesta", "No aplica.",

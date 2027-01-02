@@ -6,8 +6,12 @@ reviewers; the thanks, with the note that the changes are highlighted in blue;
 a general clarification of the cross-cutting changes; and then, on a new page
 per juror, a tailored thanks and every point of that juror, each with the
 juror's own words (the quote of `scripts/evaluaciones.py`) and the response
-(the answer of the plan item in `scripts/plan_mejora.py`), quoting in blue the
-new text of the manuscript that the item recorded with `resolver --cita`. The
+(the answer of the plan item in `scripts/plan_mejora.py`), followed by the
+sections where the change can be seen: the ones the item recorded with
+`resolver --ver`, or else the changed sections of the item. Number, title and
+page come from `redaccion/main.toc`, so the manuscript is compiled first. The
+letter never prints loose sentences of the manuscript: out of context they say
+little. Applied points with no section are listed in `sin_ubicacion`. The
 script writes no prose of its own beyond the fixed labels: the redactor writes
 the thanks and the general clarification (`carta_textos_borrador.json`, from
 `carta_paquete.json`), and `armar` assembles the letter only when every point
@@ -58,14 +62,18 @@ Refused = EVAL.Refused
 
 LABELS = {
     "es": {"titulo": "Respuesta a las observaciones de los evaluadores", "propuesta": "Propuesta",
-           "evaluadores": "Evaluadores", "azul": "Los cambios introducidos en el documento aparecen resaltados en azul.",
+           "evaluadores": "Evaluadores", "azul": "Los cambios introducidos en el documento aparecen resaltados en azul, y cada respuesta indica "
+                   "las secciones donde puede verse el cambio, con la página en que empiezan.",
            "aclaracion": "Aclaración general", "punto_a_punto": "A continuación se presentan las respuestas punto por punto.",
-           "punto": "Punto", "respuesta": "Respuesta", "texto_nuevo": "Texto incorporado:", "babel": "spanish",
+           "punto": "Punto", "respuesta": "Respuesta", "donde": "Dónde ver los cambios:", "seccion": "Sección", "capitulo": "Capítulo",
+           "babel": "spanish",
            "referencias": "Referencias"},
     "en": {"titulo": "Response to the reviewers' comments", "propuesta": "Proposal", "evaluadores": "Reviewers",
-           "azul": "All changes to the document are highlighted in blue.", "aclaracion": "General clarification",
+           "azul": "All changes to the document are highlighted in blue, and each response lists the sections where "
+                   "the change can be seen, with the page on which they start.", "aclaracion": "General clarification",
            "punto_a_punto": "The point-by-point responses follow.", "punto": "Point", "respuesta": "Response",
-           "texto_nuevo": "Text added:", "babel": "english", "referencias": "References"},
+           "donde": "Where to see the changes:", "seccion": "Section", "capitulo": "Chapter",
+           "babel": "english", "referencias": "References"},
 }
 TEXT_LIMITS = {"titulo": (5, 300), "agradecimiento": (20, 2000), "aclaracion_general": (20, 4000), "jurado": (10, 1500)}
 DASH_RE = re.compile(r"—|--")
@@ -75,6 +83,9 @@ SPECIALS = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": 
             "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}"}
 UNSAFE_RE = re.compile(r"\\(?:begin|end|item|section|subsection|subsubsection|paragraph|caption|label|input|include"
                        r"|newpage|clearpage|bibliography|centering)\b|(?<!\\)&|\\\\|(?<!\\)%")
+TOC_RE = re.compile(r"^\\contentsline \{(chapter|section|subsection|subsubsection)\}"
+                    r"\{\\numberline \{([^{}]+)\}(.*)\}\{([^{}]*)\}\{[^{}]*\}%?$", re.MULTILINE)
+HEADING_RE = re.compile(r"\\(?:chapter|section|subsection|subsubsection)(?:\[[^\]]*\])?\{(.+)\}")
 PARAGRAPH_SPLIT = re.compile(r"(\n[ \t]*\n)")
 
 
@@ -123,6 +134,7 @@ def build_package(run: Path, ronda: int) -> dict:
             points.append({"observacion": obs["id"], "tipo": obs["tipo"], "cita_jurado": obs["cita"],
                            "resumen": obs["resumen"], "item": item["id"], "estado": item["estado"],
                            "respuesta": item.get("respuesta"), "citas": item.get("citas") or [],
+                           "ubicaciones": item.get("ubicaciones") or [], "secciones": item.get("secciones") or [],
                            "cambios": item.get("cambios") or []})
         jurors.append({"id": juror["id"], "tratamiento": juror["tratamiento"], "tono": juror["tono"],
                        "sintesis": juror["sintesis"], "puntos": points})
@@ -145,6 +157,37 @@ def package(run: Path, ronda: int | None) -> dict:
     EVAL._write_json(_out(run, ronda) / "carta_paquete.json", data)
     return {"ok": True, "ronda": ronda, "puntos": sum(len(j["puntos"]) for j in data["jurados"]),
             "transversales": len(data["transversales"])}
+
+
+# --- Where each change is -----------------------------------------------------------
+
+def contents(run: Path) -> dict[str, dict]:
+    """Numbered headings of the compiled manuscript: {number: {nivel, titulo, pagina}}."""
+    try:
+        toc = (run / "redaccion" / "main.toc").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return {}
+    return {m.group(2): {"nivel": m.group(1), "titulo": m.group(3).strip(), "pagina": m.group(4)}
+            for m in TOC_RE.finditer(toc)}
+
+
+def _plain(title: str) -> str:
+    return re.sub(r"\\[A-Za-z]+\s*|[{}\s]", "", title).casefold()
+
+
+def places(run: Path, point: dict, toc: dict[str, dict]) -> list[dict]:
+    """Sections of a point: the recorded ones, or the heading of each changed section file of its item."""
+    if point["ubicaciones"] or not point["secciones"]:
+        return point["ubicaciones"]
+    by_title = {_plain(entry["titulo"]): number for number, entry in reversed(list(toc.items()))}
+    found = []
+    for rel in point["cambios"]:
+        path = run / "redaccion" / rel
+        heading = HEADING_RE.search(path.read_text(encoding="utf-8", errors="replace")) if path.is_file() else None
+        number = by_title.get(_plain(heading.group(1))) if heading else None
+        if number:
+            found.append({"seccion": number, "que": ""})
+    return found
 
 
 # --- Validation ---------------------------------------------------------------------
@@ -193,19 +236,28 @@ def validate(run: Path, package_data: dict, texts) -> list[dict]:
                       for match in CITE_RE.finditer(text) for k in match.group(1).split(",")} - known)
     if unknown:
         _problem(problems, "CITA_BIB_DESCONOCIDA", "citas", f"claves que no están en refs.bib: {', '.join(unknown)}.")
+    named = [(p["item"], u["seccion"]) for j in package_data["jurados"] for p in j["puntos"] for u in p["ubicaciones"]]
+    toc = contents(run)
+    if named and not toc:
+        _problem(problems, "MANUSCRITO_SIN_COMPILAR", "redaccion/main.toc",
+                 "la carta toma de ahí el título y la página de cada sección: compila main.tex primero.")
+    else:
+        for item, number in named:
+            if number not in toc:
+                _problem(problems, "SECCION_DESCONOCIDA", item, f"la sección {number} no está en el manuscrito compilado.")
     return problems
 
 
 # --- Letter -------------------------------------------------------------------------
 
-def render(package_data: dict, texts: dict) -> str:
+def render(package_data: dict, texts: dict, toc: dict[str, dict]) -> str:
     labels = LABELS.get(package_data["lang"], LABELS["es"])
     cites = any(CITE_RE.search(p.get("respuesta") or "") for j in package_data["jurados"] for p in j["puntos"]) or \
         any(CITE_RE.search(texts.get(k) or "") for k in ("agradecimiento", "aclaracion_general")) or \
         any(CITE_RE.search(v) for v in texts["jurados"].values())
     lines = [r"\documentclass[11pt,a4paper]{article}", r"\usepackage[utf8]{inputenc}", r"\usepackage[T1]{fontenc}",
              rf"\usepackage[{labels['babel']}]{{babel}}", r"\usepackage[margin=2.5cm]{geometry}",
-             r"\usepackage{xcolor}", r"\usepackage{natbib}", r"\setlength{\parskip}{0.6em}",
+             r"\usepackage{natbib}", r"\setlength{\parskip}{0.6em}",
              r"\setlength{\parindent}{0pt}", r"\begin{document}", "",
              r"\begin{center}", rf"{{\Large\bfseries {escape(labels['titulo'])}}}\\[0.6em]",
              rf"{labels['propuesta']}: \emph{{{escape(texts['titulo'])}}}", r"\end{center}", "",
@@ -221,10 +273,14 @@ def render(package_data: dict, texts: dict) -> str:
             lines += [rf"\paragraph{{{labels['punto']} {n}.}}", r"\begin{quote}\itshape",
                       escape(point["cita_jurado"]), r"\end{quote}", "",
                       rf"\paragraph{{{labels['respuesta']}.}} {escape(point['respuesta'] or '')}", ""]
-            if point["citas"]:
-                lines += [escape(labels["texto_nuevo"]), r"\begin{quote}"]
-                lines += ["{\\color{blue}" + escape(quote) + "}\n" for quote in point["citas"]]
-                lines += [r"\end{quote}", ""]
+            if point["ubicaciones"]:
+                lines += [escape(labels["donde"]) + r"\nopagebreak", r"\begin{itemize}"]
+                for place in point["ubicaciones"]:
+                    entry = toc[place["seccion"]]
+                    kind = labels["capitulo" if entry["nivel"] == "chapter" else "seccion"]
+                    what = f": {escape(place['que'])}" if place["que"] else ""
+                    lines.append(rf"  \item {kind} {place['seccion']}, \emph{{{entry['titulo']}}} (p.~{entry['pagina']}){what}.")
+                lines += [r"\end{itemize}", ""]
     if cites:
         lines += [rf"\renewcommand{{\refname}}{{{labels['referencias']}}}", r"\bibliographystyle{apalike}",
                   r"\bibliography{../../refs}", ""]
@@ -295,14 +351,19 @@ def assemble(run: Path, ronda: int | None) -> dict:
     problems = validate(run, data, texts)
     if problems:
         return {"ok": False, "problemas": problems}
+    toc = contents(run)
+    points = [p for j in data["jurados"] for p in j["puntos"]]
+    for point in points:
+        point["ubicaciones"] = places(run, point, toc)
+    unplaced = [p["item"] for p in points if p["estado"] == "aplicado" and not p["ubicaciones"]]
     letter = run / "redaccion" / "respuesta" / f"ronda-{ronda}" / "carta.tex"
     letter.parent.mkdir(parents=True, exist_ok=True)
-    letter.write_text(render(data, texts), encoding="utf-8")
+    letter.write_text(render(data, texts, toc), encoding="utf-8")
     marks = mark_manuscript(run, ronda)
     EVAL._write_json(_out(run, ronda) / "carta_textos.json", texts)
     draft.unlink()
     return {"ok": True, "ronda": ronda, "problemas": [], "carta": letter.relative_to(run).as_posix(),
-            "manuscrito_cambios": "redaccion/main_cambios.tex", **marks}
+            "manuscrito_cambios": "redaccion/main_cambios.tex", "sin_ubicacion": unplaced, **marks}
 
 
 def main(argv: list[str] | None = None) -> int:

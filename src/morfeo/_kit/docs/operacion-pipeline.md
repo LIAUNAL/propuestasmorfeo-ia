@@ -531,9 +531,10 @@ groups the open items by unit, in the order of the step tables, and each batch r
 the recipe of its unit as in `/propuesta-continuar`, with the items injected into
 the prompt and the draft as source, without moving `next_step`. After each batch
 the style auditor and the `revisor` run. Each item is closed with `resolver`, and
-an applied item can quote with `--cita` the new text of its sections; the script
-looks for it verbatim in the manuscript, so the letter only quotes what was really
-written. At the end the proposal is judged again (`juez-final` in the base and thesis
+an applied item names with `--ver "4.2.3: what to see there"` the sections where the
+change can be seen, which the letter lists. It can also quote with `--cita` the new
+text of its sections; the script looks for it verbatim in the manuscript, as evidence
+that it was written, and the letter does not print it. At the end the proposal is judged again (`juez-final` in the base and thesis
 flows, `juez-sgr` in the SGR flow) and `nueva-ronda` opens another round with what is
 pending.
 
@@ -543,8 +544,12 @@ are closed in the plan. The structure is fixed: title with the proposal and the
 list of reviewers; acknowledgment with the note that the changes are highlighted in
 blue; general clarification of the cross-cutting changes; and, on one page per
 reviewer, an acknowledgment according to their tone and each point with the
-reviewer's verbatim words, the answer recorded in the plan and the incorporated
-text in blue. The `redactor` (`MODE=carta`) writes only the acknowledgment, the
+reviewer's verbatim words, the answer recorded in the plan and the list of sections
+where the change can be seen, each with its title, its page and what to look for.
+Title and page come from `redaccion/main.toc`, so the manuscript is compiled first. An
+applied item without `--ver` falls back to its changed section files, and
+`sin_ubicacion` lists the applied points that name no section. The letter never prints
+loose sentences of the manuscript, which say little out of context. The `redactor` (`MODE=carta`) writes only the acknowledgment, the
 clarification and the greeting to each reviewer; the script rejects dashes and
 keys that are not in `refs.bib`, and escapes the text for LaTeX. `armar` also
 leaves a copy of the sections with each new paragraph in blue and

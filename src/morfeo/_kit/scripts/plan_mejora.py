@@ -8,9 +8,10 @@ agent and the sections it touches. Approving the plan freezes it and copies
 `redaccion/` (main.tex, refs.bib, sections/) with the sha256 of each file, so
 the files changed while applying it can be listed per item. Closing an item
 (`aplicado`, `aplazado` or `descartado`) needs a written answer, which is the
-body of the response letter; an applied item can also quote (`--cita`) the new
-text of its sections, checked verbatim against the manuscript, for the letter
-to cite. `lote` orders the open items of an approved plan by pipeline unit, so
+body of the response letter; an applied item also names with `--ver "4.2.3: what
+to see there"` the numbered sections where the change can be seen, which the
+letter lists, and can quote (`--cita`) the new text, checked verbatim against the
+manuscript, as evidence that it was written. `lote` orders the open items of an approved plan by pipeline unit, so
 they are applied in the order the pipeline writes the sections. Nothing is deleted: a discarded item stays with
 its answer, and every change is kept in the item's `historial`. Standard
 library only, like the rest of Morfeo's scripts; this is the deterministic
@@ -23,7 +24,7 @@ Usage:
   python3 scripts/plan_mejora.py editar      [RUN_ROOT] ID [--texto T] [--unidad U] [--agente A]
                                              [--seccion S ...] [--prioridad P]
   python3 scripts/plan_mejora.py resolver    [RUN_ROOT] ID --estado aplicado|aplazado|descartado --respuesta R
-                                             [--cita TEXTO ...]
+                                             [--ver "SECCION: QUE SE VE" ...] [--cita TEXTO ...]
   python3 scripts/plan_mejora.py lote        [RUN_ROOT]
   python3 scripts/plan_mejora.py aprobar     [RUN_ROOT]
   python3 scripts/plan_mejora.py nueva-ronda [RUN_ROOT]
@@ -72,6 +73,7 @@ ESTADOS = ("abierto", "aplicado", "aplazado", "descartado")
 CERRADOS = ESTADOS[1:]
 TEXTO = (10, 2000)
 RESPUESTA = 4000
+VER_RE = re.compile(r"(\d+(?:\.\d+)*|[A-Z](?:\.\d+)*)(?:\s*:\s*(.{1,200}))?")
 
 FUENTE_RE = re.compile(r"^(?:juez:[a-z0-9_-]+|jurado:[A-Za-z0-9_.-]+|borrador:[A-Za-z0-9_.-]+|operador)$")
 SECCION_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
@@ -358,7 +360,20 @@ def _check_new_text(run: Path, item: dict, quotes: list[str]) -> list[str]:
     return [" ".join(q.split()) for q in quotes]
 
 
-def resolve(run: Path, item_id: str, estado: str, respuesta: str, quotes: list[str] | None = None) -> dict:
+def _places(values: list[str]) -> list[dict]:
+    """`--ver "4.2.3: what to see"` as {"seccion", "que"}; the letter resolves title and page later."""
+    places = []
+    for value in values:
+        match = VER_RE.fullmatch(" ".join(value.split()))
+        if not match:
+            raise Refused("UBICACION_INVALIDA", f"--ver {value!r}: usa el número impreso de la sección y qué se ve "
+                                                "ahí, por ejemplo \"4.2.3: la tabla de mecanismos\".")
+        places.append({"seccion": match.group(1), "que": (match.group(2) or "").rstrip(" .")})
+    return places
+
+
+def resolve(run: Path, item_id: str, estado: str, respuesta: str, quotes: list[str] | None = None,
+            places: list[str] | None = None) -> dict:
     plan = _load(run)
     item = _find(plan, item_id)
     if estado not in CERRADOS:
@@ -373,7 +388,11 @@ def resolve(run: Path, item_id: str, estado: str, respuesta: str, quotes: list[s
         raise Refused("PLAN_NO_APROBADO", f"{estado} se registra después de aprobar el plan (plan_mejora.py aprobar).")
     if quotes and estado != "aplicado":
         raise Refused("CITA_SIN_CAMBIO", "solo un ítem aplicado cita el texto nuevo del manuscrito.")
+    if places and estado != "aplicado":
+        raise Refused("UBICACION_SIN_CAMBIO", "solo un ítem aplicado indica dónde ver el cambio.")
     if estado == "aplicado":
+        if places:
+            item["ubicaciones"] = _places(places)
         if quotes:
             item["citas"] = _check_new_text(run, item, quotes)
         diff = changes(run, None, plan)
@@ -493,6 +512,7 @@ def main(argv: list[str] | None = None) -> int:
             sub.add_argument("--estado", required=True)
             sub.add_argument("--respuesta", required=True)
             sub.add_argument("--cita", action="append")
+            sub.add_argument("--ver", action="append")
         if name == "cambios":
             sub.add_argument("--iteracion", type=int)
     args = parser.parse_args(argv)
@@ -509,7 +529,7 @@ def main(argv: list[str] | None = None) -> int:
             fields.pop("fuente")
             result = edit(run, args.item_id, fields)
         elif args.verb == "resolver":
-            result = resolve(run, args.item_id, args.estado, args.respuesta, args.cita)
+            result = resolve(run, args.item_id, args.estado, args.respuesta, args.cita, args.ver)
         elif args.verb == "aprobar":
             result = approve(run)
         elif args.verb == "nueva-ronda":
