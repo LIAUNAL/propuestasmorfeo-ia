@@ -7,6 +7,8 @@ the same table for the dispatcher and `tests/test_tesis_units.py` ties the two.
 
 `modalidad`: only in the units of one modality (`propuesta` or `final`); the
 others run in both. `units_for_modalidad` filters them and relinks `next`.
+`optional_sections`: sections the student may leave out; the unit does not wait
+for them.
 """
 
 from __future__ import annotations
@@ -172,7 +174,7 @@ UNITS: list[dict[str, Any]] = [
     {
         "id": "fase_t9", "kind": "step", "name": "Preliminares",
         "desc": "Portadas y declaración UNAL, Resumen en español, Abstract, agradecimientos, lista de siglas y símbolos y declaración de uso de IA, escritos con el cuerpo ya cerrado.",
-        "gate": "GT11", "sections": ["46", "47", "48", "50", "65"], "artifacts": ["redaccion/datos_proyecto.tex"],
+        "gate": "GT11", "sections": ["46", "47", "48", "50", "65"], "optional_sections": ["46", "47"], "artifacts": ["redaccion/datos_proyecto.tex"],
         "agents": ["redactor", "grant-flow-auditor", "revisor"],
         "skills": ["estilo-natural-en", "estilo-natural-es"], "next": "fase_t10",
     },

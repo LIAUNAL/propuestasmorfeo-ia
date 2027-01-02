@@ -862,13 +862,36 @@ def numbers(text: str, small: bool = True) -> set[str]:
     return found
 
 
+def _drawing_text(drawing: str) -> str:
+    """What a reader reads in a TikZ drawing: the text of its nodes, without coordinates or options."""
+    kept = []
+    for match in re.finditer(r"\bnode\b", drawing):
+        at = match.end()
+        while skipped := re.match(r"\s*(?:\[[^\]]*\]|\([^()]*\)|at\b)", drawing[at:]):
+            at += skipped.end()
+        if opening := re.match(r"\s*\{", drawing[at:]):
+            kept.append(braced(drawing, at + opening.end() - 1))
+    return " ".join(kept)
+
+
 def _narrative(text: str) -> str:
-    """A chapter without what carries digits that are not results: labels, keys, files, sizes."""
+    """A chapter without what carries digits that are not results: labels, keys, files, sizes, coordinates."""
     text = strip_comments(text)
+    text = re.sub(r"\\begin\{tikzpicture\}.*?\\end\{tikzpicture\}", lambda m: f" {_drawing_text(m.group(0))} ", text, flags=re.S)
     text = check_run.CITE_RE.sub(" ", REF_RE.sub(" ", text))
     text = re.sub(r"\\(?:includegraphics|input|begin|end|vspace|hspace|setlength|resizebox|definecolor|newcommand|def)"
                   r"\*?(?:\s*\[[^\]]*\])?(?:\{[^{}]*\})*", " ", text)
     return re.sub(r"\d*\.?\d+\s*(?:cm|mm|pt|em|ex|in)\b|\d*\.?\d+\s*\\(?:linewidth|textwidth|columnwidth|textheight)", " ", text)
+
+
+def _supplement(project: Path) -> str:
+    """The supplementary material of a paper, which the chapter may also quote."""
+    try:
+        folder = paper_dir(project)
+    except PaperError:
+        return ""
+    files = [*sorted(folder.glob("supplement*.tex")), *sorted(folder.glob("supplement*/**/*.tex"))]
+    return "\n".join(strip_comments(f.read_text(encoding="utf-8", errors="replace")) for f in files)
 
 
 def changed_since_import(record: dict[str, Any]) -> bool | None:
@@ -917,6 +940,7 @@ def findings(run_root: Path, data: dict[str, Any], texts: dict[str, str],
         snapshot = run_root / PAPERS_DIR / f"{pid}.tex"
         if snapshot.is_file():
             source = snapshot.read_text(encoding="utf-8")
+            source += _supplement(Path(record.get("proyecto", "")))
             allowed = numbers(source) | allowed_base | numbers(str(record.get("referencia") or ""))
             foreign = sorted(numbers(_narrative(texts[stem]), small=False) - allowed, key=float)
             if foreign:

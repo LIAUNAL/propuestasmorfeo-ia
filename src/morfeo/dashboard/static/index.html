@@ -4486,8 +4486,9 @@
     function describePendingUnit(u, data) {
       const parts = [`${formatPhaseNumber(u.id)} · ${u.name}`];
       if (u.gate) parts.push(t('describePendingUnit.gateAtPass', { gate: u.gate }));
-      const secs = (u.sections || []).map(num => {
-        const s = (data.sections || []).find(x => String(x.id || '').split('_')[0] === num);
+      const written = num => (data.sections || []).find(x => String(x.id || '').split('_')[0] === num);
+      const secs = (u.sections || []).filter(num => written(num) || !(u.optional_sections || []).includes(num)).map(num => {
+        const s = written(num);
         return s ? `§${num} (sections/${s.filename}: ${s.status})` : t('describePendingUnit.notWritten', { num: num });
       });
       if (secs.length) parts.push(`secciones ${secs.join(', ')}`);
