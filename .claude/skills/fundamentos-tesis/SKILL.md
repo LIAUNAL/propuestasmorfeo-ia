@@ -75,6 +75,38 @@ mide, qué se calcula y qué no se puede concluir.
 - Una comparación de herramientas o modelos lleva la fuente y la fecha de cada dato;
   lo que solo afirma su fabricante se dice así.
 
+### Conceptos del dominio, vistos en los datos
+
+Una definición del dominio (tendencia, estación, persistencia, brecha, incidencia) se
+entiende mejor sobre una serie, una imagen o un caso reales de la tesis que sobre una
+curva inventada.
+
+1. De cada ecuación del dominio, decidí si tiene algo que se pueda ver. Las que sí, van en
+   una figura que las muestra en los datos de la tesis: la serie y sus partes, el cambio y
+   su división en márgenes, dos casos que se comportan distinto.
+2. La figura lleva los símbolos de las ecuaciones y el texto la lee: qué se ve, en qué
+   fecha o lugar y qué símbolo lo mide.
+3. Toda cifra leída en la figura se calcula en su script y se guarda junto a él. El caption
+   dice fuente, periodo y unidad.
+4. Solo se ilustra con datos que su licencia deja mostrar.
+
+### Costos, medidas y pruebas estadísticas
+
+Los fundamentos explican cada función de costo, medida de desempeño y prueba estadística
+que usa algún capítulo, no solo los métodos. Por cada una:
+
+- la ecuación con la notación del contrato y la idea en palabras llanas;
+- qué favorece o castiga, y qué estima (la absoluta, la mediana; la cuadrática, la media);
+- cuándo conviene, cuándo engaña y qué supone de los datos: unidades independientes,
+  tamaño de muestra, diferencias casi normales;
+- para qué se usa en la tesis y en qué capítulo.
+
+Una tabla por grupo (costos, medidas, pruebas) reúne nombre, qué responde, cuándo conviene
+y su uso. El texto razona y la tabla resume: no se copian. Antes de la primera prueba se
+dice cuál es la unidad que se compara y por qué. Una prueba que solo se cita como usual en
+el campo se marca *reference only*. `tesis.py check` avisa con `tesis-medida-sin-fundamento`
+cuando un capítulo usa una que no está.
+
 ## 3. De paper a capítulo
 
 El paper es la fuente y no se escribe en él.
@@ -93,13 +125,15 @@ El paper es la fuente y no se escribe en él.
 6. El estado del arte del paper alimenta §1.3 y no se repite en el capítulo.
 7. En la modalidad propuesta, lo que falta se cuenta una vez, en la metodología
    (§5P); el cierre del capítulo remite allí.
-8. Un título de más de 60 caracteres lleva `\chaptermark{título corto}` después de su
+8. La prosa del capítulo es texto corrido, sin títulos dentro de los párrafos, también en
+   la discusión y las limitaciones (skill `lectura-tesis`).
+9. Un título de más de 60 caracteres lleva `\chaptermark{título corto}` después de su
    etiqueta.
 
 ## 4. Cierre
 
 1. `python3 scripts/tesis.py check <RUN_ROOT>`: etiquetas repetidas, fundamentos sin
-   armar, cifras ajenas, encabezados largos.
+   armar, cifras ajenas, encabezados largos, medidas sin explicar y avisos de lectura.
 2. `python3 scripts/estilo_en.py consistency <RUN_ROOT>`: términos y siglas antes de
    definirse, en el orden del libro.
 3. Después de `grant-flow-auditor`, `python3 scripts/estilo_en.py verify <antes>

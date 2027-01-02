@@ -139,9 +139,16 @@
 
 \input{datos_proyecto}
 % Optional in datos_proyecto.tex: the title with the line breaks of the covers, and a
-% one-line title for the running heads.
+% one-line title for the running heads. \NotaPortada is one line under the title, for a
+% version that is not the final one; a long note shrinks to the width of the page.
 \providecommand{\TituloPortada}{\TituloProyecto}
 \providecommand{\TituloCorto}{\TituloProyecto}
+\providecommand{\NotaPortada}{}
+\newsavebox{\CajaNota}
+\newcommand{\ImprimirNota}{\ifdefempty{\NotaPortada}{}{%
+  \par\vspace{0.6cm}%
+  \sbox{\CajaNota}{\fontsize{22}{27}\selectfont\bfseries \NotaPortada}%
+  \ifdim\wd\CajaNota>\linewidth\resizebox{\linewidth}{!}{\usebox{\CajaNota}}\else\usebox{\CajaNota}\fi\par}}
 \addto\captionsenglish{\renewcommand{\bibname}{References}}
 
 \renewcommand{\topfraction}{0.85}\renewcommand{\bottomfraction}{0.6}\renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.8}
@@ -163,6 +170,7 @@
   \IfFileExists{logos/escudo_unal.jpg}{\includegraphics[width=8cm]{logos/escudo_unal.jpg}}{}\par
   \vspace{2.2cm}
   {\Huge\bfseries \TituloPortada\par}
+  \ImprimirNota
   \vspace{2.2cm}
   {\Large\bfseries \AutorTesis\par}
   \vfill
@@ -177,11 +185,12 @@
 % --- Second cover: degree, advisors, research line and group -------------------
 \begin{titlepage}
   \centering
-  \vspace*{1cm}
+  \vspace*{\ifdefempty{\NotaPortada}{1cm}{0cm}}
   {\Huge\bfseries \TituloPortada\par}
-  \vspace{1.6cm}
+  \ImprimirNota
+  \vspace{\ifdefempty{\NotaPortada}{1.6cm}{0.9cm}}
   {\Large\bfseries \AutorTesis\par}
-  \vspace{1.6cm}
+  \vspace{\ifdefempty{\NotaPortada}{1.6cm}{0.9cm}}
   \linespread{1.25}\selectfont
   \iftesisfinal Thesis submitted\else Thesis proposal submitted\fi{} as a partial requirement to qualify
    for the degree of:\par
@@ -318,7 +327,14 @@
 
   \chapter{Schedule}\label{ch:schedule}
   \SeccionSiExiste{62_schedule}
+
+  % Optional in a proposal: conclusions of the chapters already finished.
+  \IfFileExists{sections/64_conclusions.tex}{%
+    \chapter{Conclusions and Future Work}\label{ch:conclusions}\SeccionSiExiste{64_conclusions}}{}
 \fi
+
+% --- Declaration on the use of AI, the last text before the references --------------
+\SeccionSiExiste{65_ai_declaration}
 
 % --- Appendices (optional): the file opens one \chapter per appendix ----------------
 \IfFileExists{sections/90_appendices.tex}{\appendix\SeccionSiExiste{90_appendices}}{}
@@ -330,6 +346,9 @@
   \bibliographystyle{apalike}
   \bibliography{refs}
 \fi
+% Number of the last page, which `tesis.py check` compares with `limites`.
+\AddToHook{enddocument/afterlastpage}{%
+  \immediate\write\@auxout{\string\newlabel{tesis:last-page}{{}{\number\numexpr\value{page}-1\relax}{}{}{}}}}
 \makeatother
 
 \end{document}

@@ -312,6 +312,9 @@ execution control, the gate rules, the figure loop and the graphs.
 | Data | `artefactos/tesis/estructura.json`: subproblems, objectives, hypotheses, contributions, data, activities, linked and planned papers, products |
 | Gates | GT1 to GT12; those of one mode do not exist in the other |
 | Verifier | `scripts/tesis.py check <RUN_ROOT> [--final]`, which also runs inside `scripts/check_run.py` |
+| Reading | `scripts/tesis_lectura.py`, inside the same `check`: warnings for very short subsections, headings with no text between them, titles inside paragraphs, references to the same section, measures and tests without foundations, and the agreed length (`limites` in `estructura.json`, e.g. `{"paginas": [150, 170], "referencias": [null, 200]}`). Text printed off the sheet is an error with `--final` |
+| Restructuring | `scripts/tesis.py comparar <RUN_ROOT> <copy of redaccion/sections>` exits 1 if a figure, a citation or a label was lost |
+| Declaration on AI | `65_ai_declaration.tex`, last text before the references in both modalities; people confirm what it says about them |
 | Tables | `scripts/tesis.py render <RUN_ROOT>` generates the `tab_*.tex`; nobody edits them by hand |
 | Board | "Thesis" tab; "Overview" with `morfeo-tesis-flow.html`; "View" in Sections with the block of `guiaTesis_Agente.md`. Style and "Humanize" with the English rules (the Resumen, the Spanish abstract, with the Spanish ones). Final judge: `/propuesta-juez-final`. No novelty, trees, funding calls or five-slide presentation |
 

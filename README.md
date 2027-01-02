@@ -151,7 +151,7 @@ Inside the project, open your assistant (`claude`, for example) and follow `/pro
 
 | Command | Description |
 |---|---|
-| `morfeo init [dir] [--title] [--tools] [--preset] [--lang es\|en] [--sgr] [--flujo base\|sgr\|tesis] [--modalidad propuesta\|final] [--force]` | `--preset` chooses the OpenCode models. `--lang` sets the writing language (default `es`). Without `dir`, it uses the current directory (which must be empty unless `--force` is given; if it is already a Morfeo project, it suggests `morfeo upgrade`). It initializes a self-contained workspace with the 169 files of the framework. |
+| `morfeo init [dir] [--title] [--tools] [--preset] [--lang es\|en] [--sgr] [--flujo base\|sgr\|tesis] [--modalidad propuesta\|final] [--force]` | `--preset` chooses the OpenCode models. `--lang` sets the writing language (default `es`). Without `dir`, it uses the current directory (which must be empty unless `--force` is given; if it is already a Morfeo project, it suggests `morfeo upgrade`). It initializes a self-contained workspace with the 171 files of the framework. |
 | `morfeo config lang [es\|en] [--dir dir]` | Reads or changes the project's writing language (artifacts, phases and manuscript). New runs take it when they are created and existing ones keep their own; the SGR flow only accepts `es` and the thesis flow only `en`. See `docs/marco-cli.md` §2.7. |
 | `morfeo status [dir] [--json]` | Inspects the active run, completed phases, approved gates and PDF status; prints the current unit, what it is missing and the next command. |
 | `morfeo ui [dir] [--port 8080] [--no-open] [--no-refresh] [--no-terminal] [--allowed-host HOST]` | Starts the interactive web Command Center on `127.0.0.1` (port 8080 by default, or the next free one), prints the board address and the «Activa el CLI» (enable the CLI) link and opens that link in the browser (on WSL and on headless Linux, see `docs/marco-cli.md` §2.6). `--no-refresh` skips the update at startup, `--no-terminal` disables the embedded CLI and `--allowed-host` accepts another `Host` header. |
@@ -350,7 +350,10 @@ A project with `lang: en` (`morfeo init --lang en` or `morfeo config lang en`) w
 Builds the state-of-the-art constellation: one system per paper, with planets that quote its abstract verbatim. `scripts/check_atlas.py` validates it and `scripts/render_atlas.py` draws it in `grafos/papers-graph.html`. `bibliografo-propuesta` uses it in Phases 1a and 1c.
 
 ### 7. `fundamentos-tesis` (thesis flow only)
-Keeps the theory of a long thesis coherent: a notation contract agreed before writing, foundations written in parts and assembled by `scripts/tesis_fundamentos.py`, one card and one diagram per method (problem, cost, mapping, limits), and the steps to turn a finished paper into a chapter without moving a figure. `tesis.py check` warns when the assembled section is older than its parts.
+Keeps the theory of a long thesis coherent: a notation contract agreed before writing, foundations written in parts and assembled by `scripts/tesis_fundamentos.py`, one card and one diagram per method (problem, cost, mapping, limits), and the steps to turn a finished paper into a chapter without moving a figure. `tesis.py check` warns when the assembled section is older than its parts. It also asks for the domain concepts to be shown on the thesis data and for every cost, measure and statistical test a chapter uses to be explained.
+
+### 8. `lectura-tesis` (thesis flow only)
+Keeps a long thesis readable: very short subsections are merged, no paragraph opens with a title, and the discussion and the limitations are one argument. `tesis.py check` points at the places to read again, and `tesis.py comparar <RUN_ROOT> <copy>` proves that a restructuring lost no figure, citation or label.
 
 ---
 

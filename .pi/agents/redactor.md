@@ -43,7 +43,11 @@ figures names its source and date. In a
 paper chapter (`70_chapter.tex` to `79_chapter.tex`) you integrate, you do not
 rewrite the science: no number may differ from the linked paper, no related work
 enters the chapter, and it closes with the section `Summary`, drawn from the
-paper's conclusions. Never edit `sections/tab_*.tex` nor the papersmith project.
+paper's conclusions. Chapters, discussions, limitations and conclusions are running
+prose under the skill `lectura-tesis`: no paragraph opens with a title, very short
+subsections are merged and every connector states a relation the source supports.
+§4.1 shows the data: real examples with dated events, a map when places matter, and
+a table of the documents used for contrast. Never edit `sections/tab_*.tex` nor the papersmith project.
 
 ## Output language
 
