@@ -463,7 +463,7 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   {"who": "You", "clear": true, "herdr": true, "cap": "**pipx** installs each Python program in its own environment, apart from the others. This is the command for Ubuntu and Debian; on macOS, use `brew install pipx`.", "cmd": "sudo apt install pipx", "term": [[0, "$", "sudo apt install pipx", "~"]]},
   {"who": "You", "herdr": true, "cap": "After this step, the terminal finds the programs that pipx installs. Close it and open it again for the change to take effect.", "cmd": "pipx ensurepath", "term": [[0, "$", "pipx ensurepath", "~"]]},
   {"who": "You", "herdr": true, "cap": "Install the **propuestasmorfeo-ia** package. It brings the agents, the writing guides and the LaTeX template.", "cmd": "pipx install propuestasmorfeo-ia", "term": [[0, "$", "pipx install propuestasmorfeo-ia", "~"], [0, "g", "installed package propuestasmorfeo-ia"], [0, "o", "  These apps are now globally available"], [0, "o", "    - marco"], [0, "o", "    - morfeo"]]},
-  {"who": "Morfeo", "herdr": true, "cap": "The command is `morfeo`; `marco` is its former name and still works. If it answers with the version, the installation is fine.", "cmd": "morfeo --version", "term": [[0, "$", "morfeo --version", "~"], [0, "g", "morfeo 0.17.1"]]},
+  {"who": "Morfeo", "herdr": true, "cap": "The command is `morfeo`; `marco` is its former name and still works. If it answers with the version, the installation is fine.", "cmd": "morfeo --version", "term": [[0, "$", "morfeo --version", "~"], [0, "g", "morfeo 0.18.0"]]},
   {"who": "You", "herdr": true, "cap": "When a new version comes out, update the program first and then each project. `morfeo upgrade` renews the templates and keeps your proposals.", "cmd": "pipx upgrade propuestasmorfeo-ia", "term": [[0, "$", "pipx upgrade propuestasmorfeo-ia", "~"], [0, "$", "morfeo upgrade ~/Documents/my-proposal", "~"]]}
  ]},
  {"id": "github", "group": "Prepare", "title": "Connect GitHub", "sub": "Token, permissions and terminal", "steps": [
@@ -968,7 +968,7 @@ function run(raw) {
   }
   if (cmd === 'morfeo') {
     if (!sim.morfeo) return [t('notFound', { cmd }), t('installFirst')];
-    if (rest === '--version') { sim.version = true; return ['morfeo 0.17.1']; }
+    if (rest === '--version') { sim.version = true; return ['morfeo 0.18.0']; }
     if (args[0] === 'init') { const at = args[1] && !args[1].startsWith('-') ? resolve(args[1]) : sim.cwd; if ([HOME, DOCS].includes(at)) return [t('folderFirst')]; sim.dirs.add(at); sim.init.add(at); return ['[OK] Espacio de trabajo Morfeo creado exitosamente.', 'Flujo: base', 'Idioma de redacción: es']; }
     if (args[0] === 'ui') { if (!sim.init.has(sim.cwd)) return [t('notProject')]; sim.ui = true; return ['Abre el tablero: http://127.0.0.1:8080/', t('browser')]; }
     return [t('morfeoHelp')];

@@ -67,6 +67,16 @@ en `insumos/tdr/`) manda sobre esta guía en formato, extensión y partes exigid
     Una frase de alcance (*on two cohorts*) no es concesión, y un aporte nunca se
     enuncia más débil de lo que su evidencia permite. `scripts/estilo_en.py`
     marca estas concesiones como `concesion_contribucion`, sin cambiar el índice.
+11. **Texto corrido.** Desde la metodología o el primer capítulo de un paper hasta las
+    conclusiones, ningún párrafo abre con un título (`\paragraph{}`, `\textbf{Scope.}`)
+    ni una lista `description` reemplaza un argumento. Un apartado de menos de unas 90
+    palabras, sin tabla, figura ni ecuación, se une con su vecino, y entre dos
+    encabezados seguidos va la oración que los reúne. Los encabezados que esta guía pide
+    se conservan. El contrato está en la skill `lectura-tesis`; `tesis.py check` avisa.
+12. **Extensión acordada.** Si el programa o el estudiante fijan un rango, se escribe en
+    `limites` de `estructura.json` (`{"paginas": [150, 170], "referencias": [null, 200]}`).
+    Cuentan las páginas numeradas del cuerpo, desde el capítulo 1 hasta la última
+    referencia, sin portadas ni índices. `tesis.py check` lo mide en la última compilación.
 
 ---
 
@@ -125,7 +135,7 @@ desarrollo:
 - Abre en `\section{State of the Art}\label{sec:state-of-the-art}` con un párrafo
   que dice qué se buscó, en qué años y cómo se organizan las familias.
 - Un bloque por subproblema: `\subsection{...}\label{sec:soa-P1}` (P2, P3 y, si
-  existe, P4). Todos pesan parecido; ninguno supera el doble de otro.
+  existe, P4), que abre con la oración que reúne sus familias. Todos pesan parecido; ninguno supera el doble de otro.
 - Dentro del bloque, una `\subsubsection{}` por familia de métodos de las que
   declara `subproblemas[].familias`. Una familia es un mecanismo común («late
   fusion», «evidential learning»), no un autor ni un año.
@@ -222,7 +232,24 @@ cada paper lo calcula `scripts/tesis.py plan` leyendo su carpeta; nadie lo escri
 origen, quién lo levantó, variables, tamaño, partición, desbalance, limitaciones.
 **La licencia y la ética van aquí**, en la ficha de cada conjunto: permiso de uso,
 consentimiento, aval del comité y anonimización cuando hay personas. Incluye
-`\input{sections/tab_datasets}`. No hay sección de protocolo experimental: cada
+`\input{sections/tab_datasets}`. Para que el lector vea los datos antes de los resultados:
+
+- **Ejemplos.** Una figura con casos reales de cada conjunto: series, imágenes o
+  registros. En una serie se marcan los hechos que el lector reconocerá (una crisis, una
+  pandemia, un cambio de encuesta o de ley), con su fecha y su fuente, y el texto dice qué
+  se ve en cada uno.
+- **Lugares.** Si los datos vienen de países, ciudades o sitios, un mapa los resalta y el
+  texto dice por qué esos y no otros: cobertura, calidad, licencia o interés. Los que se
+  descartaron se nombran con su motivo.
+- **Documentos.** Informes, normas o noticias que la tesis usa para contrastar son un
+  conjunto más. Una tabla dice institución, tipo, periodo, idioma, cuántos hay y para qué se
+  usan, separando los que leyó un modelo de los que se citan.
+- **Calidad.** Antes de describir un conjunto se buscan en él valores repetidos, tramos en
+  línea recta exacta, saltos de definición y ausencias. Lo que aparezca se escribe como
+  límite del conjunto, con lo que la tesis deja de concluir por eso.
+
+Las figuras salen de un script en `artefactos/datos/`, que no guarda datos sin permiso de
+redistribución. No hay sección de protocolo experimental: cada
 capítulo describe el suyo.
 
 ### Tesis §4.2 Theoretical Foundations (`58_foundations.tex`)
@@ -235,12 +262,17 @@ prueba o usa de referencia. No compara métodos contra la literatura: eso es §1
   definiciones. Una letra tiene un solo significado en toda la tesis; los papers que
   entran como capítulos se adaptan a ella.
 - **Dominio.** Las teorías y medidas del campo que la pregunta necesita, cada una con
-  la restricción o el signo que aporta al modelo.
+  la restricción o el signo que aporta al modelo. Los conceptos que se pueden ver se
+  ilustran con los datos de la tesis (tendencia, estación y parte irregular de una serie
+  real, por ejemplo), con los mismos símbolos de sus ecuaciones.
 - **Ficha de cada método.** Idea en palabras llanas, función de representación o mapeo,
   problema de optimización con su función de costo, qué se estima, fortaleza y límite
   para estos datos, y un diagrama que enseñe el mecanismo.
 - **Teoría abstracta con ejemplo.** Primero un caso pequeño y conocido, después el de
   la tesis: qué se mide, qué se calcula y qué no se puede concluir.
+- **Costos, medidas y pruebas.** Cada función de costo, medida de desempeño y prueba
+  estadística que usa un capítulo: su ecuación, qué favorece, cuándo conviene, qué supone
+  y para qué se usa en la tesis.
 - **Uso.** Una tabla dice qué objetivo usa cada método.
 
 Si pasan de unas diez páginas se escriben por partes en `artefactos/fundamentos/` y
@@ -252,8 +284,8 @@ método está en la skill `fundamentos-tesis`.
 `\section{Computing and Reproducibility}\label{sec:computing}`. Equipo de cómputo,
 versiones de los paquetes, semillas, repositorio de código y de datos con su
 licencia, y qué se necesita para repetir un resultado. En la modalidad propuesta
-describe los recursos disponibles. Incluye el uso de herramientas de IA en la
-redacción, si el programa exige declararlo.
+describe los recursos disponibles. Las herramientas de IA que son parte del método van
+aquí; las que ayudaron a escribir se declaran en §8.
 
 ---
 
@@ -275,6 +307,10 @@ solo capítulo. `scripts/tesis.py importar` arma la base y los agentes la integr
   la notación de la tesis (§4.2) y su prosa reescrita para ella: un capítulo no es el
   artículo pegado. Lo que ya está en §4.1 o §4.2 se reemplaza por una
   remisión.
+- **Discusión y limitaciones.** Texto corrido, sin títulos por párrafo (directriz 11). La
+  discusión va de lo que el resultado dice de la hipótesis a la comparación con otros
+  trabajos, lo inesperado y su uso. Las limitaciones siguen un solo hilo, de la que más
+  cambia la conclusión a la que menos.
 - **Summary.** Última sección, siempre. Recoge las conclusiones del paper: qué se
   propuso, un hallazgo por aporte con su cifra, qué significa para el objetivo de
   la tesis y qué queda para el capítulo siguiente. En la propuesta, lo pendiente se
@@ -339,11 +375,28 @@ under review, in preparation o released.
   `supported`, `partially supported`, `not supported` o `undecided`. Un intervalo
   que incluye el cero deja la hipótesis `undecided`; no la refuta.
 - `\section{Limitations}\label{sec:limitations}`: las que cambian el alcance de
-  las conclusiones.
+  las conclusiones, en texto corrido: de dónde viene cada una, hacia dónde puede mover el
+  resultado y qué la resolvería.
 - `\section{Future Work}\label{sec:future-work}`: de tres a cinco líneas, cada una
   con la limitación de la que sale y el primer experimento.
 
-No trae resultados nuevos ni copia los Summary: los integra.
+No trae resultados nuevos ni copia los Summary: los integra. En la modalidad propuesta es
+opcional: si el archivo existe, `main.tex` lo pone después del cronograma, y sus
+conclusiones son las de los capítulos ya terminados.
+
+### Tesis §8 Use of Artificial Intelligence (`65_ai_declaration.tex`)
+
+`\section*{Use of Artificial Intelligence}\label{sec:ai-declaration}`, el último texto antes
+de las referencias, en las dos modalidades. Uno o dos párrafos que dicen:
+
+- qué herramientas ayudaron, con su versión, su repositorio y, si existe, su artículo
+  (Morfeo, papersmith y los modelos usados);
+- en qué ayudaron: búsqueda, redacción, figuras, código o comprobaciones;
+- qué no hicieron y quién responde: la autoría, las decisiones, los resultados y su
+  revisión son de las personas.
+
+Lo que se afirma de las personas lo confirma el estudiante con sus directores antes de la
+entrega; ningún agente lo da por hecho. Si la universidad tiene un texto propio, manda ese.
 
 ---
 
@@ -366,7 +419,9 @@ contenido. Los agentes escriben solo los archivos de esta lista; el resto lo arm
   entrega. El codirector y el segundo grupo son opcionales y quedan vacíos si no
   aplican. El escudo es `redaccion/logos/escudo_unal.jpg`. Las dos portadas ocupan
   el frente y el respaldo de una hoja. Con un título largo, `\TituloPortada` fija
-  sus cortes de línea y `\TituloCorto`, el encabezado; ambos son opcionales.
+  sus cortes de línea y `\TituloCorto`, el encabezado; ambos son opcionales. También
+  lo es `\NotaPortada`, una línea bajo el título para una versión que no es la definitiva
+  (*(Version for Qualifying Examination)*).
 - Declaración: solo en la modalidad final. Es el texto literal de la plantilla
   UNAL, con la sede, la fecha y el nombre del autor. No se edita ni se traduce.
 - `46_dedication.tex` (opcional, solo en la final): una o dos citas o una

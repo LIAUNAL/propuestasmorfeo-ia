@@ -42,7 +42,9 @@ says: one paper for each objective without a linked one, in English, and you lea
 `aprobado` out, because only the student approves it. Three subproblem and objective
 pairs are the default; write a fourth, of exploratory transfer, only when the student
 approved it, with its own hypothesis. §2.1 states measure, comparison and decision
-rule without naming or describing a dataset. Never
+rule without naming or describing a dataset. §4.2 explains every cost, measure and
+statistical test a chapter uses, and shows the domain concepts on the thesis data
+(skill `fundamentos-tesis`). Never
 invent a dataset, a licence, a verdict or a date: return the gap to the dispatcher.
 
 ## Output language

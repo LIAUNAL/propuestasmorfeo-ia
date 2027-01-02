@@ -159,7 +159,10 @@ No hay Fase 0.5: un reglamento no ajusta la guía, se pasa como insumo a cada
    de cada uno y el contrato común (skill `fundamentos-tesis`, paso 1). El usuario ve
    la tabla de símbolos antes de seguir.
 3. `redactor`: `57_data.tex` y `59_computing.tex`. `investigador`:
-   `58_foundations.tex`. Van en paralelo, en archivos distintos. Los fundamentos
+   `58_foundations.tex`. Van en paralelo, en archivos distintos. §4.1 trae ejemplos de los
+   datos, el mapa de los lugares y la tabla de documentos de contraste cuando existan;
+   §4.2, los conceptos del dominio vistos en esos datos y los costos, medidas y pruebas
+   que usan los capítulos. Los fundamentos
    largos se reparten en partes, un `Task` por parte, y `python3
    scripts/tesis_fundamentos.py <RUN_ROOT>` los arma.
 4. Compilá y mirá cada diagrama como imagen; `revisor-figuras` da el juicio visual.
@@ -211,7 +214,8 @@ escribe en papersmith (paso 4 de la Fase T3) o se vuelve a la modalidad propuest
 
 1. `python3 scripts/tesis.py importar <RUN_ROOT>`. Leé sus notas: referencias
    faltantes, figuras que no aparecen y secciones que quedaron fuera.
-2. `redactor`, un `Task` por capítulo y con la skill `fundamentos-tesis` (paso 3):
+2. `redactor`, un `Task` por capítulo y con las skills `fundamentos-tesis` (paso 3) y
+   `lectura-tesis`:
    apertura, empalme con el anterior, notación del contrato, remisiones a §4, prosa de
    tesis y Summary. Recibe el capítulo, `pN.tex`, el contrato de notación y los bloques
    `### Tesis §5F` y `§4`. No cambia cifras.
@@ -228,7 +232,7 @@ regenera el capítulo y guarda el editado como `pN_previo_M.tex`.
    `partially supported`, `not supported` o `undecided`) con su `evidencia` (la
    etiqueta LaTeX de la tabla o figura). El usuario lo aprueba.
 3. `tesis.py render`. `redactor`: `63_academic_products.tex` y
-   `64_conclusions.tex`.
+   `64_conclusions.tex`, con la skill `lectura-tesis`.
 4. `grant-flow-auditor`, `tesis.py check`, `revisor` y aprobación del usuario.
 
 ### Fase T9 [GT11] Preliminares
@@ -241,6 +245,8 @@ regenera el capítulo y guarda el editado como `pN_previo_M.tex`.
 2. `redactor`: `50_abstract.tex`, `48_resumen.tex` (en español, con
    `estilo-natural-es`), `65_symbols.tex` y, si el usuario los dio,
    `46_dedication.tex` y `47_acknowledgements.tex`.
+   También `65_ai_declaration.tex` (§8). Mostrale al usuario las frases que hablan de él y
+   de sus directores: solo ellos las confirman.
 3. `grant-flow-auditor` (el Resumen, con `estilo-natural-es`), `revisor`.
 
 ### Fase T10 [GT12] Auditoría final
@@ -253,17 +259,21 @@ regenera el capítulo y guarda el editado como `pN_previo_M.tex`.
    `artefactos/estilo/consistencia.md`, `grant-flow-auditor` los corrige
    capítulo por capítulo, sin tocar los capítulos de papers salvo para unificar
    un término, y `estilo_en.py verify` confirma que no se movió ningún dato.
-3. `python3 scripts/check_run.py <RUN_ROOT> --final` sin errores.
-4. `./build.sh` en `redaccion/` y revisión del PDF: referencias sin resolver,
+3. Lectura, con la skill `lectura-tesis`: `tesis.py check` avisa de apartados muy cortos,
+   encabezados seguidos, títulos dentro de párrafos, remisiones al propio apartado y
+   medidas sin explicar. `redactor` une y conecta; `tesis.py comparar <RUN_ROOT> <copia>`
+   confirma que no se perdió ninguna cifra, cita ni etiqueta.
+4. `python3 scripts/check_run.py <RUN_ROOT> --final` sin errores.
+5. `./build.sh` en `redaccion/` y revisión del PDF: referencias sin resolver,
    tablas desbordadas, figuras ilegibles, páginas en blanco, encabezados que se
    enciman y capítulos que dejan dos o tres líneas solas en su última página. Se mira
    el PDF como imágenes, no solo el registro de LaTeX.
-5. Juez final, `/propuesta-juez-final`, sobre el texto ya pulido. El dispatcher
+6. Juez final, `/propuesta-juez-final`, sobre el texto ya pulido. El dispatcher
    comprueba cada hallazgo contra el archivo o el paper antes de corregirlo; lo que
    no se confirma se deja escrito con su motivo. Las correcciones pasan por los
-   pasos 1 a 4 y una segunda ronda juzga si quedaron resueltas. Con dos rondas basta;
+   pasos 1 a 5 y una segunda ronda juzga si quedaron resueltas. Con dos rondas basta;
    una tercera solo si sigue abierta una revisión `mayor`.
-6. `revisor` con la guía completa y aprobación del usuario: `next_step: done`.
+7. `revisor` con la guía completa y aprobación del usuario: `next_step: done`.
 
 ## Comandos asesores en este flujo
 

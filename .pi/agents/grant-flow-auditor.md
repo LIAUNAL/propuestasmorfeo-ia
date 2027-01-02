@@ -44,7 +44,10 @@ sections, floors and dependencies of that guide replace the ones in this prompt.
 Apply `estilo-natural-en` and `depuracion-redundancias-en`. The en dash between
 two words or numbers (train--test, 2015--2025) is correct English and stays; the
 em dash and the spaced dash are still forbidden. In paper chapters, never touch a
-number, an equation, a `pN:` label or a citation key.
+number, an equation, a `pN:` label or a citation key. Apply `lectura-tesis` too:
+remove titles inside paragraphs, rebuild the joint between merged subsections, keep
+the label of a removed heading at the start of its first paragraph, and delete a
+connector whose relation is false instead of swapping it.
 
 ## Input: the Deterministic Findings
 

@@ -46,7 +46,7 @@ GATE_INFO: dict[str, dict[str, str]] = {
         "name": "Materiales y fundamentos",
         "phase": "Fase T5",
         "reviewer": "Revisor",
-        "criteria": "Ficha de cada conjunto de datos con licencia y ética, fundamentos que algún capítulo usa, y cómputo con código, versiones y semillas.",
+        "criteria": "Ficha de cada conjunto de datos con licencia y ética, ejemplos y lugares a la vista, fundamentos que algún capítulo usa con sus costos, medidas y pruebas, y cómputo con código, versiones y semillas.",
     },
     "GT6": {
         "name": "Metodología por objetivo",
@@ -159,18 +159,19 @@ UNITS: list[dict[str, Any]] = [
         "desc": "Solo modalidad final: `scripts/tesis.py importar` arma un capítulo por paper vinculado y los agentes lo integran a la tesis, sin cifras nuevas y con un Summary tomado de las conclusiones del paper.",
         "gate": "GT9", "sections": ["70"], "artifacts": [],
         "agents": ["redactor", "grant-flow-auditor", "revisor"],
-        "skills": ["estilo-natural-en", "depuracion-redundancias-en", "fundamentos-tesis"], "next": "fase_t8_final",
+        "skills": ["estilo-natural-en", "depuracion-redundancias-en", "fundamentos-tesis", "lectura-tesis"],
+        "next": "fase_t8_final",
     },
     {
         "id": "fase_t8_final", "kind": "step", "modalidad": "final", "name": "Productos, conclusiones y trabajo futuro",
         "desc": "Solo modalidad final: productos académicos obtenidos, generados desde los datos, y conclusiones con el veredicto de cada hipótesis y el trabajo futuro.",
         "gate": "GT10", "sections": ["63", "64"], "artifacts": [],
         "agents": ["redactor", "investigador", "grant-flow-auditor", "revisor"],
-        "skills": ["estilo-natural-en"], "next": "fase_t9",
+        "skills": ["estilo-natural-en", "lectura-tesis"], "next": "fase_t9",
     },
     {
         "id": "fase_t9", "kind": "step", "name": "Preliminares",
-        "desc": "Portadas y declaración UNAL, Resumen en español, Abstract, agradecimientos y lista de siglas y símbolos, escritos con el cuerpo ya cerrado.",
+        "desc": "Portadas y declaración UNAL, Resumen en español, Abstract, agradecimientos, lista de siglas y símbolos y declaración de uso de IA, escritos con el cuerpo ya cerrado.",
         "gate": "GT11", "sections": ["46", "47", "48", "50", "65"], "artifacts": ["redaccion/datos_proyecto.tex"],
         "agents": ["redactor", "grant-flow-auditor", "revisor"],
         "skills": ["estilo-natural-en", "estilo-natural-es"], "next": "fase_t10",
@@ -179,8 +180,8 @@ UNITS: list[dict[str, Any]] = [
         "id": "fase_t10", "kind": "step", "name": "Auditoría final",
         "desc": "Trazabilidad entre problema, objetivos, capítulos y conclusiones, citas, cifras, redundancia entre secciones y compilación del PDF.",
         "gate": "GT12", "sections": [], "artifacts": ["redaccion/main.pdf"],
-        "agents": ["revisor-redundancia", "revisor"],
-        "skills": ["depuracion-redundancias-en"], "next": "done",
+        "agents": ["revisor-redundancia", "redactor", "grant-flow-auditor", "revisor"],
+        "skills": ["depuracion-redundancias-en", "lectura-tesis"], "next": "done",
     },
 ]
 

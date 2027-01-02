@@ -50,7 +50,13 @@ against its evidence. In GT3, also check that the planned papers (`plan_papers`)
 follow `### Tesis §3P`: they do not overlap and each idea answers the subproblem of
 its objective. A thesis without a plan is not a failure. In GT3, fail a §2.1 that
 describes a dataset or leaves a hypothesis without its decision rule. In GT4, fail a
-term of §1.1 to §3 used before its definition and a figure without source or date. Do not ask for TRL, budget, team, communities or the
+term of §1.1 to §3 used before its definition and a figure without source or date. In
+GT5, fail a cost, measure or statistical test that a chapter uses and §4.2 does not
+explain, and a data limitation visible in the figures that the text omits. In GT9,
+GT10 and GT12, fail a discussion or limitations section whose paragraphs open with
+titles, and a connector (*therefore*, *instead*, *then*, *second*) that states a
+relation the source does not support; the other reading warnings of `tesis.py check`
+are advice, not a FAIL. Do not ask for TRL, budget, team, communities or the
 proposal's reference floors.
 
 ## What you check (always)

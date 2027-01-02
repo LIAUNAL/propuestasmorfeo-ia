@@ -181,9 +181,9 @@ class TablesTest(Base):
 
 def soa(words: int = 5400, keys: int = 45, tables: bool = True, described: bool = True, families: int = 2) -> str:
     per_paragraph = words // (3 * families * 3)
-    out, key = ["\\section{State of the Art}\\label{sec:state-of-the-art}"], 0
+    out, key = ["\\section{State of the Art}\\label{sec:state-of-the-art}\nThe search covers 2015 to 2026."], 0
     for n in (1, 2, 3):
-        out.append(f"\\subsection{{Problem {n}}}\\label{{sec:soa-P{n}}}")
+        out.append(f"\\subsection{{Problem {n}}}\\label{{sec:soa-P{n}}}\nTwo families answer it.")
         for family in range(families):
             out.append(f"\\subsubsection{{Family {family}}}")
             for _ in range(3):
@@ -294,6 +294,23 @@ class CoverTest(Base):
                            "\\newcommand{\\TituloPortada}{Cover\\\\ Title}\n")
         self.assertIn("Cover", pages[0])
         self.assertIn("Short Running Title", pages[2])
+
+    def test_a_note_under_the_title_stays_on_one_line_and_on_the_same_sheet(self) -> None:
+        for note in ("(Version for Qualifying Examination)", "(Version for the Qualifying Examination of the Doctoral "
+                     "Program in Engineering)"):
+            pages = self.pages(f"\\newcommand{{\\NotaPortada}}{{{note}}}\n")
+            for page in pages[:2]:
+                self.assertTrue([line for line in page.splitlines() if line.strip() == note], page)
+                self.assertIn("2027", page)
+            self.assertIn("Resumen", pages[2])
+
+    def test_a_proposal_may_bring_conclusions_and_the_declaration_closes_the_text(self) -> None:
+        self.write("64_conclusions", "\\section{Conclusions}\\label{sec:conclusions}\nIt holds.")
+        self.write("65_ai_declaration", "\\section*{Use of Artificial Intelligence}\\label{sec:ai-declaration}\nAgents.")
+        text = "\f".join(self.pages())
+        body = text[text.rindex("Schedule"):]
+        self.assertLess(body.index("It holds."), body.index("Use of Artificial Intelligence"))
+        self.assertIsNotNone(tesis.lectura.length(self.run)["paginas"])
 
 
 class TemplateTest(unittest.TestCase):
