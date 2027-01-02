@@ -1,13 +1,16 @@
-// Draws the GitHub screens of the chapter "Connect GitHub" that cannot be
-// captured: the form, the scopes and the new token sit behind "Confirm access",
-// and a real token must never be on screen. They are recreations, and say so.
+// Draws the GitHub screens that cannot be captured: the form, the scopes and the
+// new token of "Connect GitHub" sit behind "Confirm access", and a real token must
+// never be on screen; the Pages settings belong to the owner of the repository; and
+// the public page of the proposal was never published. They are recreations, and
+// say so.
 //
 //   PLAYWRIGHT=<dir with node_modules/playwright> node docs/guia/github-screens.mjs
 //
 // GitHub's own words are the same in both languages; only the label is not. Each
 // screen is saved in shots/en/ and shots/, and the box of every `data-mark`
 // element goes to shots.js, like the captures of capture.mjs. The labels follow
-// "Managing your personal access tokens" in GitHub's documentation.
+// "Managing your personal access tokens" and "Configuring a publishing source for
+// your GitHub Pages site" in GitHub's documentation.
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -45,7 +48,30 @@ const CAPTURED = {
   'gh-confirm': { confirm: [398, 478, 405, 51] },
 };
 
+// Settings > Pages of a repository, before and after saving the branch.
+const settings = '<nav><span>General</span><span>Collaborators</span><p class="dim" style="padding:12px 12px 2px;font-size:13px">Code, planning, and automation</p><span>Branches</span><span>Actions</span><span>Webhooks</span><span>Environments</span><span class="on" data-mark="side">Pages</span></nav>';
+const pages = (repo, live) => `<div class="bar"><span>${USER} / ${repo}</span><span style="display:flex;gap:26px;align-items:center;font-weight:400">Code<span>Issues</span><b data-mark="settings">Settings</b><span class="face">A</span></span></div>
+  <div class="cols">${settings}<div><h1>GitHub Pages</h1>${live ? `<div class="note" style="display:flex;justify-content:space-between;align-items:center" data-mark="live"><span>Your site is live at<br><b>https://${USER}.github.io/${repo}/</b></span><span style="display:flex;gap:8px"><span class="btn" data-mark="visit">Visit site</span><span class="btn" data-mark="more">···</span></span></div>` : ''}
+    <p style="font-weight:600;font-size:19px;margin:20px 0 14px">Build and deployment</p><label>Source</label><p style="margin-bottom:22px"><span class="btn" data-mark="source">Deploy from a branch ▾</span></p>
+    <label>Branch</label><p style="display:flex;gap:10px"><span style="display:flex;gap:10px" data-mark="branch"><span class="btn">main ▾</span><span class="btn">/ (root) ▾</span></span><span class="btn" data-mark="save">Save</span></p>
+    <p class="dim" style="margin-top:14px">Your GitHub Pages site is built from the main branch.</p></div></div>`;
+// The page the agent prepares for the applied-AI example. It repeats what the
+// guide already shows of that proposal, without people or amounts.
+const SITE = {
+  en: ['An ecosystem of AI agents for deeper learning in engineering', 'Research proposal · Public summary', 'The problem', 'Engineering students adopt generative AI quickly, but the depth of their learning does not grow at the same pace.',
+    'Three objectives', ['Follow motivation continuously while the student works with the AI.', 'Give feedback that diagnoses the technical argument.', 'Keep tutoring continuous along the course.'], 'Slides', 'Map of the literature'],
+  es: ['Un ecosistema de agentes de IA para un aprendizaje más profundo en ingeniería', 'Propuesta de investigación · Resumen público', 'El problema', 'Los estudiantes de ingeniería adoptan la IA generativa con rapidez, pero su aprendizaje profundo no aumenta en la misma medida.',
+    'Tres objetivos', ['Seguir la motivación de forma continua mientras el estudiante trabaja con la IA.', 'Dar una retroalimentación que diagnostique el argumento técnico.', 'Sostener la tutoría a lo largo del curso.'], 'Diapositivas', 'Mapa de la literatura'],
+};
+const REPO = { en: 'agent-ecosystem-page', es: 'pagina-ecosistema' };
+const site = ([title, kind, problem, text, objectives, list, slides, map]) => `<div style="background:#f8fafc;color:#0f172a;height:${H}px;padding:56px 130px"><p style="color:#0369a1;font-weight:600">${kind}</p><p style="font-size:40px;font-weight:700;line-height:1.2;margin:10px 0 26px" data-mark="title">${title}</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">${[[problem, `<p>${text}</p>`], [objectives, `<ol style="padding-left:20px;display:grid;gap:8px">${list.map((x) => `<li>${x}</li>`).join('')}</ol>`]].map(([h, b]) => `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:22px 24px;font-size:18px"><p style="font-weight:700;font-size:21px;margin-bottom:10px">${h}</p>${b}</div>`).join('')}</div>
+  <p style="margin-top:28px;display:flex;gap:14px" data-mark="links">${[slides, map].map((x) => `<span style="border:1px solid #0369a1;color:#0369a1;border-radius:8px;padding:10px 18px;font-weight:600">${x}</span>`).join('')}</p></div>`;
+
 const SCREENS = {
+  site: (lang) => site(SITE[lang]),
+  'gh-pages': (lang) => pages(REPO[lang]), 'gh-live': (lang) => pages(REPO[lang], true),
+  't-gh-pages': pages('pagina-tesis-desempleo'), 't-gh-live': pages('pagina-tesis-desempleo', true),
   'gh-form': `${bar}<div class="cols">${dev}<div><h1>New personal access token (classic)</h1><label>Note</label><div class="field" data-mark="note">morfeo</div><p class="dim" style="margin:6px 0 20px">What’s this token for?</p>
     <label>Expiration</label><div class="field" style="width:260px" data-mark="exp">90 days ▾</div><p style="font-weight:600;margin:24px 0 8px">Select scopes</p><div class="scopes">${scope('repo', 'Full control of private repositories')}${scope('repo:status', 'Access commit status', 0, '', 1)}${scope('public_repo', 'Access public repositories', 0, '', 1)}</div></div></div>`,
   'gh-scopes': `${bar}<div class="cols">${dev}<div><p style="font-weight:600;margin:0 0 8px">Select scopes</p><div class="scopes">${scope('repo', 'Full control of private repositories', 1, 'repo')}${scope('workflow', 'Update GitHub Action workflows', 1, 'workflow')}${scope('write:packages', 'Upload packages to GitHub Package Registry')}${scope('admin:org', 'Full control of orgs and teams')}${scope('read:org', 'Read org and team membership', 1, 'org', 1)}${scope('gist', 'Create gists', 1, 'gist')}${scope('user', 'Update ALL user data')}${scope('delete_repo', 'Delete repositories')}</div>
@@ -60,9 +86,9 @@ const file = join(HERE, 'shots.js');
 const boxes = readBoxes(file);
 Object.assign(boxes.SHOTS, CAPTURED);
 mkdirSync(join(HERE, 'shots', 'en'), { recursive: true });
-for (const [label, folder, found] of [['Recreation', join('shots', 'en'), boxes.SHOTS_EN], ['Recreación', 'shots', boxes.SHOTS]]) {
+for (const [lang, label, folder, found] of [['en', 'Recreation', join('shots', 'en'), boxes.SHOTS_EN], ['es', 'Recreación', 'shots', boxes.SHOTS]]) {
   for (const [id, body] of Object.entries(SCREENS)) {
-    await page.setContent(`<!doctype html><html lang="en"><style>${CSS}</style><body>${body}<span class="tag">${label}</span></body></html>`);
+    await page.setContent(`<!doctype html><html lang="en"><style>${CSS}</style><body>${typeof body === 'function' ? body(lang) : body}<span class="tag">${label}</span></body></html>`);
     found[id] = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-mark]')].map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.mark, [r.x, r.y, r.width, r.height].map(Math.round)]; })));
     const png = (await page.screenshot()).toString('base64');
     const webp = await page.evaluate(async (data) => {

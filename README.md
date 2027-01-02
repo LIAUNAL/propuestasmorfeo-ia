@@ -26,7 +26,7 @@ The system coordinates a team of **19 specialized agents** guided by review gate
 
 ---
 
-> **First time with Morfeo?** Open the [interactive guide](https://liaunal.github.io/propuestasmorfeo-ia/): it walks through a real proposal, from installation to the PDF, with a terminal to practice in. It opens in English and has a selector for Spanish. It works on a computer and on a phone; its source is in [`docs/guia/index.html`](docs/guia/index.html).
+> **First time with Morfeo?** Open the [interactive guide](https://liaunal.github.io/propuestasmorfeo-ia/): it walks through a real proposal, from installation to the PDF, with a terminal to practice in. Choose your path at the top: an applied-AI research project or a [postgraduate thesis](https://liaunal.github.io/propuestasmorfeo-ia/?flow=thesis). It opens in English and has a selector for Spanish. It works on a computer and on a phone; its source is in [`docs/guia/index.html`](docs/guia/index.html).
 
 ## Table of contents
 
@@ -53,7 +53,7 @@ The system coordinates a team of **19 specialized agents** guided by review gate
 
 ## Interactive Guide
 
-The page **[liaunal.github.io/propuestasmorfeo-ia](https://liaunal.github.io/propuestasmorfeo-ia/)** explains Morfeo step by step with a real proposal. It opens in English and has a selector for Spanish. This README is the reference for commands and options; the guide shows how to use them, in order and with the screen in view. Each part can be opened directly:
+The page **[liaunal.github.io/propuestasmorfeo-ia](https://liaunal.github.io/propuestasmorfeo-ia/)** explains Morfeo step by step. At the top you choose what you are going to write: an **applied-AI research project** or a **postgraduate thesis**, each with its own real example. It opens in English and has a selector for Spanish. This README is the reference for commands and options; the guide shows how to use them, in order and with the screen in view. Each part can be opened directly:
 
 | Part of the guide | What it explains | Section of this README |
 |---|---|---|
@@ -61,11 +61,14 @@ The page **[liaunal.github.io/propuestasmorfeo-ia](https://liaunal.github.io/pro
 | [Start](https://liaunal.github.io/propuestasmorfeo-ia/#convocatoria-1) | Funding call, idea, inputs and guide adjusted to the TDR | [Framework Slash Commands](#framework-slash-commands) |
 | [Frame](https://liaunal.github.io/propuestasmorfeo-ia/#subproblemas-1) | Subproblems, trees, paper corpus, state of the art and hypothesis | [Pipeline Flow](#pipeline-flow-and-review-gates) |
 | [Write](https://liaunal.github.io/propuestasmorfeo-ia/#objetivos-1) | Objectives, methodology, budget and schedule | [Pipeline Flow](#pipeline-flow-and-review-gates) |
-| [Close](https://liaunal.github.io/propuestasmorfeo-ia/#auditoria-1) | Audit, final judge, PDF review, delivery and archive | [Board and PDF Viewer](#web-control-board-and-pdf-viewer-morfeo-ui) |
+| [Close](https://liaunal.github.io/propuestasmorfeo-ia/#auditoria-1) | Audit, final judge, PDF review, delivery, archive and [public page](https://liaunal.github.io/propuestasmorfeo-ia/#publicar-1) | [Board and PDF Viewer](#web-control-board-and-pdf-viewer-morfeo-ui) |
+| [Thesis: prepare and frame](https://liaunal.github.io/propuestasmorfeo-ia/?flow=thesis#tesis-que-es-1) | Thesis project, [papers already written](https://liaunal.github.io/propuestasmorfeo-ia/?flow=thesis#tesis-insumos-5), problem, state of the art, hypotheses and [paper plan](https://liaunal.github.io/propuestasmorfeo-ia/?flow=thesis#tesis-t3-3) | [Quick Start](#quick-start) |
+| [Thesis: write and close](https://liaunal.github.io/propuestasmorfeo-ia/?flow=thesis#tesis-t4-1) | Motivation, data, foundations, methodology, schedule, audit, judge and [public page](https://liaunal.github.io/propuestasmorfeo-ia/?flow=thesis#tesis-publicar-1) | [Pipeline Flow](#pipeline-flow-and-review-gates) |
+| [Final thesis](https://liaunal.github.io/propuestasmorfeo-ia/?flow=thesis#tesis-final-1) | From the proposal to one chapter per paper, with the last paper simulated | [Pipeline Flow](#pipeline-flow-and-review-gates) |
 | [Practice](https://liaunal.github.io/propuestasmorfeo-ia/#practica) | A simulated terminal to rehearse the commands | [CLI Commands](#cli-commands-morfeo) |
 | [Gates](https://liaunal.github.io/propuestasmorfeo-ia/#gates), [panels](https://liaunal.github.io/propuestasmorfeo-ia/#paneles) and [commands](https://liaunal.github.io/propuestasmorfeo-ia/#chuleta) | Quick reference | [Pipeline Flow](#pipeline-flow-and-review-gates) |
 
-The page is published with GitHub Pages from [`docs/guia/`](docs/guia/) every time that folder changes on `main`.
+The page is published with GitHub Pages from [`docs/guia/`](docs/guia/) every time that folder changes on `main`. To publish a page of your own project, follow [Publish a page of your project](docs/github-pages.md).
 
 Papersmith, the laboratory's project for writing scientific papers, has [its own guide](https://liaunal.github.io/papersmith-ai/).
 

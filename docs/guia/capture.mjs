@@ -3,6 +3,9 @@
 //   PLAYWRIGHT=<dir with node_modules/playwright> \
 //   FULL=<login URL of a finished workspace> INI=<one with a run just created> \
 //   EMPTY=<one fresh from `morfeo init`> HIDE='<surname>|<surname>' \
+//   THESIS=<a thesis proposal> THESIS_NEW=<one fresh from `morfeo init --flujo tesis`> \
+//   THESIS_LINKED=<the thesis in `final` mode, its papers linked> \
+//   THESIS_FINAL=<the same, its papers imported> SITE=<the public page of the thesis> \
 //   [GUIDE_LANG=es] node docs/guia/capture.mjs [shot-id ...]
 //
 // The guide shows the dashboard in the language of its text. English, the
@@ -28,7 +31,7 @@ const LANG = process.env.GUIDE_LANG === 'es' ? 'es' : 'en';
 const OUT = LANG === 'es' ? join(HERE, 'shots') : join(HERE, 'shots', 'en');
 const W = 1200, H = 720, SCALE = 1.6, LANES = 5;
 
-// ws: full, ini or empty; tab: dashboard tab; run: script that reaches the
+// ws: a key of URLS, or github for a screen of github-screens.mjs; tab: dashboard tab; run: script that reaches the
 // screen; at: element scrolled under the top bar;
 // open: a page of its own instead of the board; clip: also record a WebM;
 // status: keep the board's status strip and the
@@ -44,7 +47,10 @@ const todo = SHOTS.filter((s) => s.ws !== 'github' && !(LANG === 'en' && s.share
 const boxesFile = join(HERE, 'shots.js');
 const all = readBoxes(boxesFile), boxes = LANG === 'es' ? all.SHOTS : all.SHOTS_EN;
 mkdirSync(OUT, { recursive: true });
-const URLS = { full: process.env.FULL, ini: process.env.INI, empty: process.env.EMPTY };
+const URLS = {
+  full: process.env.FULL, ini: process.env.INI, empty: process.env.EMPTY,
+  thesis: process.env.THESIS, thesisNew: process.env.THESIS_NEW, thesisLinked: process.env.THESIS_LINKED, thesisFinal: process.env.THESIS_FINAL, site: process.env.SITE,
+};
 
 const browser = await chromium.launch({ channel: 'chrome', args: ['--use-gl=angle', '--use-angle=gl-egl', '--ignore-gpu-blocklist', '--enable-gpu'] });
 const encoder = await (await browser.newContext()).newPage();
@@ -52,7 +58,7 @@ const encoder = await (await browser.newContext()).newPage();
 // Rewrites private text in the page and returns the boxes to blur in the PDF.
 function scrub([user, hide, extra, lang]) {
   const names = hide ? new RegExp(hide, 'g') : null, own = extra ? new RegExp(extra) : null, blur = [];
-  const rules = [[new RegExp(`\\b${user}\\b`, 'g'), lang === 'es' ? 'usuario' : 'user'], [/\/(?:tmp|home|Users)\/[^\s"'<>)]*?\/(?=ecosistema-agentes)/g, '~/Documents/'],
+  const rules = [[new RegExp(`\\b${user}\\b`, 'g'), lang === 'es' ? 'usuario' : 'user'], [/\/(?:tmp|home|Users)\/[^\s"'<>)]*?\/(?=ecosistema-agentes|unemployment-thesis|labor-evidence-platform)/g, '~/Documents/'],
     [/\/(?:home|Users)\/[^/\s"'<>)]+/g, '~'], [/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, lang === 'es' ? 'autor@universidad.edu' : 'author@university.edu'], [/\$\s?\d[\d.]*\d/g, '$ ···']];
   if (lang === 'en') rules.push([/ecosistema-agentes/g, 'agent-ecosystem'], [/Ecosistema agentes/g, 'Agent ecosystem']);
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

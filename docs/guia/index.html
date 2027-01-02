@@ -69,6 +69,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .top .lead { max-width: 72ch; color: var(--ink-2); font-size: 17px; }
 .intro { display: grid; gap: 16px; }
 
+/* The two paths of the guide */
+.paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; }
+.paths p { grid-column: 1 / -1; font-weight: 700; }
+.paths button { display: grid; gap: 2px; align-content: start; text-align: left; border: 2px solid var(--rule-2); background: var(--paper); border-radius: 12px; padding: 12px 16px 12px 46px; position: relative; min-height: 44px; }
+.paths button:hover { background: var(--sunk); }
+.paths button::before { content: ""; box-sizing: border-box; position: absolute; left: 16px; top: 15px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--muted); }
+.paths button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.paths button[aria-pressed="true"]::before { border: 5px solid var(--accent); }
+.paths b { font-size: 17px; line-height: 1.3; } .paths span { color: var(--ink-2); font-size: 15px; }
+[hidden] { display: none !important; }
+
 /* Player */
 .player { display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 18px; align-items: start; }
 .chapters { position: relative; background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 8px; max-height: min(82vh, 860px); overflow-y: auto; }
@@ -253,6 +264,7 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   .wrap { padding: 16px 14px 40px; gap: 52px; } .topbar > div { padding: 8px 14px; gap: 8px; } .topbar .brand { gap: 8px; font-size: 16px; } .topbar .btn { padding: 0 10px; } .topbar #langSelect { padding: 0 4px; }
   .jump { gap: 0; } .jump a { padding: 9px 7px; font-size: 14.5px; }
   .top { grid-template-columns: minmax(0, 1fr); } .top > .ring { display: none; }
+  .paths { gap: 8px; } .paths button { padding: 10px 10px 10px 36px; } .paths button::before { left: 11px; top: 12px; width: 16px; height: 16px; } .paths b { font-size: 15.5px; } .paths span { display: none; }
   .top .lead { font-size: 16px; }
   .caption { padding: 14px 16px; min-height: 200px; } .caption p { font-size: 16.5px; }
   .controls { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 8px; }
@@ -297,10 +309,18 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
     <header class="top">
       <span class="ring"><img src="morfeo-logo.webp" data-i18n-attr="alt:logo" alt="Morfeo logo" width="98" height="98"></span>
       <div>
-        <h1 data-i18n="h1">Your first proposal with Morfeo, from the terminal</h1>
-        <p class="lead" data-i18n="lead">From installation to PDF, with a real proposal: an ecosystem of AI agents for engineering education. You do not need to have used a terminal before.</p>
+        <h1 data-i18n="h1" data-flow="ia">Your first proposal with Morfeo, from the terminal</h1>
+        <h1 data-i18n="h1Thesis" data-flow="tesis" hidden>Your thesis with Morfeo, from the terminal</h1>
+        <p class="lead" data-i18n="leadThesis" data-flow="tesis" hidden>From installation to the final chapters, with a real thesis: explainable forecasts of unemployment, from 28 economies to the cities of Colombia. You do not need to have used a terminal before.</p>
+        <p class="lead" data-i18n="lead" data-flow="ia">From installation to PDF, with a real proposal: an ecosystem of AI agents for engineering education. You do not need to have used a terminal before.</p>
       </div>
     </header>
+
+    <div class="paths" role="group" data-i18n-attr="aria-label:pathsLabel" aria-label="What are you going to write?">
+      <p data-i18n="pathsTitle">What are you going to write?</p>
+      <button type="button" data-path="ia" aria-pressed="true"><b data-i18n="pathIa">Applied AI research project</b><span data-i18n="pathIaText">A proposal for a funding call, with team, budget and schedule.</span></button>
+      <button type="button" data-path="tesis" aria-pressed="false"><b data-i18n="pathThesis">Postgraduate thesis</b><span data-i18n="pathThesisText">The thesis proposal first, then the thesis with one chapter per paper.</span></button>
+    </div>
 
     <div class="player" id="recorrido">
       <nav class="chapters" id="chapters" data-i18n-attr="aria-label:chapters" aria-label="Chapters"></nav>
@@ -348,7 +368,8 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   <section id="paneles">
     <header>
       <h2 data-i18n="panelsTitle">The board's panels</h2>
-      <p data-i18n="panelsText">Every tab of <code>morfeo ui</code>, almost all of them with the example proposal loaded.</p>
+      <p data-i18n="panelsTextThesis" data-flow="tesis" hidden>Every tab of <code>morfeo ui</code> in a thesis project, almost all of them with the example loaded.</p>
+      <p data-i18n="panelsText" data-flow="ia">Every tab of <code>morfeo ui</code>, almost all of them with the example proposal loaded.</p>
     </header>
     <div class="panels">
       <div class="tablist" id="tablist" role="tablist" data-i18n-attr="aria-label:tablist" aria-label="Panels of morfeo ui"></div>
@@ -367,7 +388,9 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   <footer>
     <img src="logo-labia.png" data-i18n-attr="alt:lab" alt="Artificial Intelligence Laboratory, Universidad Nacional de Colombia" width="560" height="560">
     <div>
-    <p data-i18n="footA">The boards are captures of Morfeo 0.15.0 on a copy of the project, with names and amounts hidden. The judge's evaluations and the novelty panel were generated for this guide. The terminal scenes and some GitHub screens are recreations, and are labelled so: your agent's words will differ, and GitHub may change its pages.</p>
+    <p data-i18n="footAThesis" data-flow="tesis" hidden>The boards are captures of Morfeo 0.18.0 on copies of the thesis, with the names of people hidden. The scenes labelled “Simulated example” act as if the papersmith project of the fourth objective already existed: its paper has not been written and they show no result of it. The terminal scenes and some GitHub screens are recreations: your agent's words will differ, and GitHub may change its pages.</p>
+    <p data-i18n="footBThesis" data-flow="tesis" hidden>The articles of a thesis are written with <a href="https://liaunal.github.io/papersmith-ai/">papersmith</a>, which has its own interactive guide. The page of the example is <a href="https://amalvarezme.github.io/pagina-tesis-desempleo/">here</a>.</p>
+    <p data-i18n="footA" data-flow="ia">The boards are captures of Morfeo 0.15.0 on a copy of the project, with names and amounts hidden. The judge's evaluations and the novelty panel were generated for this guide. The terminal scenes and some GitHub screens are recreations, and are labelled so: your agent's words will differ, and GitHub may change its pages.</p>
     <p data-i18n="footB">Looking for the details of each command? They are in the <a href="https://github.com/LIAUNAL/propuestasmorfeo-ia/blob/main/docs/marco-cli.md">command-line reference</a> and in the <a href="https://github.com/LIAUNAL/propuestasmorfeo-ia">repository</a>. Tokens limited to a single repository are explained in <a href="https://github.com/LIAUNAL/propuestasmorfeo-ia/blob/main/docs/github-token.md">Set up GitHub access</a>. Writing a paper instead? See the <a href="https://liaunal.github.io/papersmith-ai/">Smith guide</a>.</p>
     </div>
   </footer>
@@ -424,6 +447,16 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
  "goalMkdir": "Create the my-proposal folder",
  "goalCd": "Go into the new folder",
  "goalInit": "Set the project up",
+ "titleThesis": "Morfeo interactive guide: from the problem to the thesis",
+ "descriptionThesis": "Install Morfeo, create a thesis project and walk from the problem to the final chapters, step by step and with real screens.",
+ "ideaThesis": "Unemployment forecasts offer little help for decisions across heterogeneous economies. The thesis forecasts the rate, explains each forecast, studies the cities of Colombia and explores how to take that evidence to its possible users.",
+ "projectThesis": "unemployment-thesis",
+ "folderThesis": "my-thesis",
+ "goalMkdirThesis": "Create the my-thesis folder",
+ "simulated": "Simulated example",
+ "wrongFlow": "In this path of the guide, the command is: {cmd}",
+ "drawnPage": "Public page, recreated",
+ "realPage": "Public page of the example",
  "goalLs": "See what was created",
  "goalUi": "Open the board",
  "simHelp": "These work here: pipx, morfeo, cd, mkdir, ls, pwd and clear.",
@@ -444,11 +477,17 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
  "simDone": "Practice complete. Repeat these steps in your terminal to create the project."
 },
 "chapters": [
- {"id": "que-es", "group": "Prepare", "title": "What will you build?", "sub": "From an idea to the proposal", "steps": [
+ {"id": "que-es", "flow": "ia", "group": "Prepare", "title": "What will you build?", "sub": "From an idea to the proposal", "steps": [
   {"who": "Overview", "shot": "board", "cap": "This guide takes you through writing a research proposal with Morfeo, step by step. The example is real: an ecosystem of AI agents that supports deeper learning in engineering students. The screen shows its board, already finished; the next chapter starts from zero. The proposal is in Spanish, so the text inside its documents is too."},
   {"who": "Overview", "shot": "board", "mark": "track", "cap": "The work is split into **17 units**, from phase 0 to phase 7. Each one lights up when its files exist and its review is approved."},
   {"who": "Overview", "shot": "board", "mark": "gates", "cap": "There are **14 gates** along the way. At each one, an agent reviews first and then you decide."},
   {"who": "Overview", "shot": "board", "mark": "pdf", "cap": "The result is a LaTeX document compiled to PDF, 57 pages long in this case, with a Word copy."}
+ ]},
+ {"id": "tesis-que-es", "flow": "tesis", "group": "Prepare", "title": "What will you write?", "sub": "From a problem to a thesis", "steps": [
+  {"who": "Overview", "shot": "t-board", "cap": "This is the path of a **postgraduate thesis**, which Morfeo writes in English. The example is real: a doctoral thesis on unemployment forecasting at Universidad Nacional de Colombia. The screen shows its board with the proposal already written; the next chapters start from zero."},
+  {"who": "Overview", "shot": "t-board", "mark": "track", "cap": "The proposal is split into **10 units**, from phase 0 to phase T10. Each one lights up when its files exist and its review is approved."},
+  {"who": "Overview", "shot": "t-board", "mark": "gates", "cap": "There are **9 gates** on the way. An agent reviews at each one and, at the ones that decide the course of the thesis, you approve as well."},
+  {"who": "Morfeo", "shot": "t-flow", "cap": "A thesis has two modes. `propuesta` is the thesis proposal you defend first, and `final` is the complete document, with one chapter per paper. This tour writes the proposal and then moves on to the final thesis."}
  ]},
  {"id": "terminal", "group": "Prepare", "title": "Terminal and herdr", "sub": "Your workbench", "steps": [
   {"who": "You", "clear": true, "cap": "Open the terminal and check two requirements: **Python 3.11 or later** and **Node.js**, which the literature graphs use. If either is missing, install it before you go on.", "cmd": "python3 --version && node --version", "term": [[0, "$", "python3 --version && node --version", "~"], [0, "o", "Python 3.12.4"], [0, "o", "v26.13.0"]]},
@@ -485,15 +524,15 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   {"who": "You", "herdr": true, "cap": "Check the connection. Your user name and the permissions you ticked should appear; the token stays hidden.", "cmd": "gh auth status", "term": [[0, "$", "gh auth status", "~"], [0, "o", "github.com"], [0, "g", "  ✓ Logged in to github.com account amalvarezme"], [0, "o", "  - Active account: true"], [0, "o", "  - Git operations protocol: https"], [0, "o", "  - Token: ghp_************************************"], [0, "o", "  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'"]]},
   {"who": "Overview", "shot": "gh-token", "drawn": true, "mark": "delete", "cap": "If the token leaks, come back to this page, press **Delete** and generate another one. If an organization answers with error 403, it may not accept classic tokens: ask whoever manages it."}
  ]},
- {"id": "proyecto", "group": "Prepare", "title": "Create the project", "sub": "cd, mkdir and morfeo init", "steps": [
+ {"id": "proyecto", "flow": "ia", "group": "Prepare", "title": "Create the project", "sub": "cd, mkdir and morfeo init", "steps": [
   {"who": "You", "clear": true, "herdr": true, "cap": "`cd` changes folder. Go into Documents, the suggested place; on a system in another language it may have another name.", "cmd": "cd ~/Documents", "term": [[0, "$", "cd ~/Documents", "~"]]},
   {"who": "You", "herdr": true, "cap": "`mkdir` creates a folder. Use a short name without spaces.", "cmd": "mkdir agent-ecosystem", "term": [[0, "$", "mkdir agent-ecosystem", "~/Documents"]]},
   {"who": "You", "herdr": true, "cap": "Go into the new folder. Every command from here on runs inside it.", "cmd": "cd agent-ecosystem", "term": [[0, "$", "cd agent-ecosystem", "~/Documents"]]},
   {"who": "Morfeo", "herdr": true, "cap": "`morfeo init` prepares the folder for the **base flow**, the one for an AI research proposal. Add `--lang en` if yours will be written in English. The terminal messages of Morfeo are in Spanish: here it says that the workspace was created. Royalties projects and theses have their own flow, shown at the end of the tour.", "cmd": "morfeo init", "term": [[0, "$", "morfeo init", "~/Documents/agent-ecosystem"], [0, "g", "[OK] Espacio de trabajo Morfeo creado exitosamente."], [0, "o", "Flujo: base"], [0, "o", "Idioma de redacción: es"]]},
   {"who": "You", "herdr": true, "cap": "`ls` shows what is inside. Your proposals will be in `proposals`; the rest are Morfeo's guides, templates and programs.", "cmd": "ls", "term": [[0, "$", "ls", "~/Documents/agent-ecosystem"], [0, "a", "AGENTS.md   docs        guiaProyectosIA_Agente.md"], [0, "a", "idea.md     plantilla   proposals"], [0, "a", "referencias scripts     requirements.txt"]]},
-  {"who": "Morfeo", "herdr": true, "cap": "`morfeo audit` compares the framework's files with the originals and warns you if any of them changed. Here all of them are intact.", "cmd": "morfeo audit", "term": [[0, "$", "morfeo audit", "~/Documents/agent-ecosystem"], [0, "o", "Archivos auditados: 160"], [0, "g", "[OK] El kit se encuentra 100% íntegro (0 drift)."]]}
+  {"who": "Morfeo", "herdr": true, "cap": "`morfeo audit` compares the framework's files with the originals and warns you if any of them changed. Here all of them are intact.", "cmd": "morfeo audit", "term": [[0, "$", "morfeo audit", "~/Documents/agent-ecosystem"], [0, "o", "Archivos auditados: 171"], [0, "g", "[OK] El kit se encuentra 100% íntegro (0 drift)."]]}
  ]},
- {"id": "tablero", "group": "Prepare", "title": "Open the board", "sub": "morfeo ui next to the agent", "steps": [
+ {"id": "tablero", "flow": "ia", "group": "Prepare", "title": "Open the board", "sub": "morfeo ui next to the agent", "steps": [
   {"who": "You", "clear": true, "herdr": true, "panes": 2, "cap": "Run `morfeo ui` in the right pane and the board opens in the browser. Keep that pane open, because closing it turns the board off. The **ES/EN** selector at the top changes the board's language.", "cmd": "morfeo ui", "term": [[1, "$", "morfeo ui", "~/Documents/agent-ecosystem"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"], [1, "d", "Presiona Ctrl+C para detener el servidor."]]},
   {"who": "You", "herdr": true, "panes": 2, "agent": "idle", "cap": "In the left pane, open the agent with `claude`. Since it starts inside the project, it already knows Morfeo's commands.", "cmd": "claude", "term": [[0, "$", "claude", "~/Documents/agent-ecosystem"], [0, "a", "✻ Claude Code"], [0, "d", "  ~/Documents/agent-ecosystem"]]},
   {"who": "Morfeo", "shot": "e-board", "mark": "live", "cap": "This is a project that has just been created. The **LIVE** label means that the board reads the folder as it changes and shows what the agent does."},
@@ -502,13 +541,13 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   {"who": "Morfeo", "shot": "e-phases", "mark": "f0", "cap": "The cards explain what each phase does and which agents take part. For now only the first one can run; the others open in order."},
   {"who": "You", "shot": "e-board", "mark": "fab", "click": true, "cap": "The **CLI** button opens a terminal inside the board. Both sides work on the same files."}
  ]},
- {"id": "convocatoria", "group": "Start", "title": "Find a funding call", "sub": "Who will you submit it to?", "steps": [
+ {"id": "convocatoria", "flow": "ia", "group": "Start", "title": "Find a funding call", "sub": "Who will you submit it to?", "steps": [
   {"who": "You", "shot": "e-calls", "mark": "search", "click": true, "cap": "If you do not have a call yet, start with this tab. The agent searches sources in Colombia, Latin America and other countries, in Spanish and English.", "cmd": "/propuesta-convocatorias"},
   {"who": "You", "shot": "e-calls", "mark": "scope", "cap": "The search starts from your project or from the **LIA bank**, the laboratory's archive of papers and projects."},
   {"who": "Morfeo", "shot": "e-calls", "mark": "sources", "cap": "Minciencias, the royalties system and UNAL are among the mandatory sources. The panel points out the ones still to be checked, so that a short list does not pass for a complete one."},
   {"who": "Overview", "shot": "i-board", "cap": "The example already had one: the call for strategic alliances between members of SIUN, the research system of Universidad Nacional de Colombia. That is why it went straight to the project."}
  ]},
- {"id": "insumos", "group": "Start", "title": "Idea and inputs", "sub": "Phase 0: what you already have", "phases": ["fase0"], "steps": [
+ {"id": "insumos", "flow": "ia", "group": "Start", "title": "Idea and inputs", "sub": "Phase 0: what you already have", "phases": ["fase0"], "steps": [
   {"who": "You", "clear": true, "herdr": true, "panes": 2, "agent": "idle", "cap": "Create the **run**, which is the folder of one proposal. Each run keeps its own inputs, artifacts, graphs and manuscript.", "cmd": "/propuesta-init", "term": [[0, ">", "/propuesta-init AI agent ecosystem for deeper learning in engineering"], [0, "g", "proposals/2026-11-hermes-agentes-ia/"], [0, "a", "  insumos/     what you bring"], [0, "a", "  artefactos/  what the agents produce"], [0, "a", "  grafos/      the literature maps"], [0, "a", "  redaccion/   the LaTeX document"], [1, "$", "morfeo ui", "~/Documents/agent-ecosystem"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]},
   {"who": "You", "clear": true, "herdr": true, "panes": 2, "agent": "idle", "cap": "Ask for the drop zones and copy your files there. The terms of reference (TDR) go in `tdr`, an earlier draft in `draft` and the papers in `background`.", "cmd": "/propuesta-insumos", "term": [[0, ">", "/propuesta-insumos"], [0, "a", "insumos/tdr/          terms of reference"], [0, "a", "insumos/draft/        earlier draft"], [0, "a", "insumos/background/   papers and context"], [0, "a", "insumos/ideas/        loose notes"], [1, "$", "morfeo ui", "~/Documents/agent-ecosystem"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]},
   {"who": "You", "shot": "e-f0", "mark": "idea", "type": true, "cap": "**Phase 0.** Write the idea in a few sentences: what problem you see and what you propose. You can also leave it in `idea.md`."},
@@ -516,17 +555,17 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   {"who": "You", "shot": "e-f0", "mark": "run", "click": true, "cap": "Press **Run in the terminal**, or type the command in the agent's pane.", "cmd": "/propuesta-analizar"},
   {"who": "Agent", "shot": "insumos", "mark": "doc", "cap": "The agent classifies each file and sums up what it found in `insumos.md`. Read it carefully: a detail misunderstood here travels all the way to the budget."}
  ]},
- {"id": "guia", "group": "Start", "title": "Guide adjusted to the call", "sub": "The rules of your funding call", "phases": ["g0_5"], "gates": ["G0.5"], "steps": [
+ {"id": "guia", "flow": "ia", "group": "Start", "title": "Guide adjusted to the call", "sub": "The rules of your funding call", "phases": ["g0_5"], "gates": ["G0.5"], "steps": [
   {"who": "You", "shot": "i-g05", "mark": "run", "click": true, "cap": "**Phase 0.5.** It is optional and appears when the inputs include a TDR. It adapts the writing guide to what the call asks for."},
   {"who": "Morfeo", "shot": "guia", "mark": "doc", "cap": "The adjusted guide says which chapters are needed, in what order and with what limits. Where it contradicts the general guide, the TDR prevails."},
   {"who": "Gate", "clear": true, "herdr": true, "panes": 2, "agent": "blocked", "cap": "**G0.5.** Approve the table of sections before you go on. In the example, the list of chapters came from the form of the Hermes system, which the TDR refers to.", "term": [[0, "o", "Table of sections based on the TDR is ready."], [0, "a", "Shall we use the fields of the Hermes form as chapters?"], [0, ">", "Yes, in that order and with their titles."], [0, "g", "G0.5 approved"], [1, "$", "morfeo ui", "~/Documents/agent-ecosystem"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]}
  ]},
- {"id": "subproblemas", "group": "Frame", "title": "Three subproblems", "sub": "Phase 1a: narrow the topic", "phases": ["fase1a"], "gates": ["G1a"], "steps": [
+ {"id": "subproblemas", "flow": "ia", "group": "Frame", "title": "Three subproblems", "sub": "Phase 1a: narrow the topic", "phases": ["fase1a"], "gates": ["G1a"], "steps": [
   {"who": "You", "clear": true, "herdr": true, "panes": 2, "agent": "working", "cap": "`/propuesta-continuar` moves forward one single unit and stops. It is the command you will repeat most.", "cmd": "/propuesta-continuar", "term": [[0, ">", "/propuesta-continuar"], [0, "a", "● bibliografo-propuesta: looks for the framing papers"], [0, "a", "● investigador: proposes three subproblems"], [1, "$", "morfeo ui", "~/Documents/agent-ecosystem"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]},
   {"who": "You", "clear": true, "herdr": true, "panes": 2, "agent": "working", "cap": "If you would rather do it in one session, `/propuesta` chains all the units. It still stops at every gate.", "cmd": "/propuesta", "term": [[0, ">", "/propuesta"], [0, "a", "● Whole pipeline, with a pause at every gate"], [1, "$", "morfeo ui", "~/Documents/agent-ecosystem"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]},
   {"who": "Gate", "clear": true, "herdr": true, "panes": 2, "agent": "blocked", "cap": "**G1a.** The agent presents five papers and three subproblems that do not overlap. In the example, the person in charge approved them and asked to replace one of the papers.", "term": [[0, "o", "SP1  Educational AI does not follow motivation continuously"], [0, "o", "SP2  Feedback does not diagnose the technical argument"], [0, "o", "SP3  Tutoring is fragmented along the course"], [0, "a", "Do you approve the scope?"], [0, ">", "Yes, but replace paper 4 with Fan et al. (2025)."], [0, "g", "G1a approved"], [1, "$", "morfeo ui", "~/Documents/agent-ecosystem"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]}
  ]},
- {"id": "arboles", "group": "Frame", "title": "Trees", "sub": "Phase 1b: problem and objectives", "phases": ["fase1b"], "gates": ["G1b"], "steps": [
+ {"id": "arboles", "flow": "ia", "group": "Frame", "title": "Trees", "sub": "Phase 1b: problem and objectives", "phases": ["fase1b"], "gates": ["G1b"], "steps": [
   {"who": "Morfeo", "shot": "tree-p", "mark": "trunk", "cap": "The **problem tree** is read from the bottom up: the causes hold up the central problem, which produces the effects."},
   {"who": "Morfeo", "shot": "tree-p", "mark": "sp1", "cap": "Each subproblem is a direct cause, with its indirect causes below. The first one is about motivation, which educational AI barely records."},
   {"who": "You", "shot": "tree-p", "mark": "send", "click": true, "cap": "Something not convincing? Click the node, write the change and send it to the agent. The comments are kept by iteration."},
@@ -535,67 +574,67 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   {"who": "Agent", "shot": "tree-judge", "mark": "score", "cap": "The **progress judge** scores the proposal up to this point. Here it gave 70 out of 100 and noted that a local figure measuring the problem is missing.", "cmd": "/propuesta-juez-avance arbol"},
   {"who": "Gate", "shot": "tree-top", "mark": "stepper", "cap": "**G1b.** The problem tree is approved first and the objective tree after it. With both in green, the broad literature search begins."}
  ]},
- {"id": "corpus", "group": "Frame", "title": "Corpus of papers", "sub": "Phase 1c: the literature in 3D", "phases": ["fase1c"], "gates": ["G1c"], "steps": [
+ {"id": "corpus", "flow": "ia", "group": "Frame", "title": "Corpus of papers", "sub": "Phase 1c: the literature in 3D", "phases": ["fase1c"], "gates": ["G1c"], "steps": [
   {"who": "Morfeo", "shot": "atlas", "clip": true, "cap": "This is the **constellation** of the state of the art: 45 papers grouped in 4 families. Each system is a paper and each planet, an idea quoted from its abstract."},
   {"who": "You", "shot": "atlas-tab", "mark": "kinds", "cap": "In **Project graphs** you can turn it, move closer and open any paper. The other views connect the notes and the sections of the document."},
   {"who": "Gate", "clear": true, "herdr": true, "panes": 2, "agent": "blocked", "cap": "**G1c.** Here you decide which literature the proposal is written with. In the example, one paper was excluded before the corpus was approved.", "term": [[0, "o", "45 papers, 4 families, published between 2024 and 2026"], [0, "a", "Do you approve the corpus, or remove any?"], [0, ">", "I approve. Exclude Kestin (2025)."], [0, "g", "G1c approved"], [1, "$", "morfeo ui", "~/Documents/agent-ecosystem"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]}
  ]},
- {"id": "problema", "group": "Frame", "title": "Problem description", "sub": "Phase 1: situation and magnitude", "phases": ["fase1"], "gates": ["G1"], "steps": [
+ {"id": "problema", "flow": "ia", "group": "Frame", "title": "Problem description", "sub": "Phase 1: situation and magnitude", "phases": ["fase1"], "gates": ["G1"], "steps": [
   {"who": "Morfeo", "shot": "mga", "cap": "The **Summarized Project** tells the problem in a few pages: what happens, why, and how large it is."},
   {"who": "Morfeo", "shot": "pdf-tree", "mark": "page", "cap": "That summary becomes the problem chapter, which closes with the research question. The tree is drawn as a figure, without you having to edit LaTeX."},
   {"who": "Gate", "shot": "phases", "mark": "f1", "cap": "**G1.** The reviewer checks that the chapter says the same as the tree. With its PASS, the decision is yours."}
  ]},
- {"id": "estado-arte", "group": "Frame", "title": "State of the art", "sub": "Phase 2: gap and hypothesis", "phases": ["fase2"], "gates": ["G2"], "steps": [
+ {"id": "estado-arte", "flow": "ia", "group": "Frame", "title": "State of the art", "sub": "Phase 2: gap and hypothesis", "phases": ["fase2"], "gates": ["G2"], "steps": [
   {"who": "Morfeo", "shot": "pdf-sota", "mark": "page", "cap": "**Phase 2.** The chapter discusses the work by family and ends each one with what remains to be solved. The figure sums up that path."},
   {"who": "Morfeo", "shot": "pdf-bib", "mark": "page", "cap": "The guide requires at least 39 recent references from Q1 or Q2 journals in this chapter, and 65 in the whole document. The example has 96."},
   {"who": "Gate", "shot": "phases2", "mark": "f2", "cap": "**G2.** The hypothesis must be able to fail: if the experiment does not show the expected improvement, it is refuted."}
  ]},
- {"id": "novedad", "group": "Frame", "title": "Novelty and hypothesis", "sub": "What does your proposal add?", "steps": [
+ {"id": "novedad", "flow": "ia", "group": "Frame", "title": "Novelty and hypothesis", "sub": "What does your proposal add?", "steps": [
   {"who": "You", "shot": "nov", "mark": "run", "click": true, "cap": "This panel is advisory and does not block progress. Ask for it once you have the state of the art.", "cmd": "/propuesta-novedad"},
   {"who": "Morfeo", "shot": "nov-p", "mark": "p1", "cap": "The **pillars** name what is new. The first one estimates motivation during the class, from the student's interaction with the AI."},
   {"who": "Morfeo", "shot": "nov-h", "mark": "chips", "cap": "Each pillar supports a hypothesis, and below it are the experiments or actions that will test it."},
   {"who": "Morfeo", "shot": "nov-m", "mark": "row", "cap": "The **matrix** gathers it all in one row per objective, from cause to impact. It helps to explain the project in a meeting."}
  ]},
- {"id": "objetivos", "group": "Write", "title": "Justification and objectives", "sub": "Phases 3 and 4", "phases": ["fase3", "fase4"], "gates": ["G3", "G4"], "steps": [
+ {"id": "objetivos", "flow": "ia", "group": "Write", "title": "Justification and objectives", "sub": "Phases 3 and 4", "phases": ["fase3", "fase4"], "gates": ["G3", "G4"], "steps": [
   {"who": "You", "shot": "sections", "mark": "ver", "click": true, "cap": "**Sections** lists every chapter with its words, citations and figures. The “View” button opens the writing instructions."},
   {"who": "Morfeo", "shot": "sec-modal", "mark": "why", "cap": "The **justification** answers why the project should be funded now. The sheet also shows which chapters it depends on."},
   {"who": "Gate", "shot": "phases2", "mark": "f3", "cap": "**G3.** The review checks that the relevance is tied to the development plans and the SDGs, and that it states the technology readiness level (**TRL**) to be reached."},
   {"who": "Gate", "shot": "phases2", "mark": "f4", "cap": "**G4.** One general objective and three specific ones, one per subproblem. The TRL is not mentioned here; it belongs in other chapters."}
  ]},
- {"id": "metodologia", "group": "Write", "title": "Team and methodology", "sub": "Phases 5 and 5.5", "phases": ["fase5", "fase5_5"], "gates": ["G5", "G5.5"], "steps": [
+ {"id": "metodologia", "flow": "ia", "group": "Write", "title": "Team and methodology", "sub": "Phases 5 and 5.5", "phases": ["fase5", "fase5_5"], "gates": ["G5", "G5.5"], "steps": [
   {"who": "Gate", "shot": "phases2", "mark": "f5", "cap": "**G5.** The conceptual framework defines the terms, and the team shares out the responsibilities. Each role comes from a specific objective."},
   {"who": "Morfeo", "shot": "pdf-met", "mark": "page", "cap": "**Phase 5.5.** The methodology organizes the work in three phases, one per objective, and shows how the TRL rises from one to the next."},
   {"who": "Gate", "shot": "phases2", "mark": "f55", "cap": "**G5.5.** The figure goes through an automatic check and a visual one before it enters the document. The reviewer then checks that it matches the text."}
  ]},
- {"id": "presupuesto", "group": "Write", "title": "Results and budget", "sub": "Phases 6 and 6.4", "phases": ["fase6", "fase6_4"], "gates": ["G6.4"], "steps": [
+ {"id": "presupuesto", "flow": "ia", "group": "Write", "title": "Results and budget", "sub": "Phases 6 and 6.4", "phases": ["fase6", "fase6_4"], "gates": ["G6.4"], "steps": [
   {"who": "Morfeo", "shot": "phases2", "mark": "f6", "cap": "**Phase 6.** The expected results and the ethical considerations are written together. They have no gate of their own, but the final audit goes over them again."},
   {"who": "Morfeo", "shot": "pdf-bud", "mark": "page", "cap": "**Phase 6.4.** Each budget item is justified by an activity of the methodology. In this guide, the amounts are blurred."},
   {"who": "Gate", "shot": "phases3", "mark": "f64", "cap": "**G6.4.** The sums must add up and stay under the call's limit. Values without a quotation are marked as assumptions, and it is up to you to confirm them."}
  ]},
- {"id": "cronograma", "group": "Write", "title": "Schedule and communities", "sub": "Phases 6.45 to 6.5", "phases": ["fase6_45", "fase6_46", "fase6_5"], "gates": ["G6.46", "G6.5"], "steps": [
+ {"id": "cronograma", "flow": "ia", "group": "Write", "title": "Schedule and communities", "sub": "Phases 6.45 to 6.5", "phases": ["fase6_45", "fase6_46", "fase6_5"], "gates": ["G6.46", "G6.5"], "steps": [
   {"who": "Morfeo", "shot": "pdf-gantt", "mark": "page", "cap": "**Phase 6.45.** The schedule spreads the activities over 18 months and places the deliverables. The products and the bibliography are completed along the way."},
   {"who": "Gate", "clear": true, "herdr": true, "panes": 2, "agent": "blocked", "cap": "**G6.46.** The work with communities got a FAIL the first time, because one of the team's commitments was not confirmed. It was corrected and passed.", "term": [[0, "a", "● revisor: compares the chapter with the team"], [0, "w", "FAIL  1 blocking finding"], [0, "a", "● redactor: corrects the paragraph in question"], [0, "g", "PASS  G6.46"], [0, "a", "Do you approve the gate?"], [0, ">", "Yes."], [1, "$", "morfeo ui", "~/Documents/agent-ecosystem"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]},
   {"who": "Gate", "shot": "phases3", "mark": "f65", "cap": "**G6.5.** The abstract, the keywords and the title are written last, when it is known what the document says."}
  ]},
- {"id": "auditoria", "group": "Close", "title": "Final audit", "sub": "Phase 7: everything must agree", "phases": ["fase7"], "gates": ["G7"], "steps": [
+ {"id": "auditoria", "flow": "ia", "group": "Close", "title": "Final audit", "sub": "Phase 7: everything must agree", "phases": ["fase7"], "gates": ["G7"], "steps": [
   {"who": "Agent", "clear": true, "herdr": true, "panes": 2, "agent": "working", "cap": "The reviewer reads the whole proposal and cross-checks chapters. In the example it found 4 differences between the schedule, the products and the team.", "term": [[0, "a", "● revisor-redundancia: looks for repeated ideas"], [0, "a", "● revisor: cross-checks schedule, products and team"], [0, "w", "FAIL  4 blocking findings"], [0, "a", "● redactor: corrects each one"], [0, "g", "PASS  G7"], [1, "$", "morfeo ui", "~/Documents/agent-ecosystem"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]},
   {"who": "You", "shot": "style", "mark": "audit", "click": true, "cap": "**Style and redundancy** points out long sentences, filler words and repeated ideas. With that review, the document went from 25,141 to 23,759 words."},
   {"who": "Morfeo", "shot": "manuscript", "clip": true, "cap": "The manuscript graph shows which chapters support each other. A loose chapter usually means a missing connection."},
   {"who": "Gate", "shot": "phases3", "mark": "f7", "cap": "**G7.** It is the last gate. With it, the document is assembled and compiled."}
  ]},
- {"id": "juez", "group": "Close", "title": "The final judge", "sub": "Is it ready to submit?", "steps": [
+ {"id": "juez", "flow": "ia", "group": "Close", "title": "The final judge", "sub": "Is it ready to submit?", "steps": [
   {"who": "You", "shot": "judge", "mark": "run", "click": true, "cap": "Passing every gate does not guarantee a good score. Ask the **final judge** to read the proposal as an evaluator would.", "cmd": "/propuesta-juez-avance final"},
   {"who": "Agent", "shot": "judge", "mark": "score", "cap": "The example got 72 out of 100, below the mark of 75 on the bar. Its 14 gates were green and, even so, the judge did not consider it ready to submit."},
   {"who": "Agent", "shot": "judge2", "mark": "weak", "cap": "Each weakness says where the evidence is and what to do. The first one is statistical: the sample size is not enough for the main test."},
   {"who": "You", "clear": true, "herdr": true, "panes": 2, "agent": "working", "cap": "The judge advises and you decide. Take its actions to the agent, correct, and ask for the evaluation again.", "term": [[0, ">", "Apply the judge's action 1: recalculate the sample with the design effect per course."], [0, "a", "● investigador: reviews the calculation in the methodology"], [0, "a", "● revisor: checks the chapters that cite it"], [1, "$", "morfeo ui", "~/Documents/agent-ecosystem"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]}
  ]},
- {"id": "pdf", "group": "Close", "title": "Review the PDF", "sub": "Comment on the text", "steps": [
+ {"id": "pdf", "flow": "ia", "group": "Close", "title": "Review the PDF", "sub": "Comment on the text", "steps": [
   {"who": "You", "shot": "pdf", "mark": "recompile", "click": true, "cap": "The viewer shows the compiled document. If something changed, **Rebuild** updates it.", "cmd": "/compilar-pdf"},
   {"who": "You", "shot": "pdf-mark", "mark": "comment", "click": true, "cap": "Select a passage with the mouse and choose what to do with it: comment on it, strike it out, replace it or ask for more natural wording."},
   {"who": "You", "shot": "pdf-comment", "mark": "input", "cap": "Write the instruction as you would give it to a colleague. It stays attached to that sentence until you run it."},
   {"who": "Agent", "clear": true, "herdr": true, "panes": 2, "agent": "working", "cap": "When you run the changes, the agent edits the LaTeX and compiles again. Check the result before you close the comment.", "term": [[0, ">", "Run the changes marked in the PDF."], [0, "a", "● redactor: edits the paragraph in question"], [0, "a", "● grant-flow-auditor: reviews the style"], [0, "g", "PDF compiled again"], [1, "$", "morfeo ui", "~/Documents/agent-ecosystem"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]}
  ]},
- {"id": "entregar", "group": "Close", "title": "Word, slides and English", "sub": "The versions you are asked for", "steps": [
+ {"id": "entregar", "flow": "ia", "group": "Close", "title": "Word, slides and English", "sub": "The versions you are asked for", "steps": [
   {"who": "You", "clear": true, "herdr": true, "cap": "Export to **Word** when the call or your co-authors ask for it. The original is still the LaTeX, so make your changes there.", "cmd": "morfeo compile --docx", "term": [[0, "$", "morfeo compile --docx", "~/Documents/agent-ecosystem"], [0, "g", "redaccion/main.docx"]]},
   {"who": "You", "shot": "slides", "cap": "**Presentation** puts together a few slides to explain the proposal in a meeting."},
   {"who": "You", "shot": "deck", "cap": "**Thesis slides** prepares a full defense. The example uses the automatic mode, which copies sentences from the document.", "cmd": "/propuesta-presentacion automatica"},
@@ -603,41 +642,184 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   {"who": "Morfeo", "shot": "deck16", "cap": "The general objective appears word for word. Move with the arrow keys; the file opens offline."},
   {"who": "You", "shot": "translate", "mark": "fold", "cap": "The **translation** creates a copy in English and leaves the original untouched. The example did not use it, which is why the panel is empty.", "cmd": "/propuesta-traducir en"}
  ]},
- {"id": "compartir", "group": "Close", "title": "Share and archive", "sub": "Take the proposal to another computer", "steps": [
+ {"id": "compartir", "flow": "ia", "group": "Close", "title": "Share and archive", "sub": "Take the proposal to another computer", "steps": [
   {"who": "You", "clear": true, "herdr": true, "cap": "Your proposals are not uploaded to GitHub. To send one to somebody, pack it with its inputs, graphs and PDF.", "cmd": "morfeo export -o ecosystem.zip", "term": [[0, "$", "morfeo export -o ecosystem.zip", "~/Documents/agent-ecosystem"], [0, "g", "ecosystem.zip"]]},
   {"who": "You", "clear": true, "herdr": true, "cap": "The other person opens it with `morfeo import` and continues where you left off. They can also unzip it and read the PDF, even without Morfeo.", "cmd": "morfeo import ecosystem.zip ~/Documents/ecosystem", "term": [[0, "$", "morfeo import ecosystem.zip ~/Documents/ecosystem", "~"], [0, "$", "cd ~/Documents/ecosystem", "~"], [0, "$", "morfeo status", "~/Documents/ecosystem"], [0, "g", "Compuertas:     14/14 aprobadas (PASS)"]]},
   {"who": "You", "clear": true, "herdr": true, "panes": 2, "agent": "idle", "cap": "When you finish, archive the run to start another one in the same project. The command deletes nothing.", "cmd": "/propuesta-limpiar", "term": [[0, ">", "/propuesta-limpiar"], [0, "g", "Run archived: 2026-11-hermes-agentes-ia"], [1, "$", "morfeo ui", "~/Documents/agent-ecosystem"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]}
  ]},
- {"id": "otros", "group": "Close", "title": "Other paths", "sub": "Drafts, royalties and theses", "steps": [
+ {"id": "publicar", "flow": "ia", "group": "Close", "title": "Publish its page", "sub": "GitHub Pages, step by step", "steps": [
+  {"who": "Overview", "shot": "site", "drawn": true, "cap": "A project can have a **public page**: a link for allies, communities or whoever asks what it is about. GitHub Pages publishes it for free. Before you go on, check that the call and your partners let you disclose the proposal."},
+  {"who": "You", "agent": "working", "clear": true, "herdr": true, "panes": 2, "term": [[0, ">", "Write a public page of this proposal: problem, objectives and methodology."], [0, ">", "Save it in ~/Documents/agent-ecosystem-page. Leave out the budget, people, evaluations and inputs."], [0, "g", "~/Documents/agent-ecosystem-page/index.html"], [1, "$", "morfeo ui", "~/Documents/agent-ecosystem"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]], "cap": "Ask the agent for the page in a folder **outside** the project, and say what stays out: the budget, the people's data, the evaluations and the inputs. Everything in that folder will be public."},
+  {"who": "You", "clear": true, "herdr": true, "term": [[0, "$", "cp proposals/2026-11-hermes-agentes-ia/redaccion/presentacion/presentacion.html ~/Documents/agent-ecosystem-page/slides.html", "~/Documents/agent-ecosystem"], [0, "$", "ls ~/Documents/agent-ecosystem-page", "~/Documents/agent-ecosystem"], [0, "a", "index.html   slides.html"]], "cap": "The home page has to be called `index.html`. You can copy other HTML files beside it, such as the slides, which are one single file. Open them all in the browser and read them before you publish."},
+  {"who": "You", "clear": true, "herdr": true, "term": [[0, "$", "cd ~/Documents/agent-ecosystem-page && git init -b main", "~/Documents/agent-ecosystem"], [0, "$", "git add . && git commit -m \"docs: project page\"", "~/Documents/agent-ecosystem-page"], [0, "d", " 2 files changed"]], "cap": "Turn that folder into a repository and keep its first version. `git init -b main` names the branch `main`, the one that will be published.", "cmd": "cd ~/Documents/agent-ecosystem-page && git init -b main && git add . && git commit -m \"docs: project page\""},
+  {"who": "You", "herdr": true, "term": [[0, "$", "gh repo create agent-ecosystem-page --public --source . --push", "~/Documents/agent-ecosystem-page"], [0, "g", "✓ Created repository amalvarezme/agent-ecosystem-page on github.com"], [0, "g", "✓ Pushed commits to github.com"]], "cap": "`gh` creates the repository on GitHub and uploads the folder in one command. It is **public** because a free account only publishes pages from public repositories.", "cmd": "gh repo create agent-ecosystem-page --public --source . --push"},
+  {"who": "You", "shot": "gh-pages", "drawn": true, "mark": "source", "cap": "Open the repository on GitHub and go to **Settings**, **Pages**. Under **Source**, choose **Deploy from a branch**."},
+  {"who": "You", "shot": "gh-pages", "drawn": true, "mark": "save", "click": true, "cap": "Under **Branch**, choose `main` and the folder `/ (root)`, where `index.html` is. Then press **Save**."},
+  {"who": "You", "clear": true, "herdr": true, "term": [[0, "$", "gh api -X POST 'repos/{owner}/{repo}/pages' -f 'source[branch]=main' -f 'source[path]=/'", "~/Documents/agent-ecosystem-page"], [0, "$", "gh api 'repos/{owner}/{repo}/pages' --jq .html_url,.status", "~/Documents/agent-ecosystem-page"], [0, "o", "https://amalvarezme.github.io/agent-ecosystem-page/"], [0, "g", "built"]], "cap": "If you prefer the terminal, this command makes the same choice. `gh` fills in the owner and the repository from the folder you are in.", "cmd": "gh api -X POST 'repos/{owner}/{repo}/pages' -f 'source[branch]=main' -f 'source[path]=/'"},
+  {"who": "Overview", "shot": "gh-live", "drawn": true, "mark": "live", "cap": "The address appears at the top, and the page can take up to 10 minutes to be ready. Open it in a private window, where you see what everyone else sees, and share the link."},
+  {"who": "You", "clear": true, "herdr": true, "term": [[0, "$", "git add . && git commit -m \"docs: update the page\" && git push", "~/Documents/agent-ecosystem-page"]], "cap": "When the project moves forward, change the page and upload it again: the link stays the same.", "cmd": "git add . && git commit -m \"docs: update the page\" && git push"},
+  {"who": "You", "shot": "gh-live", "drawn": true, "mark": "more", "cap": "To take it down, open the menu with the three dots and choose **Unpublish site**. Anyone may have kept a copy, so a page is checked before it goes up, not after."}
+ ]},
+ {"id": "otros", "flow": "ia", "group": "Close", "title": "Other paths", "sub": "Drafts, royalties and theses", "steps": [
   {"who": "You", "shot": "rebuild", "cap": "Already have a draft? Leave it in `insumos/draft` and **Reconstruction** turns it into a proposal with trees, objectives and an improvement plan.", "cmd": "/propuesta-reconstruir"},
   {"who": "You", "clear": true, "herdr": true, "panes": 2, "agent": "working", "cap": "If it comes back with comments from the evaluators, the `carta` option prepares the answer point by point and highlights the changes in the document.", "cmd": "/propuesta-reconstruir carta", "term": [[0, ">", "/propuesta-reconstruir carta"], [0, "a", "● One part per evaluator, with their exact words"], [0, "a", "● Copy of the document with the changes highlighted"], [1, "$", "morfeo ui", "~/Documents/agent-ecosystem"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]]},
   {"who": "You", "clear": true, "herdr": true, "cap": "For Colombia's **General Royalties System**, create the project with `--sgr`. It adds the annexes of the MGA methodology, the value chain and a judge with the call's rubric.", "cmd": "morfeo init ~/Documents/my-project --sgr", "term": [[0, "$", "morfeo init ~/Documents/my-project --sgr", "~"], [0, "o", "Flujo: sgr"]]},
-  {"who": "You", "clear": true, "herdr": true, "cap": "A graduate **thesis** uses another flow and is written in English. The `propuesta` mode is for the thesis proposal; `final` builds the chapters from your papers.", "cmd": "morfeo init ~/Documents/my-thesis --flujo tesis --modalidad propuesta", "term": [[0, "$", "morfeo init ~/Documents/my-thesis --flujo tesis --modalidad propuesta", "~"], [0, "o", "Flujo: tesis"]]}
+  {"who": "You", "clear": true, "herdr": true, "cap": "A postgraduate **thesis** has its own path and is written in English. Choose it at the top of this page and the tour changes. The `propuesta` mode is for the thesis proposal; `final` builds the chapters from your papers.", "cmd": "morfeo init ~/Documents/my-thesis --flujo tesis --modalidad propuesta", "term": [[0, "$", "morfeo init ~/Documents/my-thesis --flujo tesis --modalidad propuesta", "~"], [0, "o", "Flujo: tesis de posgrado"]]}
  ]},
- {"id": "apoyo", "group": "Close", "title": "Support panels", "sub": "So you never get lost", "steps": [
+ {"id": "apoyo", "flow": "ia", "group": "Close", "title": "Support panels", "sub": "So you never get lost", "steps": [
   {"who": "Morfeo", "shot": "flow", "cap": "**Overview** is the map of phases, agents and gates. Look at it when you do not know what comes next."},
   {"who": "Morfeo", "shot": "gates", "mark": "g1", "cap": "At the end of “Pipeline and progress” is the history of gates, with what each one requires."},
   {"who": "Morfeo", "shot": "d-f1b", "mark": "checks", "cap": "A click on any card opens its check. If a phase does not move forward, this shows which file or approval is missing."},
   {"who": "Morfeo", "clear": true, "herdr": true, "cap": "In the terminal, `morfeo status` gives the same summary and names the next unit. Here all the gates are approved and no unit is left.", "cmd": "morfeo status", "term": [[0, "$", "morfeo status", "~/Documents/agent-ecosystem"], [0, "g", "Compuertas:     14/14 aprobadas (PASS)"], [0, "o", "Secciones:      24 redactadas (29,253 palabras)"], [0, "o", "Bibliografía:   96 entradas (220 citas en texto)"], [0, "o", "Unidad actual:  ninguna (todas las unidades aprobadas)"]]},
   {"who": "Morfeo", "shot": "tele", "mark": "cards", "cap": "**Telemetry and costs** shows the consumption by phase. The whole proposal used 9.2 million tokens."},
   {"who": "Overview", "shot": "board", "mark": "track", "cap": "This is the end of the tour. In the practice terminal, further down, you can rehearse the first commands before you start your proposal."}
+ ]},
+ {"id": "tesis-proyecto", "flow": "tesis", "group": "Prepare", "title": "Create the thesis project", "sub": "mkdir and morfeo init --flujo tesis", "steps": [
+  {"who": "You", "clear": true, "herdr": true, "term": [[0, "$", "cd ~/Documents", "~"]], "cap": "`cd` changes folder. Go into Documents, the suggested place; on a system in another language it may have another name.", "cmd": "cd ~/Documents"},
+  {"who": "You", "herdr": true, "term": [[0, "$", "mkdir unemployment-thesis && cd unemployment-thesis", "~/Documents"]], "cap": "`mkdir` creates a folder and `cd` goes into it. Use a short name without spaces.", "cmd": "mkdir unemployment-thesis && cd unemployment-thesis"},
+  {"who": "Morfeo", "herdr": true, "term": [[0, "$", "morfeo init --flujo tesis --modalidad propuesta", "~/Documents/unemployment-thesis"], [0, "g", "[OK] Espacio de trabajo Morfeo creado exitosamente."], [0, "o", "Flujo: tesis de posgrado"], [0, "o", "Modalidad: propuesta"], [0, "o", "Idioma de redacción: en"]], "cap": "This is where the path splits off: `--flujo tesis` chooses the thesis and `--modalidad propuesta`, the proposal. The terminal messages of Morfeo are in Spanish; the last line says that the thesis will be written in English.", "cmd": "morfeo init --flujo tesis --modalidad propuesta"},
+  {"who": "You", "herdr": true, "term": [[0, "$", "ls", "~/Documents/unemployment-thesis"], [0, "a", "AGENTS.md   docs        guiaTesis_Agente.md"], [0, "a", "idea.md     plantilla-tesis   proposals"], [0, "a", "referencias scripts     requirements.txt"]], "cap": "`ls` shows what is inside. `guiaTesis_Agente.md` is the writing guide of a thesis and `plantilla-tesis`, its LaTeX template. Your document will be in `proposals`.", "cmd": "ls"},
+  {"who": "Morfeo", "herdr": true, "term": [[0, "$", "morfeo audit", "~/Documents/unemployment-thesis"], [0, "o", "Archivos auditados: 171"], [0, "g", "[OK] El kit se encuentra 100% íntegro (0 drift)."]], "cap": "`morfeo audit` compares the framework's files with the originals and warns you if any of them changed. Here all of them are intact.", "cmd": "morfeo audit"}
+ ]},
+ {"id": "tesis-tablero", "flow": "tesis", "group": "Prepare", "title": "Open the board", "sub": "The Thesis tab", "steps": [
+  {"who": "You", "clear": true, "herdr": true, "panes": 2, "term": [[1, "$", "morfeo ui", "~/Documents/unemployment-thesis"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"], [1, "d", "Presiona Ctrl+C para detener el servidor."]], "cap": "Run `morfeo ui` in the right pane and the board opens in the browser. Keep that pane open, because closing it turns the board off.", "cmd": "morfeo ui"},
+  {"who": "You", "herdr": true, "panes": 2, "agent": "idle", "term": [[0, "$", "claude", "~/Documents/unemployment-thesis"], [0, "a", "✻ Claude Code"], [0, "d", "  ~/Documents/unemployment-thesis"]], "cap": "In the left pane, open the agent with `claude`. Since it starts inside the project, it already knows Morfeo's commands.", "cmd": "claude"},
+  {"who": "Morfeo", "shot": "t-e-board", "mark": "live", "cap": "This is a thesis that has just been created. The **THESIS FLOW** label confirms the path, and **LIVE** means that the board reads the folder as it changes."},
+  {"who": "Morfeo", "shot": "t-e-board", "mark": "tabs", "cap": "The panels are those of a thesis. The **Thesis** tab joins question, objectives, hypotheses, activities and papers; the calls, the trees and the novelty panel of a proposal do not appear."},
+  {"who": "Morfeo", "shot": "t-e-board", "mark": "next", "cap": "The status box says what is missing and offers the next command. Here it suggests creating the run."},
+  {"who": "Morfeo", "shot": "t-e-phases", "mark": "f0", "cap": "The cards explain what each phase does and which agents take part. For now only the intake can run; the others open in order."}
+ ]},
+ {"id": "tesis-insumos", "flow": "tesis", "group": "Start", "title": "Idea, inputs and papers", "sub": "Phase 0: what you already have", "phases": ["fase0"], "steps": [
+  {"who": "You", "agent": "idle", "clear": true, "herdr": true, "panes": 2, "term": [[0, ">", "/propuesta-init Explainable machine learning for unemployment"], [0, "g", "proposals/2026-12-tesis-desempleo/"], [0, "a", "  insumos/     what you bring"], [0, "a", "  artefactos/  what the agents produce"], [0, "a", "  grafos/      the maps"], [0, "a", "  redaccion/   the LaTeX document"], [1, "$", "morfeo ui", "~/Documents/unemployment-thesis"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]], "cap": "Create the **run**, the folder that holds the thesis. It keeps the inputs, the artifacts, the graphs and the manuscript apart.", "cmd": "/propuesta-init"},
+  {"who": "You", "agent": "idle", "clear": true, "herdr": true, "panes": 2, "term": [[0, ">", "/propuesta-insumos"], [0, "a", "insumos/tdr/          rules of the programme"], [0, "a", "insumos/draft/        approved project or draft"], [0, "a", "insumos/background/   papers and data notes"], [1, "$", "morfeo ui", "~/Documents/unemployment-thesis"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]], "cap": "Ask for the drop zones and copy your files there: the rules of your programme in `tdr`, the approved project or an earlier draft in `draft`, and papers and notes on the data in `background`.", "cmd": "/propuesta-insumos"},
+  {"who": "You", "shot": "t-e-f0", "mark": "idea", "type": true, "cap": "**Phase 0.** Write the idea in a few sentences: the problem, what you want to achieve and where."},
+  {"who": "You", "shot": "t-e-f0", "mark": "run", "click": true, "cap": "Press **Run in the terminal**, or type the command in the agent's pane. The agent classifies your files and prepares the thesis data.", "cmd": "/propuesta-analizar"},
+  {"who": "Agent", "agent": "working", "clear": true, "herdr": true, "panes": 2, "term": [[0, "a", "● tesis.py vincular: hamiltonianEconomia"], [0, "o", "p1: Explainable Pooled Hybrid Forecasting of Unemployment…"], [0, "o", "  objetivos: OE1 · capítulo: 70_chapter.tex"], [0, "g", "Correspondencia confirmada."], [1, "$", "morfeo ui", "~/Documents/unemployment-thesis"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]], "cap": "Did you already write papers with **papersmith**, the lab's tool for articles? The agent links each project to its objective and only reads it. The example linked three, one for each of the first three objectives."}
+ ]},
+ {"id": "tesis-t1", "flow": "tesis", "group": "Frame", "title": "Problem and question", "sub": "Phase T1: what fails today", "phases": ["fase_t1"], "gates": ["GT1"], "steps": [
+  {"who": "You", "agent": "working", "clear": true, "herdr": true, "panes": 2, "term": [[0, ">", "/propuesta-continuar"], [0, "a", "● bibliografo-propuesta: looks for the framing papers"], [0, "a", "● investigador: proposes the subproblems"], [0, "a", "● disenador-tikz: draws the problem tree"], [1, "$", "morfeo ui", "~/Documents/unemployment-thesis"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]], "cap": "`/propuesta-continuar` moves forward one single unit and stops. It is the command you will repeat most.", "cmd": "/propuesta-continuar"},
+  {"who": "Morfeo", "shot": "t-pdf-problem", "mark": "page", "cap": "Each subproblem says what happens, why current methods fail, with what evidence and with what consequence. The tree sums them up: here, four causes that end in late or misdirected employment policy."},
+  {"who": "Gate", "shot": "t-phases", "mark": "t1", "cap": "**GT1.** There must be three subproblems that do not overlap. A fourth one, on transfer, is allowed if you approve it, as in the example. All of them answer to a single research question."}
+ ]},
+ {"id": "tesis-t2", "flow": "tesis", "group": "Frame", "title": "State of the art", "sub": "Phase T2: families of methods", "phases": ["fase_t2"], "gates": ["GT2"], "steps": [
+  {"who": "Morfeo", "shot": "t-pdf-sota", "mark": "page", "cap": "**Phase T2.** Inside each subproblem, the chapter is organized by **families of methods** and closes with a table: who did what, with which data, and what remains unsolved."},
+  {"who": "Morfeo", "shot": "t-thesis", "mark": "meters", "cap": "The **Thesis** tab counts what the guide asks for: about 6,000 words, at least 40 different references and one table per subproblem. The example has 99 references and 4 tables."},
+  {"who": "Gate", "shot": "t-phases", "mark": "t2", "cap": "**GT2.** The reviewer agent decides this one: families, tables and references, with no errors in the automatic check."}
+ ]},
+ {"id": "tesis-t3", "flow": "tesis", "group": "Frame", "title": "Hypotheses and objectives", "sub": "Phase T3: matrix and paper plan", "phases": ["fase_t3"], "gates": ["GT3"], "steps": [
+  {"who": "Morfeo", "shot": "t-trace", "mark": "oe1", "cap": "**Phase T3.** The matrix keeps one row per objective, with its subproblem, its hypothesis, its contribution and its activities. Morfeo draws it from the data of the thesis, and the same data feed the tables of the document."},
+  {"who": "Gate", "shot": "t-gates", "mark": "g3", "cap": "**GT3.** Each hypothesis says what it measures, what it is compared with and how it is decided. It does not describe the datasets, because the reader has not met them yet. You approve at this gate."},
+  {"who": "Agent", "shot": "t-plan", "mark": "plan", "cap": "Does an objective have no paper yet? The agent plans one. In the example, the fourth objective is a platform to consult the results, and the plan gives its title, idea, data and type of study."},
+  {"who": "You", "shot": "t-plan", "mark": "copy", "click": true, "cap": "Once you approve the plan, **Copy** takes the `smith init` command that creates that project in papersmith. You run it yourself: Morfeo never writes in a paper's folder."}
+ ]},
+ {"id": "tesis-t4", "flow": "tesis", "group": "Write", "title": "Motivation", "sub": "Phase T4: from the world to the case", "phases": ["fase_t4"], "gates": ["GT4"], "steps": [
+  {"who": "Morfeo", "shot": "t-pdf-mot", "mark": "page", "cap": "**Phase T4.** The motivation opens the thesis, but it is written once the literature is settled. It goes from the global problem to the local case, and every figure carries its source and date."},
+  {"who": "Gate", "shot": "t-phases", "mark": "t4", "cap": "**GT4.** The reviewer checks that every term is defined before it is used and that the motivation does not repeat the problem statement."}
+ ]},
+ {"id": "tesis-t5", "flow": "tesis", "group": "Write", "title": "Data and foundations", "sub": "Phase T5: what the reader needs", "phases": ["fase_t5"], "gates": ["GT5"], "steps": [
+  {"who": "Morfeo", "shot": "t-pdf-data", "mark": "page", "cap": "**Phase T5.** Each dataset gets a record with its source, license, ethics and coverage, plus examples to look at. These maps show the 28 economies and the 23 city areas of the thesis."},
+  {"who": "Morfeo", "shot": "t-pdf-found", "mark": "page", "cap": "The foundations explain each method with one notation for the whole thesis and a figure. This one splits a forecast among the three inputs that produced it."},
+  {"who": "Agent", "shot": "t-pdf-chapter", "mark": "page", "cap": "If you already have finished papers, the proposal can include their chapters. The example brings three: the notation and the headings adapt to the thesis, and the numbers stay as they are in the paper."},
+  {"who": "Gate", "shot": "t-phases", "mark": "t5", "cap": "**GT5.** Every method, cost, measure and test that a chapter uses must be explained here. The code, the versions and the random seeds are stated too."}
+ ]},
+ {"id": "tesis-t6", "flow": "tesis", "group": "Write", "title": "Methodology", "sub": "Phase T6: one part per objective", "phases": ["fase_t6_propuesta"], "gates": ["GT6"], "steps": [
+  {"who": "Morfeo", "shot": "t-pdf-plat", "mark": "page", "cap": "**Phase T6.** The methodology has one part per objective, with its approach, data, activities, validation and risks. For the fourth, which is still to be built, the thesis shows the architecture of the platform."},
+  {"who": "Gate", "shot": "t-phases2", "mark": "t6", "cap": "**GT6.** The reviewer compares each part with its objective and its hypothesis."}
+ ]},
+ {"id": "tesis-t7", "flow": "tesis", "group": "Write", "title": "Results and schedule", "sub": "Phase T7: what you will deliver", "phases": ["fase_t7_propuesta"], "gates": ["GT7"], "steps": [
+  {"who": "Morfeo", "shot": "t-pdf-gantt", "mark": "page", "cap": "**Phase T7.** Each objective gets its expected result and its deliverable. The schedule spreads the activities over 42 months, and Morfeo draws it from the same data as the matrix."},
+  {"who": "Gate", "shot": "t-phases2", "mark": "t7", "cap": "**GT7.** Every activity needs its months and every objective, its deliverable. You approve, because these dates commit you."}
+ ]},
+ {"id": "tesis-t9", "flow": "tesis", "group": "Close", "title": "Covers and abstract", "sub": "Phase T9: the front matter", "phases": ["fase_t9"], "gates": ["GT11"], "steps": [
+  {"who": "You", "agent": "blocked", "clear": true, "herdr": true, "panes": 2, "term": [[0, "a", "● redactor: I need the data of the cover"], [0, "a", "  title, degree, advisors, line, group, dates"], [0, ">", "The research line is time series and artificial intelligence."], [0, "g", "datos_proyecto.tex updated"], [1, "$", "morfeo ui", "~/Documents/unemployment-thesis"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]], "cap": "**Phase T9.** The agent asks for the data that only you know: the title in two languages, the degree, the advisors, the research line and the group. Without an answer, it leaves the field empty."},
+  {"who": "Morfeo", "shot": "t-pdf-symbols", "mark": "page", "cap": "The abstract in English, the Resumen in Spanish, the list of symbols and the statement on the use of AI are written last, when the body is closed."},
+  {"who": "Gate", "shot": "t-phases2", "mark": "t9", "cap": "**GT11.** In the example the gate is approved and, even so, the card stays amber: the pages of the dedication and the acknowledgements are still missing. A phase closes with its review **and** its files."}
+ ]},
+ {"id": "tesis-t10", "flow": "tesis", "group": "Close", "title": "Final audit", "sub": "Phase T10: everything must agree", "phases": ["fase_t10"], "gates": ["GT12"], "steps": [
+  {"who": "Agent", "agent": "working", "clear": true, "herdr": true, "panes": 2, "term": [[0, "a", "● revisor-redundancia: looks for repeated ideas"], [0, "a", "● redactor: joins short subsections"], [0, "a", "● tesis.py comparar: figures, citations and labels intact"], [0, "a", "● revisor: cross-checks the whole thesis"], [0, "g", "PASS  GT12"], [1, "$", "morfeo ui", "~/Documents/unemployment-thesis"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]], "cap": "**Phase T10.** The agents cross-check problem, objectives, chapters and conclusions. They also look for very short subsections, headings inside paragraphs and abrupt jumps between joined texts."},
+  {"who": "You", "shot": "t-style", "mark": "audit", "click": true, "cap": "**Style and redundancy** marks repeated phrases, long sentences and filler words. The example reads 96 out of 100, and each finding has a button to locate it."},
+  {"who": "Morfeo", "shot": "t-graph", "cap": "The manuscript graph joins sections, tables, figures and references. A loose chapter usually means a missing connection."},
+  {"who": "Gate", "shot": "t-phases2", "mark": "t10", "cap": "**GT12.** It opens with a final check free of errors, complete traceability and a compiled PDF. With your approval, the proposal is ready for the examination."}
+ ]},
+ {"id": "tesis-juez", "flow": "tesis", "group": "Close", "title": "The final judge", "sub": "What would a juror say?", "steps": [
+  {"who": "Agent", "shot": "t-judge", "mark": "fold", "cap": "The **final judge** reads the whole thesis with a rubric: each criterion gets a level from 1 to 4, backed by verbatim quotes. The example reached 88 out of 100 in its sixth round.", "cmd": "/propuesta-juez-final"},
+  {"who": "You", "agent": "working", "clear": true, "herdr": true, "panes": 2, "term": [[0, ">", "Apply the judge's first two requests."], [0, "a", "● investigador: defines the term before its first use"], [0, "a", "● redactor: adjusts the text"], [0, ">", "/propuesta-juez-final"], [1, "$", "morfeo ui", "~/Documents/unemployment-thesis"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]], "cap": "The judge advises and you decide. Take its requests to the agent, correct, and ask for another round: the new one says which requests were met."}
+ ]},
+ {"id": "tesis-pdf", "flow": "tesis", "group": "Close", "title": "PDF, slides and copies", "sub": "What you hand in", "steps": [
+  {"who": "You", "shot": "t-pdf", "mark": "recompile", "click": true, "cap": "The viewer shows the compiled thesis. If something changed, **Rebuild** updates it; to ask for a change, select the sentence and comment on it.", "cmd": "/compilar-pdf"},
+  {"who": "You", "shot": "t-pdf", "mark": "deck", "click": true, "cap": "**Thesis slides** prepares the defense from the document itself, and a program rejects any figure that is not in it.", "cmd": "/propuesta-presentacion"},
+  {"who": "You", "clear": true, "herdr": true, "term": [[0, "$", "morfeo compile --docx", "~/Documents/unemployment-thesis"], [0, "$", "morfeo export -o thesis.zip", "~/Documents/unemployment-thesis"], [0, "g", "thesis.zip"]], "cap": "Your advisor prefers Word, or you need a copy on another computer? Both come from the terminal. Make your corrections in the LaTeX, which is still the original.", "cmd": "morfeo export -o thesis.zip"}
+ ]},
+ {"id": "tesis-publicar", "flow": "tesis", "group": "Close", "title": "Publish its page", "sub": "GitHub Pages, step by step", "steps": [
+  {"who": "Overview", "shot": "t-site", "cap": "A thesis can have a **public page** of its own: a link for the jury, the group or whoever asks what it is about. GitHub Pages publishes it for free. This is the real one of the example."},
+  {"who": "You", "agent": "working", "clear": true, "herdr": true, "panes": 2, "term": [[0, ">", "Write a public page of this thesis: objectives, status and published results."], [0, ">", "Save it in ~/Documents/pagina-tesis-desempleo. Leave out reviews, personal data and unpublished results."], [0, "g", "~/Documents/pagina-tesis-desempleo/index.html"], [1, "$", "morfeo ui", "~/Documents/unemployment-thesis"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]], "cap": "Ask the agent for the page in a folder **outside** the project, and say what stays out: the jury's comments, personal data, unpublished results and data you may not share. Everything in that folder will be public."},
+  {"who": "You", "shot": "t-site-map", "cap": "The home page has to be called `index.html`. You can add other HTML files beside it: the example links `mapa.html`, an interactive map of problems, objectives and studies."},
+  {"who": "You", "clear": true, "herdr": true, "term": [[0, "$", "cd ~/Documents/pagina-tesis-desempleo && git init -b main", "~/Documents/unemployment-thesis"], [0, "$", "git add . && git commit -m \"docs: project page\"", "~/Documents/pagina-tesis-desempleo"], [0, "d", " 2 files changed"]], "cap": "Turn that folder into a repository and keep its first version. `git init -b main` names the branch `main`, the one that will be published.", "cmd": "cd ~/Documents/pagina-tesis-desempleo && git init -b main && git add . && git commit -m \"docs: project page\""},
+  {"who": "You", "herdr": true, "term": [[0, "$", "gh repo create pagina-tesis-desempleo --public --source . --push", "~/Documents/pagina-tesis-desempleo"], [0, "g", "✓ Created repository amalvarezme/pagina-tesis-desempleo on github.com"], [0, "g", "✓ Pushed commits to github.com"]], "cap": "`gh` creates the repository on GitHub and uploads the folder in one command. It is **public** because a free account only publishes pages from public repositories.", "cmd": "gh repo create pagina-tesis-desempleo --public --source . --push"},
+  {"who": "You", "shot": "t-gh-pages", "drawn": true, "mark": "source", "cap": "Open the repository on GitHub and go to **Settings**, **Pages**. Under **Source**, choose **Deploy from a branch**."},
+  {"who": "You", "shot": "t-gh-pages", "drawn": true, "mark": "save", "click": true, "cap": "Under **Branch**, choose `main` and the folder `/ (root)`, where `index.html` is. Then press **Save**."},
+  {"who": "You", "clear": true, "herdr": true, "term": [[0, "$", "gh api -X POST 'repos/{owner}/{repo}/pages' -f 'source[branch]=main' -f 'source[path]=/'", "~/Documents/pagina-tesis-desempleo"], [0, "$", "gh api 'repos/{owner}/{repo}/pages' --jq .html_url,.status", "~/Documents/pagina-tesis-desempleo"], [0, "o", "https://amalvarezme.github.io/pagina-tesis-desempleo/"], [0, "g", "built"]], "cap": "If you prefer the terminal, this command makes the same choice. `gh` fills in the owner and the repository from the folder you are in.", "cmd": "gh api -X POST 'repos/{owner}/{repo}/pages' -f 'source[branch]=main' -f 'source[path]=/'"},
+  {"who": "Overview", "shot": "t-gh-live", "drawn": true, "mark": "live", "cap": "The address appears at the top, and the page can take up to 10 minutes to be ready. Open it in a private window, where you see what everyone else sees, and share the link."},
+  {"who": "You", "clear": true, "herdr": true, "term": [[0, "$", "git add . && git commit -m \"docs: update the page\" && git push", "~/Documents/pagina-tesis-desempleo"]], "cap": "When the project moves forward, change the page and upload it again: the link stays the same.", "cmd": "git add . && git commit -m \"docs: update the page\" && git push"},
+  {"who": "You", "shot": "t-gh-live", "drawn": true, "mark": "more", "cap": "To take it down, open the menu with the three dots and choose **Unpublish site**. Anyone may have kept a copy, so a page is checked before it goes up, not after."}
+ ]},
+ {"id": "tesis-final", "flow": "tesis", "group": "Final thesis", "title": "From proposal to thesis", "sub": "Phase T6 final: link the papers", "phases": ["fase_t6_final"], "gates": ["GT8"], "steps": [
+  {"who": "Overview", "clear": true, "sim": true, "herdr": true, "term": [[0, "$", "python3 scripts/tesis.py modalidad proposals/2026-12-tesis-desempleo final", "~/Documents/unemployment-thesis"], [0, "g", "Modalidad: final"]], "cap": "After the examination, the same run moves on to `final` mode. From here on the tour is a **simulation**: the fourth paper of the example has not been written, and these screens show what happens once its papersmith project exists.", "cmd": "python3 scripts/tesis.py modalidad proposals/2026-12-tesis-desempleo final"},
+  {"who": "You", "clear": true, "sim": true, "herdr": true, "term": [[0, "$", "smith init ~/Documents/labor-evidence-platform --kind observational-measurement --title \"Traceable Answers about Unemployment\"", "~/Documents/unemployment-thesis"]], "cap": "Create the missing project with the command you copied from the plan, here without its long topic. You write that paper in papersmith, which has its own guide and its own reviews.", "cmd": "smith init ~/Documents/labor-evidence-platform --kind observational-measurement --title \"Traceable Answers about Unemployment\""},
+  {"who": "You", "clear": true, "sim": true, "herdr": true, "term": [[0, "$", "python3 scripts/tesis.py vincular proposals/2026-12-tesis-desempleo ~/Documents/labor-evidence-platform --objetivos OE4", "~/Documents/unemployment-thesis"], [0, "o", "p4: Traceable Answers about Unemployment…"], [0, "o", "  objetivos: OE4 · capítulo: 79_chapter.tex"], [0, "o", "  introduction: Introduction"], [0, "o", "  related_work: Related Work"], [0, "o", "  conclusions: Conclusions"]], "cap": "Once the paper has an introduction and conclusions, link it to its objective. Morfeo recognizes its sections and proposes a chapter.", "cmd": "python3 scripts/tesis.py vincular proposals/2026-12-tesis-desempleo ~/Documents/labor-evidence-platform --objetivos OE4"},
+  {"who": "You", "sim": true, "herdr": true, "term": [[0, "$", "python3 scripts/tesis.py confirmar proposals/2026-12-tesis-desempleo p4", "~/Documents/unemployment-thesis"], [0, "g", "Correspondencia confirmada."]], "cap": "Check that the match is right and confirm it. If a section has another name, tell the agent which one it is.", "cmd": "python3 scripts/tesis.py confirmar proposals/2026-12-tesis-desempleo p4"},
+  {"who": "Morfeo", "shot": "t-link", "mark": "p4", "sim": true, "cap": "The **Thesis** tab now lists four papers, one per objective, all confirmed and still to be imported."},
+  {"who": "Gate", "shot": "t-f-phases", "mark": "t6", "sim": true, "cap": "**GT8.** This gate is yours alone: every objective has at least one papersmith project, and no paper covers more than two."}
+ ]},
+ {"id": "tesis-capitulos", "flow": "tesis", "group": "Final thesis", "title": "Chapters from papers", "sub": "Phase T7 final: import and adapt", "phases": ["fase_t7_final"], "gates": ["GT9"], "steps": [
+  {"who": "Agent", "clear": true, "sim": true, "herdr": true, "term": [[0, "$", "python3 scripts/tesis.py importar proposals/2026-12-tesis-desempleo p4", "~/Documents/unemployment-thesis"], [0, "o", "p4: 79_chapter.tex con 0 figuras y 0 referencias nuevas."], [0, "o", "p4: quedaron fuera del capítulo: Related Work."]], "cap": "**Phase T7 final.** `importar` turns the paper into a chapter. Its related work stays out, because the thesis already has a state of the art.", "cmd": "python3 scripts/tesis.py importar proposals/2026-12-tesis-desempleo p4"},
+  {"who": "Morfeo", "shot": "t-f-link", "mark": "p4", "sim": true, "cap": "The paper appears as imported, with its date. If the paper changes later, the check warns you; importing it again keeps a copy of what you had edited."},
+  {"who": "Gate", "shot": "t-f-phases", "mark": "t7", "sim": true, "cap": "**GT9.** The reviewer compares each chapter with its paper: no foreign numbers, one notation and a closing summary that comes from the paper's conclusions."}
+ ]},
+ {"id": "tesis-cierre", "flow": "tesis", "group": "Final thesis", "title": "Verdicts and defense", "sub": "Phase T8 final: products and conclusions", "phases": ["fase_t8_final"], "gates": ["GT10"], "steps": [
+  {"who": "Morfeo", "shot": "t-f-trace", "mark": "oe4", "sim": true, "cap": "**Phase T8 final.** Each hypothesis closes with a verdict and the place of its evidence. In the simulation, H4 stays **undecided**, because its test has not been run: a verdict is never filled in ahead of time."},
+  {"who": "Gate", "shot": "t-f-phases", "mark": "t8", "sim": true, "cap": "**GT10.** You approve the list of academic products with their real state, the conclusions by objective and the future work."},
+  {"who": "Overview", "shot": "t-f-board", "mark": "gates", "sim": true, "cap": "The front matter and the final audit are repeated over the complete thesis, and the board closes with its 10 gates. Ask the final judge for one more round and bring the public page up to date before the defense."}
+ ]},
+ {"id": "tesis-otros", "flow": "tesis", "group": "Help", "title": "Other paths", "sub": "Drafts, jurors and proposals", "steps": [
+  {"who": "You", "shot": "t-rebuild", "cap": "Already have a draft? Leave it in `insumos/draft` and **Reconstruction** scores it, rebuilds its structure and proposes an improvement plan that you approve. The thesis of the example began this way.", "cmd": "/propuesta-reconstruir"},
+  {"who": "You", "agent": "working", "clear": true, "herdr": true, "panes": 2, "term": [[0, ">", "/propuesta-reconstruir carta"], [0, "a", "● One part per juror, with their exact words"], [0, "a", "● Copy of the document with the changes highlighted"], [1, "$", "morfeo ui", "~/Documents/unemployment-thesis"], [1, "g", "Morfeo Command Center UI activo."], [1, "o", "http://127.0.0.1:8080/"]], "cap": "When the jurors' reports arrive, keep them in `insumos/evaluaciones`. The `carta` option prepares the answer point by point and highlights the changes in the document.", "cmd": "/propuesta-reconstruir carta"},
+  {"who": "You", "clear": true, "herdr": true, "term": [[0, "$", "morfeo init ~/Documents/my-proposal", "~"], [0, "o", "Flujo: base"]], "cap": "Do you need funding for the same topic? That is the other path: a research proposal with budget, team and schedule. Choose it at the top of this page and the tour changes."}
+ ]},
+ {"id": "tesis-apoyo", "flow": "tesis", "group": "Help", "title": "Support panels", "sub": "So you never get lost", "steps": [
+  {"who": "Morfeo", "shot": "t-sections", "mark": "ver", "cap": "**Sections** lists every chapter with its words, citations and figures, and the “View” button opens its writing instructions."},
+  {"who": "Morfeo", "clear": true, "herdr": true, "term": [[0, "$", "morfeo status", "~/Documents/unemployment-thesis"], [0, "g", "Compuertas:     9/9 aprobadas (PASS)"], [0, "o", "Secciones:      22 redactadas (79,680 palabras)"], [0, "o", "Unidad actual:  fase_t9 · Preliminares"]], "cap": "In the terminal, `morfeo status` names the unit that is open and what it still needs. Here it asks for the two pages left in the front matter.", "cmd": "morfeo status"},
+  {"who": "Morfeo", "shot": "t-tele", "mark": "cards", "cap": "**Telemetry and costs** shows the consumption by phase. The example measured 11.9 million tokens."},
+  {"who": "Overview", "shot": "t-board", "mark": "track", "cap": "This is the end of the tour. In the practice terminal, further down, you can rehearse the first commands before you start your thesis."}
  ]}
 ],
 "gates": [
- {"id": "G0.5", "phase": "0.5", "by": "You", "ask": "Does the structure follow the terms of the call?", "pass": "You approve the table of sections. Without a TDR, the general guide applies."},
- {"id": "G1a", "phase": "1a", "by": "Both", "ask": "Is the topic narrow enough?", "pass": "There are three subproblems that do not overlap, with their framing papers."},
- {"id": "G1b", "phase": "1b", "by": "Both", "ask": "Do the problem and the objectives match?", "pass": "Both trees follow the MGA rules and the automatic check finds no errors."},
- {"id": "G1c", "phase": "1c", "by": "Both", "ask": "Is the literature enough to support the proposal?", "pass": "The corpus has Q1 or Q2 journals and its references are recorded."},
- {"id": "G1", "phase": "1", "by": "Both", "ask": "Is the problem described and measured?", "pass": "The summary has causes, magnitude and indicators, and the chapter comes from it."},
- {"id": "G2", "phase": "2", "by": "Both", "ask": "Is there a clear gap and a hypothesis that can fail?", "pass": "The minimum of recent references is met and the hypothesis can be refuted."},
- {"id": "G3", "phase": "3", "by": "Both", "ask": "Why fund this now?", "pass": "The justification connects with the SDGs and the development plans, and states the TRL."},
- {"id": "G4", "phase": "4", "by": "Both", "ask": "Does each objective solve a subproblem?", "pass": "There are three specific objectives for three subproblems, without mentioning the TRL."},
- {"id": "G5", "phase": "5", "by": "Both", "ask": "Can the team meet the objectives?", "pass": "The roles come from the specific objectives and the framework defines the concepts."},
- {"id": "G5.5", "phase": "5.5", "by": "Both", "ask": "Does the methodology lead from the objectives to the results?", "pass": "There is one phase per objective, and the figure matches the text."},
- {"id": "G6.4", "phase": "6.4", "by": "Both", "ask": "Does the budget add up?", "pass": "The sums are correct, respect the TDR, and each item answers to an activity."},
- {"id": "G6.46", "phase": "6.46", "by": "Both", "ask": "Does the community really take part?", "pass": "The work with communities and the social appropriation match the team and the activities."},
- {"id": "G6.5", "phase": "6.5", "by": "Both", "ask": "Does the abstract say the same as the document?", "pass": "Abstract, keywords and title correspond to the final content."},
- {"id": "G7", "phase": "7", "by": "Both", "ask": "Is the whole document consistent?", "pass": "The audit cross-checks the chapters, and the PDF compiles."}
+ {"id": "G0.5", "flow": "ia", "phase": "0.5", "by": "You", "ask": "Does the structure follow the terms of the call?", "pass": "You approve the table of sections. Without a TDR, the general guide applies."},
+ {"id": "G1a", "flow": "ia", "phase": "1a", "by": "Both", "ask": "Is the topic narrow enough?", "pass": "There are three subproblems that do not overlap, with their framing papers."},
+ {"id": "G1b", "flow": "ia", "phase": "1b", "by": "Both", "ask": "Do the problem and the objectives match?", "pass": "Both trees follow the MGA rules and the automatic check finds no errors."},
+ {"id": "G1c", "flow": "ia", "phase": "1c", "by": "Both", "ask": "Is the literature enough to support the proposal?", "pass": "The corpus has Q1 or Q2 journals and its references are recorded."},
+ {"id": "G1", "flow": "ia", "phase": "1", "by": "Both", "ask": "Is the problem described and measured?", "pass": "The summary has causes, magnitude and indicators, and the chapter comes from it."},
+ {"id": "G2", "flow": "ia", "phase": "2", "by": "Both", "ask": "Is there a clear gap and a hypothesis that can fail?", "pass": "The minimum of recent references is met and the hypothesis can be refuted."},
+ {"id": "G3", "flow": "ia", "phase": "3", "by": "Both", "ask": "Why fund this now?", "pass": "The justification connects with the SDGs and the development plans, and states the TRL."},
+ {"id": "G4", "flow": "ia", "phase": "4", "by": "Both", "ask": "Does each objective solve a subproblem?", "pass": "There are three specific objectives for three subproblems, without mentioning the TRL."},
+ {"id": "G5", "flow": "ia", "phase": "5", "by": "Both", "ask": "Can the team meet the objectives?", "pass": "The roles come from the specific objectives and the framework defines the concepts."},
+ {"id": "G5.5", "flow": "ia", "phase": "5.5", "by": "Both", "ask": "Does the methodology lead from the objectives to the results?", "pass": "There is one phase per objective, and the figure matches the text."},
+ {"id": "G6.4", "flow": "ia", "phase": "6.4", "by": "Both", "ask": "Does the budget add up?", "pass": "The sums are correct, respect the TDR, and each item answers to an activity."},
+ {"id": "G6.46", "flow": "ia", "phase": "6.46", "by": "Both", "ask": "Does the community really take part?", "pass": "The work with communities and the social appropriation match the team and the activities."},
+ {"id": "G6.5", "flow": "ia", "phase": "6.5", "by": "Both", "ask": "Does the abstract say the same as the document?", "pass": "Abstract, keywords and title correspond to the final content."},
+ {"id": "G7", "flow": "ia", "phase": "7", "by": "Both", "ask": "Is the whole document consistent?", "pass": "The audit cross-checks the chapters, and the PDF compiles."},
+ {"id": "GT1", "flow": "tesis", "phase": "T1", "by": "Both", "ask": "Is there one question behind the problem?", "pass": "Three subproblems that do not overlap, or four if you approve it, each with its evidence."},
+ {"id": "GT2", "flow": "tesis", "phase": "T2", "by": "Agent", "ask": "Does the literature show the gap?", "pass": "Families of methods, one table per subproblem and at least 40 different references."},
+ {"id": "GT3", "flow": "tesis", "phase": "T3", "by": "Both", "ask": "Can each hypothesis be tested?", "pass": "One objective per subproblem, hypotheses that say how they are decided, and an approved paper plan if one is missing."},
+ {"id": "GT4", "flow": "tesis", "phase": "T4", "by": "Agent", "ask": "Why does this thesis matter?", "pass": "It goes from the global problem to the local case, with sourced and dated figures."},
+ {"id": "GT5", "flow": "tesis", "phase": "T5", "by": "Agent", "ask": "Can the reader follow the chapters?", "pass": "Records for the data, one notation, and every method that a chapter uses."},
+ {"id": "GT6", "flow": "tesis", "phase": "T6", "by": "Agent", "ask": "Does the method answer each objective?", "pass": "One part per objective, with approach, data, activities, validation and risks."},
+ {"id": "GT7", "flow": "tesis", "phase": "T7", "by": "Both", "ask": "Can it be done in time?", "pass": "Each objective has its deliverable and each activity, its months."},
+ {"id": "GT8", "flow": "tesis", "phase": "T6 final", "by": "You", "ask": "Does every objective have its paper?", "pass": "At least one papersmith project per objective, with its sections confirmed."},
+ {"id": "GT9", "flow": "tesis", "phase": "T7 final", "by": "Agent", "ask": "Does each chapter say the same as its paper?", "pass": "No number foreign to the paper, and a closing summary drawn from its conclusions."},
+ {"id": "GT10", "flow": "tesis", "phase": "T8 final", "by": "Both", "ask": "What was proven?", "pass": "Each hypothesis has its verdict and its evidence, and each product, its real state."},
+ {"id": "GT11", "flow": "tesis", "phase": "T9", "by": "Agent", "ask": "Does the abstract say what the body says?", "pass": "Complete covers, abstract in two languages and abbreviations defined once."},
+ {"id": "GT12", "flow": "tesis", "phase": "T10", "by": "Both", "ask": "Is the whole thesis coherent?", "pass": "The final check has no errors, the traceability is complete and the PDF compiles."}
 ],
 "tabs": [
  {"tab": "flow", "name": "Overview", "shot": "flow", "what": "The map of phases, agents and gates.", "when": "When you do not know what comes next."},
@@ -651,6 +833,17 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
  {"tab": "preview", "name": "PDF preview", "shot": "pdf", "what": "The document with your comments, the final judge, the presentations and the translation.", "when": "As soon as the first chapter is compiled."},
  {"tab": "artifacts", "name": "Artifacts", "shot": "insumos", "what": "The intermediate documents, such as the summary of inputs and the adjusted guide.", "when": "When you want to read the original."},
  {"tab": "telemetria", "name": "Telemetry and costs", "shot": "tele", "what": "Tokens, duration and verdict of each phase.", "when": "To keep an eye on the spending."}
+],
+"tabsThesis": [
+ {"tab": "flow", "name": "Overview", "shot": "t-flow", "what": "The map of the thesis phases, agents and gates.", "when": "When you do not know what comes next."},
+ {"tab": "pipeline", "name": "Pipeline and progress", "shot": "t-board", "what": "The units of the thesis with their gates and the buttons to run them.", "when": "At the start of every work session."},
+ {"tab": "tesis", "name": "Thesis", "shot": "t-thesis", "what": "The question, the matrix of objectives, the paper plan, the linked papers and the findings of the check.", "when": "From phase T1 until the defense."},
+ {"tab": "sections", "name": "Sections", "shot": "t-sections", "what": "The chapters with their progress and their writing instructions.", "when": "Each time a chapter is written."},
+ {"tab": "reconstruccion", "name": "Reconstruction", "shot": "t-rebuild", "what": "The improvement plan of an earlier draft and the answer to the jurors.", "when": "If you start from a document already written."},
+ {"tab": "atlas", "name": "Project graphs", "shot": "t-graph", "what": "The literature, the notes and the manuscript, as 3D networks.", "when": "When you check how the chapters connect."},
+ {"tab": "preview", "name": "PDF preview", "shot": "t-pdf", "what": "The thesis with your comments, the final judge and the slides for the defense.", "when": "As soon as the first chapter is compiled."},
+ {"tab": "artifacts", "name": "Artifacts", "shot": "t-artifact", "what": "The intermediate documents, such as the summary of inputs and the state of each phase.", "when": "When you want to read the original."},
+ {"tab": "telemetria", "name": "Telemetry and costs", "shot": "t-tele", "what": "Tokens, duration and verdict of each phase.", "when": "To keep an eye on the spending."}
 ]
 }
 </script>
@@ -671,6 +864,21 @@ const rich = (s) => escaped(s).replace(/`([^`]+)`/g, (_, t) => `<code>${whole(t)
 // is made with the dashboard's selector and kept under the dashboard's key.
 const EN = JSON.parse($('guia-data').textContent), LANGS = ['en', 'es'];
 let lang = 'en', chapters, gates, tabs;
+// ---------- Path ----------
+// The applied-AI proposal or the thesis. Chapters without a flow belong to both.
+// The address decides first (?flow=thesis, or a chapter of that path), then the
+// last choice of this browser.
+const FLOWS = ['ia', 'tesis'];
+const flowOf = (id) => EN.chapters.find((c) => c.id === id)?.flow;
+const hashed = (hash) => hash.match(/^#([a-z0-9-]+)-(\d+)$/);
+let flow = 'ia', total = 0;
+try { const kept = localStorage.getItem('morfeo-guia-flow'); if (FLOWS.includes(kept)) flow = kept; } catch { /* storage is off */ }
+const asked = new URLSearchParams(location.search).get('flow');
+if (asked) flow = asked === 'thesis' ? 'tesis' : 'ia';
+flow = flowOf(hashed(location.hash)?.[1]) ?? flow;
+// The words of the thesis path carry the same key with this ending.
+const own = (key) => (flow === 'tesis' ? `${key}Thesis` : key);
+const address = (hash) => `${location.pathname}${flow === 'tesis' ? '?flow=thesis' : ''}${hash}`;
 try { const kept = localStorage.getItem('morfeo.lang'); if (LANGS.includes(kept)) lang = kept; } catch { /* storage is off */ }
 const t = (key, vars = {}) => ((lang === 'es' && GUIDE_ES.ui[key]) || EN.ui[key]).replace(/\{(\w+)\}/g, (all, name) => vars[name] ?? all);
 const inEnglish = new Map();
@@ -680,24 +888,27 @@ function words(node, key, read, write) {
   write(node, lang === 'es' ? GUIDE_ES.page[key] : inEnglish.get(key));
 }
 function loadLanguage() {
-  document.documentElement.lang = lang; document.title = t('title');
-  document.querySelector('meta[name=description]').content = t('description');
+  document.documentElement.lang = lang; document.title = t(own('title'));
+  document.querySelector('meta[name=description]').content = t(own('description'));
   document.querySelectorAll('[data-i18n]').forEach((n) => words(n, n.dataset.i18n, (x) => x.innerHTML, (x, v) => { x.innerHTML = v; }));
   document.querySelectorAll('[data-i18n-attr]').forEach((n) => {
     const [attr, key] = n.dataset.i18nAttr.split(':');
     words(n, key, (x) => x.getAttribute(attr), (x, v) => x.setAttribute(attr, v));
   });
   [...$('speed').options].forEach((o) => { o.textContent = `${lang === 'es' ? o.value.replace('.', ',') : o.value}×`; });
-  const es = lang === 'es' ? GUIDE_ES : null;
-  chapters = EN.chapters.map((c) => { const o = es?.chapters[c.id]; return { ...c, ...o, steps: c.steps.map((s, i) => ({ ...s, ...o?.steps[i] })) }; });
-  gates = EN.gates.map((g) => ({ ...g, ...es?.gates[g.id] }));
-  tabs = EN.tabs.map((x) => ({ ...x, ...es?.tabs[x.tab] }));
+  document.querySelectorAll('[data-flow]').forEach((n) => { n.hidden = n.dataset.flow !== flow; });
+  document.querySelectorAll('[data-path]').forEach((n) => n.setAttribute('aria-pressed', n.dataset.path === flow));
+  const es = lang === 'es' ? GUIDE_ES : null, mine = (x) => !x.flow || x.flow === flow, panels = flow === 'tesis' ? 'tabsThesis' : 'tabs';
+  chapters = EN.chapters.filter(mine).map((c) => { const o = es?.chapters[c.id]; return { ...c, ...o, steps: c.steps.map((s, i) => ({ ...s, ...o?.steps[i] })) }; });
+  gates = EN.gates.filter(mine).map((g) => ({ ...g, ...es?.gates[g.id] }));
+  tabs = EN[panels].map((x) => ({ ...x, ...es?.[panels][x.tab] }));
+  total = chapters.reduce((n, c) => n + c.steps.length, 0);
 }
 loadLanguage();
 // A capture of the board exists once per language; the rest are shared.
-const own = (shot) => lang === 'en' && shot in SHOTS_EN;
-const picture = (shot) => `shots/${own(shot) ? 'en/' : ''}${shot}`;
-const boxOf = (step) => (step.mark ? (own(step.shot) ? SHOTS_EN : SHOTS)[step.shot][step.mark] : null);
+const english = (shot) => lang === 'en' && shot in SHOTS_EN;
+const picture = (shot) => `shots/${english(shot) ? 'en/' : ''}${shot}`;
+const boxOf = (step) => (step.mark ? (english(step.shot) ? SHOTS_EN : SHOTS)[step.shot][step.mark] : null);
 
 async function copy(text, button) {
   let ok = true;
@@ -740,13 +951,12 @@ $('big').onclick = (e) => { if (e.target === $('big')) $('big').close(); };
 // ---------- Player ----------
 const stage = $('stage'), viewport = $('viewport');
 let ci = 0, si = 0, playing = false, speed = 1, spent = 0, last = 0, typing = 0, box = null, lastPos = [600, 380];
-const total = chapters.reduce((n, c) => n + c.steps.length, 0);
 // Time on screen at 1x, in ms: about 180 words a minute, plus a look at the
 // screen, plus what the scene itself has to type, print or move.
 const span = (s) => 4000 + s.cap.replace(/[*`]/g, '').length * 55 + (s.term?.length ?? 0) * 350 + (s.type ? 1500 : 0) + (s.clip ? 3000 : 0);
 let sum = 0;
 const clock = (ms) => { const s = Math.round(ms / speed / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-const visited = new Set();
+let visited = new Set();
 
 function buildChapters() {
   let group = '', list;
@@ -802,8 +1012,8 @@ function terminal(c, n) {
   const w = el('div', `tw${step.herdr ? ' herdr' : ''}`), right = el('div', 'right');
   if (step.herdr) {
     const side = el('div', 'side'), spaces = el('div'), agents = el('div');
-    const project = [...c.steps.slice(from, n + 1)].some((s) => s.term?.some((l) => l[3]?.includes(t('project'))));
-    spaces.append(el('h4', '', 'spaces'), el('p', '', project ? `· ${t('project')}` : '· ~'));
+    const project = [...c.steps.slice(from, n + 1)].some((s) => s.term?.some((l) => l[3]?.includes(t(own('project')))));
+    spaces.append(el('h4', '', 'spaces'), el('p', '', project ? `· ${t(own('project'))}` : '· ~'));
     agents.append(el('h4', '', 'agents'));
     const state = c.id !== 'terminal' && (step.agent || c.steps.slice(from, n).reverse().find((s) => s.agent)?.agent);
     if (state) { const p = el('p'); p.append(el('span', `dot ${state}`), 'claude'); agents.append(p, el('p', '', t(state))); }
@@ -832,6 +1042,7 @@ function terminal(c, n) {
   return w;
 }
 
+const screenOf = ({ shot, drawn }) => (/^t-site/.test(shot) ? 'realPage' : shot === 'site' ? 'drawnPage' : drawn ? 'drawnScreen' : shot.startsWith('gh-') ? 'githubScreen' : 'boardScreen');
 function show(focus) {
   clearInterval(typing); spent = 0;
   const c = chapters[ci], step = c.steps[si], swap = [];
@@ -843,7 +1054,7 @@ function show(focus) {
       const v = el('video'); Object.assign(v, { muted: true, loop: true, autoplay: true, playsInline: true, poster: `${src}.webp`, src: `${src}.webm` });
       v.setAttribute('aria-label', step.cap.replace(/[*`]/g, '')); swap.push(v);
     } else {
-      const img = el('img'); img.src = `${src}.webp`; img.alt = `${t(step.drawn ? 'drawnScreen' : step.shot.startsWith('gh-') ? 'githubScreen' : 'boardScreen')}: ${c.title}`; swap.push(img);
+      const img = el('img'); img.src = `${src}.webp`; img.alt = `${t(screenOf(step))}: ${c.title}`; swap.push(img);
     }
     box = boxOf(step);
     if (box) {
@@ -853,7 +1064,7 @@ function show(focus) {
       hot.onclick = next; swap.push(hot);
       if (step.type) {
         const typed = el('div', 'typed'); Object.assign(typed.style, { left: `${x + 1}px`, top: `${y + 1}px`, width: `${w - 2}px`, height: `${h - 4}px` });
-        swap.push(typed); typeInto(typed, step.type === true ? t('idea') : step.type);
+        swap.push(typed); typeInto(typed, step.type === true ? t(own('idea')) : step.type);
       }
       if (step.click) {
         const cur = el('div', 'cursor'); cur.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 2l15 11-6.6 1.1L16 21l-3 1.4-3.5-7L4 20z" fill="#fff" stroke="#0b1220" stroke-width="1.5"/></svg>';
@@ -866,7 +1077,7 @@ function show(focus) {
   stage.replaceChildren(...swap);
   camera(true);
   stage.querySelectorAll('.pane').forEach((x) => { x.scrollTop = x.scrollHeight; });
-  $('kind').textContent = t(step.term || step.drawn ? 'drawn' : 'real');
+  $('kind').textContent = t(step.sim ? 'simulated' : step.term || step.drawn ? 'drawn' : 'real');
   $('zoom').hidden = !!step.term; $('zoom').onclick = () => enlarge(step.shot, c.title, boxOf(step));
 
   const who = el('span', `who${step.who === 'You' ? ' you' : ''}`, t(step.who)), p = el('p');
@@ -884,7 +1095,7 @@ function show(focus) {
   paintTime();
   $('count').textContent = t('count', { c: ci + 1, cs: chapters.length, s: si + 1, ss: c.steps.length });
   $('prev').disabled = done === 1; $('next').textContent = t(done === total ? 'again' : 'next');
-  try { history.replaceState(null, '', `#${c.id}-${si + 1}`); } catch { /* a sandboxed frame keeps its address */ }
+  try { history.replaceState(null, '', address(`#${c.id}-${si + 1}`)); } catch { /* a sandboxed frame keeps its address */ }
   const after = c.steps[si + 1] ?? chapters[ci + 1]?.steps[0];
   if (after?.shot) new Image().src = `${picture(after.shot)}.webp`;
   if (focus) $('recorrido').scrollIntoView({ block: 'start' });
@@ -928,22 +1139,25 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') next(); else if (e.key === 'ArrowLeft') prev();
 });
 function fromHash() {
-  const m = location.hash.match(/^#([a-z0-9-]+)-(\d+)$/), i = m ? chapters.findIndex((c) => c.id === m[1]) : -1;
+  const m = hashed(location.hash), other = flowOf(m?.[1]);
+  if (other && other !== flow) { choose(other); }
+  const i = m ? chapters.findIndex((c) => c.id === m[1]) : -1;
   if (i < 0) return false;
   go(i, Math.min(Math.max(+m[2], 1), chapters[i].steps.length) - 1); return true;
 }
 addEventListener('hashchange', fromHash);
 
 // ---------- Practice terminal ----------
-const HOME = '~', DOCS = '~/Documents', project = () => `${DOCS}/${t('folder')}`;
-const KIT = 'AGENTS.md  docs  guiaProyectosIA_Agente.md  idea.md  plantilla  proposals  referencias  scripts';
+const HOME = '~', DOCS = '~/Documents', project = () => `${DOCS}/${t(own('folder'))}`;
+const kit = () => `AGENTS.md  docs  ${flow === 'tesis' ? 'guiaTesis_Agente.md  idea.md  plantilla-tesis' : 'guiaProyectosIA_Agente.md  idea.md  plantilla'}  proposals  referencias  scripts`;
+const initLine = () => (flow === 'tesis' ? 'morfeo init --flujo tesis --modalidad propuesta' : 'morfeo init');
 const GOALS = [
   ['goalInstall', () => 'pipx install propuestasmorfeo-ia', (s) => s.morfeo],
   ['goalVersion', () => 'morfeo --version', (s) => s.version],
   ['goalDocs', () => 'cd ~/Documents', (s) => s.cwd.startsWith(DOCS)],
-  ['goalMkdir', () => `mkdir ${t('folder')}`, (s) => s.dirs.has(project())],
-  ['goalCd', () => `cd ${t('folder')}`, (s) => s.cwd === project()],
-  ['goalInit', () => 'morfeo init', (s) => s.init.has(project())],
+  ['goalMkdir', () => `mkdir ${t(own('folder'))}`, (s) => s.dirs.has(project())],
+  ['goalCd', () => `cd ${t(own('folder'))}`, (s) => s.cwd === project()],
+  ['goalInit', () => initLine(), (s) => s.init.has(project())],
   ['goalLs', () => 'ls', (s) => s.listed],
   ['goalUi', () => 'morfeo ui', (s) => s.ui],
 ];
@@ -961,7 +1175,7 @@ function run(raw) {
   if (cmd === 'help' || cmd === 'ayuda') return [t('simHelp')];
   if (cmd === 'cd') { const to = args[0] ? resolve(args[0]) : HOME; if (!sim.dirs.has(to)) return [t('cdMissing', { name: args[0] }), t('cdHint')]; sim.cwd = to; return []; }
   if (cmd === 'mkdir') { if (!args[0]) return [t('mkdirName')]; const to = resolve(args[0]); if (sim.dirs.has(to)) return [t('mkdirExists', { name: args[0] })]; if (!sim.dirs.has(to.slice(0, to.lastIndexOf('/')))) return [t('mkdirParent', { name: args[0] })]; sim.dirs.add(to); return []; }
-  if (cmd === 'ls') { if (sim.init.has(sim.cwd)) { if (sim.cwd === project()) sim.listed = true; return [KIT]; } return [[...sim.dirs].filter((d) => d.startsWith(`${sim.cwd}/`) && !d.slice(sim.cwd.length + 1).includes('/')).map((d) => d.slice(sim.cwd.length + 1)).join('  ') || t('empty')]; }
+  if (cmd === 'ls') { if (sim.init.has(sim.cwd)) { if (sim.cwd === project()) sim.listed = true; return [kit()]; } return [[...sim.dirs].filter((d) => d.startsWith(`${sim.cwd}/`) && !d.slice(sim.cwd.length + 1).includes('/')).map((d) => d.slice(sim.cwd.length + 1)).join('  ') || t('empty')]; }
   if (cmd === 'pipx') {
     if (rest !== 'install propuestasmorfeo-ia') return [t('tryPipx')];
     sim.morfeo = true; return ['installed package propuestasmorfeo-ia', '  These apps are now globally available', '    - morfeo'];
@@ -969,7 +1183,11 @@ function run(raw) {
   if (cmd === 'morfeo') {
     if (!sim.morfeo) return [t('notFound', { cmd }), t('installFirst')];
     if (rest === '--version') { sim.version = true; return ['morfeo 0.18.0']; }
-    if (args[0] === 'init') { const at = args[1] && !args[1].startsWith('-') ? resolve(args[1]) : sim.cwd; if ([HOME, DOCS].includes(at)) return [t('folderFirst')]; sim.dirs.add(at); sim.init.add(at); return ['[OK] Espacio de trabajo Morfeo creado exitosamente.', 'Flujo: base', 'Idioma de redacción: es']; }
+    if (args[0] === 'init') { const at = args[1] && !args[1].startsWith('-') ? resolve(args[1]) : sim.cwd; if ([HOME, DOCS].includes(at)) return [t('folderFirst')]; const thesis = /--flujo[ =]tesis\b/.test(rest);
+      if (thesis !== (flow === 'tesis')) return [t('wrongFlow', { cmd: initLine() })];
+      sim.dirs.add(at); sim.init.add(at);
+      return ['[OK] Espacio de trabajo Morfeo creado exitosamente.', ...(thesis ? ['Flujo: tesis de posgrado', `Modalidad: ${/--modalidad[ =]final\b/.test(rest) ? 'final' : 'propuesta'}`, 'Idioma de redacción: en'] : ['Flujo: base', 'Idioma de redacción: es'])];
+    }
     if (args[0] === 'ui') { if (!sim.init.has(sim.cwd)) return [t('notProject')]; sim.ui = true; return ['Abre el tablero: http://127.0.0.1:8080/', t('browser')]; }
     return [t('morfeoHelp')];
   }
@@ -978,7 +1196,7 @@ function run(raw) {
 function paint() {
   $('simps').textContent = `${t('me')}:${sim.cwd}$`;
   while (reached < GOALS.length && GOALS[reached][2](sim)) reached += 1;
-  $('goals').replaceChildren(...GOALS.map(([key, c], i) => { const li = el('li', i < reached ? 'ok' : i === reached ? 'now' : ''), s = el('span', '', t(key)); if (i === reached) { s.append(el('br'), el('code', '', c())); } li.append(s); return li; }));
+  $('goals').replaceChildren(...GOALS.map(([key, c], i) => { const li = el('li', i < reached ? 'ok' : i === reached ? 'now' : ''), s = el('span', '', t(key === 'goalMkdir' ? own(key) : key)); if (i === reached) { s.append(el('br'), el('code', '', c())); } li.append(s); return li; }));
   $('simhint').disabled = reached === GOALS.length;
 }
 function submit(raw) {
@@ -1034,17 +1252,30 @@ buildLists();
 
 // The step, the panel and the playback stay where they were; the practice starts
 // over, because its folder has another name.
+const redraw = () => { loadLanguage(); paintTheme(); buildChapters(); show(); paintLengths(); setPlaying(playing); reset(); buildLists(); };
+// Changing the path keeps the chapter when both share it; otherwise the other
+// tour starts over.
+function choose(next) {
+  const id = chapters[ci].id, step = si;
+  flow = next;
+  try { localStorage.setItem('morfeo-guia-flow', flow); } catch { /* the choice lasts for this visit */ }
+  loadLanguage();
+  ci = Math.max(0, chapters.findIndex((c) => c.id === id)); si = chapters[ci].id === id ? step : 0;
+  visited = new Set(); openedTab = 0;
+  redraw();
+}
+document.querySelectorAll('[data-path]').forEach((b) => { b.onclick = () => { if (b.dataset.path !== flow) { setPlaying(false); choose(b.dataset.path); } }; });
 $('langSelect').value = lang;
 $('langSelect').onchange = () => {
   lang = $('langSelect').value;
   try { localStorage.setItem('morfeo.lang', lang); } catch { /* the choice lasts for this visit */ }
-  loadLanguage(); paintTheme(); buildChapters(); show(); paintLengths(); setPlaying(playing); reset(); buildLists();
+  redraw();
 };
 
 if (!fromHash()) {
   const target = location.hash;
   show();
-  if (target.length > 1) { history.replaceState(null, '', target); document.querySelector(target)?.scrollIntoView(); }
+  if (target.length > 1) { history.replaceState(null, '', address(target)); document.querySelector(target)?.scrollIntoView(); }
 }
 </script>
 </body>
