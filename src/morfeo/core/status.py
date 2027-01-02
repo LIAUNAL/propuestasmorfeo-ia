@@ -80,6 +80,7 @@ SECTION_TITLES = {
     "62_schedule": "7 Schedule",
     "63_academic_products": "Academic Products",
     "64_conclusions": "Conclusions and Future Work",
+    "65_ai_declaration": "Use of Artificial Intelligence",
     "65_symbols": "Symbols and Abbreviations",
     "90_appendices": "Appendices",
 }

@@ -13,12 +13,15 @@ Usage:
   tesis.py confirmar  RUN_ROOT PAPER_ID [--seccion role=TITLE]...
   tesis.py desvincular RUN_ROOT PAPER_ID
   tesis.py importar   RUN_ROOT [PAPER_ID] [--reemplazar]
+  tesis.py comparar   RUN_ROOT FOLDER_BEFORE
 
 `artefactos/tesis/estructura.json` (schema morfeo.tesis/v1) is the single source
 of what must agree across chapters: subproblems, objectives, hypotheses,
 contributions, datasets, activities, linked papers, papers to write with
 papersmith (`plan_papers`) and products. `render` writes the tables derived
-from it (sections/tab_*.tex); nobody edits them.
+from it (sections/tab_*.tex); nobody edits them. `comparar` takes a copy of
+`redaccion/sections/` made before a restructuring and reports every figure,
+citation and label lost or added in the whole manuscript.
 
 The manuscript is always in English, so every text of the structure that
 reaches a table is in English. Messages to the operator are in Spanish.
@@ -39,6 +42,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import check_run  # noqa: E402
 import tesis_fundamentos as fundamentos  # noqa: E402
+import tesis_lectura as lectura  # noqa: E402
 import tesis_papers as papers  # noqa: E402
 from tesis_papers import tex  # noqa: E402
 
@@ -254,7 +258,7 @@ def render_datasets(data: dict[str, Any]) -> str:
             for d in data["datasets"]]
     return _table(r"@{}>{\raggedright\arraybackslash}p{2.6cm}XXXl@{}",
                   ["Dataset", "Content", "License", "Ethics and consent", "Objectives"], rows,
-                  "Datasets used in the thesis, with their licence, their ethics status and the specific objectives "
+                  "Datasets used in the thesis, with their license, their ethics status and the specific objectives "
                   "they serve.", "tab:datasets")
 
 
@@ -726,6 +730,7 @@ def findings(run_root: Path, final: bool = False) -> list[dict[str, Any]]:
     check_foundations(out, run_root)
     check_state_of_the_art(out, data, texts)
     check_text(out, run_root, texts)
+    lectura.check(out, data, run_root, texts)
     modal = run_root / "redaccion" / "modalidad.tex"
     expected = "\\tesisfinaltrue" if data["modalidad"] == "final" else "\\tesisfinalfalse"
     if modal.is_file() and expected not in clean_tex(modal.read_text(encoding="utf-8", errors="replace")):
@@ -744,6 +749,7 @@ def state(run_root: Path) -> dict[str, Any]:
         "hallazgos": findings(run_root),
         "estado_arte": {"palabras": word_count(soa), "meta_palabras": 6000, "referencias": len(_cited(soa)),
                         "minimo_referencias": SOA_MIN_REFS, "tablas": len(TABLE_ENV_RE.findall(soa))},
+        "extension": {**lectura.length(run_root), "limites": lectura.limits(data)},
         "papers": [papers.paper_state(run_root, p) for p in data["papers"]],
         "plan_papers": [papers.plan_state(data, p) for p in data["plan_papers"]],
     }
@@ -798,6 +804,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = command("importar", "arma los capítulos desde los papers")
     p.add_argument("paper", nargs="?")
     p.add_argument("--reemplazar", action="store_true", help="regenera un capítulo ya editado (guarda copia)")
+    command("comparar", "cifras, citas y etiquetas que cambiaron al reorganizar").add_argument(
+        "antes", type=Path, help="copia de redaccion/sections hecha antes del cambio")
     return parser
 
 
@@ -815,6 +823,14 @@ def _run(args: argparse.Namespace) -> int:
         print("Tablas generadas: " + (", ".join(render(root)) or "ninguna (sin datos todavía)"))
     elif args.command == "estado":
         print(json.dumps(state(root), ensure_ascii=False, indent=2))
+    elif args.command == "comparar":
+        before = {p.stem: p.read_text(encoding="utf-8", errors="replace") for p in sorted(args.antes.glob("*.tex"))}
+        if not before:
+            raise TesisError(f"{args.antes} no tiene archivos .tex: copiá ahí redaccion/sections antes de reorganizar.")
+        after = read_sections(root)
+        result = lectura.compare(before, after)
+        print(lectura.describe(result, before, after))
+        return 1 if any(change["perdidas"] for change in result.values()) else 0
     elif args.command == "check":
         found = findings(root, args.final)
         if args.json:
