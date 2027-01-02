@@ -4,6 +4,9 @@
 block; `docs/guia/es.js` holds the Spanish text by the same ids. These tests read
 both, so a renamed screenshot, a unit nobody explains, a step nobody translated
 or a private path left in a caption fails here instead of in front of a reader.
+
+The guide has two paths, the applied-AI proposal (`ia`) and the thesis (`tesis`).
+A chapter with a `flow` belongs to one of them; the rest are in both.
 """
 
 from __future__ import annotations
@@ -18,6 +21,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 from morfeo.core.pipeline_units import PIPELINE_UNITS  # noqa: E402
+from morfeo.core.tesis_units import GATE_INFO, UNITS as TESIS_UNITS  # noqa: E402
 
 GUIDE = REPO / "docs" / "guia"
 PAGE = GUIDE / "index.html"
@@ -30,12 +34,17 @@ PRINTED = (
     "[OK] Espacio de trabajo Morfeo creado exitosamente.", "Idioma de redacción: es",
     "[OK] El kit se encuentra 100% íntegro (0 drift).", "Presiona Ctrl+C para detener el servidor.",
     "Secciones:      24 redactadas", "Bibliografía:   96 entradas (220 citas en texto)",
-    "Unidad actual:  ninguna (todas las unidades aprobadas)",
+    "Unidad actual:  ninguna (todas las unidades aprobadas)", "Idioma de redacción: en",
+    "capítulo: 70_chapter.tex", "capítulo: 79_chapter.tex", "p4: quedaron fuera del capítulo: Related Work.",
 )
 
 #: Captures of GitHub itself and of the project's own Spanish text; the rest
 #: exist once per language.
-SHARED = {"gh-menu", "gh-settings", "gh-list", "gh-tokens", "gh-confirm", "manuscript", "deck", "deck6", "deck16"}
+SHARED = {"gh-menu", "gh-settings", "gh-list", "gh-tokens", "gh-confirm", "manuscript", "deck", "deck6", "deck16",
+          "t-graph", "t-site", "t-site-map"}
+
+#: Screens drawn by github-screens.mjs, which say that they are recreations.
+DRAWN = {"gh-form", "gh-scopes", "gh-token", "site", "gh-pages", "gh-live", "t-gh-pages", "t-gh-live"}
 
 #: Units of the SGR flow; the guide walks the base flow.
 SGR_ONLY = re.compile(r"_sgr$|^fase6_3$|^fase6_47$")
@@ -43,6 +52,16 @@ SGR_ONLY = re.compile(r"_sgr$|^fase6_3$|^fase6_47$")
 
 def base_units() -> list[dict]:
     return [u for u in PIPELINE_UNITS if not SGR_ONLY.search(u["id"])]
+
+
+def thesis_units() -> list[dict]:
+    """The proposal first, then what only the final thesis adds."""
+    only_final = [u for u in TESIS_UNITS if u["id"].endswith("_final")]
+    return [u for u in TESIS_UNITS if u not in only_final] + only_final
+
+
+def in_flow(data: dict, flow: str, key: str = "chapters") -> list[dict]:
+    return [c for c in data[key] if c.get("flow", flow) == flow]
 
 
 def guide_data() -> dict:
@@ -66,7 +85,7 @@ def in_spanish(data: dict, spanish: dict) -> dict:
                       "steps": [{**s, **w} for s, w in zip(c["steps"], spanish["chapters"][c["id"]]["steps"])]}
                      for c in data["chapters"]],
         "gates": [{**g, **spanish["gates"][g["id"]]} for g in data["gates"]],
-        "tabs": [{**t, **spanish["tabs"][t["tab"]]} for t in data["tabs"]],
+        "tabs": [{**t, **spanish[key][t["tab"]]} for key in ("tabs", "tabsThesis") for t in data[key]],
     }
 
 
@@ -79,6 +98,7 @@ class GuidePage(unittest.TestCase):
         cls.spanish = in_spanish(cls.data, cls.es)
         cls.boxes = script_object("shots.js", "SHOTS")
         cls.english_boxes = script_object("shots.js", "SHOTS_EN")
+        cls.tabs = [*cls.data["tabs"], *cls.data["tabsThesis"]]
         cls.steps = [(c["id"], n, s) for c in cls.data["chapters"] for n, s in enumerate(c["steps"], 1)]
 
     def test_direct_questions_carry_both_question_marks(self) -> None:
@@ -109,7 +129,8 @@ class GuidePage(unittest.TestCase):
         self.assertEqual(set(self.es["page"]), marked)
         self.assertEqual(list(self.es["chapters"]), [c["id"] for c in self.data["chapters"]])
         self.assertEqual(list(self.es["gates"]), [g["id"] for g in self.data["gates"]])
-        self.assertEqual(list(self.es["tabs"]), [t["tab"] for t in self.data["tabs"]])
+        for key in ("tabs", "tabsThesis"):
+            self.assertEqual(list(self.es[key]), [t["tab"] for t in self.data[key]])
 
         def figures(text: str) -> list[str]:
             return sorted(re.findall(r"\d+", re.sub(r"(?<=\d)[.,](?=\d)", "", text)))
@@ -144,7 +165,7 @@ class GuidePage(unittest.TestCase):
             self.assertIn(line, source)
 
     def test_every_board_capture_exists_in_english(self) -> None:
-        used = {s["shot"] for _, _, s in self.steps if "shot" in s} | {t["shot"] for t in self.data["tabs"]}
+        used = {s["shot"] for _, _, s in self.steps if "shot" in s} | {t["shot"] for t in self.tabs}
         self.assertEqual(set(self.english_boxes), used - SHARED)
         self.assertEqual({p.stem for p in (GUIDE / "shots" / "en").iterdir()}, used - SHARED)
         for chapter, n, step in self.steps:
@@ -164,7 +185,7 @@ class GuidePage(unittest.TestCase):
 
     def test_captures_and_marks_exist(self) -> None:
         shots = [(f"{c}:{n}", s["shot"], s.get("mark"), s.get("clip")) for c, n, s in self.steps if "shot" in s]
-        shots += [(f"tab {t['tab']}", t["shot"], None, None) for t in self.data["tabs"]]
+        shots += [(f"tab {t['tab']}", t["shot"], None, None) for t in self.tabs]
         for where, shot, mark, clip in shots:
             with self.subTest(where=where, shot=shot):
                 self.assertTrue((GUIDE / "shots" / f"{shot}.webp").is_file())
@@ -175,25 +196,71 @@ class GuidePage(unittest.TestCase):
                     self.assertTrue((GUIDE / "shots" / f"{shot}.webm").is_file())
 
     def test_no_capture_is_published_unused(self) -> None:
-        used = {s["shot"] for _, _, s in self.steps if "shot" in s} | {t["shot"] for t in self.data["tabs"]}
+        used = {s["shot"] for _, _, s in self.steps if "shot" in s} | {t["shot"] for t in self.tabs}
         self.assertEqual({p.stem for p in (GUIDE / "shots").iterdir() if p.is_file()} - used, set())
         spec = json.loads((GUIDE / "shots.spec.json").read_text(encoding="utf-8"))
         self.assertEqual({s["id"] for s in spec}, used)
 
     def test_the_base_flow_is_walked_in_order(self) -> None:
-        walked = [p for c in self.data["chapters"] for p in c.get("phases", [])]
+        walked = [p for c in in_flow(self.data, "ia") for p in c.get("phases", [])]
         self.assertEqual(walked, [u["id"] for u in base_units()])
 
     def test_every_gate_of_the_base_flow_is_explained(self) -> None:
         # The board files G0.5 under fase0 and the guide under g0_5; both agree on the set.
         real = {u["gate"] for u in base_units() if u["gate"]}
-        self.assertEqual({g["id"] for g in self.data["gates"]}, real)
-        self.assertEqual({g for c in self.data["chapters"] for g in c.get("gates", [])}, real)
+        self.assertEqual({g["id"] for g in in_flow(self.data, "ia", "gates")}, real)
+        self.assertEqual({g for c in in_flow(self.data, "ia") for g in c.get("gates", [])}, real)
+
+    def test_the_thesis_is_walked_from_the_proposal_to_the_final_document(self) -> None:
+        chapters = in_flow(self.data, "tesis")
+        self.assertEqual([p for c in chapters for p in c.get("phases", [])], [u["id"] for u in thesis_units()])
+        gate_of = {u["id"]: u["gate"] for u in TESIS_UNITS}
+        for c in chapters:
+            with self.subTest(chapter=c["id"]):
+                self.assertEqual(c.get("gates", []), [gate_of[p] for p in c.get("phases", []) if gate_of[p]])
+        rows = in_flow(self.data, "tesis", "gates")
+        self.assertEqual({g["id"] for g in rows}, {g for g in gate_of.values() if g})
+        who = {g["id"]: g["by"] for g in rows}
+        said = {"Revisor & Usuario": "Both", "Revisor": "Agent", "Usuario": "You"}
+        self.assertEqual(who, {g: said[GATE_INFO[g]["reviewer"]] for g in who})
+
+    def test_both_paths_share_the_preparation(self) -> None:
+        shared = [c["id"] for c in self.data["chapters"] if "flow" not in c]
+        self.assertEqual(shared, ["terminal", "instalar", "github"])
+        self.assertEqual({c["flow"] for c in self.data["chapters"] if "flow" in c}, {"ia", "tesis"})
+        self.assertEqual({g["flow"] for g in self.data["gates"]}, {"ia", "tesis"})
+        self.assertEqual(re.findall(r'<button type="button" data-path="(\w+)"', self.html), ["ia", "tesis"])
+        self.assertEqual(set(re.findall(r'data-flow="(\w+)"', self.html)), {"ia", "tesis"})
+        inits = {f: [s["cmd"] for c in in_flow(self.data, f) for s in c["steps"] if s.get("cmd", "").startswith("morfeo init")]
+                 for f in ("ia", "tesis")}
+        self.assertEqual(inits["ia"][0], "morfeo init")
+        self.assertEqual(inits["tesis"], ["morfeo init --flujo tesis --modalidad propuesta"])
+
+    def test_each_path_publishes_its_page(self) -> None:
+        for flow in ("ia", "tesis"):
+            pages = [c for c in in_flow(self.data, flow) if c["id"].endswith("publicar")]
+            with self.subTest(flow=flow):
+                self.assertEqual(len(pages), 1)
+                said = json.dumps(pages[0]["steps"], ensure_ascii=False)
+                for part in ("gh repo create", "--public", "index.html", "**Settings**, **Pages**", "**Deploy from a branch**", "**outside**", "**Unpublish site**"):
+                    self.assertIn(part, said)
+
+    def test_the_fourth_paper_is_presented_as_a_simulation(self) -> None:
+        final = [(c, n, s) for c, n, s in self.steps if c in {"tesis-final", "tesis-capitulos", "tesis-cierre"}]
+        self.assertTrue(final)
+        for chapter, n, step in self.steps:
+            with self.subTest(chapter=chapter, step=n):
+                simulated = step.get("shot", "") in {"t-link", "t-f-board", "t-f-link", "t-f-trace", "t-f-phases"}
+                self.assertEqual(step.get("sim", False), simulated or chapter in {"tesis-final", "tesis-capitulos", "tesis-cierre"})
+        self.assertIn("**simulation**", final[0][2]["cap"])
+        self.assertIn("t(step.sim ? 'simulated'", self.html)
 
     def test_every_dashboard_tab_is_explained(self) -> None:
         real = set(re.findall(r'class="tab-nav__btn[^"]*" onclick="navigateTab\(\'([a-z]+)\'\)"', BOARD.read_text(encoding="utf-8")))
         self.assertTrue(real)
         self.assertEqual({t["tab"] for t in self.data["tabs"]}, real)
+        hidden = re.search(r"PROPOSAL_TABS = \[([^\]]+)\]", BOARD.read_text(encoding="utf-8")).group(1)
+        self.assertEqual({t["tab"] for t in self.data["tabsThesis"]}, real - set(re.findall(r"'(\w+)'", hidden)) | {"tesis"})
 
     def test_slash_commands_exist(self) -> None:
         known = {p.stem for p in (REPO / ".claude" / "commands").glob("*.md")}
@@ -202,8 +269,9 @@ class GuidePage(unittest.TestCase):
         self.assertEqual(said - known, set())
 
     def test_github_is_connected_right_after_the_installation(self) -> None:
-        order = [c["id"] for c in self.data["chapters"]]
-        self.assertEqual(order[order.index("instalar") + 1], "github")
+        for flow in ("ia", "tesis"):
+            order = [c["id"] for c in in_flow(self.data, flow)]
+            self.assertEqual(order[order.index("instalar") + 1], "github")
         steps = next(c["steps"] for c in self.data["chapters"] if c["id"] == "github")
         said = json.dumps(steps, ensure_ascii=False)
         for scope in ("repo", "workflow", "read:org", "gist"):
@@ -213,8 +281,8 @@ class GuidePage(unittest.TestCase):
     def test_drawn_screens_are_labelled_as_recreations(self) -> None:
         for chapter, n, step in self.steps:
             with self.subTest(chapter=chapter, step=n):
-                self.assertEqual(step.get("shot") in {"gh-form", "gh-scopes", "gh-token"}, step.get("drawn", False))
-        self.assertIn("t(step.term || step.drawn ? 'drawn' : 'real')", self.html)
+                self.assertEqual(step.get("shot") in DRAWN, step.get("drawn", False))
+        self.assertIn("step.term || step.drawn ? 'drawn' : 'real')", self.html)
         self.assertEqual((self.data["ui"]["drawn"], self.es["ui"]["drawn"]), ("Recreation", "Recreación"))
 
     def test_no_github_token_is_published(self) -> None:
@@ -242,7 +310,7 @@ class GuidePage(unittest.TestCase):
             text = path.read_text(encoding="utf-8")
             with self.subTest(doc=path.name):
                 self.assertIn(site, text)
-                for anchor in re.findall(re.escape(site) + r"#([\w-]+)", text):
+                for anchor in re.findall(re.escape(site) + r"(?:\?flow=thesis)?#([\w-]+)", text):
                     chapter, _, step = anchor.rpartition("-")
                     known = anchor in sections or (step.isdigit() and 1 <= int(step) <= chapters.get(chapter, 0))
                     self.assertTrue(known, anchor)

@@ -4,8 +4,10 @@ Operator guide: which flow to choose, how to start a proposal and how to move
 forward to the PDF. The terminal commands are in [`marco-cli.md`](marco-cli.md)
 and the internal details of the pipeline in [`operacion-pipeline.md`](operacion-pipeline.md).
 
-Walkthrough with a real proposal: [interactive guide](https://liaunal.github.io/propuestasmorfeo-ia/). Drafts,
-the royalties flow and the thesis are in [Other paths](https://liaunal.github.io/propuestasmorfeo-ia/#otros-1).
+Walkthrough with real examples: [interactive guide](https://liaunal.github.io/propuestasmorfeo-ia/), with one path for an
+applied-AI research project and [another for a postgraduate thesis](https://liaunal.github.io/propuestasmorfeo-ia/?flow=thesis). Drafts
+and the royalties flow are in [Other paths](https://liaunal.github.io/propuestasmorfeo-ia/#otros-1). To share the result on the web, see
+[Publish a page of your project](https://github.com/LIAUNAL/propuestasmorfeo-ia/blob/main/docs/github-pages.md).
 
 ---
 
